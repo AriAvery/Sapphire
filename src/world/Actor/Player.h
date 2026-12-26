@@ -980,6 +980,7 @@ namespace Sapphire::Entity
     World::RestedExp m_restedExp{};
     World::ExpChain m_expChain{};
     Condition m_condition{};
+    bool m_ownsRangeCondition{ false };
 
     Common::ClassJob m_firstClass{};
 

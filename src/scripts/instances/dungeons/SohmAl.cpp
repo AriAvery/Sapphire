@@ -2,6 +2,8 @@
 #include <Territory/InstanceContent.h>
 #include <Territory/Dungeon.h>
 #include <Actor/EventObject.h>
+#include <Actor/Player.h>
+#include <Encounter/Encounter.h>
 
 using namespace Sapphire;
 
@@ -91,6 +93,40 @@ public:
     instance.addEObj( "Passage1", 2000700, 0, 78003701, 4, { -127.0f, 12.0f, 154.0f }, 1.f, 0.f, 0 );
     instance.addEObj( "Passage2", 2000700, 0, 78003702, 4, { 174.0f, 138.0f, -104.0f }, 1.f, 0.f, 0 );
     instance.getDungeon().load( "sohmAl" );
+  }
+
+  void onUpdate( InstanceContent& instance, uint64_t ) override
+  {
+    const bool victory = instance.getState() == InstanceContentState::DutyFinished;
+    if( !victory )
+    {
+      if( instance.getState() != InstanceContentState::DutyInProgress )
+        return;
+      auto fight = instance.getEncounter( "Tioman" );
+      if( !fight || fight->getStatus() != World::Encounter::EncounterStatus::IDLE )
+        return;
+      // The captured approach enters the arena before the first pull.
+      const auto& players = instance.getPlayers();
+      if( std::none_of( players.begin(), players.end(), [&]( const auto& entry ) {
+        return entry.second->isAlive() && fight->isPositionInside( entry.second->getPos() );
+      } ) )
+        return;
+    }
+
+    // Keep progress per viewer so an occupied player can finish their event.
+    const uint64_t bit = victory ? 2 : 1;
+    for( const auto& [ id, viewer ] : instance.getPlayers() )
+    {
+      auto played = instance.getCustomVar( id );
+      if( ( played & bit ) || !viewer->isLoadingComplete() || viewer->getEventCount() || viewer->isInCutscene() )
+        continue;
+      instance.setCustomVar( id, played | bit );
+      eventMgr().eventStart( *viewer, id, instance.getDirectorId(), Event::EventHandler::GameProgress, 1, 1 );
+      if( victory )
+        eventMgr().playScene( *viewer, instance.getDirectorId(), 3, 0x08502403, { 917, 1, 18, 0 } );
+      else
+        eventMgr().playScene( *viewer, instance.getDirectorId(), 3, 0x08502403, { 916, 1, 309, 1 } );
+    }
   }
 
   void onTalk( InstanceContent& instance, Entity::Player& player, Entity::EventObject& eobj, uint32_t eventId ) override

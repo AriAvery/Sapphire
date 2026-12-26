@@ -174,19 +174,31 @@ def camera_scenes(chunk):
     return owners
 
 
-def generate(root):
+def range_messages(chunk):
+    # A spawn notification only checks ownership and writes to the log.
+    # A scenario message, talk window or camera must keep normal occupation.
+    expected = {'IsBattleNpcOwner', 'IsBattleNpcTriggerOwner', 'LogMessage', 'LOG_MSG_EVENT_POP_MESSAGE'}
+    return {int(name[7:]) for name, function in chunk.definitions()
+            if name and re.fullmatch(r'OnScene[0-9]+', name) and function.strings() == expected}
+
+
+def generate(root, notifications=False):
     directors = battles(root)
     scenes = defaultdict(set)
     for directory, filename, data in files(root, 11):
         if directory not in DIRECTORIES:
             continue
         chunk = LuaChunk(data).function()
-        numbers = camera_scenes(chunk)
+        if notifications and DIRECTORIES[directory][0] != 0x10000:
+            continue
+        numbers = range_messages(chunk) if notifications else camera_scenes(chunk)
         if not numbers:
             continue
         script, handler = identify(directory, filename, chunk)
         battle = re.search(r'Btl(\d*)$', script)
         if battle:
+            if notifications:
+                continue
             handler = directors[handler, int(battle[1] or 1)]
         scenes[handler].update(numbers)
 
@@ -195,7 +207,8 @@ def generate(root):
         entries = [f'{{ 0x{handler:08X}, {s} }},' for s in sorted(numbers)]
         for i in range(0, len(entries), 5):
             lines.append('  ' + ' '.join(entries[i:i+5]))
-    print(f'{sum(map(len, scenes.values()))} camera scenes in {len(scenes)} event handlers')
+    label = 'spawn notifications' if notifications else 'camera scenes'
+    print(f'{sum(map(len, scenes.values()))} {label} in {len(scenes)} event handlers')
     return '\n'.join(lines) + '\n'
 
 
@@ -203,11 +216,13 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('sqpack', type=Path)
     parser.add_argument('--check', action='store_true')
+    parser.add_argument('--notifications', action='store_true')
     args = parser.parse_args()
-    output = Path(__file__).resolve().parents[2] / 'src/world/Event/CameraScenes.inc'
-    content = generate(args.sqpack)
+    name = 'RangeMessageScenes.inc' if args.notifications else 'CameraScenes.inc'
+    output = Path(__file__).resolve().parents[2] / 'src/world/Event' / name
+    content = generate(args.sqpack, args.notifications)
     if args.check:
         if output.read_text() != content:
-            raise SystemExit('Camera scene table differs from client data')
+            raise SystemExit(f'{name} differs from client data')
     else:
         output.write_text(content)

@@ -1534,13 +1534,15 @@ namespace Sapphire::World::Tests
               if( !gateMatches( "unknown_4", true ) || !counterAndFlags( 3, 0 ) )
                 return failed( __LINE__ );
               use( "Magitekphotocell_3" );
+              // The first terminal consumes four even when five are held.
+              use( "Magitekphotocell_2" );
             }
             else
             {
-              if( !gateMatches( "unknown_4", false ) || !counterAndFlags( 0, 1 ) )
+              if( !gateMatches( "unknown_4", false ) || !counterAndFlags( 1, 1 ) )
                 return failed( __LINE__ );
               instance.updateSpawnPoints();
-              uint8_t cells = 0;
+              uint8_t cells = 1;
               for( const auto& [ layout, cell ] : std::map< uint32_t, std::string >{
                 { 3908842, "Magitekphotocell_4" }, { 3910755, "Magitekphotocell_5" }, { 3921258, "Magitekphotocell_7" } } )
               {
@@ -1555,10 +1557,10 @@ namespace Sapphire::World::Tests
                 if( !counterAndFlags( ++cells, 1 ) )
                   return failed( __LINE__ );
               }
-              use( "Magitekphotocell_9" );
             }
             use( key, true );
-            if( !dungeon.isCurrentObjective( key ) || !counterAndFlags( 4, key == "Magitekterminal" ? 0 : 1 ) )
+            const bool firstTerminal = key == "Magitekterminal";
+            if( !dungeon.isCurrentObjective( key ) || !counterAndFlags( firstTerminal ? 5 : 4, firstTerminal ? 0 : 1 ) )
               return failed( __LINE__ );
           }
           if( name == "tamtara" && key == "Cultistorb" && instance.getEObjByName( "Shortcut" )->getPermissionInvisibility() )
@@ -1842,6 +1844,26 @@ namespace Sapphire::World::Tests
           if( !gateMatches( "Lockeddoor_1", false ) || !counterAndFlags( 1, 0 ) )
             return failed( __LINE__ );
         }
+        if( name == "haukke" && key == "Claviger" )
+        {
+          auto boss = pFight->getBNpc( 3633770 );
+          if( !boss )
+            return failed( __LINE__ );
+          auto victim = makeCombatTarget( boss );
+          const auto aim = boss->getPos() + Common::Vector3{ 4.f, 0.f, 0.f };
+          victim->setPos( aim, false );
+          boss->addInRangeActor( victim );
+          Action::Action fire( boss, 855, 0 );
+          fire.setTargetId( victim->getId() );
+          if( !fire.init( 115 ) || fire.getCastTime() != 3000 || !fire.isAreaAttack() ||
+              Common::Util::distance( fire.getPos(), aim ) > 0.01f )
+          {
+            Logger::error( "Claviger 855 cast {} area {} offset {}", fire.getCastTime(), fire.isAreaAttack(),
+                           Common::Util::distance( fire.getPos(), aim ) );
+            return failed( __LINE__ );
+          }
+          boss->removeInRangeActor( *victim );
+        }
         if( name == "haukke" && key == "Amandine" )
         {
           auto lady = pFight->getBNpc( 3632938 );
@@ -1862,10 +1884,29 @@ namespace Sapphire::World::Tests
           use( "Voidlamp" );
           if( !instance.getEObjByName( "Voidlamp" )->getPermissionInvisibility() )
             return failed( __LINE__ );
+          // Leave three lamps lit. Relighting the fourth must not postpone
+          // the other three or cause all four to hit at once.
+          auto victim = makeCombatTarget( lady );
+          victim->setPos( { -2, 17, 4 }, false );
+          instance.pushActor( victim );
+          auto pulse = [&]( uint64_t delta, uint32_t damage ) {
+            victim->resetHp();
+            const auto before = victim->getHp();
+            dungeon.update( now += delta );
+            if( victim->getHp() + damage == before )
+              return true;
+            Logger::error( "Lamp check +{}ms expected {}, HP {} -> {}", delta, damage, before, victim->getHp() );
+            return false;
+          };
+          if( !pulse( 2999, 0 ) || !pulse( 1, 90 ) )
+            return failed( __LINE__ );
           lady->setHp( lady->getMaxHp() / 2 );
           tick();
           if( instance.getEObjByName( "Voidlamp" )->getPermissionInvisibility() )
             return failed( __LINE__ );
+          if( !pulse( 2999, 0 ) || !pulse( 1, 30 ) || !pulse( 4099, 0 ) || !pulse( 1, 90 ) )
+            return failed( __LINE__ );
+          instance.removeActor( victim );
           pFight->setStatus( EncounterStatus::FAIL );
           tick();
           if( dungeon.nearestLamp( pPlayer->getPos() ) || pFight->getStatus() != EncounterStatus::IDLE ||
@@ -2447,6 +2488,11 @@ namespace Sapphire::World::Tests
           auto mite = pFight->getBNpc( 3656506 );
           if( !mite || NpcSpawnPacket( *mite, *pPlayer ).data().ObjType != 5 || pFight->getBNpc( 3877515 ) )
             return failed( __LINE__ );
+          pPlayer->addInRangeActor( boss );
+          for( int i = 0; i < 17; ++i )
+            tick();
+          if( boss->getCurrentAction() )
+            return failed( __LINE__ );
           boss->setHp( boss->getMaxHp() / 2 );
           tick();
           tick();
@@ -2466,11 +2512,32 @@ namespace Sapphire::World::Tests
           tick();
           if( Common::Util::distance( boss->getPos(), tail->getPos() ) > 0.001f || tail->getRot() != boss->getRot() )
             return failed( __LINE__ );
+          for( int i = 0; i < 20 && !boss->getCurrentAction(); ++i )
+            tick();
+          auto thrust = boss->getCurrentAction();
+          if( !thrust || thrust->getId() != 702 || thrust->getCastTime() != 2000 ||
+              thrust->getCastActorId() != boss->getId() || tail->getCurrentAction() )
+            return failed( __LINE__ );
+          thrust->interrupt();
+          boss->setCurrentAction( nullptr );
           const auto bodyHp = boss->getHp();
           tail->takeDamage( tail->getHp(), false );
           tick();
           if( tail->isAlive() || boss->getHp() != bodyHp || NpcSpawnPacket( *boss, *pPlayer ).data().PartsState[ 1 ] != 2 )
             return failed( __LINE__ );
+          // Cross the next recast window with the part broken.
+          for( int i = 0; i < 220; ++i )
+          {
+            tick();
+            if( auto cast = boss->getCurrentAction() )
+            {
+              if( cast->getId() == 702 )
+                return failed( __LINE__ );
+              cast->interrupt();
+              boss->setCurrentAction( nullptr );
+            }
+          }
+          pPlayer->removeInRangeActor( *boss );
           // Graffias uses a different pod template from the corridor hazards.
           auto perimeter = instance.getActiveBNpcByLayoutId( 3853665 );
           const auto posBefore = perimeter->getPos();
@@ -4054,6 +4121,72 @@ namespace Sapphire::World::Tests
     return true;
   }
 
+  static bool testDutyMovies( InstanceContent& instance )
+  {
+    auto& scripts = Common::Service< Scripting::ScriptMgr >::ref();
+    auto& events = Common::Service< Manager::EventMgr >::ref();
+    const auto director = instance.getDirectorId();
+    auto first = Entity::make_Player();
+    auto second = Entity::make_Player();
+    first->setId( 0x1000000a );
+    second->setId( 0x1000000b );
+    for( auto player : { first, second } )
+    {
+      player->initInventory();
+      player->setTerritoryId( instance.getGuId() );
+      player->setTerritoryTypeId( instance.getTerritoryTypeId() );
+      player->setIsLogin( false );
+      player->setHp( 100 );
+      player->setPos( instance.getEntrancePosition().first, false );
+      if( !instance.bindPlayer( player->getId() ) )
+        return false;
+      instance.pushActor( player );
+      player->setLoadingComplete( true );
+    }
+    auto now = Common::Util::getTimeMs();
+    auto update = [&] { scripts.onInstanceUpdate( instance, now += 100 ); };
+    auto finish = [&]( Entity::Player& player ) {
+      auto event = player.getEvent( director );
+      if( !event || !event->isCutscene() || !event->acceptsReturn( 3 ) ||
+          event->getEventType() != Event::EventHandler::GameProgress || event->getEventParam() != 1 )
+        return false;
+      events.handleReturnEventScene( player, director, 3, 0, 1, { 0 } );
+      events.checkEvent( player, director );
+      return !player.isInCutscene() && !player.getEventCount() && instance.isPlayerBound( player.getId() );
+    };
+    instance.setState( InstanceContentState::DutyInProgress );
+    if( instance.getInstanceContentId() == 37 )
+    {
+      instance.getEncounter( "Tioman" )->init();
+      update();
+      if( first->getEventCount() || second->getEventCount() )
+        return false;
+      first->setPos( { -91.02f, 344.26f, -356.99f }, false );
+      update();
+      if( !finish( *first ) || !finish( *second ) )
+        return false;
+      update();
+      if( first->getEventCount() || second->getEventCount() )
+        return false;
+    }
+    second->setLoadingComplete( false );
+    instance.setState( InstanceContentState::DutyFinished );
+    update();
+    if( !finish( *first ) || second->getEventCount() )
+      return false;
+    second->setLoadingComplete( true );
+    update();
+    if( first->getEventCount() || !finish( *second ) )
+      return false;
+    update();
+    if( first->getEventCount() || second->getEventCount() || instance.getState() != InstanceContentState::DutyFinished )
+      return false;
+    instance.removeActor( first );
+    instance.removeActor( second );
+    Logger::info( "Duty {} scene 3 return, delayed viewer and no forced exit passed", instance.getInstanceContentId() );
+    return true;
+  }
+
   bool testEncounterInstances()
   {
     using namespace Sapphire::World::Encounter;
@@ -4069,6 +4202,15 @@ namespace Sapphire::World::Tests
           continue;
         if( auto pZone = mgr.createInstanceContent( id ) )
           pInstance = pZone->getAsInstanceContent();
+        if( contentId == 2 || contentId == 4 || contentId == 37 )
+        {
+          auto movies = mgr.createInstanceContent( id );
+          if( !movies || !testDutyMovies( *movies->getAsInstanceContent() ) )
+          {
+            Logger::error( "Duty {} movie check failed", contentId );
+            return false;
+          }
+        }
         if( contentId == 12 )
         {
           auto traps = mgr.createInstanceContent( id );

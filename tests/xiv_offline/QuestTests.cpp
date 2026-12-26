@@ -2981,8 +2981,83 @@ namespace Sapphire::World::Tests
     return true;
   }
 
+  static bool testGridaniaScenes( Sapphire::Territory& zone )
+  {
+    using Flag = Common::PlayerCondition;
+    using Handler = Event::EventHandler;
+    constexpr uint32_t opening = 0x130002, quest = 65575;
+    auto& events = Common::Service< Manager::EventMgr >::ref();
+    auto& scripts = Common::Service< Scripting::ScriptMgr >::ref();
+    auto script = scripts.getNativeScriptHandler().getScript< ScriptAPI::QuestScript >( quest );
+    if( !script )
+      return false;
+    auto actor = Entity::make_Player();
+    actor->setId( 0x1000000a );
+    actor->setClassJob( Common::ClassJob::Lancer );
+    actor->setLevel( 1 );
+    actor->setLookAt( Common::CharaLook::Tribe, 1 );
+    actor->initInventory();
+    actor->setTerritoryTypeId( zone.getTerritoryTypeId() );
+    actor->setTerritoryId( zone.getGuId() );
+    actor->setOpeningSequence( 0 );
+    const auto answer = [ & ]( uint32_t id, uint16_t scene, bool movie, uint32_t choice = 0 ) {
+      auto event = actor->getEvent( id );
+      if( !event || !event->acceptsReturn( scene ) || actor->isInCutscene() != movie ||
+          !actor->hasCondition( Flag::InQuestEvent ) || actor->hasCondition( Flag::InNpcEvent ) )
+      {
+        Logger::error( "Gridania handler {} scene {} returned with unexpected occupation", id, scene );
+        return false;
+      }
+      events.handleReturnEventScene( *actor, id, scene, Common::EVENT_SCENE_SUCCESS, 1, { choice } );
+      return true;
+    };
+    const auto enter = [ & ]() {
+      events.eventStart( *actor, actor->getId(), opening, Handler::EnterTerritory, 0, 183 );
+      return scripts.onEnterTerritory( *actor, opening, 0, 0 );
+    };
+    if( !enter() || !answer( opening, 0, true, 1 ) )
+      return false;
+    // The opening creates an actual ring. Keep the unassigned inventory
+    // empty for subsequent fixtures, as in testQuestRewardLevels.
+    auto ring = actor->getItemAt( Common::Bag0, 0 );
+    if( !ring )
+      ring = actor->getItemAt( Common::ArmoryRing, 0 );
+    if( !ring || ring->getId() != 4423 )
+      return false;
+    auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
+    db.directExecute( "DELETE FROM charaglobalitem WHERE CharacterId = 0 AND catalogId = 4423 AND itemId = " +
+                      std::to_string( ring->getUId() ) );
+    if( !answer( opening, 1, false ) ||
+        actor->isOccupiedByEvent() || actor->getOpeningSequence() != 1 ||
+        !enter() || !answer( opening, 40, false ) || actor->getEventCount() )
+      return false;
+
+    World::Quest offer( static_cast< uint16_t >( quest ), 0, 0 );
+    events.eventStart( *actor, 1001148, quest, Handler::Talk, 0, 0 );
+    script->onTalk( offer, *actor, 1001148 );
+    if( !answer( quest, 0, false, 1 ) || !answer( quest, 1, true ) || !answer( quest, 2, false ) ||
+        actor->getEventCount() != 2 || !answer( opening, 30, false ) ||
+        actor->isOccupiedByEvent() || actor->getEventCount() || !actor->hasQuest( quest ) )
+      return false;
+
+    events.eventStart( *actor, 1001140, quest, Handler::Talk, 0, 0 );
+    script->onTalk( actor->getQuestByIndex( actor->getQuestIndex( static_cast< uint16_t >( quest ) ) ), *actor, 1001140 );
+    // Cancel at the reward prompt. The quest stays active but the lock must end.
+    if( !answer( quest, 4, true ) || !answer( quest, 5, false ) || !actor->hasQuest( quest ) ||
+        actor->getEventCount() || actor->isOccupiedByEvent() )
+      return false;
+    actor->removeQuest( static_cast< uint16_t >( quest ) );
+    Logger::info( "Gridania opening, quest acceptance, nested tutorial and reward cancellation passed" );
+    return true;
+  }
+
   bool testGridaniaQuests( Sapphire::Territory& zone )
   {
+    if( !testGridaniaScenes( zone ) )
+    {
+      Logger::error( "Gridania scripted scene sequence failed" );
+      return false;
+    }
     if( !testQuestRewardLevels() )
       return false;
     if( !testQuestNotices() )

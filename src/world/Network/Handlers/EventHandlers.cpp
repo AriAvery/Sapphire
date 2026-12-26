@@ -58,6 +58,7 @@ void Sapphire::Network::GameConnection::eventHandlerTalk( const Packets::FFXIVAR
   if( !pZone )
   {
     Logger::error( "eventHandlerTalk: missing territory guid {}", player.getTerritoryId() );
+    eventMgr.checkEvent( player, eventId );
     return;
   }
   if( eventId == FATE_DIRECTOR_ID && pZone->getFateMgr() )
@@ -129,7 +130,8 @@ void Sapphire::Network::GameConnection::eventHandlerWithinRange( const Packets::
   std::string objName = eventMgr.getEventName( eventId );
   World::Manager::PlayerMgr::sendDebug( player, "Calling: {0}.{1} - {2} p1: {3}", objName, eventName, eventId, param1 );
 
-  eventMgr.eventStart( player, player.getId(), eventId, Event::EventHandler::WithinRange, 1, param1 );
+  const bool quest = ( eventId >> 16 ) == Event::EventHandler::Quest;
+  eventMgr.eventStart( player, player.getId(), eventId, Event::EventHandler::WithinRange, quest ? 0 : 1, param1 );
 
   scriptMgr.onWithinRange( player, eventId, param1, pos.x, pos.y, pos.z );
 

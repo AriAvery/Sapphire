@@ -48,21 +48,140 @@ namespace Sapphire::World::Tests
       return ( flags & ( required | keep ) ) == ( required | keep ) &&
              Event::sceneFlags( handler, scene, flags ) == flags;
     };
-    if( !camera( 66408, 5 ) || !camera( 65730, 3 ) || !camera( 65575, 4 ) ||
-        !camera( 721219, 2 ) || !camera( 720916, 100 ) || !camera( 0x130002, 0 ) ||
-        !camera( 0x80060010, 7 ) || !camera( 0x80060036, 7 ) || !camera( 0x80030004, 3 ) ||
+    const auto exact = []( uint32_t handler, uint16_t scene, uint32_t requested, uint32_t expected ) {
+      return Event::sceneFlags( handler, scene, requested ) == expected &&
+             Event::sceneFlags( handler, scene, expected ) == expected;
+    };
+    constexpr uint32_t extra = keep | LOCK_HUD;
+    if( !camera( 66408, 5 ) || !camera( 65730, 3 ) ||
+        !camera( 721219, 2 ) || !camera( 720916, 100 ) ||
+        !camera( 0x80060010, 7 ) || !camera( 0x80060036, 7 ) ||
         !camera( 0x20009, 1000 ) || Event::sceneFlags( 67153, 10, 0 ) != 0xF8402EFBu )
+      return false;
+    constexpr uint32_t instanceMask = 0x08502403;
+    constexpr uint32_t questMask = 0x00402c02;
+    constexpr uint32_t cityMask = 0x004bac05;
+    constexpr uint32_t customTalkMask = 0xf8482ef1;
+    for( auto handler : { 0x80030002u, 0x80030003u, 0x80030004u, 0x80030025u, 0x80034E21u } )
+      if( !exact( handler, 1, 0x0753A401, 0x0853A401 ) || !exact( handler, 2, 0x2001, 0x2001 ) )
+        return false;
+    if( !exact( 0x80032716, 1, 0x0753A401, 0x08502401 ) ||
+        !exact( 0x80030006, 1, 0x0753A401, 0x0853A401 ) ||
+        !exact( 0x80030006, 3, 0, instanceMask ) ||
+        !exact( 0x80030006, 1, LOCK_HUD, LOCK_HUD ) ||
+        !exact( 0x80030002, 3, instanceMask, instanceMask ) ||
+        !exact( 0x80030025, 3, CONDITION_CUTSCENE, instanceMask ) ||
+        !exact( 0x80030004, 3, instanceMask, instanceMask ) ||
+        !exact( 0x80030004, 3, extra, extra | instanceMask ) ||
+        !exact( 65575, 4, FADE_OUT | HIDE_HOTBAR | CONDITION_CUTSCENE | HIDE_UI, questMask ) ||
+        !exact( 65575, 4, extra, extra | questMask ) ||
+        !exact( 0x130002, 0, cityMask, cityMask ) ||
+        !exact( 0x130002, 0, extra, extra | cityMask ) ||
+        !exact( 0xb0094, 3, customTalkMask, customTalkMask ) ||
+        !exact( 0xb0094, 3, extra, extra | customTalkMask ) )
       return false;
     constexpr uint32_t ordinary = HIDE_HOTBAR | NO_DEFAULT_CAMERA;
     if( Event::sceneFlags( 66408, 4, HIDE_HOTBAR ) != HIDE_HOTBAR ||
-        Event::sceneFlags( 66408, 6, NONE ) != NONE ||
+        Event::sceneFlags( 66408, 6, NONE ) != HIDE_HOTBAR ||
         Event::sceneFlags( 720906, 0, ordinary ) != ordinary ||
         Event::sceneFlags( 0x130002, 1, ordinary ) != ordinary ||
         Event::sceneFlags( 0x80030004, 1, ordinary ) != ordinary ||
         Event::sceneFlags( 0x80060010, 60000, 0x40000 ) != 0x40000 ||
         Event::sceneFlags( 0x80060010, 60001, 0x40000 ) != 0x40000 ||
-        Event::sceneFlags( 0x90001, 5, NONE ) != NONE )
+        !exact( 0x90001, 5, NONE, HIDE_HOTBAR ) ||
+        !exact( 0xB0001, 0, DISABLE_SKIP, DISABLE_SKIP | HIDE_HOTBAR ) ||
+        !exact( 0x40001, 0, NONE, ordinary ) ||
+        !exact( 0x50001, 0, NONE, ordinary ) ||
+        !exact( 0xA0001, 0, NONE, NONE ) ||
+        !exact( 0x30001, 0, NONE, NONE ) )
       return false;
+
+    // The movie condition overlays the event lock. On return a player
+    // still belongs to the duty but must be able to move and claim loot.
+    for( auto director : { 0x80030004u, 0x80060010u } )
+    {
+      for( auto type : { Handler::EnterTerritory, Handler::GameProgress } )
+      {
+        events.eventStart( player, player.getId(), director, type, 1, 1 );
+        if( !player.hasCondition( Flag::TerritoryEvent ) || player.hasCondition( Flag::InNpcEvent ) )
+          return false;
+        events.playScene( player, director, 3, CONDITION_CUTSCENE );
+        if( !player.hasCondition( Flag::TerritoryEvent ) || !player.hasCondition( Flag::OccupiedInCutscene ) )
+          return false;
+        events.handleReturnEventScene( player, director, 3, 0, 0, {} );
+        if( player.isOccupiedByEvent() || !player.hasCondition( Flag::BoundByDuty ) )
+          return false;
+      }
+    }
+
+    constexpr uint32_t opening = 0x130002;
+    events.eventStart( player, player.getId(), opening, Handler::EnterTerritory, 0, 183 );
+    events.playScene( player, opening, 0, NONE );
+    if( !player.hasCondition( Flag::InQuestEvent ) || player.hasCondition( Flag::InNpcEvent ) ||
+        !player.hasCondition( Flag::OccupiedInCutscene ) )
+      return false;
+    events.playScene( player, opening, 1, NONE );
+    if( !player.hasCondition( Flag::InQuestEvent ) || player.isInCutscene() )
+      return false;
+    events.handleReturnEventScene( player, opening, 1, 0, 0, {} );
+    events.eventStart( player, player.getId(), 65575, Handler::Talk, 0, 0 );
+    events.playQuestScene( player, 65575, 2, NONE, [ &events, opening ]( Quest&, Entity::Player& actor, const Event::SceneResult& ) {
+      events.eventStart( actor, actor.getId(), opening, Handler::Nest, 0, 0 );
+      events.playScene( actor, opening, 30, NONE, { 2 } );
+    } );
+    events.handleReturnEventScene( player, 65575, 2, 0, 0, {} );
+    if( player.getEventCount() != 2 || !player.hasCondition( Flag::InQuestEvent ) || player.isInCutscene() )
+      return false;
+    events.handleReturnEventScene( player, opening, 30, 0, 0, {} );
+    if( player.getEventCount() || player.isOccupiedByEvent() || !player.hasCondition( Flag::BoundByDuty ) )
+      return false;
+    Logger::info( "Director locks and Gridania opening, dialogue and nested release passed" );
+
+    constexpr uint32_t spawnQuest = 0x1070A;
+    for( bool preexisting : { false, true } )
+    {
+      if( preexisting )
+        player.setCondition( Flag::Mounting56 );
+      events.eventStart( player, player.getId(), spawnQuest, Handler::WithinRange, 0, 0 );
+      player.refreshEventConditions();
+      if( player.isOccupiedByEvent() )
+        return false;
+      events.playQuestScene( player, spawnQuest, 6, NO_DEFAULT_CAMERA );
+      if( player.isOccupiedByEvent() || !player.hasCondition( Flag::Mounting56 ) )
+        return false;
+      events.eventStart( player, player.getId(), 0xB0001, Handler::Nest, 0, 0 );
+      events.playScene( player, 0xB0001, 0, NONE );
+      if( !player.hasCondition( Flag::InQuestEvent ) || !player.hasCondition( Flag::Mounting56 ) )
+        return false;
+      events.handleReturnEventScene( player, 0xB0001, 0, 0, 0, {} );
+      if( player.isOccupiedByEvent() || !player.hasCondition( Flag::Mounting56 ) )
+        return false;
+      events.handleReturnEventScene( player, spawnQuest, 6, 0, 0, {} );
+      if( player.getEventCount() || player.hasCondition( Flag::Mounting56 ) != preexisting )
+        return false;
+      player.removeCondition( Flag::Mounting56 );
+    }
+    events.eventStart( player, player.getId(), spawnQuest, Handler::WithinRange, 0, 0 );
+    events.playQuestScene( player, spawnQuest, 17, NONE );
+    player.setConditions( { Flag::Mounting56 } );
+    events.handleReturnEventScene( player, spawnQuest, 17, 0, 0, {} );
+    if( !player.hasCondition( Flag::Mounting56 ) )
+      return false;
+    player.removeCondition( Flag::Mounting56 );
+    // ScenarioMessage has the same 0x2001 mask but requires the quest lock.
+    events.eventStart( player, player.getId(), 0x10438, Handler::WithinRange, 0, 0 );
+    events.playQuestScene( player, 0x10438, 2, NO_DEFAULT_CAMERA );
+    if( !player.hasCondition( Flag::InQuestEvent ) || player.hasCondition( Flag::Mounting56 ) )
+      return false;
+    events.handleReturnEventScene( player, 0x10438, 2, 0, 0, {} );
+    events.eventStart( player, player.getId(), spawnQuest, Handler::Talk, 0, 0 );
+    events.playQuestScene( player, spawnQuest, 6, NO_DEFAULT_CAMERA );
+    if( !player.hasCondition( Flag::InQuestEvent ) || player.hasCondition( Flag::Mounting56 ) )
+      return false;
+    events.handleReturnEventScene( player, spawnQuest, 6, 0, 0, {} );
+    if( player.isOccupiedByEvent() || !player.hasCondition( Flag::Casting ) )
+      return false;
+    Logger::info( "Range notification, scenario message, talk and condition ownership passed" );
 
     // You Can't Take It with You moves from a trade into a two-shot and
     // back to a normal interaction. A late return must not undo the camera.

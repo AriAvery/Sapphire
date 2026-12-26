@@ -525,10 +525,10 @@ void EventMgr::eventStart( Entity::Player& player, uint64_t actorId, uint32_t ev
   newEvent->setEventFinishCallback( std::move( callback ) );
   player.addEvent( newEvent );
 
-  player.refreshEventConditions();
-
+  // The client pushes the handler before receiving its occupation state.
   server.queueForPlayer( player.getCharacterId(), std::make_shared< EventStartPacket >( player.getId(), actorId,
                            eventId, eventType, eventParam1, eventParam2 ) );
+  player.refreshEventConditions();
 }
 
 void EventMgr::eventActionStart( Entity::Player& player, uint32_t eventId, uint32_t action,

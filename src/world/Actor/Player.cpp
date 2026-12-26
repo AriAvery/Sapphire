@@ -5,7 +5,9 @@
 #include <Logging/Logger.h>
 #include <Exd/ExdData.h>
 
+#include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <numeric>
 #include <utility>
 #include <Service.h>
@@ -66,6 +68,21 @@ using InvSlotPairVec = std::vector< InvSlotPair >;
 
 namespace
 {
+  bool isNonBlockingRange( const Event::EventHandler& event )
+  {
+    if( event.getEventType() != Event::EventHandler::WithinRange || event.getType() != Event::EventHandler::Quest )
+      return false;
+    // A trigger can finish without ever playing a scene.
+    if( !event.hasPlayedScene() )
+      return true;
+    using Key = std::pair< uint32_t, uint16_t >;
+    static constexpr Key scenes[] = {
+#include "Event/RangeMessageScenes.inc"
+    };
+    return event.acceptsReturn( event.getSceneId() ) && !event.isCutscene() &&
+           std::binary_search( std::begin( scenes ), std::end( scenes ), Key{ event.getId(), event.getSceneId() } );
+  }
+
   bool testCondition( const Player::Condition& conditions, PlayerCondition flag )
   {
     const auto index = static_cast< uint8_t >( flag );
@@ -1003,6 +1020,8 @@ void Player::applyConditions( const Condition& next )
 
 void Player::setCondition( PlayerCondition flag )
 {
+  if( flag == PlayerCondition::Mounting56 )
+    m_ownsRangeCondition = false;
   auto next = m_condition;
   writeCondition( next, flag, true );
   applyConditions( next );
@@ -1012,7 +1031,11 @@ void Player::setConditions( const std::vector< PlayerCondition >& flags )
 {
   auto next = m_condition;
   for( auto flag : flags )
+  {
+    if( flag == PlayerCondition::Mounting56 )
+      m_ownsRangeCondition = false;
     writeCondition( next, flag, true );
+  }
   applyConditions( next );
 }
 
@@ -1041,6 +1064,12 @@ void Player::refreshEventConditions( bool freePlayer )
 {
   using Handler = Event::EventHandler;
   auto next = m_condition;
+  // Bit 56 is also named Mounting56. Only clear our own notification,
+  // never a condition that was already present when the event started.
+  constexpr auto rangeCondition = PlayerCondition::Mounting56;
+  if( m_ownsRangeCondition )
+    writeCondition( next, rangeCondition, false );
+  m_ownsRangeCondition = false;
   // Only release conditions owned by event handlers. A regular cast or a duty
   // can outlive an event, as can a parent scene while a nested event finishes.
   for( auto flag : { PlayerCondition::EventAction, PlayerCondition::InNpcEvent, PlayerCondition::InQuestEvent,
@@ -1058,8 +1087,21 @@ void Player::refreshEventConditions( bool freePlayer )
       continue;
     }
 
-    // Nested talk inherits its parent's occupation.
-    if( pEvent->getEventType() == Handler::Nest && m_eventHandlerMap.size() > 1 )
+    if( isNonBlockingRange( *pEvent ) )
+    {
+      if( pEvent->hasPlayedScene() && !testCondition( next, rangeCondition ) )
+      {
+        writeCondition( next, rangeCondition, true );
+        m_ownsRangeCondition = true;
+      }
+      continue;
+    }
+
+    // A log notification cannot provide an occupation for nested dialogue.
+    if( pEvent->getEventType() == Handler::Nest &&
+        std::any_of( m_eventHandlerMap.begin(), m_eventHandlerMap.end(), []( const auto& entry ) {
+          return entry.second->getEventType() != Handler::Nest && !isNonBlockingRange( *entry.second );
+        } ) )
       continue;
 
     auto flag = PlayerCondition::InNpcEvent;
@@ -1068,6 +1110,27 @@ void Player::refreshEventConditions( bool freePlayer )
       flag = PlayerCondition::InQuestEvent;
       if( pEvent->getType() == Handler::Quest && pEvent->getEventType() == Handler::EnterTerritory )
         flag = PlayerCondition::TerritoryEvent;
+    }
+    else if( ( pEvent->getType() == Handler::ICDirector ||
+               pEvent->getType() == Handler::QuestBattleDirector ) &&
+             ( pEvent->getEventType() == Handler::EnterTerritory ||
+               pEvent->getEventType() == Handler::GameProgress ) )
+    {
+      flag = PlayerCondition::TerritoryEvent;
+    }
+    else if( ( pEvent->getType() == Handler::Opening &&
+               pEvent->getEventType() == Handler::EnterTerritory ) ||
+             pEvent->getType() == Handler::Aetheryte ||
+             pEvent->getType() == Handler::Warp ||
+             pEvent->getType() == Handler::GimmickAccessor ||
+             pEvent->getType() == Handler::ChocoboTaxiStand ||
+             pEvent->getType() == Handler::GuildOrderOfficer ||
+             pEvent->getType() == Handler::BahamutGuide ||
+             pEvent->getType() == Handler::InstanceContentGuide ||
+             ( pEvent->getType() == Handler::QuestBattleDirector &&
+               pEvent->getEventType() == Handler::Talk ) )
+    {
+      flag = PlayerCondition::InQuestEvent;
     }
     writeCondition( next, flag, true );
   }

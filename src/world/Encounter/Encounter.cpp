@@ -1444,6 +1444,14 @@ namespace Sapphire::World::Encounter
         for( size_t index = 0; index < rules->second.size(); ++index )
         {
           const auto& rule = rules->second[ index ];
+          // A supporting part can outlive its wave. Only its actual parent
+          // may use the skill, and its initial delay starts at exposure.
+          if( rule.requiresPart )
+          {
+            auto part = getBNpc( rule.requiresPart );
+            if( !part || !part->isAlive() || part->getPartParentId() != pEnemy->getId() )
+              continue;
+          }
           if( rule.afterConsume || m_completedWaves < rule.afterWave || rule.takeoffAction || ( rule.arenaRadius && m_landingAt ) ||
               ( rule.untilWave && m_completedWaves >= rule.untilWave ) || ( rule.prisonLayout && m_prisonLayout ) )
             continue;

@@ -111,6 +111,7 @@ namespace Sapphire::World::Encounter
     bool selfDestruct{ false };
     uint32_t afterWave{ 0 };
     uint32_t untilWave{ 0 };
+    uint32_t requiresPart{ 0 };
     uint32_t afterConsume{ 0 };
     float arenaRadius{ 0.f };
     uint32_t takeoffAction{ 0 };

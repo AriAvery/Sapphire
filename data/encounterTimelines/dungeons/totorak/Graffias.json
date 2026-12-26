@@ -171,8 +171,9 @@
       "fallbackPotency": 95
     },
     {
-      "nameId": 440,
+      "nameId": 444,
       "actionId": 702,
+      "requiresPart": 3877515,
       "initialDelayMs": 900,
       "cooldownMs": 20000,
       "range": 60,

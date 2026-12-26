@@ -61,7 +61,7 @@ private:
 
   void Scene00002( World::Quest& quest, Entity::Player& player )
   {
-    eventMgr().playQuestScene( player, getId(), 2, 0, bindSceneReturn( &ManFst001::Scene00002Return ) );
+    eventMgr().playQuestScene( player, getId(), 2, HIDE_HOTBAR, bindSceneReturn( &ManFst001::Scene00002Return ) );
   }
 
   void Scene00002Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
@@ -69,7 +69,7 @@ private:
     quest.setSeq( SEQ_FINISH );
 
     eventMgr().eventStart( player, result.actorId, OPENING_EVENT_HANDLER, Event::EventHandler::Nest, 0, 0 );
-    eventMgr().playQuestScene( player, OPENING_EVENT_HANDLER, 0x1E, HIDE_HOTBAR | NO_DEFAULT_CAMERA );
+    eventMgr().playScene( player, OPENING_EVENT_HANDLER, 30, HIDE_HOTBAR | NO_DEFAULT_CAMERA, { 2 } );
   }
 
   void Scene00004( World::Quest& quest, Entity::Player& player )
@@ -84,7 +84,7 @@ private:
 
   void Scene00005( World::Quest& quest, Entity::Player& player )
   {
-    eventMgr().playQuestScene( player, getId(), 5, INVIS_OTHER_PC, bindSceneReturn( &ManFst001::Scene00005Return ) );
+    eventMgr().playQuestScene( player, getId(), 5, HIDE_HOTBAR, bindSceneReturn( &ManFst001::Scene00005Return ) );
   }
 
   void Scene00005Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )

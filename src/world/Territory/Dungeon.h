@@ -4,6 +4,7 @@
 #include "ForwardsZone.h"
 #include <Network/PacketDef/Zone/Loot.h>
 
+#include <array>
 #include <deque>
 #include <map>
 #include <memory>
@@ -168,7 +169,7 @@ namespace Sapphire::World
     uint64_t m_nextBangToss{ 0 };
     uint64_t m_bangTossEnd{ 0 };
     uint8_t m_lampPhase{ 0 };
-    uint64_t m_lampPulse{ 0 };
+    std::array< uint64_t, 4 > m_lampDue{};
     Action::ActionPtr m_vomit;
     std::deque< Pool > m_toxicPools;
     uint64_t m_toxicPulse{ 0 };

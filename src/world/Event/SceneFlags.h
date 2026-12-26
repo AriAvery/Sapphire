@@ -44,8 +44,49 @@ namespace Sapphire::Event
         ( handler == 0x8006006B && scene == 5 ) )
       return requested | SET_BASE | HIDE_HOTBAR;
 
+    // The old setup template forced both HUD locks and disabled emote
+    // cancellation. The 3.3 director uses INVIS_AOE in their place.
+    if( ( handler >> 16 ) == 0x8003 )
+    {
+      if( scene == 1 && requested == 0x0753A401u )
+        return handler == 0x80032716 ? 0x08502401u : 0x0853A401u;
+      if( scene == 3 )
+        return requested | 0x08502403u;
+    }
+
+    // These transitions already specify their own camera and visibility.
+    if( handler == 65575 && scene == 4 )
+      return requested | 0x00402c02u;
+    if( handler >= 0x130001 && handler <= 0x130003 && scene == 0 )
+      return requested | 0x004bac05u;
+    if( handler == 0xb0094 && scene == 3 )
+      return requested | 0xf8482ef1u;
+
     if( !usesSceneCamera( handler, scene ) )
-      return requested;
+    {
+      // Conversations hide the hotbar. Interface scenes also suppress
+      // default camera movement. Battle prompts and crafting own their HUD.
+      switch( handler >> 16 )
+      {
+        case 0x0001:
+        case 0x0002:
+        case 0x0009:
+        case 0x000B:
+        case 0x0012:
+        case 0x0018:
+        case 0x001C:
+          return requested | HIDE_HOTBAR;
+        case 0x0004:
+        case 0x0005:
+        case 0x000F:
+        case 0x0013:
+        case 0x0016:
+        case 0x001D:
+          return requested | NO_DEFAULT_CAMERA | HIDE_HOTBAR;
+        default:
+          return requested;
+      }
+    }
 
     // Apply just presentation and cutscene state. Preserve each script's
     // choices about props, NPCs, audio, combat restrictions and skipping.

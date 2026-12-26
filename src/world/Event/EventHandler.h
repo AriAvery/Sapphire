@@ -158,6 +158,7 @@ namespace Sapphire::Event
     };
 
     bool hasPlayedScene() const { return m_sceneState != SceneState::Idle; }
+    uint16_t getSceneId() const { return m_sceneId; }
     bool isCutscene() const { return m_sceneState == SceneState::Cutscene; }
     bool isEventAction() const { return m_sceneState == SceneState::EventAction; }
     void setSceneState( SceneState state, uint16_t sceneId = 0 )

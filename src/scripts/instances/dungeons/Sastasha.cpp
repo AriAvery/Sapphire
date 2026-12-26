@@ -266,6 +266,18 @@ public:
 
   void onUpdate( InstanceContent& instance, uint64_t tickCount ) override
   {
+    if( instance.getState() == InstanceContentState::DutyFinished )
+    {
+      for( const auto& [ id, viewer ] : instance.getPlayers() )
+      {
+        // A busy party member must not miss the ending or replay it for the others.
+        if( instance.getCustomVar( id ) || !viewer->isLoadingComplete() || viewer->getEventCount() || viewer->isInCutscene() )
+          continue;
+        instance.setCustomVar( id, 1 );
+        eventMgr().eventStart( *viewer, id, instance.getDirectorId(), Event::EventHandler::GameProgress, 1, 1 );
+        eventMgr().playScene( *viewer, instance.getDirectorId(), 3, 0x08502403, { 176, 1, 18, 0 } );
+      }
+    }
     if( instance.getState() == InstanceContentState::DutyFinished || instance.getState() == InstanceContentState::DutyReset )
       return;
 
@@ -518,8 +530,8 @@ public:
         return;
 
       instance.setCustomVar( DennIntro, 1 );
-      eventMgr().eventStart( viewer, viewer.getId(), instance.getDirectorId(), Event::EventHandler::GameProgress, 0, 0 );
-      eventMgr().playScene( viewer, instance.getDirectorId(), 3, CONDITION_CUTSCENE, { 175, 1, 1 },
+      eventMgr().eventStart( viewer, viewer.getId(), instance.getDirectorId(), Event::EventHandler::GameProgress, 1, 1 );
+      eventMgr().playScene( viewer, instance.getDirectorId(), 3, 0x08502403, { 175, 1, 38, 1 },
                             [ pInstance = instance.getAsInstanceContent() ]( Entity::Player&, const Event::SceneResult& ) {
                               endDennIntro( *pInstance );
                             } );

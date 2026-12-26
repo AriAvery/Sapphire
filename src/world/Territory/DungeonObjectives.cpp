@@ -179,6 +179,8 @@ namespace Sapphire::World
     }
     if( m_instance.getInstanceContentId() == 6 )
     {
+      m_lampPhase = 0;
+      m_lampDue.fill( 0 );
       for( auto name : Lamps )
         setLamp( *m_instance.getEObjByName( name ), false );
       for( int i = 0; i <= 6; ++i )
@@ -579,26 +581,43 @@ namespace Sapphire::World
         for( auto name : Lamps )
           setLamp( *m_instance.getEObjByName( name ), false );
       m_lampPhase = 0;
+      m_lampDue.fill( 0 );
       return;
     }
     const auto phase = boss->getHpPercent() <= 50 ? 2 : boss->getHpPercent() <= 75 ? 1 : 0;
     if( phase > m_lampPhase )
     {
       m_lampPhase = phase;
-      for( auto name : Lamps )
-        setLamp( *m_instance.getEObjByName( name ), true );
-      m_lampPulse = now + 10000;
+      for( size_t i = 0; i < Lamps.size(); ++i )
+      {
+        auto lamp = m_instance.getEObjByName( Lamps[ i ] );
+        if( lamp->getPermissionInvisibility() )
+        {
+          setLamp( *lamp, true );
+          m_lampDue[ i ] = now + 3000;
+        }
+      }
     }
-    if( !m_lampPhase || now < m_lampPulse )
+    if( !m_lampPhase )
       return;
-    m_lampPulse = now + 10000;
-    const auto lit = std::count_if( Lamps.begin(), Lamps.end(), [&]( auto name ) {
-      return !m_instance.getEObjByName( name )->getPermissionInvisibility();
-    } );
-    if( lit )
+    uint32_t due = 0;
+    for( size_t i = 0; i < Lamps.size(); ++i )
+    {
+      auto lamp = m_instance.getEObjByName( Lamps[ i ] );
+      if( lamp->getPermissionInvisibility() )
+      {
+        m_lampDue[ i ] = 0;
+        continue;
+      }
+      if( !m_lampDue[ i ] || now < m_lampDue[ i ] )
+        continue;
+      ++due;
+      m_lampDue[ i ] = now + 7200;
+    }
+    if( due )
       for( const auto& target : dungeonParty( m_instance ) )
         if( auto member = target->getAsPlayer(); member && member->isAlive() && onPanel( member->getPos(), { -2, 17, 4 }, 35.f ) )
-          member->takeDamage( static_cast< uint32_t >( lit * 30 ) );
+          member->takeDamage( due * 30 );
   }
 
   void Dungeon::updatePathfinders()
@@ -1452,10 +1471,10 @@ namespace Sapphire::World
 
     if( !exposed )
       m_deadlyThrust.reset();
-    else if( resolved( m_deadlyThrust, tail, 702 ) && !m_poisonPool )
+    else if( resolved( m_deadlyThrust, boss, 702 ) && !m_poisonPool )
     {
       m_poisonPool = std::make_shared< Entity::AreaObject >( m_instance.getNextActorId(), 703, 45, 196,
-                                                             6.f, tail, boss->getPos() );
+                                                             6.f, boss, boss->getPos() );
       m_instance.pushActor( m_poisonPool );
       m_nextPool = now + 15000;
     }

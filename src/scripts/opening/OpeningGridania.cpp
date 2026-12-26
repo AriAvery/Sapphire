@@ -66,7 +66,7 @@ private:
     eventMgr().playScene( player, getId(), 0, NO_DEFAULT_CAMERA | INVIS_ENPC |
                                   CONDITION_CUTSCENE | HIDE_UI |
                                   HIDE_HOTBAR | SILENT_ENTER_TERRI_ENV | SILENT_ENTER_TERRI_BGM | SILENT_ENTER_TERRI_SE |
-                                  DISABLE_SKIP | DISABLE_STEALTH, { 1 }, callback );
+                                  DISABLE_SKIP | DISABLE_STEALTH, { 0 }, callback );
   }
 
   void Scene00001( Entity::Player& player )
@@ -81,7 +81,7 @@ private:
 
   void Scene00030( Entity::Player& player )
   {
-    eventMgr().playScene( player, getId(), 30, NO_DEFAULT_CAMERA | HIDE_HOTBAR );
+    eventMgr().playScene( player, getId(), 30, NO_DEFAULT_CAMERA | HIDE_HOTBAR, { 2 } );
   }
 
   void Scene00040( Entity::Player& player )
@@ -95,7 +95,7 @@ private:
       }
     };
 
-    eventMgr().playScene( player, getId(), 40, 0, { 1, 2, 1 }, callback );
+    eventMgr().playScene( player, getId(), 40, NO_DEFAULT_CAMERA | HIDE_HOTBAR, { 1 }, callback );
   }
 
 public:

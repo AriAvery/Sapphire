@@ -16,15 +16,15 @@ class TheTamTaraDeepcroft : public Sapphire::ScriptAPI::InstanceContentScript
 
   void playScene( InstanceContent& instance, LocalState key, std::vector< uint32_t > args )
   {
-    if( instance.getCustomVar( key ) )
-      return;
+    const uint64_t bit = 1ull << key;
     for( const auto& [ id, player ] : instance.getPlayers() )
     {
-      if( !player->isLoadingComplete() || player->getEventCount() ||
+      auto played = instance.getCustomVar( id );
+      if( ( played & bit ) || !player->isLoadingComplete() || player->getEventCount() ||
           player->hasCondition( Common::PlayerCondition::WatchingCutscene ) )
         continue;
-      instance.setCustomVar( key, 1 );
-      eventMgr().eventStart( *player, player->getId(), instance.getDirectorId(), Event::EventHandler::GameProgress, 0, 0 );
+      instance.setCustomVar( id, played | bit );
+      eventMgr().eventStart( *player, player->getId(), instance.getDirectorId(), Event::EventHandler::GameProgress, 1, 1 );
       eventMgr().playScene( *player, instance.getDirectorId(), 3, 0x08502403, args );
     }
   }

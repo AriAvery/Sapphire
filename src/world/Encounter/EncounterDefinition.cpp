@@ -211,6 +211,8 @@ namespace Sapphire::World::Encounter
           require( data.contains( "waves" ) && rule.rotation.size() == 1 && rule.randomPlayer &&
                    rule.initialDelayMs.has_value() && !rule.once, "Invalid consumption response" );
         }
+        if( action.contains( "requiresPart" ) )
+          rule.requiresPart = positive( action.at( "requiresPart" ) );
         if( action.contains( "afterWave" ) )
         {
           rule.afterWave = positive( action.at( "afterWave" ) );
@@ -562,6 +564,13 @@ namespace Sapphire::World::Encounter
       for( auto layout : pending )
         require( used.count( layout ), "Unreachable required participant" );
     }
+    for( const auto& [ name, actions ] : def.actions )
+      for( const auto& action : actions )
+        if( action.requiresPart )
+          require( std::any_of( def.waves.begin(), def.waves.end(), [&]( const auto& wave ) {
+            const auto& parts = wave.protectors.empty() ? wave.layouts : wave.protectors;
+            return wave.exposePart && std::find( parts.begin(), parts.end(), action.requiresPart ) != parts.end();
+          } ), "Action requires an unknown attached part" );
     if( def.fate.id )
     {
       require( !layouts.empty() && data.contains( "director" ), "Expected FATE participants and a director" );
