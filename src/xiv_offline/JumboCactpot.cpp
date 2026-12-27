@@ -3,7 +3,9 @@
 #include "FreeCompany/FcBonuses.h"
 
 #include <Actor/Player.h>
+#include <Actor/EventObject.h>
 #include "Manager/EventMgr.h"
+#include <Util/Util.h>
 #include <Util/UtilMath.h>
 #include "Network/PacketWrappers/ActorControlSelfPacket.h"
 #include <Network/CommonActorControl.h>
@@ -11,6 +13,7 @@
 #include <Network/Util/PacketUtil.h>
 #include <mutex>
 #include <cstdio>
+#include <cstdlib>
 #include <unordered_map>
 #include <Territory/Territory.h>
 
@@ -32,6 +35,108 @@ namespace Sapphire::World::JumboCactpot
 
     static const Common::Vector3 BrokerPos{ 122.855f, 12.985f, -9.366f };
     static const Common::Vector3 CashierPos{ 126.421f, 12.955f, -20.249f };
+
+    constexpr uint32_t ReelBaseId = 2005059;
+    constexpr uint32_t HousingBaseId = 2005058;
+
+    // Reel candidates are EObj states 3..12 (3 = digit 0, ..., 12 = digit 9).
+    // State 2 is the idle face at the draw instant. Digit reels spin through all
+    // ten candidates every 200 ms, staggered 40 ms per reel, then lock onto the
+    // winning candidate at 5 s per reel once a winner is available. The reel
+    // animation (and thus this candidate mapping) is opt-in calibration only via
+    // XIV_JUMBO_REELS until verified in game.
+    constexpr uint8_t reelState( int64_t elapsedMs, int index, uint32_t winner, bool haveWinner )
+    {
+      if( elapsedMs < 600 )
+        return 2;
+
+      if( haveWinner && elapsedMs >= 5000LL * ( index + 1 ) )
+      {
+        uint32_t digit = winner;
+        for( int j = 0; j < index; ++j )
+          digit /= 10;
+        return static_cast< uint8_t >( 3 + digit % 10 );
+      }
+
+      constexpr int64_t StepMs = 200;
+      constexpr int64_t StaggerMs = 40;
+      return static_cast< uint8_t >( 3 + ( ( elapsedMs + index * StaggerMs ) / StepMs ) % 10 );
+    }
+
+    static_assert( reelState( 0, 0, 0, false ) == 2 ); // T: start face
+    static_assert( reelState( 599, 0, 0, false ) == 2 ); // T: pop_anim held through 599 ms
+    static_assert( reelState( 4999, 0, 7, true ) == 7 ); // just before the 5 s lock
+    static_assert( reelState( 5000, 0, 7, true ) == 10 ); // winner 0007 units digit locks at +5 s
+    static_assert( reelState( 20000, 0, 7, true ) == 10 ); // winner 0007, +20 s
+    static_assert( reelState( 20000, 1, 7, true ) == 3 );
+    static_assert( reelState( 20000, 2, 7, true ) == 3 );
+    static_assert( reelState( 20000, 3, 7, true ) == 3 );
+    static_assert( reelState( 20000, 0, 9999, true ) == 12 ); // winner 9999, +20 s
+    static_assert( reelState( 20000, 1, 9999, true ) == 12 );
+    static_assert( reelState( 20000, 2, 9999, true ) == 12 );
+    static_assert( reelState( 20000, 3, 9999, true ) == 12 );
+    static_assert( reelState( 20000, 0, 7, false ) == 3 ); // retry without a winner keeps spinning
+    static_assert( reelState( 20000, 0, 7, false ) != reelState( 20000, 0, 7, true ) );
+
+    constexpr bool reelStateExhaustiveChecks()
+    {
+      // all 10 digits at all 4 indexes, winner = digit*1111, fully locked at +20 s
+      for( uint32_t digit = 0; digit < 10; ++digit )
+      {
+        for( int index = 0; index < 4; ++index )
+        {
+          if( reelState( 20000, index, digit * 1111u, true ) != static_cast< uint8_t >( 3 + digit ) )
+            return false;
+        }
+      }
+
+      // asymmetric winner 0129 -> indexes 0..3 lock to states 12, 5, 4, 3
+      constexpr uint8_t Expected[]{ 12, 5, 4, 3 };
+      for( int index = 0; index < 4; ++index )
+      {
+        if( reelState( 20000, index, 129u, true ) != Expected[ index ] )
+          return false;
+      }
+
+      return true;
+    }
+
+    static_assert( reelStateExhaustiveChecks() );
+
+    Entity::EventObjectPtr getOrAddReel( ::Sapphire::Territory& zone, int index, uint8_t state )
+    {
+      const bool housing = index == 4;
+      const auto name = housing ? std::string( "jumbo_housing" ) : "jumbo_reel_" + std::to_string( index );
+      if( auto obj = zone.getEObjByName( name ) )
+        return obj;
+
+      if( housing )
+        return zone.addEObj( name, HousingBaseId, 5488485, 5571069, state,
+                             { 113.76f, 13.89f, 1.37f }, 1.0f, 0.0f, 0 );
+
+      static const Common::Vector3 reels[]{ { 116.48f, 13.0f, -1.33f },
+                                            { 113.98f, 13.0f, -0.84f },
+                                            { 111.75f, 13.0f, -0.33f },
+                                            { 109.22f, 13.0f, 0.38f } };
+      return zone.addEObj( name, ReelBaseId, 5674935 + static_cast< uint32_t >( index ),
+                           5674998 + static_cast< uint32_t >( index ), state, reels[ index ], 1.0f, 0.0f, 0 );
+    }
+
+    void setReelState( ::Sapphire::Territory& zone, int index, uint8_t state )
+    {
+      if( index < 0 || index > 4 )
+        return;
+      auto obj = getOrAddReel( zone, index, state );
+      if( obj && obj->getState() != state )
+        obj->setState( state );
+    }
+
+    void setExistingReelState( ::Sapphire::Territory& zone, int index, uint8_t state )
+    {
+      const auto name = index == 4 ? std::string( "jumbo_housing" ) : "jumbo_reel_" + std::to_string( index );
+      if( zone.getEObjByName( name ) )
+        setReelState( zone, index, state );
+    }
     void sendChat( Entity::Player& player, const std::string& msg )
     {
       Network::Util::Packet::sendChat( player, Common::ChatType::SystemMessage, msg );
@@ -292,7 +397,22 @@ namespace Sapphire::World::JumboCactpot
 
   void updateCeremony( ::Sapphire::Territory& zone, int64_t now )
   {
-    if( !Common::isOfflineSession() || zone.getTerritoryTypeId() != TerritoryId || zone.getPlayers().empty() )
+    if( !Common::isOfflineSession() || zone.getTerritoryTypeId() != TerritoryId )
+      return;
+
+    static const bool reelsOn = []() { const auto v = std::getenv( "XIV_JUMBO_REELS" ); return v && std::string( v ) == "1"; }();
+    static bool reelsActive = false;
+    static int64_t reelsEnd = 0;
+    if( reelsOn && reelsActive && now >= reelsEnd )
+    {
+      const bool closing = now == reelsEnd;
+      setExistingReelState( zone, 4, closing ? 2 : 1 );
+      for( int i = 0; i < 4; ++i )
+        setExistingReelState( zone, i, closing ? 14 : 1 );
+      if( !closing )
+        reelsActive = false;
+    }
+    if( zone.getPlayers().empty() )
       return;
 
     // Include the pre-draw minute when choosing the ceremony, never when resolving a ticket.
@@ -302,6 +422,7 @@ namespace Sapphire::World::JumboCactpot
       return;
 
     static uint32_t drawId = 0;
+    static uint32_t preWarnDraw = 0;
     static uint32_t winningNumber = 0;
     static int64_t nextAttempt = 0;
     static bool haveWinner = false;
@@ -309,24 +430,48 @@ namespace Sapphire::World::JumboCactpot
     if( drawId != draw )
     {
       drawId = draw;
+      preWarnDraw = 0;
       charPhase.clear();
       winningNumber = 0;
       nextAttempt = 0;
       haveWinner = false;
     }
 
-    if( phase >= 3 && !haveWinner )
+    if( phase >= 3 && !haveWinner && now >= nextAttempt )
     {
-      if( now < nextAttempt )
-        return;
       std::lock_guard< std::mutex > lock( ticketMutex );
-      if( !getWinner( draw, winningNumber ) )
-      {
+      if( getWinner( draw, winningNumber ) )
+        haveWinner = true;
+      else
         nextAttempt = now + 1;
-        return;
-      }
-      haveWinner = true;
     }
+
+    if( reelsOn )
+    {
+      const auto start = Ticket::drawTime( draw );
+      const auto rel = now - start;
+      if( rel < 0 )
+      {
+        // Only resolve existing reel EObjs once per drawing during the pre-warning minute.
+        if( preWarnDraw != draw )
+        {
+          preWarnDraw = draw;
+          for( int i = 0; i <= 4; ++i )
+            setReelState( zone, i, 1 );
+        }
+      }
+      else
+      {
+        reelsActive = true;
+        reelsEnd = start + 30;
+        setReelState( zone, 4, rel == 0 ? 4 : 3 );
+        const auto elapsedMs = rel * 1000 + static_cast< int64_t >( Common::Util::getTimeMs() % 1000 );
+        for( int i = 0; i < 4; ++i )
+          setReelState( zone, i, reelState( elapsedMs, i, winningNumber, haveWinner ) );
+      }
+    }
+    if( phase >= 3 && !haveWinner )
+      return;
 
     for( const auto& [ id, pPlayer ] : zone.getPlayers() )
     {

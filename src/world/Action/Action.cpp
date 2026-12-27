@@ -46,6 +46,7 @@
 #include "Network/PacketWrappers/ActorControlSelfPacket.h"
 #include "Network/PacketWrappers/ActorControlTargetPacket.h"
 #include "Network/Util/PacketUtil.h"
+#include "Territory/HowlingEye.h"
 
 #include <Logging/Logger.h>
 
@@ -1009,7 +1010,7 @@ namespace
 
 namespace
 {
-  using Monoliths = std::array< Entity::BNpcPtr, 4 >;
+  using Monoliths = std::array< Entity::BNpcPtr, HowlingEye::Pillars >;
 
   Monoliths getMonoliths( const Entity::BNpc& source )
   {
@@ -1022,42 +1023,39 @@ namespace
     if( !fight || ( fight->getBNpc( source.getLayoutId() ).get() != &source && !fight->isSpawnedParticipant( source ) ) )
       return rocks;
     for( size_t i = 0; i < rocks.size(); ++i )
-      rocks[ i ] = fight->getBNpc( 4246138 + i );
+      rocks[ i ] = fight->getBNpc( HowlingEye::FirstMonolith + i );
     return rocks;
   }
 
-  // Return the number of missing sections BEFORE Aerial Blast destroys
-  // the remaining cover. A missed or interrupted cast cannot erode a rock.
+  // Only a completed Aerial Blast in normal Howling Eye overrides potency.
+  // Song and Shriek test cover without consuming it.
   unsigned resolveMonoliths( const Action::Action& action )
   {
     const auto id = action.getId();
-    if( ( id < 656 || id > 662 ) && id != 665 )
+    // Friction, Wicked Wheel, Aerial Blast and Featherlance.
+    if( id != 656 && id != 658 && id != 662 && id != 665 )
       return 0;
     auto source = action.getSourceChara()->getAsBNpc();
-    if( !source || source->getBNpcNameId() != ( id == 665 ? 1647 : 1644 ) )
+    if( !source || source->getTerritoryTypeId() != 208 ||
+        ( id == 665 ? source->getBNpcNameId() != 1647 : source->getLayoutId() != 4246177 ) )
       return 0;
     const auto rocks = getMonoliths( *source );
-    unsigned missing = 0;
-    std::array< bool, 4 > hit{};
-    // Sample all positions before removing any cover from this attack.
-    for( size_t i = 0; i < rocks.size(); ++i )
-      if( const auto& rock = rocks[ i ] )
-      {
-        missing += rock->getMaxHp() - rock->getHp();
-        hit[ i ] = rock->isAlive() && ( id == 662 || action.coversPosition( rock->getPos() ) );
-      }
-    for( size_t i = 0; i < rocks.size(); ++i )
+    unsigned remaining = 0;
+    for( const auto& rock : rocks )
     {
-      if( !hit[ i ] )
+      if( !rock || !rock->isAlive() || ( id != 662 && !action.coversPosition( rock->getPos() ) ) )
         continue;
-      auto& rock = rocks[ i ];
-      // Model m0092b0001 has three removable sections over a solid base.
-      // The sections have no independently targetable child actors.
-      if( id != 662 && rock->getHp() > 1 )
-        rock->setModelPartState( rock->getMaxHp() - rock->getHp(), Entity::BNpc::PartState::Broken );
-      rock->takeDamage( id == 662 ? rock->getHp() : 1, false );
+      const auto hp = rock->getHp();
+      remaining += hp;
+      const auto next = id == 662 ? 0u : hp - 1;
+      const auto viewers = rock->getInRangePlayerIds();
+      // m0092 mon_sp001..003 carry the debris and sound. The separate
+      // BNpcState update changes which parts stay visible after the effect.
+      Network::Util::Packet::sendActorControl( viewers, rock->getId(), PlayActionTimeline, 1713 + HowlingEye::modelState( hp ) - 26 );
+      Network::Util::Packet::sendActorControl( viewers, rock->getId(), SetBNpcState, HowlingEye::modelState( next ) );
+      rock->takeDamage( hp - next, false );
     }
-    return id == 662 ? missing : 0;
+    return id == 662 ? HowlingEye::blastPotency( remaining ) : 0;
   }
 }
 
@@ -1317,7 +1315,7 @@ void Action::Action::buildActionResults()
     m_actionResultBuilder->sendActionResults( m_hitActors );
     return;
   }
-  const auto missingSections = resolveMonoliths( *this );
+  const auto blastPotency = resolveMonoliths( *this );
 
   // A target can disappear or become untargetable during the cast (e.g. a closing clam).
   // Single-target damage scripts expect getHitChara() to return a live target.
@@ -1368,8 +1366,8 @@ void Action::Action::buildActionResults()
   auto potency = combo ? m_lutEntry.comboPotency : m_lutEntry.potency;
   if( auto player = m_pSource->getAsPlayer() )
     Dragoon::onHit( *player, *this, potency );
-  if( missingSections )
-    potency += potency * missingSections / 16;
+  if( blastPotency )
+    potency = blastPotency;
   if( m_lutEntry.potencyStatus && m_pSource->hasStatusEffect( m_lutEntry.potencyStatus ) )
   {
     potency = m_lutEntry.enhancedPotency;
@@ -2239,7 +2237,16 @@ bool Action::Action::preFilterActor( Entity::GameObject& actor ) const
     const bool ordered = owner->summon().actorId() == bird->getId() &&
                          ( pChara->getId() == m_targetId || ( m_targetId == bird->getId() && pChara->getId() == bird->getTargetId() ) ) &&
                          owner->isHostile( *pChara );
-    if( !enemy || ( !ordered && !owner->hateListHasEntry( *enemy ) ) || enemy->hasFlag( Entity::Invisible | Entity::Untargetable ) )
+    if( !enemy || enemy->hasFlag( Entity::Invisible | Entity::Untargetable ) )
+      return false;
+    // Virtual players assist the leader before they earn individual enmity.
+    // Their action targets already exclude unrelated pulls and neutral mobs.
+    if( OfflineParty::isCompanion( owner->getId() ) )
+    {
+      if( !owner->isHostile( *enemy ) || owner->lookupTargetById( enemy->getId() ) != enemy )
+        return false;
+    }
+    else if( !ordered && !owner->hateListHasEntry( *enemy ) )
       return false;
   }
   // The gaol absorbs Titan's attacks, including Landslide's knockback.

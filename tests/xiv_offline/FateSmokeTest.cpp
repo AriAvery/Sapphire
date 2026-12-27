@@ -97,6 +97,16 @@ namespace Sapphire::World::Manager
     pPlayer->setTerritoryId( territory.getGuId() );
     const auto now = Common::Util::getTimeMs();
     const auto baseline = territory.getBNpcs().size();
+    struct ExpectedBaseExp
+    {
+      uint32_t id;
+      uint32_t exp;
+      bool seen = false;
+    };
+    ExpectedBaseExp expectedBaseExp[] = {
+      { 225, 450 }, { 191, 1137 }, { 194, 4550 }, { 501, 3290 },
+      { 503, 9400 }, { 639, 6960 }, { 646, 13920 }, { 647, 17400 }
+    };
 
     for( uint16_t area : { 134, 135, 137, 138, 139, 140, 141, 145, 146, 147, 152, 153, 154, 155, 156, 180 } )
     {
@@ -109,6 +119,17 @@ namespace Sapphire::World::Manager
       for( auto& [ id, fate ] : pRotation->m_fates )
       {
         Logger::info( "Testing regional FATE {} in {}", id, area );
+        for( auto& expected : expectedBaseExp )
+          if( expected.id == id )
+          {
+            expected.seen = true;
+            if( fate.config().exp != expected.exp )
+            {
+              Logger::error( "Regional FATE {} in {} base EXP mismatch: expected {}, got {}",
+                             id, area, expected.exp, fate.config().exp );
+              return false;
+            }
+          }
         pRotation->activate( fate, now );
         if( !fate.pEncounter )
           return false;
@@ -258,6 +279,12 @@ namespace Sapphire::World::Manager
           return false;
       }
     }
+    for( const auto& expected : expectedBaseExp )
+      if( !expected.seen )
+      {
+        Logger::error( "Regional base EXP check did not encounter FATE {}", expected.id );
+        return false;
+      }
     pPlayer->setTerritoryId( territory.getGuId() );
     // With the same FATE ID and layouts, the edited timeline makes the first add
     // worth two points and the original boss worth none.

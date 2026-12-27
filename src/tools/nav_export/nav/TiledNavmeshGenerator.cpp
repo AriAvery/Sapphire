@@ -4,6 +4,7 @@
 #include <filesystem>
 #include "xiv_offline/GroundMesh.h"
 #include "Navi/NavPolicy.h"
+#include "Navi/GenerateFalls.h"
 #include <cstring>
 #include <fstream>
 
@@ -155,6 +156,7 @@ void MeshProcess::process( struct dtNavMeshCreateParams* params,
     params->offMeshConUserID = m_geom->offmeshConnId.data();        //getOffMeshConnectionId();
     params->offMeshConCount = m_geom->offmeshConnArea.size();       //getOffMeshConnectionCount();
   }
+  falls.apply( *params );
 }
 
 bool TiledNavmeshGenerator::init( const std::string& path, int jobs )
@@ -294,6 +296,20 @@ void TiledNavmeshGenerator::saveNavmesh( const std::string& name )
 
   fs::create_directories( dir );
 
+  Sapphire::Common::Navi::GroundMesh ground, collision;
+  if( !saveGround( name ) || !saveGround( name, true ) ||
+      !ground.load( dir / ( name + ".ground" ) ) || !collision.load( dir / ( name + ".visibility" ) ) )
+    throw std::runtime_error( "Failed to prepare collision for " + name );
+
+  auto& falls = m_tMeshProcess->falls;
+  // This export path loads collision-only OBJ files. Never silently
+  // overwrite authored links from a different input format.
+  if( !m_geom->offmeshConnArea.empty() )
+    throw std::runtime_error( "Expected collision-only input for " + name );
+  generateFalls( *mesh, ground, collision, falls );
+  if( !falls.rebuild( *m_tileCache, *m_navMesh ) )
+    throw std::runtime_error( "Failed to attach fall links for " + name );
+
   std::ofstream out( fileName, std::ios::binary );
   if( !out.is_open() )
     return;
@@ -316,6 +332,8 @@ void TiledNavmeshGenerator::saveNavmesh( const std::string& name )
   out.write( reinterpret_cast< const char* >( &header ), sizeof( TileCacheSetHeader ) );
   if( !out )
     return;
+
+  falls.write( out );
 
   // Store tiles.
   for( int i = 0; i < m_tileCache->getTileCount(); ++i )
@@ -343,9 +361,6 @@ void TiledNavmeshGenerator::saveNavmesh( const std::string& name )
   out.close();
   if( out.fail() )
     return;
-
-  if( !saveGround( name ) || !saveGround( name, true ) )
-    throw std::runtime_error( "Failed to write ground collision for " + name );
 
   // export navmesh_cache file so server inits faster
   const auto cacheFileName = Sapphire::Common::Navi::getNavMeshCachePath( fileName );

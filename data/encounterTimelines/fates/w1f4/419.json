@@ -4,7 +4,7 @@
   "name": "Adventures in Throat Slitting",
   "arena": {"type": "cylinder", "center": [60.22, 10.685, -573.501], "radius": 80.188, "height": 39.78},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4165254},
-  "fate": {"start": "immediate", "id": 419, "level": 28, "syncLevel": 33, "rangeId": 4165253, "duration": 900, "cooldown": 480, "exp": 2380, "gil": 56, "seals": 168},
+  "fate": {"start": "immediate", "id": 419, "level": 28, "syncLevel": 33, "rangeId": 4165253, "duration": 900, "cooldown": 480, "exp": 2775, "gil": 56, "seals": 168},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

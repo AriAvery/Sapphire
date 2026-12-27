@@ -15,6 +15,9 @@
 #include <Network/PacketWrappers/EffectPacket1.h>
 
 #include <Territory/Territory.h>
+#include <Territory/InstanceContent.h>
+#include <xiv_offline/OfflineMode.h>
+#include <xiv_offline/PalaceItems.h>
 
 #include <Util/Util.h>
 #include <Util/UtilMath.h>
@@ -43,6 +46,41 @@ ActionResultBuilder::ActionResultBuilder( Entity::CharaPtr source, uint32_t acti
   m_requestId( requestId )
 {
 
+}
+
+namespace
+{
+  uint32_t palaceAmount( Entity::Chara& source, Entity::Chara& target, uint32_t amount, bool healing )
+  {
+    if( source.getTerritoryTypeId() != 561 || !Common::isOfflineSession() ||
+        source.getTerritoryId() != target.getTerritoryId() )
+      return amount;
+
+    auto zone = Common::Service< World::Manager::TerritoryMgr >::ref()
+                  .getTerritoryByGuId( source.getTerritoryId() );
+    if( !zone )
+      return amount;
+
+    auto floor = zone->getAsInstanceContent();
+    if( !floor || floor->getInstanceContentId() != 60001 || floor->getState() != DutyInProgress ||
+        !floor->isPlayerBound( source.isPlayer() ? source.getId() : target.getId() ) )
+      return amount;
+
+    const auto time = Common::Util::getTimeMs();
+    if( healing )
+    {
+      if( source.isPlayer() && &source == &target )
+        return World::Palace::healing( *floor, amount, time );
+      return amount;
+    }
+
+    auto enemy = [&]( uint32_t id ) { return World::Palace::isPalaceEnemy( *floor, id ); };
+    if( source.isPlayer() && target.isBattleNpc() && enemy( target.getId() ) )
+      return World::Palace::outgoing( *floor, amount, time );
+    if( source.isBattleNpc() && enemy( source.getId() ) && target.isPlayer() )
+      return World::Palace::incoming( *floor, amount, time );
+    return amount;
+  }
 }
 
 void ActionResultBuilder::addResultToActor( Entity::CharaPtr& chara, ActionResultPtr result )
@@ -81,6 +119,8 @@ void ActionResultBuilder::heal( Entity::CharaPtr& effectTarget, Entity::CharaPtr
       amount = amount * 120 / 100;
     amount = static_cast< uint32_t >( amount * std::max( 0.f, recovery ) );
   }
+  if( hitType == Common::TypeRecoverHp || hitType == Common::TypeCriticalRecoverHp )
+    amount = palaceAmount( *m_sourceChara, *healingTarget, amount, true );
   const bool healer = m_sourceChara->isPlayer() && m_sourceChara->getRole() == Common::Role::Healer &&
                       actionData->data().Category != static_cast< uint8_t >( Common::ActionCategory::LimitBreak );
   const auto bonus = actionData->data().EffectType == static_cast< uint8_t >( Common::CastType::SingleTarget ) ? 200 : 100;
@@ -136,6 +176,7 @@ void ActionResultBuilder::damage( Entity::CharaPtr& effectTarget, Entity::CharaP
 {
   m_applyHealAggro = false; // Heal as a secondary effect does not apply aggro
   m_applyStatusAggro = false; // Status effects only apply aggro if there is no damage or heal from the action itself
+  amount = palaceAmount( *m_sourceChara, *damagingTarget, amount, false );
   auto recipient = damagingTarget;
   auto& exdData = Common::Service< Data::ExdData >::ref();
   auto actionData = exdData.getRow< Excel::Action >( m_actionId );

@@ -1,0 +1,52 @@
+{
+  "steps": [
+    {
+      "objects": [
+        "Shortcut"
+      ],
+      "destination": [
+        -39,
+        0,
+        0
+      ],
+      "checkpoint": [
+        -39,
+        0,
+        0
+      ]
+    },
+    {
+      "encounter": "Psycheflayer",
+      "sequence": 1,
+      "destination": [
+        200,
+        22,
+        -140
+      ],
+      "checkpoint": [
+        200,
+        22,
+        -140
+      ]
+    },
+    {
+      "encounter": "DemonWall",
+      "sequence": 2,
+      "destination": [
+        0,
+        48,
+        11
+      ],
+      "checkpoint": [
+        0,
+        48,
+        11
+      ]
+    },
+    {
+      "encounter": "Anantaboga",
+      "sequence": 3
+    }
+  ],
+  "treasure": []
+}

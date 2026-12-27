@@ -6,6 +6,11 @@
 #include "Actor/Player.h"
 
 #include "Territory/Territory.h"
+#include "Territory/InstanceContent.h"
+#include "Manager/TerritoryMgr.h"
+#include "xiv_offline/OfflineMode.h"
+#include "xiv_offline/PalaceItems.h"
+#include <Util/Util.h>
 
 #include "Action/EventAction.h"
 #include "WorldServer.h"
@@ -113,7 +118,15 @@ bool Player::performResting()
     }
   }
 
-  if( m_hp < getMaxHp() )
+  bool pox = false;
+  if( getTerritoryTypeId() == 561 && isOfflineSession() )
+  {
+    auto zone = Service< TerritoryMgr >::ref().getTerritoryByGuId( getTerritoryId() );
+    auto floor = zone ? zone->getAsInstanceContent() : nullptr;
+    pox = floor && floor->getInstanceContentId() == 60001 && floor->getState() == DutyInProgress &&
+          floor->isPlayerBound( getId() ) && floor->getCustomVar( World::Palace::PoxUntil ) > Common::Util::getTimeMs();
+  }
+  if( !pox && m_hp < getMaxHp() )
   {
     const auto recovery = getModifier( Common::ParamModifier::MissingHpRegen );
     if( recovery > 0 )

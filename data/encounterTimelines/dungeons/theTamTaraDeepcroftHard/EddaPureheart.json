@@ -1,0 +1,69 @@
+{
+  "version": 31,
+  "key": "EddaPureheart",
+  "name": "Edda Pureheart",
+  "arena": {
+    "type": "cylinder",
+    "center": [
+      -51.11,
+      14.06,
+      -12.04
+    ],
+    "radius": 37,
+    "height": 23
+  },
+  "completion": {
+    "type": "allRequiredDefeated"
+  },
+  "linkParticipants": true,
+  "lockout": {
+    "enabled": false,
+    "delayMs": 15000,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "EddaPureheart1",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial"
+      },
+      "layoutId": 4753365,
+      "hp": 20000,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "EddaPureheart2",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial"
+      },
+      "layoutId": 4753366,
+      "hp": 4200,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "actions": []
+}

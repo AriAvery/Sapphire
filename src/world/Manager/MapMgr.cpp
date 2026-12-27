@@ -1,3 +1,4 @@
+#include <Quest/Relic.h>
 #include <Common.h>
 #include <Service.h>
 #include "Quest/QuestRequirements.h"
@@ -364,7 +365,7 @@ EventHandler::QuestAvailability MapMgr::questOfferState( Entity::Player& player,
 {
   using State = Event::EventHandler::QuestAvailability;
   if( quest.Client != baseId ||
-      ( quest.HideOfferIcon && !QuestRequirements::isTribalQuest( questId, quest.BeastTribe ) && !onProgressionRoute( questId ) ) ||
+      ( quest.HideOfferIcon && !QuestRequirements::isTribalQuest( questId, quest.BeastTribe ) && !Sapphire::World::Relic::isQuest( questId ) && !onProgressionRoute( questId ) ) ||
       !isQuestVisible( player, questId, quest ) )
     return State::Invisible;
 
@@ -443,10 +444,11 @@ bool MapMgr::isQuestVisible( Entity::Player& player, uint32_t questId, Excel::Qu
 {
   auto& exdData = Common::Service< Data::ExdData >::ref();
 
-  if( !QuestRequirements::alliedOffer( player, questId ) )
+  if( !QuestRequirements::alliedOffer( player, questId ) || !Sapphire::World::Relic::eligible( player, questId ) )
     return false;
 
-  if( ( player.isQuestCompleted( questId ) && ( !quest.Repeatable && questId != 67114 ) ) || player.hasQuest( questId ) )
+  if( player.hasQuest( questId ) || ( player.isQuestCompleted( questId ) && !quest.Repeatable &&
+      questId != 67114 && !Sapphire::World::Relic::commission( questId ) ) )
     return false;
 
   if( quest.ClassJobUnlock )

@@ -1,0 +1,52 @@
+{
+  "steps": [
+    {
+      "objects": [
+        "Shortcut"
+      ],
+      "destination": [
+        111,
+        -2.5,
+        -30
+      ],
+      "checkpoint": [
+        111,
+        -2.5,
+        -30
+      ]
+    },
+    {
+      "encounter": "IlluminatiCommander",
+      "sequence": 1,
+      "destination": [
+        -12,
+        26,
+        -174
+      ],
+      "checkpoint": [
+        -12,
+        26,
+        -174
+      ]
+    },
+    {
+      "encounter": "MagitekVangobGIii",
+      "sequence": 2,
+      "destination": [
+        -36,
+        35,
+        -229
+      ],
+      "checkpoint": [
+        -36,
+        35,
+        -229
+      ]
+    },
+    {
+      "encounter": "GobmachineGVi",
+      "sequence": 3
+    }
+  ],
+  "treasure": []
+}

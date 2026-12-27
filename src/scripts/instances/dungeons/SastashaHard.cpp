@@ -1,5 +1,6 @@
 #include <ScriptObject.h>
 #include <Territory/InstanceContent.h>
+#include <Territory/Dungeon.h>
 #include <Actor/EventObject.h>
 
 using namespace Sapphire;
@@ -111,6 +112,7 @@ public:
     // States -> col_on (id: 17) col_off (id: 18) 
 
 
+    instance.getDungeon().load( "sastashaHard" );
   }
 
   void onUpdate( InstanceContent& instance, uint64_t tickCount ) override
@@ -120,7 +122,7 @@ public:
 
   void onTalk( InstanceContent& instance, Entity::Player& player, Entity::EventObject& eobj, uint32_t eventId ) override
   {
-
+    instance.getDungeon().interact( player, eobj );
   }
 
   void onTalk( InstanceContent& instance, Entity::Player& player, uint32_t eventId, uint64_t actorId ) override

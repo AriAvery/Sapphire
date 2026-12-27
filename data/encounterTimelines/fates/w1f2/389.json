@@ -4,7 +4,7 @@
   "name": "A Warm Welcome",
   "arena": {"type": "cylinder", "center": [-162.596, -31.75, 101.598], "radius": 35.0, "height": 10.0},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4107978},
-  "fate": {"start": "immediate", "id": 389, "level": 7, "syncLevel": 12, "rangeId": 4106055, "duration": 900, "cooldown": 480, "exp": 595, "gil": 14, "seals": 42},
+  "fate": {"start": "immediate", "id": 389, "level": 7, "syncLevel": 12, "rangeId": 4106055, "duration": 900, "cooldown": 480, "exp": 560, "gil": 14, "seals": 42},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

@@ -1,0 +1,52 @@
+{
+  "steps": [
+    {
+      "objects": [
+        "Shortcut"
+      ],
+      "destination": [
+        -33,
+        -51,
+        -2
+      ],
+      "checkpoint": [
+        -33,
+        -51,
+        -2
+      ]
+    },
+    {
+      "encounter": "DamagedAdjudicator",
+      "sequence": 1,
+      "destination": [
+        229,
+        -4,
+        1
+      ],
+      "checkpoint": [
+        229,
+        -4,
+        1
+      ]
+    },
+    {
+      "encounter": "SabotenderEmperatriz",
+      "sequence": 2,
+      "destination": [
+        105,
+        -4,
+        0
+      ],
+      "checkpoint": [
+        105,
+        -4,
+        0
+      ]
+    },
+    {
+      "encounter": "VicegerentToTheWarden",
+      "sequence": 3
+    }
+  ],
+  "treasure": []
+}

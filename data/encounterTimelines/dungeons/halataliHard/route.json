@@ -1,0 +1,52 @@
+{
+  "steps": [
+    {
+      "objects": [
+        "Shortcut"
+      ],
+      "destination": [
+        -83,
+        -10,
+        -95
+      ],
+      "checkpoint": [
+        -83,
+        -10,
+        -95
+      ]
+    },
+    {
+      "encounter": "Pyracmon",
+      "sequence": 1,
+      "destination": [
+        163,
+        6,
+        220
+      ],
+      "checkpoint": [
+        163,
+        6,
+        220
+      ]
+    },
+    {
+      "encounter": "Catoblepas",
+      "sequence": 2,
+      "destination": [
+        -284,
+        17.5,
+        19
+      ],
+      "checkpoint": [
+        -284,
+        17.5,
+        19
+      ]
+    },
+    {
+      "encounter": "MumuepoTheBeholden",
+      "sequence": 3
+    }
+  ],
+  "treasure": []
+}

@@ -4,7 +4,7 @@
   "name": "(I Just) Died in Six Arms Tonight",
   "arena": {"type": "cylinder", "center": [468.332, 7.744, 406.691], "radius": 50.0, "height": 10.0},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4127691},
-  "fate": {"start": "immediate", "id": 295, "level": 13, "syncLevel": 18, "rangeId": 4127689, "duration": 900, "cooldown": 480, "exp": 1105, "gil": 26, "seals": 78},
+  "fate": {"start": "immediate", "id": 295, "level": 13, "syncLevel": 18, "rangeId": 4127689, "duration": 900, "cooldown": 480, "exp": 1320, "gil": 26, "seals": 78},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

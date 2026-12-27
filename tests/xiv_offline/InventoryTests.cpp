@@ -26,6 +26,7 @@
 #include <Territory/Territory.h>
 #include <Service.h>
 #include <xiv_offline/Workshop.h>
+#include <Quest/Relic.h>
 #include <xiv_offline/Wishlist.h>
 #include <Network/PacketWrappers/OfflineServicePackets.h>
 #include <Network/PacketWrappers/RetainerListPacket.h>
@@ -368,16 +369,29 @@ namespace Sapphire::World::Tests
       // Class updates use the async pool. Load a fresh actor once the write is visible.
       auto fresh = Entity::make_Player();
       fresh->setClassJob( ClassJob::Dragoon );
+      const auto waitStart = std::chrono::steady_clock::now();
+      const auto deadline = waitStart + std::chrono::seconds( 15 );
       bool loaded = false;
-      for( int attempt = 0; attempt < 100 && !loaded; ++attempt )
+      while( !loaded && std::chrono::steady_clock::now() < deadline )
       {
         loaded = fresh->loadClassData() && fresh->getPhysicalBonus()[ 0 ] == 7;
         if( !loaded )
           std::this_thread::sleep_for( std::chrono::milliseconds( 10 ) );
       }
+      const auto waited = std::chrono::steady_clock::now() - waitStart;
+      if( waited > std::chrono::seconds( 1 ) )
+        Logger::info( "Class reload wait {} ms",
+          std::chrono::duration_cast< std::chrono::milliseconds >( waited ).count() );
       const bool restored = player.loadClassData();
       db.directExecute( "DELETE FROM characlass" + where );
-      return allocated && loaded && restored && player.getBorrowAction() == saved && update( player, 0, 9, 0 ) && !canUse( player, 59 );
+      const bool borrowRestored = player.getBorrowAction() == saved;
+      const bool updated = update( player, 0, 9, 0 );
+      const bool canUseBorrow = canUse( player, 59 );
+      const bool passed = allocated && loaded && restored && borrowRestored && updated && !canUseBorrow;
+      if( !passed )
+        Logger::error( "Additional action check failed: allocated={} loaded={} restored={} borrow={} update={} canUse={}",
+          allocated, loaded, restored, borrowRestored, updated, canUseBorrow );
+      return passed;
     }
 
     bool checkAwards( Entity::Player& player )
@@ -605,6 +619,74 @@ namespace Sapphire::World::Tests
       Logger::info( "Company issuance, duplicate purchase and seal promotion checks passed" );
       return player.getSlotsOfItemsInInventory( 5380 ).empty() &&
              !player.getSlotsOfItemsInInventory( 5361 ).empty() && !player.getCrystal( WindShard );
+    }
+
+    bool checkRelicForge( Entity::Player& player )
+    {
+      auto forge = Service< Data::ExdData >::ref().getRow< Excel::Level >( 4311940 );
+      if( !forge )
+        return false;
+      Workshop::logout( player );
+      player.setClassJob( ClassJob::Warrior );
+      player.setLevel( 50 );
+      player.setTerritoryTypeId( forge->data().TerritoryType );
+      player.setPos( { forge->data().TransX, forge->data().TransY, forge->data().TransZ }, false );
+      // Two real grade III melds on the precursor must fit its sockets.
+      player.setClassJob( ClassJob::Blacksmith );
+      player.setLevel( 50 );
+      player.setClassJob( ClassJob::Warrior );
+      auto axe = player.createItem( 1810, 1 );
+      if( !axe || !player.addItem( 5681, 2 ) || !player.addItem( 5601, 2 ) )
+        return false;
+      player.updateContainer( GearSet0, MainHand, axe );
+      Workshop::handleCommand( player, "!meld 0 5681" );
+      Workshop::handleCommand( player, "!meld 0 5681" );
+      for( size_t slot = 0; slot < 2; ++slot )
+        if( axe->materia[ slot ].type != 17 || axe->materia[ slot ].grade != 2 )
+        {
+          Logger::error( "Missing grade III meld at slot {}", slot );
+          return false;
+        }
+      player.updateQuestsCompleted( 66655 );
+      player.updateContainer( GearSet0, MainHand, player.createItem( 1816, 1 ) );
+      player.addCurrency( CurrencyType::Gil, 6000 );
+      const auto gil = player.getCurrency( CurrencyType::Gil );
+      Workshop::handleCommand( player, "!relicbuy 6268" );
+      Workshop::handleCommand( player, "!relicbuy 6268 1" );
+      if( player.getCurrency( CurrencyType::Gil ) != gil || Relic::owns( player, 6268 ) )
+        return false;
+      for( int i = 0; i < 3; ++i )
+        Workshop::handleCommand( player, "!relicbuy 6268 2000" );
+      if( player.getCurrency( CurrencyType::Gil ) != gil - 6000 || !Relic::owns( player, 6268 ) )
+        return false;
+      Workshop::handleCommand( player, "!relicupgrade 6259" );
+      if( !Relic::owns( player, 6259 ) || Relic::owns( player, 6268 ) || !Relic::owns( player, 1816 ) )
+        return false;
+      player.updateQuestsCompleted( 66676 );
+      if( !player.addItem( 7884 ) )
+        return false;
+      Workshop::handleCommand( player, "!relicmap" );
+      if( Relic::owns( player, 7884 ) || !player.removeItem( 7883, 5 ) )
+        return false;
+
+      player.updateQuestsCompleted( 65893 );
+      if( Relic::eligible( player, 65893 ) )
+        return false;
+      player.updateContainer( GearSet0, MainHand, player.createItem( 8651, 1 ) );
+      if( !Relic::eligible( player, 65893 ) || !player.addItem( 9506 ) || Relic::eligible( player, 65893 ) )
+        return false;
+      player.updateQuestsCompleted( 65897 );
+      for( auto item : { 9507, 9508, 9509 } )
+        if( !player.addItem( item ) )
+          return false;
+      Workshop::handleCommand( player, "!relicupgrade 9493" );
+      if( !Relic::owns( player, 9493 ) || Relic::eligible( player, 65893 ) )
+        return false;
+      for( auto item : { 9506, 9507, 9508, 9509 } )
+        if( Relic::owns( player, item ) )
+          return false;
+      Logger::info( "Relic quotes, Zenith, daily map, repeat commissions and Zodiac upgrade passed" );
+      return true;
     }
 
     bool checkEquipment( Entity::Player& player )
@@ -1106,6 +1188,11 @@ namespace Sapphire::World::Tests
     if( passed && !checkConsumables( *pPlayer ) )
     {
       Logger::error( "Consumable item actions failed" );
+      passed = false;
+    }
+    if( passed && !checkRelicForge( *pPlayer ) )
+    {
+      Logger::error( "Relic forge inventory checks failed" );
       passed = false;
     }
     if( passed && !checkRingSwaps() )

@@ -1,0 +1,74 @@
+{
+  "version": 31,
+  "key": "Arioch",
+  "name": "Arioch",
+  "arena": {
+    "type": "cylinder",
+    "center": [
+      -37.61,
+      11.98,
+      69.54
+    ],
+    "radius": 37,
+    "height": 23
+  },
+  "completion": {
+    "type": "allRequiredDefeated"
+  },
+  "linkParticipants": true,
+  "lockout": {
+    "enabled": false,
+    "delayMs": 15000,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "Arioch1",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial"
+      },
+      "layoutId": 4578116,
+      "hp": 17500,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "Arioch2",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial",
+        "position": [
+          -34.61,
+          11.98,
+          69.54
+        ]
+      },
+      "layoutId": 4619009,
+      "hp": 2100,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "actions": []
+}

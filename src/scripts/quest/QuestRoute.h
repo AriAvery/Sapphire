@@ -92,6 +92,7 @@ namespace Sapphire::ScriptAPI
         bool highQuality{ false };
         bool melded{ false };
         uint32_t materiaItem{ 0 };
+        uint8_t materiaCount{ 1 };
       };
       std::vector< Delivery > handIn;
       bool inspect{ false };
@@ -583,7 +584,7 @@ namespace Sapphire::ScriptAPI
               return row && meld.grade < std::size( row->data().Item ) &&
                      row->data().Item[ meld.grade ] == requirement.materiaItem;
             };
-            if( std::none_of( pItem->materia.begin(), pItem->materia.end(), matches ) )
+            if( std::count_if( pItem->materia.begin(), pItem->materia.end(), matches ) < requirement.materiaCount )
               return false;
           }
           total += pItem->getStackSize();

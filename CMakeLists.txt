@@ -132,6 +132,7 @@ add_subdirectory( "deps/datReaderPs3" )
 add_subdirectory( "deps/mysqlConnector" )
 set(RECASTNAVIGATION_DT_POLYREF64 ON CACHE BOOL "Use 64bit polyrefs instead of 32bit for Detour" FORCE)
 add_subdirectory( "deps/recastnavigation" )
+include( cmake/falling.cmake )
 
 if( TARGET Tests )
   # Keep Catch2 exceptions enabled after Recast's raw /EHs-c- flag.

@@ -3105,8 +3105,14 @@ bool OfflinePartyTest::run( const Common::Vector3& start )
   static_assert( offsetof( FFXIVIpcFirstAttack, Id ) == 0x08 );
   static_assert( offsetof( FFXIVIpcPlayerSpawn, FirstAttackType ) == 0x7F );
   static_assert( offsetof( FFXIVIpcPlayerSpawn, FirstAttackId ) == 0x80 );
+  // An ordinary tagged enemy retains its Create fields without a quest replay.
+  unsigned spawnMessages = 0;
+  sendNpcSpawn( *pHostile, *pOwner, [&]( auto ) { ++spawnMessages; } );
+  if( spawnMessages != 1 )
+    return false;
   NpcSpawnPacket claimed( *pHostile, *pOwner );
-  if( claimed.data().FirstAttackType != 2 || claimed.data().FirstAttackId != pOwner->getPartyId() ||
+  if( claimed.data().Flag != pHostile->getDisplayFlags() ||
+      claimed.data().FirstAttackType != 2 || claimed.data().FirstAttackId != pOwner->getPartyId() ||
       pHostile->hateListGetHighest() != pDefender )
     return false;
   pHostile->hateListRemove( pDefender );
@@ -3115,6 +3121,38 @@ bool OfflinePartyTest::run( const Common::Vector3& start )
   pHostile->hateListRemove( pOwner );
   if( pHostile->getFirstAttack().type || pHostile->getFirstAttack().id )
     return false;
+  // The actual offline party's tank hits first. Its enmity must not
+  // replace the quest owner or change the party seen by the client.
+  auto ambush = std::make_shared< Entity::BNpc >( enemyId - 1, pInfo, *pZone, 10000, Common::Enemy );
+  ambush->setQuestOwner( *pOwner );
+  ambush->setDirectorId( 67217 );
+  ambush->setQuestTriggerId( 5854746 );
+  ambush->setDisplayFlags( 0x20 );
+  auto owned = [&] {
+    NpcSpawnPacket packet( *ambush, *pOwner );
+    return packet.data().Flag == 0x23 && packet.data().OwnerId == pOwner->getId() &&
+           packet.data().FirstAttackType == 2 && packet.data().FirstAttackId == pOwner->getPartyId();
+  };
+  pZone->pushActor( ambush );
+  pOwner->addInRangeActor( ambush );
+  ambush->addInRangeActor( pOwner );
+  if( !owned() )
+    return false;
+  ambush->hateListAdd( pOwner, 1 );
+  ambush->aggro( pOwner );
+  ambush->onActionHostile( pDefender, 2 );
+  if( ambush->hateListGetHighest() != pDefender || !owned() )
+    return false;
+  ambush->onActionHostile( pOwner, 4 );
+  if( ambush->hateListGetHighest() != pOwner || !owned() )
+    return false;
+  ambush->setHp( 0 );
+  NpcSpawnPacket dead( *ambush, *pOwner );
+  if( dead.data().Flag != 0x20 )
+    return false;
+  ambush->hateListClear();
+  pZone->removeActor( ambush );
+  Logger::info( "Quest display flags and companion tank first hit passed" );
   Logger::info( "Companion party claim, spawn and release passed" );
   pOwner->setTargetId( enemyId );
   pHostile->aggro( pOwner );
@@ -3496,9 +3534,6 @@ bool OfflinePartyTest::run( const Common::Vector3& start )
     Logger::info( "Mercy Stroke restored HP only on the killing blow" );
   }
   pHostile->hateListClear();
-  if( std::getenv( "XIV_ACTION_TEST_ONLY" ) )
-    return true;
-
   // Go through the same StateCombat path as a field spawn. Keep the sprite outside
   // melee reach to catch a regression to the old inReach-only decision point.
   {
@@ -3866,6 +3901,166 @@ bool OfflinePartyTest::run( const Common::Vector3& start )
     logout( *pOwner );
     Logger::info( "Companion party buff casts, coverage, refresh and pull interruption passed" );
   }
+
+  {
+    using Pet = Entity::SummonedPet;
+    const auto fail = []( int line ) {
+      Logger::error( "Virtual party pet regression at line {}", line );
+      return false;
+    };
+    Tests::SimulationClock::Scope petClock( Common::Util::getTimeMs() );
+    pOwner->m_characterId = 129;
+    pOwner->clearInRangeSet();
+    pOwner->addInRangeActor( pHostile );
+    pHostile->addInRangeActor( pOwner );
+    pOwner->setLevel( 50 );
+    refreshStats( *pOwner, ownerGear );
+    pOwner->resetHp();
+    pOwner->setTargetId( Common::INVALID_GAME_OBJECT_ID64 );
+    OfflineRoster::Lineup team{};
+    team[ 0 ] = { 26, 1, true, "Party Arcanist" };
+    team[ 1 ] = { 27, 1, true, "Party Summoner" };
+    team[ 2 ] = { 28, 1, true, "Party Scholar" };
+    team[ 3 ] = { 31, 1, true, "Party Machinist" };
+    for( auto& slot : team )
+      if( slot.job )
+        OfflineRoster::applyDefaults( slot );
+    // Only the fairy can heal in this test.
+    team[ 2 ].rules[ 0 ] = { OfflineRoster::Always, OfflineRoster::Wait, true };
+    persist( partyFolder + "129.party", OfflineRoster::write( team ) );
+    if( !loginAndCall( *pOwner, Common::Util::getTimeMs() ) )
+      return fail( __LINE__ );
+    auto acn = find( FIRST_COMPANION_ID );
+    auto smn = find( FIRST_COMPANION_ID + 1 );
+    auto sch = find( FIRST_COMPANION_ID + 2 );
+    auto mch = find( FIRST_COMPANION_ID + 3 );
+    if( !acn || !smn || !sch || !mch ) return fail( __LINE__ );
+    const auto advancePets = [&]( int steps ) {
+      for( int i = 0; i < steps; ++i )
+      {
+        petClock.advance( 200 );
+        const auto now = Common::Util::getTimeMs();
+        update( *pOwner, now );
+        for( auto member : { acn, smn, sch, mch } )
+          if( auto pet = member->summon().actor( *member ) )
+          {
+            // The test zone has no live player updating its visibility cells.
+            if( !pet->isInRangeSet( pHostile ) )
+            {
+              pet->addInRangeActor( pHostile );
+              pHostile->addInRangeActor( pet );
+            }
+            pet->update( now );
+          }
+        Common::Service< Manager::TaskMgr >::ref().update( now );
+      }
+    };
+    advancePets( 3 );
+    if( !smn->getCurrentAction() || smn->getCurrentAction()->getId() != 165 || smn->summon().kind() )
+      return fail( __LINE__ );
+    advancePets( 45 );
+    auto carbuncle = acn->summon().actor( *acn );
+    auto garuda = smn->summon().actor( *smn );
+    auto eos = sch->summon().actor( *sch );
+    if( !carbuncle || acn->summon().kind() != Pet::Emerald || !garuda || smn->summon().kind() != Pet::Garuda ||
+        !eos || sch->summon().kind() != Pet::Eos || mch->summon().kind() ||
+        smn->lookupTargetById( garuda->getId() ) != garuda || !eos->canResolveAction( *acn ) )
+      return fail( __LINE__ );
+    acn->setHp( acn->getMaxHp() / 2 );
+    const auto wounded = acn->getHp();
+    advancePets( 4 );
+    auto embrace = eos->getCurrentAction();
+    if( !embrace || embrace->getId() != 802 || embrace->getTargetId() != acn->getId() )
+      return fail( __LINE__ );
+    advancePets( 21 );
+    if( acn->getHp() <= wounded + acn->getMaxHp() / 10 || sch->summon().actor( *sch ) != eos ||
+        smn->summon().actor( *smn ) != garuda || acn->summon().actor( *acn ) != carbuncle )
+      return fail( __LINE__ );
+    acn->resetHp();
+
+    pHostile->resetHp();
+    pOwner->setTargetId( pHostile->getId() );
+    pHostile->aggro( pOwner );
+    advancePets( 35 );
+    auto rook = mch->summon().actor( *mch );
+    if( !rook || mch->summon().kind() != Pet::Rook || !pHostile->hateListHasActor( rook ) ||
+        !pHostile->hateListHasActor( garuda ) || !pHostile->hateListHasActor( carbuncle ) )
+      return fail( __LINE__ );
+    pHostile->hateListClear();
+    pOwner->removeCondition( Common::PlayerCondition::InCombat );
+    pOwner->setTargetId( Common::INVALID_GAME_OBJECT_ID64 );
+    advancePets( 2 );
+    if( mch->summon().kind() || pZone->getActiveBNpcByEntityId( rook->getId() ) ||
+        !dismissByName( *pOwner, acn->getName() ) || pZone->getActiveBNpcByEntityId( carbuncle->getId() ) )
+      return fail( __LINE__ );
+    // A second pull with three engaged enemies should use Bishop at the pack.
+    advancePets( 30 );
+    const auto addEnemy = [&]( bool engaged ) {
+      auto mob = std::make_shared< Entity::BNpc >( pZone->getNextActorId(), pInfo, *pZone, 10000, Common::Enemy );
+      mob->setPos( pHostile->getPos(), false );
+      pZone->pushActor( mob );
+      pOwner->addInRangeActor( mob );
+      mob->addInRangeActor( pOwner );
+      if( engaged )
+        mob->hateListAdd( pOwner, 1 );
+      return mob;
+    };
+    auto first = addEnemy( true );
+    auto second = addEnemy( true );
+    auto idle = addEnemy( false );
+    pHostile->resetHp();
+    pOwner->setTargetId( pHostile->getId() );
+    pHostile->aggro( pOwner );
+    advancePets( 20 );
+    auto bishop = mch->summon().actor( *mch );
+    if( !bishop || mch->summon().kind() != Pet::Bishop ||
+        Common::Util::distance( bishop->getPos(), pHostile->getPos() ) > 1.f )
+      return fail( __LINE__ );
+    for( auto enemy : { first, second, idle } )
+    {
+      bishop->addInRangeActor( enemy );
+      enemy->addInRangeActor( bishop );
+    }
+    advancePets( 20 );
+    if( idle->getHp() != idle->getMaxHp() || !idle->getHateList().empty() )
+      return fail( __LINE__ );
+    for( auto enemy : { first, second, idle } )
+    {
+      if( enemy != idle && !enemy->hateListHasActor( bishop ) )
+        return fail( __LINE__ );
+      enemy->hateListClear();
+      enemy->clearInRangeSet();
+      pZone->removeActor( enemy );
+    }
+    pHostile->hateListClear();
+    pOwner->removeCondition( Common::PlayerCondition::InCombat );
+    pOwner->setTargetId( Common::INVALID_GAME_OBJECT_ID64 );
+    pOwner->setLevel( 34 );
+    syncLevels( *pOwner );
+    if( pZone->getActiveBNpcByEntityId( garuda->getId() ) ) return fail( __LINE__ );
+    advancePets( 55 );
+    auto ifrit = smn->summon().actor( *smn );
+    if( !ifrit || smn->summon().kind() != Pet::Ifrit || ifrit->getLevel() != 34 )
+      return fail( __LINE__ );
+    auto fairy = sch->summon().actor( *sch );
+    if( !fairy ) return fail( __LINE__ );
+    sch->setHp( 0 );
+    sch->setStatus( Common::ActorStatus::Dead );
+    advancePets( 2 );
+    if( pZone->getActiveBNpcByEntityId( fairy->getId() ) || sch->summon().kind() )
+      return fail( __LINE__ );
+    pOwner->setTerritoryId( pCity->getGuId() );
+    pOwner->setTerritoryTypeId( pCity->getTerritoryTypeId() );
+    advancePets( 2 );
+    if( pZone->getActiveBNpcByEntityId( ifrit->getId() ) || smn->summon().kind() )
+      return fail( __LINE__ );
+    logout( *pOwner );
+    pOwner->setTerritoryId( pZone->getGuId() );
+    pOwner->setTerritoryTypeId( pZone->getTerritoryTypeId() );
+    Logger::info( "Virtual party pets passed independent casts, healing, attacks, level sync and cleanup" );
+  }
+  if( std::getenv( "XIV_ACTION_TEST_ONLY" ) )
+    return true;
 
   pOwner->m_characterId = 125;
   pOwner->setLevel( 28 );

@@ -4,7 +4,7 @@
   "name": "One Prince",
   "arena": {"type": "cylinder", "center": [-83.095, 8.067, 784.917], "radius": 50.0, "height": 10.0},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4108632},
-  "fate": {"start": "immediate", "id": 245, "level": 13, "syncLevel": 18, "rangeId": 4108630, "duration": 900, "cooldown": 480, "exp": 1105, "gil": 26, "seals": 78},
+  "fate": {"start": "immediate", "id": 245, "level": 13, "syncLevel": 18, "rangeId": 4108630, "duration": 900, "cooldown": 480, "exp": 1320, "gil": 26, "seals": 78},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

@@ -1,5 +1,6 @@
 #include <ScriptObject.h>
 #include <Territory/InstanceContent.h>
+#include <Territory/Dungeon.h>
 #include <Actor/EventObject.h>
 
 using namespace Sapphire;
@@ -83,6 +84,7 @@ public:
     pEObj->addCollisionBox( { -43.944740, -0.050000, -96.018532 }, -0.000000, 13.000000, 9.156706, 0.250000 );
 
 
+    instance.getDungeon().load( "theStoneVigilHard" );
   }
 
   void onUpdate( InstanceContent& instance, uint64_t tickCount ) override
@@ -92,7 +94,7 @@ public:
 
   void onTalk( InstanceContent& instance, Entity::Player& player, Entity::EventObject& eobj, uint32_t eventId ) override
   {
-
+    instance.getDungeon().interact( player, eobj );
   }
 
   void onTalk( InstanceContent& instance, Entity::Player& player, uint32_t eventId, uint64_t actorId ) override

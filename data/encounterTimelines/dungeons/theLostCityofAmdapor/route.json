@@ -1,0 +1,52 @@
+{
+  "steps": [
+    {
+      "objects": [
+        "Shortcut"
+      ],
+      "destination": [
+        88,
+        42.8,
+        -46
+      ],
+      "checkpoint": [
+        88,
+        42.8,
+        -46
+      ]
+    },
+    {
+      "encounter": "DecayingGourmand",
+      "sequence": 1,
+      "destination": [
+        -28,
+        12,
+        70
+      ],
+      "checkpoint": [
+        -28,
+        12,
+        70
+      ]
+    },
+    {
+      "encounter": "Arioch",
+      "sequence": 2,
+      "destination": [
+        -4,
+        -279.6,
+        2
+      ],
+      "checkpoint": [
+        -4,
+        -279.6,
+        2
+      ]
+    },
+    {
+      "encounter": "Diabolos",
+      "sequence": 3
+    }
+  ],
+  "treasure": []
+}

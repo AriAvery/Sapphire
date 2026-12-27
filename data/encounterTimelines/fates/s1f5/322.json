@@ -4,7 +4,7 @@
   "name": "Truth in Faerie Tales",
   "arena": {"type": "cylinder", "center": [639.084, -3.1, 133.554], "radius": 50.0, "height": 20.0},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4305997},
-  "fate": {"start": "immediate", "id": 322, "level": 30, "syncLevel": 35, "rangeId": 4305992, "duration": 900, "cooldown": 480, "exp": 2550, "gil": 60, "seals": 180},
+  "fate": {"start": "immediate", "id": 322, "level": 30, "syncLevel": 35, "rangeId": 4305992, "duration": 900, "cooldown": 480, "exp": 3120, "gil": 60, "seals": 180},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

@@ -10,6 +10,7 @@
 #include "Action/ActionLut.h"
 #include "Action/CommonAction.h"
 #include "Manager/ActionMgr.h"
+#include "Manager/ItemMgr.h"
 #include "StatusEffect/StatusEffect.h"
 #include "Math/CalcStats.h"
 #include "Notifications/PlayerEvents.h"
@@ -2384,7 +2385,7 @@ namespace Sapphire::World::Tests
     return true;
   }
 
-  static bool testStoryLayerSets()
+  bool testStoryLayerSets()
   {
     using namespace Network::Packets::WorldPackets::Server;
     static_assert( offsetof( FFXIVIpcInitZone, LayerSetId ) == 0x08 );
@@ -2483,9 +2484,57 @@ namespace Sapphire::World::Tests
     quest = Quest();
     if( !enter( 90341 ) )
       return false;
-    player->updateQuestsCompleted( 66056 );
-    if( !enter( 92220 ) )
+    // Reclamation's last scene ends on black. A warp sent during the movie
+    // finishes too early to restore the screen or apply the completion layer.
+    constexpr uint32_t reclamation = 66056;
+    constexpr uint32_t alphinaud = 1007630;
+    constexpr uint32_t choice = 3645;
+    auto item = Common::Service< Data::ExdData >::ref().getRow< Excel::Item >( choice );
+    auto script = scripts.getNativeScriptHandler().getScript< ScriptAPI::QuestScript >( reclamation );
+    if( !script || !item )
       return false;
+    const auto armory = static_cast< Common::InventoryType >( Manager::ItemMgr::getCharaEquipSlotCategoryToArmoryId( item->data().Slot ) );
+    player->setClassJob( Common::ClassJob::Lancer );
+    player->setLevel( 46 );
+    player->initInventory();
+    quest = Quest( reclamation - 65536, 255, 0 );
+    const auto advanceWarp = [&] {
+      tasks.update( Common::Util::getTimeMs() );
+      tasks.update( Common::Util::getTimeMs() + 1100 );
+    };
+    for( auto result : { Common::EVENT_SCENE_ERROR_USER_CANCEL, Common::EVENT_SCENE_SUCCESS } )
+    {
+      events.eventStart( *player, alphinaud, reclamation, Event::EventHandler::Talk, 0, 0 );
+      script->onTalk( quest, *player, alphinaud );
+      if( !player->getEvent( reclamation ) || !player->getEvent( reclamation )->acceptsReturn( 3 ) )
+        return false;
+      events.handleReturnEventScene( *player, reclamation, 3, Common::EVENT_SCENE_SUCCESS, 2, { 1, choice } );
+      advanceWarp();
+      if( !player->getEvent( reclamation ) || !player->getEvent( reclamation )->acceptsReturn( 4 ) ||
+          warps.acknowledgeWarp( *player ) || Common::Util::distance( player->getPos(), position ) > 0.01f )
+      {
+        Logger::error( "Reclamation moved the player before the Solar cutscene ended" );
+        return false;
+      }
+      events.handleReturnEventScene( *player, reclamation, 4, result, 1, { 0 } );
+      advanceWarp();
+      const bool completed = result == Common::EVENT_SCENE_SUCCESS;
+      Inventory::InventoryContainerPair location;
+      const bool rewarded = player->findFirstItemWithId( choice, location ) ||
+                            ( armory && player->findFirstItemWithId( choice, location, { armory } ) );
+      if( rewarded != completed )
+      {
+        Logger::error( "Reclamation lost the selected reward or granted it on cancellation" );
+        return false;
+      }
+      if( player->getEventCount() || player->isOccupiedByEvent() || player->isQuestCompleted( reclamation ) != completed ||
+          player->hasQuest( reclamation ) == completed || warps.acknowledgeWarp( *player ) != completed ||
+          ( completed && !warps.finishWarp( *player ) ) )
+        return false;
+    }
+    if( !enter( 92220 ) || Common::Util::distance( player->getPos(), solar->m_pos ) > 0.01f )
+      return false;
+    Logger::info( "Reclamation cancellation, cutscene completion and Solar return warp passed" );
     player->updateQuestsCompleted( 66514 );
     if( !enter( 92219 ) )
       return false;
@@ -3071,13 +3120,6 @@ namespace Sapphire::World::Tests
       return false;
     }
     Logger::info( "All three Grand Company assignment yields and officer event releases passed" );
-
-    if( !testStoryLayerSets() )
-    {
-      Logger::error( "Quest-dependent InitZone layer selection failed" );
-      return false;
-    }
-    Logger::info( "Story layer selection for all five territories, login and re-entry passed" );
 
     if( !testLavenderBedsFerries() )
     {
@@ -3789,6 +3831,43 @@ namespace Sapphire::World::Tests
       return false;
     Logger::info( "Hyrstmill chocokeep level gate, NPC binding, repeat visit and login flags passed" );
 
+    using Spawn = Network::Packets::WorldPackets::Server::FFXIVIpcPlayerSpawn;
+    static_assert( offsetof( Spawn, OwnerId ) == 0x14 && offsetof( Spawn, TriggerId ) == 0x18 );
+    static_assert( offsetof( Spawn, Flag ) == 0x90 );
+    auto observer = Entity::make_Player();
+    observer->setId( 0x10000002 );
+    auto claimedOnSpawn = [ & ]( uint32_t layout, uint32_t trigger ) {
+      auto enemy = pNorth->getActiveBNpcByLayoutIdAndTriggerOwner( layout, pPlayer->getId() );
+      if( !enemy )
+        return false;
+      using namespace Network::Packets;
+      using namespace Network::Packets::WorldPackets::Server;
+      const auto party = pPlayer->getPartyId();
+      for( const auto& viewer : { pPlayer, observer } )
+      {
+        std::vector< std::shared_ptr< FFXIVPacketBase > > packets;
+        sendNpcSpawn( *enemy, *viewer, [&]( auto packet ) { packets.push_back( packet ); } );
+        if( packets.size() != 2 )
+          return false;
+        auto create = std::dynamic_pointer_cast< NpcSpawnPacket >( packets[ 0 ] );
+        auto claim = std::dynamic_pointer_cast< ZoneChannelPacket< FFXIVIpcFirstAttack > >( packets[ 1 ] );
+        if( !create || !claim || create->getSourceActor() != enemy->getId() || claim->getSourceActor() != enemy->getId() ||
+            create->getTargetActor() != viewer->getId() || claim->getTargetActor() != viewer->getId() )
+          return false;
+        // Check the serialized 3.3 Create body after the segment and IPC headers.
+        const auto wire = create->getData();
+        if( wire.size() < 32 + 0x94 || wire[ 32 + 0x90 ] != 3 || wire[ 32 + 0x7f ] != ( party ? 2 : 1 ) )
+          return false;
+        const auto& data = create->data();
+        if( data.ContentId != ( 0x10000u | quest.getId() ) || data.OwnerId != pPlayer->getId() ||
+            data.ParentId != 0 || data.MainTarget != pPlayer->getId() || data.TriggerId != trigger ||
+            data.FirstAttackType != ( party ? 2 : 1 ) || data.FirstAttackId != ( party ? party : pPlayer->getId() ) ||
+            claim->data().Type != data.FirstAttackType || claim->data().Id != data.FirstAttackId )
+          return false;
+      }
+      return true;
+    };
+
     auto ambush = [ & ]( uint16_t id, uint32_t giver, uint32_t object, uint32_t layout, uint8_t nextSeq, uint16_t scene = 100 ) {
       quest = World::Quest( id, 0, 0 );
       if( !interact( giver, 0 ) || quest.getSeq() || !interact( giver, 0, 1 ) || quest.getSeq() != 1 )
@@ -3806,7 +3885,8 @@ namespace Sapphire::World::Tests
         return false;
 
       auto pEnemy = pNorth->getActiveBNpcByLayoutIdAndTriggerOwner( layout, pPlayer->getId() );
-      if( !pEnemy || !pEnemy->isAlive() || !pEnemy->hateListHasActor( pPlayer ) || interact( object, scene ) )
+      if( !pEnemy || !pEnemy->isAlive() || !pEnemy->hateListHasActor( pPlayer ) ||
+          !claimedOnSpawn( layout, object ) || interact( object, scene ) )
         return false;
 
       pEnemy->setTriggerOwnerId( pPlayer->getId() + 1 );
@@ -3910,23 +3990,13 @@ namespace Sapphire::World::Tests
 
     // Black Squawk Down and Taint Misbehaving share North Shroud but have independent ambushes.
     pNorth->pushActor( pPlayer );
-    using Spawn = Network::Packets::WorldPackets::Server::FFXIVIpcPlayerSpawn;
-    static_assert( offsetof( Spawn, OwnerId ) == 0x14 && offsetof( Spawn, TriggerId ) == 0x18 );
-    auto claimedOnSpawn = [ & ]( uint32_t layout, uint32_t trigger ) {
-      auto enemy = pNorth->getActiveBNpcByLayoutIdAndTriggerOwner( layout, pPlayer->getId() );
-      if( !enemy )
-        return false;
-      Network::Packets::WorldPackets::Server::NpcSpawnPacket packet( *enemy, *pPlayer );
-      const auto party = pPlayer->getPartyId();
-      return packet.data().ContentId == ( 0x10000u | quest.getId() ) && packet.data().OwnerId == pPlayer->getId() &&
-             packet.data().ParentId == 0 && packet.data().MainTarget == pPlayer->getId() &&
-             packet.data().TriggerId == trigger &&
-             packet.data().FirstAttackType == ( party ? 2 : 1 ) &&
-             packet.data().FirstAttackId == ( party ? party : pPlayer->getId() );
-    };
     quest = World::Quest( 67217 - 65536, 1, 0 );
     scripts.onWithinRange( *pPlayer, 67217, 5854746, 0, 0, 0 );
     if( !claimedOnSpawn( 5854741, 5854746 ) || !claimedOnSpawn( 5854742, 5854746 ) || !claimedOnSpawn( 5854743, 5854746 ) )
+      return failed( __LINE__ );
+    auto soloEnemy = pNorth->getActiveBNpcByLayoutIdAndTriggerOwner( 5854741, pPlayer->getId() );
+    soloEnemy->onActionHostile( pPlayer, 2 );
+    if( !claimedOnSpawn( 5854741, 5854746 ) )
       return failed( __LINE__ );
     if( !defeat( *pNorth, 5854741 ) || !defeat( *pNorth, 5854743 ) || quest.getSeq() != 1 ||
         !defeat( *pNorth, 5854742 ) || quest.getSeq() != 2 || !interact( 5854737, 14 ) ||

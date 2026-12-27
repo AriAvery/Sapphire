@@ -1,0 +1,52 @@
+{
+  "steps": [
+    {
+      "objects": [
+        "Shortcut"
+      ],
+      "destination": [
+        77,
+        -12,
+        -81
+      ],
+      "checkpoint": [
+        77,
+        -12,
+        -81
+      ]
+    },
+    {
+      "encounter": "HecatoncheirMastermind",
+      "sequence": 1,
+      "destination": [
+        39,
+        -37,
+        113
+      ],
+      "checkpoint": [
+        39,
+        -37,
+        113
+      ]
+    },
+    {
+      "encounter": "Gogmagolem",
+      "sequence": 2,
+      "destination": [
+        -100,
+        -58,
+        -6
+      ],
+      "checkpoint": [
+        -100,
+        -58,
+        -6
+      ]
+    },
+    {
+      "encounter": "Ouranos",
+      "sequence": 3
+    }
+  ],
+  "treasure": []
+}

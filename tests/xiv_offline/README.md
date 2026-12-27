@@ -13,7 +13,7 @@ The executable links the production `world` library. Its [main function](main.cp
 | [EncounterTests.cpp](EncounterTests.cpp) | Version 31 definitions, dungeon routes, the first eight guildhests, Ifrit helper identities, lethal Hellfire and reset, Titan, target priorities and subactors |
 | [RegionalQuestTests.cpp](RegionalQuestTests.cpp) | Quest offers, hunt counts, ambushes, canceled trades and both pairs of Legacy of Allag crystals |
 | [FateSmokeTest.cpp](FateSmokeTest.cpp) | Central Shroud timelines, participation and rewards, plus boss, group and wave activation, range, defeat and cleanup in the other 16 ARR field areas |
-| [QuestTests.cpp](QuestTests.cpp) | Gridania to Titan script dependencies via each Grand Company, gate retries, field quests, leves and solo duties |
+| [QuestTests.cpp](QuestTests.cpp) | Gridania to Titan script dependencies via each Grand Company, gate retries, field quests, ambush spawn and claim packets for two viewers, leves and solo duties |
 | [InventoryTests.cpp](InventoryTests.cpp) | Crystal stacks, Armoury Chest placement, reward capacity, gathering, synthesis, gear repairs and materia persistence |
 | [NavigationTests.cpp](NavigationTests.cpp) | Terrain, crowd movement and avoidance |
 | [ShopTests.cpp](ShopTests.cpp) | Merchant stock, purchase and sale replies, rejected and partial buybacks, gear restoration and shop exit |

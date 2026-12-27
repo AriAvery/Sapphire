@@ -1,0 +1,52 @@
+{
+  "steps": [
+    {
+      "objects": [
+        "Shortcut"
+      ],
+      "destination": [
+        22,
+        17,
+        0
+      ],
+      "checkpoint": [
+        22,
+        17,
+        0
+      ]
+    },
+    {
+      "encounter": "ManorJester",
+      "sequence": 1,
+      "destination": [
+        -1,
+        0,
+        0
+      ],
+      "checkpoint": [
+        -1,
+        0,
+        0
+      ]
+    },
+    {
+      "encounter": "Ash",
+      "sequence": 2,
+      "destination": [
+        5,
+        -19,
+        0
+      ],
+      "checkpoint": [
+        5,
+        -19,
+        0
+      ]
+    },
+    {
+      "encounter": "Halicarnassus",
+      "sequence": 3
+    }
+  ],
+  "treasure": []
+}

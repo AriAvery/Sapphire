@@ -4,7 +4,7 @@
   "name": "Cracked",
   "arena": {"type": "cylinder", "center": [-248.12, 28.0, -104.74], "radius": 50.0, "height": 20.0},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4107975},
-  "fate": {"start": "immediate", "id": 376, "level": 9, "syncLevel": 14, "rangeId": 4105922, "duration": 900, "cooldown": 480, "exp": 765, "gil": 18, "seals": 54},
+  "fate": {"start": "immediate", "id": 376, "level": 9, "syncLevel": 14, "rangeId": 4105922, "duration": 900, "cooldown": 480, "exp": 810, "gil": 18, "seals": 54},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

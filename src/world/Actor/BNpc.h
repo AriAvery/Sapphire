@@ -47,6 +47,7 @@ namespace Sapphire::Entity
     NoRoam = 0x100,
     DeviceCharge = 0x200,
     PassiveObject = 0x400, // Destructible scenery. Only explicit mechanics may act.
+    EncounterAdd = 0x800, // Spawned by a timeline after the initial pack.
 
     Intermission = 0x77// for transition phases to ensure boss only moves/acts when scripted
   };

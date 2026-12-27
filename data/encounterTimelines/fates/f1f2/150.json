@@ -4,7 +4,7 @@
   "name": "Jack of All Trades",
   "arena": {"type": "cylinder", "center": [-22.57, 7.85, 419.74], "radius": 51.57, "height": 27.63},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 3869235},
-  "fate": {"start": "immediate", "id": 150, "level": 19, "syncLevel": 24, "rangeId": 3853616, "duration": 900, "cooldown": 480, "exp": 1615, "gil": 38, "seals": 114},
+  "fate": {"start": "immediate", "id": 150, "level": 19, "syncLevel": 24, "rangeId": 3853616, "duration": 900, "cooldown": 480, "exp": 1680, "gil": 38, "seals": 114},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

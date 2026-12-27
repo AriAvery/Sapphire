@@ -4,7 +4,7 @@
   "name": "The Villain",
   "arena": {"type": "cylinder", "center": [53.11, 19.829, 112.93], "radius": 40.0, "height": 10.0},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4107940},
-  "fate": {"start": "immediate", "id": 348, "level": 9, "syncLevel": 14, "rangeId": 4107936, "duration": 900, "cooldown": 480, "exp": 765, "gil": 18, "seals": 54},
+  "fate": {"start": "immediate", "id": 348, "level": 9, "syncLevel": 14, "rangeId": 4107936, "duration": 900, "cooldown": 480, "exp": 810, "gil": 18, "seals": 54},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

@@ -4,7 +4,7 @@
   "name": "A Tale of Two-tails",
   "arena": {"type": "cylinder", "center": [-312.29, 11.68, 615.54], "radius": 50.0, "height": 17.81},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 3872615},
-  "fate": {"start": "immediate", "id": 169, "level": 32, "syncLevel": 37, "rangeId": 3867133, "duration": 900, "cooldown": 480, "exp": 2720, "gil": 64, "seals": 192},
+  "fate": {"start": "immediate", "id": 169, "level": 32, "syncLevel": 37, "rangeId": 3867133, "duration": 900, "cooldown": 480, "exp": 3485, "gil": 64, "seals": 192},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

@@ -4,7 +4,7 @@
   "name": "Smells Like Tree Spirit",
   "arena": {"type": "cylinder", "center": [116.36, -24.57, 179.05], "radius": 50.0, "height": 20.0},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4309474},
-  "fate": {"start": "immediate", "id": 634, "level": 37, "syncLevel": 42, "rangeId": 4309469, "duration": 900, "cooldown": 480, "exp": 3145, "gil": 74, "seals": 222},
+  "fate": {"start": "immediate", "id": 634, "level": 37, "syncLevel": 42, "rangeId": 4309469, "duration": 900, "cooldown": 480, "exp": 4370, "gil": 74, "seals": 222},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

@@ -4,7 +4,7 @@
   "name": "Barometz Soup",
   "arena": {"type": "cylinder", "center": [762.967, 47.762, 364.113], "radius": 50.0, "height": 20.0},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4127705},
-  "fate": {"start": "immediate", "id": 306, "level": 10, "syncLevel": 15, "rangeId": 4127702, "duration": 900, "cooldown": 480, "exp": 850, "gil": 20, "seals": 60},
+  "fate": {"start": "immediate", "id": 306, "level": 10, "syncLevel": 15, "rangeId": 4127702, "duration": 900, "cooldown": 480, "exp": 855, "gil": 20, "seals": 60},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

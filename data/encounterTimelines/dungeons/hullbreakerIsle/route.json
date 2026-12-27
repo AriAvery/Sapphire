@@ -1,0 +1,52 @@
+{
+  "steps": [
+    {
+      "objects": [
+        "Shortcut"
+      ],
+      "destination": [
+        208,
+        65,
+        -26
+      ],
+      "checkpoint": [
+        208,
+        65,
+        -26
+      ]
+    },
+    {
+      "encounter": "Sasquatch",
+      "sequence": 1,
+      "destination": [
+        -99,
+        44,
+        -125
+      ],
+      "checkpoint": [
+        -99,
+        44,
+        -125
+      ]
+    },
+    {
+      "encounter": "Sjoorm",
+      "sequence": 2,
+      "destination": [
+        -326,
+        2,
+        43
+      ],
+      "checkpoint": [
+        -326,
+        2,
+        43
+      ]
+    },
+    {
+      "encounter": "KrakenSArm",
+      "sequence": 3
+    }
+  ],
+  "treasure": []
+}

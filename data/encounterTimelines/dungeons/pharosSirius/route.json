@@ -1,0 +1,66 @@
+{
+  "steps": [
+    {
+      "objects": [
+        "Shortcut"
+      ],
+      "destination": [
+        42,
+        30,
+        -55
+      ],
+      "checkpoint": [
+        42,
+        30,
+        -55
+      ]
+    },
+    {
+      "encounter": "SymondTheUnsinkable",
+      "sequence": 1,
+      "destination": [
+        -5,
+        90,
+        0
+      ],
+      "checkpoint": [
+        -5,
+        90,
+        0
+      ]
+    },
+    {
+      "encounter": "Zu",
+      "sequence": 2,
+      "destination": [
+        0,
+        140,
+        1
+      ],
+      "checkpoint": [
+        0,
+        140,
+        1
+      ]
+    },
+    {
+      "encounter": "Tyrant",
+      "sequence": 3,
+      "destination": [
+        -5,
+        194,
+        0
+      ],
+      "checkpoint": [
+        -5,
+        194,
+        0
+      ]
+    },
+    {
+      "encounter": "Siren",
+      "sequence": 4
+    }
+  ],
+  "treasure": []
+}

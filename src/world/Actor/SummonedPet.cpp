@@ -12,6 +12,7 @@
 #include <Network/Util/PacketUtil.h>
 #include <Territory/Territory.h>
 #include <Util/UtilMath.h>
+#include <xiv_offline/OfflineParty.h>
 #include <cmath>
 
 using namespace Sapphire;
@@ -67,6 +68,12 @@ namespace
     return actor && actor->isChara() ? actor->getAsChara() : nullptr;
   }
 
+  // Virtual owners are OfflineParty companions: real Players with no client session at all.
+  bool isVirtual( Player& owner )
+  {
+    return World::OfflineParty::isCompanion( owner.getId() );
+  }
+
   uint8_t signature( Pet::Kind kind )
   {
     return kind == Pet::Garuda ? 21 : kind == Pet::Titan ? 26 : kind == Pet::Ifrit ? 31 : 0;
@@ -95,7 +102,9 @@ SummonedPet::Kind SummonedPet::select( Player& owner, uint32_t spell )
   if( spell == 165 && level >= 4 )
   {
     if( job == Common::ClassJob::Scholar ) return Eos;
-    if( job == Common::ClassJob::Summoner && owner.isQuestCompleted( 1095 ) ) return Garuda;
+    // Companions carry no quest flags, so for them the level 45 Summoner quest is mirrored by effective level.
+    if( job == Common::ClassJob::Summoner && ( isVirtual( owner ) ? level >= 45 : owner.isQuestCompleted( 1095 ) ) )
+      return Garuda;
     return Emerald;
   }
   if( spell == 170 && level >= 15 )
@@ -118,6 +127,8 @@ BNpcPtr SummonedPet::actor( Player& owner ) const
 
 void SummonedPet::hotbar( Player& owner ) const
 {
+  if( isVirtual( owner ) )
+    return;
   Packet::sendActorControlSelf( owner, owner.getId(), Network::ActorControl::ShowPetHotbar,
                                 m_kind, m_motion, m_response, m_tactics );
 }
@@ -146,11 +157,14 @@ void SummonedPet::spawn( Player& owner, Territory& zone )
   auto pet = std::make_shared< BNpc >( m_actor, info, zone, std::max( 1u, hp ), Common::BNpcType::Friendly );
   pet->setBuddyOwner( owner.getAsPlayer() );
   pet->setBoundEncounterId( owner.getBoundEncounterId() );
+  if( isVirtual( owner ) )
+    pet->setFateId( owner.getFateId() );
   pet->setFlag( NoRoam );
   if( turret() ) pet->setFlag( Immobile );
   pet->setDisplayFlags( 0x28 );
   // quest_instanced_battle_full5, 0x107 binds the pet before Create and Appear.
-  Packet::sendActorControlSelf( owner, owner.getId(), 0x107, owner.getId(), m_kind, m_actor, 1 );
+  if( !isVirtual( owner ) )
+    Packet::sendActorControlSelf( owner, owner.getId(), 0x107, owner.getId(), m_kind, m_actor, 1 );
   Packet::sendHudParam( *pet );
   if( !turret() ) hotbar( owner );
   zone.pushActor( pet );
@@ -186,7 +200,8 @@ void SummonedPet::leave( Player& owner, Territory& zone )
   m_motion = Heel;
   m_target = Common::INVALID_GAME_OBJECT_ID64;
   m_pending = 0;
-  Packet::sendActorControlSelf( owner, owner.getId(), 0x107, owner.getId(), m_kind, m_actor, 1 );
+  if( !isVirtual( owner ) )
+    Packet::sendActorControlSelf( owner, owner.getId(), 0x107, owner.getId(), m_kind, m_actor, 1 );
   if( turret() ) *this = {};
 }
 
@@ -203,7 +218,8 @@ bool SummonedPet::canCast( Player& owner, uint32_t spell, const CharaPtr& target
   if( !owner.isAlive() || owner.getCurrentMount() )
     return false;
   if( spell == 165 || spell == 170 || spell == 180 )
-    return select( owner, spell ) && !owner.hasStatusEffect( 791 ) && zoneOf( owner ) && target.get() == &owner;
+    return ( !isVirtual( owner ) || !m_kind ) && select( owner, spell ) && !owner.hasStatusEffect( 791 ) &&
+           zoneOf( owner ) && target.get() == &owner;
   auto pet = actor( owner );
   if( !pet || !pet->isAlive() || !owner.canResolveAction( *pet ) )
     return false;
@@ -284,7 +300,8 @@ void SummonedPet::updateTurret( Player& owner, BNpc& pet, uint64_t now )
     m_nextSkill = now + 3000;
     return;
   }
-  auto target = lookup( owner, m_target );
+  const bool virtualOwner = isVirtual( owner );
+  auto target = lookup( owner, virtualOwner ? owner.getTargetId() : m_target );
   const auto inReach = [&]( const CharaPtr& mob ) {
     return mob && enemyOf( owner, *mob ) &&
       Common::Util::distance( pet.getPos(), mob->getPos() ) <= ( rook ? 40.f : 6.f ) + mob->getRadius();
@@ -292,8 +309,10 @@ void SummonedPet::updateTurret( Player& owner, BNpc& pet, uint64_t now )
   if( !inReach( target ) )
   {
     target.reset();
-    for( const auto& [ id, slot ] : owner.getActorIdToHateSlotMap() )
-      if( auto enemy = lookup( owner, id ); inReach( enemy ) ) { target = enemy; break; }
+    // A companion's engagement is controlled by its party orders.
+    if( !virtualOwner )
+      for( const auto& [ id, slot ] : owner.getActorIdToHateSlotMap() )
+        if( auto enemy = lookup( owner, id ); inReach( enemy ) ) { target = enemy; break; }
     if( !target ) return;
   }
   pet.setTargetId( target->getId() );
@@ -526,6 +545,9 @@ void SummonedPet::update( Player& owner, uint64_t now )
   if( !pet )
     return spawn( owner, *zone );
   pet->setBoundEncounterId( owner.getBoundEncounterId() );
+  const bool virtualOwner = isVirtual( owner );
+  if( virtualOwner )
+    pet->setFateId( owner.getFateId() );
   if( turret() ) return updateTurret( owner, *pet, now );
   auto nav = zone->getNaviProvider();
   const auto stop = [&] {
@@ -539,12 +561,14 @@ void SummonedPet::update( Player& owner, uint64_t now )
     return stop();
   if( m_pending && now >= m_pendingUntil )
     m_pending = 0;
-  auto target = lookup( owner, m_target );
+  const auto order = virtualOwner ? owner.getTargetId() : m_target;
+  auto target = ( virtualOwner && !owner.isInCombat() ) || order == Common::INVALID_GAME_OBJECT_ID64 ?
+                nullptr : lookup( owner, order );
   if( !target || !enemyOf( owner, *target ) )
   {
     m_target = Common::INVALID_GAME_OBJECT_ID64;
     target.reset();
-    if( m_response == Guard )
+    if( !virtualOwner && m_response == Guard )
       for( const auto& [ id, slot ] : owner.getActorIdToHateSlotMap() )
         if( auto enemy = zone->getActiveBNpcByEntityId( id ); enemy && enemyOf( owner, *enemy ) )
         {
@@ -559,7 +583,7 @@ void SummonedPet::update( Player& owner, uint64_t now )
   if( m_pending )
   {
     auto aim = m_pendingTarget == pet->getId() ? pet->getAsChara() : lookup( owner, m_pendingTarget );
-    if( !aim || !aim->isAlive() )
+    if( !aim || !aim->isAlive() || ( virtualOwner && aim != target ) )
       m_pending = 0;
     else if( use( owner, *pet, *aim, m_pending, now ) )
     {

@@ -12,6 +12,7 @@
 #include "Actor/EventObject.h"
 #include "Actor/GameObject.h"
 #include "Actor/Player.h"
+#include "xiv_offline/DungeonBossExp.h"
 #include "xiv_offline/OfflineParty.h"
 
 #include "AI/Controller/Controller.h"
@@ -1706,6 +1707,21 @@ namespace Sapphire::World::Encounter
             m_pTimeline->requestPhaseTransition( m_definition.retreatActor, m_definition.retreatPhase );
           for( const auto& [ id, pBoss ] : m_bossBnpcs )
           {
+            // Both Captain Madison fights end with a living boss. Credit
+            // this successful transition once, before retreat clears hate.
+            if( pBoss->isAlive() && pBoss->getTerritoryTypeId() == 157 )
+            {
+              const auto exp = dungeonBossBaseExp( 157, pBoss->getLayoutId() );
+              auto instance = m_pTeri->getAsInstanceContent();
+              if( exp && instance )
+                for( const auto& actor : pBoss->getHateList() )
+                {
+                  auto player = actor->getAsPlayer();
+                  if( player && player->isAlive() && instance->isPlayerBound( player->getId() ) &&
+                      !OfflineParty::isCompanion( player->getId() ) && player->getTerritoryId() == pBoss->getTerritoryId() )
+                    Common::Service< Manager::PlayerMgr >::ref().onMonsterKill( *player, *pBoss, exp );
+                }
+            }
             pBoss->hateListClear();
             pBoss->setState( Entity::BNpcState::Retreat );
           }

@@ -4,7 +4,7 @@
   "name": "Leaving the Nest",
   "arena": {"type": "cylinder", "center": [-213.383, -4.073, -327.127], "radius": 45.0, "height": 20.0},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4123889},
-  "fate": {"start": "immediate", "id": 393, "level": 12, "syncLevel": 17, "rangeId": 4104716, "duration": 900, "cooldown": 480, "exp": 1020, "gil": 24, "seals": 72},
+  "fate": {"start": "immediate", "id": 393, "level": 12, "syncLevel": 17, "rangeId": 4104716, "duration": 900, "cooldown": 480, "exp": 1155, "gil": 24, "seals": 72},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

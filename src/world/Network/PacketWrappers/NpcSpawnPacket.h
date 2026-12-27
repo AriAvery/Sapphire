@@ -6,6 +6,7 @@
 #include <Common.h>
 #include "Actor/Player.h"
 #include "Actor/BNpc.h"
+#include "Territory/HowlingEye.h"
 #include <ForwardsCommon.h>
 #include "Inventory/Item.h"
 #include "StatusEffect/StatusEffect.h"
@@ -90,6 +91,11 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
       m_data.ChannelingTarget = bnpc.getChannelingTarget();
       m_data.Channeling = m_data.ChannelingTarget != Common::INVALID_GAME_OBJECT_ID ? 1 : 0;
       m_data.Flag = bnpc.getDisplayFlags();
+      // All 42 field quest Creates in the 3.3 captures enter with both
+      // battle display bits set, even before the first swing.
+      constexpr uint32_t questBattleFlags = 0x03;
+      if( questEnemy && bnpc.isAlive() && m_data.FirstAttackType && ( m_data.ContentId >> 16 ) == 1 )
+        m_data.Flag |= questBattleFlags;
 
       //m_data.u23 = 0x04;
       //m_data.u24 = 256;
@@ -115,6 +121,9 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
         m_data.State[ 0 ] = states[ 2 ];
         m_data.State[ 1 ] = states[ 3 ];
       }
+      if( territory == 208 && bnpc.getLayoutId() >= World::HowlingEye::FirstMonolith &&
+          bnpc.getLayoutId() < World::HowlingEye::FirstMonolith + World::HowlingEye::Pillars )
+        m_data.State[ 2 ] = World::HowlingEye::modelState( bnpc.getHp() );
       // ref to bnpcbase.battalion, 0 is friendly npc rest are ???
       m_data.Battalion = bnpc.getEnemyType();
 
@@ -208,5 +217,30 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
 
     };
   };
+
+  inline auto makeClaimPacket( const Entity::BNpc& enemy )
+  {
+    auto packet = makeZonePacket< FFXIVIpcFirstAttack >( enemy.getId() );
+    const auto claim = enemy.getFirstAttack();
+    packet->data().Type = claim.type;
+    packet->data().Id = claim.id;
+    return packet;
+  }
+
+  // setQuestOwner runs before pushActor, when the enemy has no viewers.
+  // Replay the claim only to the viewer receiving this Create, including
+  // players returning to range after the initial ambush.
+  template< typename Send >
+  void sendNpcSpawn( Entity::BNpc& npc, Entity::Player& viewer, Send send )
+  {
+    auto spawn = std::make_shared< NpcSpawnPacket >( npc, viewer );
+    send( spawn );
+    if( npc.isAlive() && npc.isQuestEnemy() && spawn->data().FirstAttackType )
+    {
+      auto claim = makeClaimPacket( npc );
+      claim->setTargetActor( viewer.getId() );
+      send( claim );
+    }
+  }
 
 }// namespace Sapphire::Network::Packets::WorldPackets::Server

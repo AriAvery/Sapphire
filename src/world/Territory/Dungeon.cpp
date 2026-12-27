@@ -289,6 +289,8 @@ namespace Sapphire::World
         pEncounter->update( tickCount );
         if( m_instance.getInstanceContentId() == 20003 && key == "Garuda" )
           updateGaruda( tickCount );
+        if( m_instance.getInstanceContentId() == 20007 && key == "Rhitahtyn" )
+          updateWestwind( tickCount );
         if( m_instance.getInstanceContentId() == 37 && key == "Tioman" )
           updateTioman( tickCount );
         if( m_instance.getInstanceContentId() == 11 )

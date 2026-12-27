@@ -1,0 +1,135 @@
+{
+  "version": 31,
+  "key": "GarudaExtreme",
+  "name": "Garuda (Extreme)",
+  "arena": {
+    "type": "cylinder",
+    "center": [
+      0,
+      -2,
+      0
+    ],
+    "radius": 37,
+    "height": 23
+  },
+  "completion": {
+    "type": "allRequiredDefeated"
+  },
+  "linkParticipants": true,
+  "lockout": {
+    "enabled": false,
+    "delayMs": 15000,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "GarudaExtreme1",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial"
+      },
+      "layoutId": 4261650,
+      "hp": 47000,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "GarudaExtreme2",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline",
+        "position": [
+          -8,
+          -2,
+          0
+        ]
+      },
+      "layoutId": 4261655,
+      "hp": 6100,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 3,
+      "name": "GarudaExtreme3",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline",
+        "position": [
+          8,
+          -2,
+          0
+        ]
+      },
+      "layoutId": 4261656,
+      "hp": 6100,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "actions": [
+    {
+      "nameId": 1644,
+      "actionId": 658,
+      "range": 7,
+      "initialDelayMs": 4000,
+      "cooldownMs": 8200,
+      "fallbackPotency": 145,
+      "targetSelf": true
+    },
+    {
+      "nameId": 1644,
+      "actionId": 659,
+      "range": 10,
+      "initialDelayMs": 10000,
+      "cooldownMs": 13200,
+      "fallbackPotency": 165,
+      "targetSelf": true
+    },
+    {
+      "nameId": 1644,
+      "actionId": 660,
+      "range": 30,
+      "initialDelayMs": 16000,
+      "cooldownMs": 24600,
+      "fallbackPotency": 210,
+      "targetSelf": true
+    }
+  ],
+  "waves": [
+    {
+      "source": 4261650,
+      "hpMax": 60,
+      "actors": [
+        4261655,
+        4261656
+      ]
+    }
+  ]
+}

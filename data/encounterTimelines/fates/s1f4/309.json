@@ -4,7 +4,7 @@
   "name": "Tryp Fantastic",
   "arena": {"type": "cylinder", "center": [254.684, -0.216, 56.089], "radius": 50.097, "height": 14.101},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4142247},
-  "fate": {"start": "immediate", "id": 309, "level": 18, "syncLevel": 23, "rangeId": 4142246, "duration": 900, "cooldown": 480, "exp": 1530, "gil": 36, "seals": 108},
+  "fate": {"start": "immediate", "id": 309, "level": 18, "syncLevel": 23, "rangeId": 4142246, "duration": 900, "cooldown": 480, "exp": 1620, "gil": 36, "seals": 108},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

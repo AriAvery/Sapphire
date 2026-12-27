@@ -15,6 +15,8 @@
 #include "Manager/TaskMgr.h"
 #include "Manager/TerritoryMgr.h"
 #include "Manager/WarpMgr.h"
+#include "Network/GameConnection.h"
+#include "Network/Hive.h"
 #include "Network/PacketWrappers/WarpPacket.h"
 #include "Network/PacketWrappers/EventOrderPacket.h"
 #include "Network/PacketWrappers/PartyPosPacket.h"
@@ -428,6 +430,26 @@ bool Tests::testDutyFinder( Entity::Player& player )
       return false;
   }
   Logger::info( "Duty transfer and level sync passed" );
+  const auto circle = pInstance->getStartCircle();
+  if( !circle || !circle->contains( player.getPos() ) ||
+      Common::Util::distance( player.getPos(), { 359.516f, 45.9202f, -225.417f } ) > 0.02f )
+    return false;
+  auto moveInsideDuty = [&]( Common::Vector3 point ) {
+    using namespace Network::Packets;
+    Network::GameConnection connection( std::make_shared< Network::Hive >(), nullptr );
+    FFXIVARR_PACKET_RAW packet{};
+    const auto header = sizeof( FFXIVARR_IPC_HEADER );
+    packet.data.resize( header + 40 );
+    packet.data[ 2 ] = 0x78;
+    packet.data[ 3 ] = 0x02;
+    std::memcpy( packet.data.data() + header + 16, &point, sizeof( point ) );
+    connection.moveHandler( packet, player );
+    return Common::Util::distance( point, player.getPos() ) < 0.01f;
+  };
+  const auto outside = circle->center + Common::Vector3{ 4.f, 0.f, 0.f };
+  if( !moveInsideDuty( circle->center + Common::Vector3{ 1.f, 0.f, 0.f } ) ||
+      moveInsideDuty( outside ) || !circle->contains( player.getPos() ) )
+    return false;
   auto& roster = rosters.at( player.getCharacterId() );
   const auto admitted = roster.dutySlots;
   unsigned savedLevel = 0;
@@ -456,7 +478,7 @@ bool Tests::testDutyFinder( Entity::Player& player )
       if( !member || !member->isAlive() || !slot.visible || !player.hasSpawnedActor( member->getId() ) ||
           !member->getInRangePlayerIds().count( player.getCharacterId() ) ||
           !member->hasCondition( Common::PlayerCondition::BoundByDuty ) ||
-          member->getBoundEncounterId() || Common::Util::distance( player.getPos(), member->getPos() ) > 12.f )
+          member->getBoundEncounterId() || !circle->contains( member->getPos() ) )
         return false;
       ++present;
     }
@@ -478,6 +500,9 @@ bool Tests::testDutyFinder( Entity::Player& player )
     Logger::error( "Duty did not start with one client and three companions" );
     return false;
   }
+  if( !moveInsideDuty( outside ) )
+    return false;
+  Logger::info( "Duty starting circle contained party and released movement at commencement" );
   // Simulate one missing party link and a fallen ally far from the entrance.
   bool removed = false;
   for( auto& slot : roster.companions )
@@ -571,7 +596,7 @@ bool Tests::testDutyFinder( Entity::Player& player )
   auto entrance = pInstance->getEObjByName( "Entrance" );
   if( !player.isDirectorInitialized() || !player.hasCondition( Common::PlayerCondition::BetweenAreas ) ||
       !entrance || entrance->getState() != 2 || entrance->isCollisionEnabled() ||
-      !entrance->getPermissionInvisibility() || Common::Util::distance( player.getPos(), entrance->getPos() ) > 1.f )
+      !entrance->getPermissionInvisibility() || Common::Util::distance( player.getPos(), circle->center ) > 0.01f )
     return false;
   Common::Service< Manager::WarpMgr >::ref().finishWarp( player );
   OfflineParty::update( player, 2950 );
@@ -626,6 +651,14 @@ bool Tests::testDutyFinder( Entity::Player& player )
     return false;
   if( !finishTransfer() )
     return false;
+  const auto garudaCircle = pGaruda->getStartCircle();
+  if( !garudaCircle || Common::Util::distance( player.getPos(), { -0.112958f, -2.04253f, 17.5331f } ) > 0.02f )
+    return false;
+  OfflineParty::update( player, 4500 );
+  OfflineParty::update( player, 5000 );
+  for( const auto& slot : roster.companions )
+    if( slot.pActor && ( !slot.visible || !garudaCircle->contains( slot.pActor->getPos() ) ) )
+      return false;
   pGaruda->onEventHandlerOrder( player, pGaruda->getDirectorId(), InstanceContent::AbortContent, 0, 0, 0 );
   if( warps.finishWarp( player ) )
     return false;

@@ -42,6 +42,9 @@ namespace Sapphire::World
 
     static uint32_t today() { return dayAt( std::time( nullptr ) ); }
 
+    // Morbid Motivation shares the reset clock, but no tribal allowance.
+    static constexpr uint32_t morbidMotivation = 66677;
+    uint32_t morbidTurnInDay{};
     uint32_t day{};
     std::array< uint16_t, 5 > reputation{};
     std::array< uint16_t, 12 > accepted{};

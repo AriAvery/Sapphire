@@ -4,7 +4,7 @@
   "name": "By a Whisker",
   "arena": {"type": "cylinder", "center": [-271.04, 63.684, -311.921], "radius": 45.0, "height": 20.0},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4306093},
-  "fate": {"start": "immediate", "id": 581, "level": 34, "syncLevel": 39, "rangeId": 4306089, "duration": 900, "cooldown": 480, "exp": 2890, "gil": 68, "seals": 204},
+  "fate": {"start": "immediate", "id": 581, "level": 34, "syncLevel": 39, "rangeId": 4306089, "duration": 900, "cooldown": 480, "exp": 3655, "gil": 68, "seals": 204},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

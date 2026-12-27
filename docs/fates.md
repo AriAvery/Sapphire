@@ -30,6 +30,31 @@ Regional timelines approximate HP, rewards, spawn cadence and defeat quotas. Som
 
 Two more encounters use local combat adaptations because their original battle actors were unavailable. In **A Man Rides Through** (541), defeat an iron giant and two iron claws. The five **Gloria in Eggcelsis** locations (717 to 720 and 722) use a stationary egg and two spriggans. Destroy the egg using ordinary attacks. The seasonal suit mechanic is absent.
 
+## Completion XP
+
+Each timeline's `fate.exp` is the gold completion reward at a 100% launcher rate before the Armoury bonus. The event's level and identity determine this value. Level sync limits participation and combat level. It does not substitute the player's unsynced level into the reward table.
+
+| FATE | Level | Base XP | At 200% before Armoury |
+| --- | ---: | ---: | ---: |
+| Thwack-a-Mole | 6 | 450 | 900 |
+| Attack on Highbridge, Prelude | 26 | 1,137 | 2,274 |
+| Attack on Highbridge, Act III | 26 | 4,550 | 9,100 |
+| Svara's Flight | 38 | 3,290 | 6,580 |
+| Svara's Fall | 38 | 9,400 | 18,800 |
+| East Meets Worst | 49 | 6,960 | 13,920 |
+| Dark Devices, The End | 49 | 13,920 | 27,840 |
+| Go, Go, Gorgimera | 49 | 17,400 | 34,800 |
+
+The server applies the medal percentage first, then the FATE XP rate, rounding down at each step. [Fate.cpp](../src/world/Fate/Fate.cpp) passes this amount to [PlayerMgr](../src/world/Manager/PlayerMgr.cpp). If the player has a higher combat class, the [patch 3.0 Armoury bonus](https://na.finalfantasyxiv.com/lodestone/topics/detail/8fe819184fa9f441fe018c134584e3bd75a7a4d1) adds 100% below level 50 or 50% from level 50 until the cap. A level 49 alt with gold credit for East Meets Worst at 200% can therefore earn 27,840 XP. Monster kills pay separately.
+
+### Sources and confidence
+
+These are estimates for 3.3. The available 3.3 XML exports had no server FATE reward packets (0x2EB) to establish exact payouts. The regional community tables cover [La Noscea](https://ffxiv.consolegameswiki.com/wiki/La_Noscea_FATEs), [the Shroud](https://ffxiv.consolegameswiki.com/wiki/The_Black_Shroud_FATEs), [Thanalan](https://ffxiv.consolegameswiki.com/wiki/Thanalan_FATEs), [Coerthas](https://ffxiv.consolegameswiki.com/wiki/Coerthas_FATEs) and [Mor Dhona](https://ffxiv.consolegameswiki.com/wiki/Mor_Dhona_FATEs). Match by name and zone, checking level for repeated names. The seasonal Tower of Power and the Coerthas boss have different rewards.
+
+Where lists disagree, the positive event-specific Gamer Escape values take precedence for chain steps and rare bosses. See [Northern Thanalan](https://ffxiv.gamerescape.com/wiki/Category%3ANorthern_Thanalan_FATE), [Coerthas Central Highlands](https://ffxiv.gamerescape.com/wiki/Category%3ACoerthas_Central_Highlands_FATE), [South Shroud](https://ffxiv.gamerescape.com/wiki/Category%3ASouth_Shroud_FATE) and [Western La Noscea](https://ffxiv.gamerescape.com/wiki/Category%3AWestern_La_Noscea_FATE). All twelve [Steel Reign](https://ffxiv.gamerescape.com/wiki/Category%3ACentral_Shroud_FATE) locations use the same award. The community wiki lists a positive reward for [The Mandragoras](https://ffxiv.consolegameswiki.com/wiki/The_Mandragoras), where Gamer Escape lists zero.
+
+383 timelines use event figures, including seasonal estimates such as the reported endpoints of [Brick by Brick](https://ffxiv.gamerescape.com/wiki/Brick_by_Brick) and individual rewards for [Armored Beast](https://ffxiv.gamerescape.com/wiki/Lightning_Strikes_-_Armored_Beast) and [The Sarong Song](https://ffxiv.gamerescape.com/wiki/The_Sarong_Song). For multilevel events with just one listed reward, the displayed level or the listed gil and seals identify the likely variant. The other 43 timelines use ordinary same-level rewards pending better evidence. Their IDs are 291, 532-536, 538, 657-658, 674-676, 681-690, 693-696, 698-699, 701, 703-706, 708-709, 932 and 935-941.
+
 ## Rotation and ownership
 
 The optional [territory rotation file](../data/encounterTimelines/fates/f1f1.json) sits next to the zone folder. All three fields are required when the file is present. A missing file uses the defaults. An invalid file logs an error and uses the same defaults.

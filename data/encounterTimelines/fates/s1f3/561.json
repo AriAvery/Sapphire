@@ -4,7 +4,7 @@
   "name": "Closing Time",
   "arena": {"type": "cylinder", "center": [-166.768, 42.357, 331.419], "radius": 50.0, "height": 20.0},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4305698},
-  "fate": {"start": "immediate", "id": 561, "level": 34, "syncLevel": 39, "rangeId": 4305695, "duration": 900, "cooldown": 480, "exp": 2890, "gil": 68, "seals": 204},
+  "fate": {"start": "immediate", "id": 561, "level": 34, "syncLevel": 39, "rangeId": 4305695, "duration": 900, "cooldown": 480, "exp": 3655, "gil": 68, "seals": 204},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

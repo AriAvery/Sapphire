@@ -4,7 +4,7 @@
   "name": "Shearing Is Caring",
   "arena": {"type": "cylinder", "center": [-257.985, 16.642, -364.931], "radius": 50.0, "height": 10.0},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4137879},
-  "fate": {"start": "immediate", "id": 231, "level": 10, "syncLevel": 15, "rangeId": 4137092, "duration": 900, "cooldown": 480, "exp": 850, "gil": 20, "seals": 60},
+  "fate": {"start": "immediate", "id": 231, "level": 10, "syncLevel": 15, "rangeId": 4137092, "duration": 900, "cooldown": 480, "exp": 855, "gil": 20, "seals": 60},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

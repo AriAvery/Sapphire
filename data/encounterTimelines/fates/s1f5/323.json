@@ -4,7 +4,7 @@
   "name": "Giant Enemy Crab",
   "arena": {"type": "cylinder", "center": [-360.915, -3.1, 150.025], "radius": 40.0, "height": 20.0},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4306014},
-  "fate": {"start": "immediate", "id": 323, "level": 21, "syncLevel": 26, "rangeId": 4306003, "duration": 900, "cooldown": 480, "exp": 1785, "gil": 42, "seals": 126},
+  "fate": {"start": "immediate", "id": 323, "level": 21, "syncLevel": 26, "rangeId": 4306003, "duration": 900, "cooldown": 480, "exp": 1800, "gil": 42, "seals": 126},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

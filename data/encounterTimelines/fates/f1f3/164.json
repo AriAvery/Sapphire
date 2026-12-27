@@ -4,7 +4,7 @@
   "name": "The Coeurl King",
   "arena": {"type": "cylinder", "center": [452.02, 0.56, -86.07], "radius": 90.29, "height": 19.55},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 3879007},
-  "fate": {"start": "immediate", "id": 164, "level": 29, "syncLevel": 34, "rangeId": 3878966, "duration": 900, "cooldown": 480, "exp": 2465, "gil": 58, "seals": 174},
+  "fate": {"start": "immediate", "id": 164, "level": 29, "syncLevel": 34, "rangeId": 3878966, "duration": 900, "cooldown": 480, "exp": 6080, "gil": 58, "seals": 174},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

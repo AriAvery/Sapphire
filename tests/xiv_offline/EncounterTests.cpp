@@ -30,12 +30,16 @@
 #include <Manager/PlayerMgr.h>
 #include <xiv_offline/OfflineParty.h>
 #include <xiv_offline/OfflineRules.h>
+#include <xiv_offline/Palace.h>
+#include <xiv_offline/PalaceItems.h>
 #include <Manager/TaskMgr.h>
+#include <Manager/WarpMgr.h>
 #include <Manager/TerritoryMgr.h>
 #include <Navi/NaviProvider.h>
 #include <xiv_offline/CompanionNavigation.h>
 #include <Actor/AreaObject.h>
 #include <Network/PacketWrappers/NpcSpawnPacket.h>
+#include <Territory/HowlingEye.h>
 #include <Network/PacketWrappers/ActorCastPacket.h>
 #include <Network/PacketWrappers/InitZonePacket.h>
 #include <Network/GameConnection.h>
@@ -665,8 +669,16 @@ namespace Sapphire::World::Tests
     }
     if( !pFirst )
       return false;
+    pPlayer->setClassJob( Common::ClassJob::Lancer );
+    pPlayer->setLevel( 15 );
+    pPlayer->setCurrentExp( 0 );
+    pPlayer->expChain() = {};
+    const auto captainExp = OfflineRules::scale( 1111, OfflineRules::get().monsterExp );
+    pFirst->aggro( pPlayer );
     pFirst->takeDamage( pFirst->getHp(), false );
     advance( 200 );
+    if( pPlayer->getCurrentExp() != captainExp )
+      return false;
     auto pGuard = instance.getActiveBNpcByLayoutId( 3981878 );
     if( !pFirst->isAlive() || !pFirst->hasFlag( Entity::Untargetable ) || !pGuard ||
         instance.getEObjByName( "Rambadedoor" )->isCollisionEnabled() || !runsAway( pFirst ) )
@@ -718,8 +730,9 @@ namespace Sapphire::World::Tests
       }
     }
     pSecond->reset();
-    if( !pGate->isCollisionEnabled() || pSecond->getBNpc( 3988322 ) )
+    if( !pGate->isCollisionEnabled() || pSecond->getBNpc( 3988322 ) || pPlayer->getCurrentExp() != captainExp )
       return false;
+    pPlayer->expChain() = {};
     pCaptain = pSecond->getBNpc( 4035056 );
     pCaptain->aggro( pPlayer );
     advance( 525 );
@@ -736,6 +749,9 @@ namespace Sapphire::World::Tests
     advance( 800 );
     advance( 3000 );
     advance( 9000 );
+    if( pPlayer->getCurrentExp() != 2 * captainExp )
+      return false;
+    Logger::info( "Both Madison retreats paid once, with no XP for a reset" );
     for( const auto& captain : { pFirst, pCaptain } )
     {
       const auto firstFight = captain == pFirst;
@@ -945,6 +961,20 @@ namespace Sapphire::World::Tests
 
   static bool testExperienceBonuses()
   {
+    static_assert( dungeonBossBaseExp( 161, 2790304 ) == 4287 );
+    static_assert( !dungeonBossBaseExp( 148, 2790304 ) && !dungeonBossBaseExp( 161, 4023381 ) );
+    static_assert( !dungeonBossBaseExp( 441, 5778003 ) && !dungeonBossBaseExp( 158, 3977798 ) );
+    static_assert( dungeonBossBaseExp( 166, 3633631 ) + dungeonBossBaseExp( 166, 3633633 ) == 3734 );
+    static_assert( dungeonBossBaseExp( 441, 5778002 ) == 83158 );
+    auto& data = Common::Service< Data::ExdData >::ref();
+    // Field, quest battle, guildhest, trial and zero-total level 60 dungeon.
+    for( auto territory : { 148u, 234u, 190u, 202u, 420u } )
+      if( dungeonMobExp( data, territory ) )
+        return false;
+    if( dungeonMobExp( data, 168 ) != 1330 || dungeonMobExp( data, 172 ) != 1584 ||
+        dungeonMobExp( data, 159 ) != 1886 || dungeonMobExp( data, 435 ) != 3548 )
+      return false;
+
     ExpChain chain;
     const auto start = chain.credit( 0, 53, 53 );
     if( start.count || start.timer != 10000 || start.bonus || chain.credit( 100, 53, 52 ).timer )
@@ -1431,8 +1461,17 @@ namespace Sapphire::World::Tests
       {
         auto enemy = instance.getActiveBNpcByLayoutId( layout );
         if( !enemy || enemy->getMaxHp() != 1239 || enemy->getHp() != 1239 ||
+            monsterBaseExp( *enemy ) != 476 ||
             NpcSpawnPacket( *enemy, *pPlayer ).data().ActiveType != 3 )
           return failed( __LINE__ );
+        if( layout == 4023381 )
+        {
+          const auto before = pPlayer->getCurrentExp();
+          auto& mgr = Common::Service< Manager::PlayerMgr >::ref();
+          mgr.onMonsterKill( *pPlayer, *enemy, monsterBaseExp( *enemy ) );
+          if( pPlayer->getCurrentExp() - before != OfflineRules::scale( 476, OfflineRules::get().monsterExp ) )
+            return failed( __LINE__ );
+        }
       }
       if( instance.getEObjByName( "Tinykey" ) || instance.getEObjByName( "Tinykey_1" ) ||
           instance.getEObjByName( "Firesand_2" ) || instance.getEObjByName( "Firesand_3" ) )
@@ -1939,6 +1978,20 @@ namespace Sapphire::World::Tests
         if( ( key == "ChudoYudo" && !splitPull( "Gatehouse", 4000945, 4000961 ) ) ||
             ( key == "Koshchei" && !splitPull( "Barracks", 4000975, 4000988 ) ) )
           return failed( __LINE__ );
+        // Check the actual actors loaded by the script DLLs, including
+        // multi-enemy rooms where only one actor gets the boss reward.
+        for( const auto& actor : def.participants )
+        {
+          if( actor.timelineOnly )
+            continue;
+          auto exp = dungeonBossBaseExp( instance.getTerritoryTypeId(), actor.layoutId );
+          if( !exp )
+            continue;
+          auto boss = pFight->getBNpc( actor.layoutId );
+          if( !boss || monsterBaseExp( *boss ) != exp || exp <= dungeonMobExp(
+              Common::Service< Data::ExdData >::ref(), instance.getTerritoryTypeId() ) )
+            return failed( __LINE__ );
+        }
         if( name == "haukke" && key == "Claviger" )
         {
           // Use the second pickup first. Keep one spare through the route to
@@ -2474,13 +2527,143 @@ namespace Sapphire::World::Tests
           Logger::info( "Isgebind four takeoffs, lane geometry, ice volleys, tank landings and airborne reset passed" );
           continue;
         }
+        if( contentId == 20007 && key == "Rhitahtyn" )
+        {
+          SimulationClock::Scope clock( now );
+          auto boss = pFight->getBNpc( 4267191 );
+          auto alone = [&] {
+            return !pFight->getBNpc( 4267197 ) && !pFight->getBNpc( 4267200 ) &&
+                   !pFight->getBNpc( 4267205 ) && !dungeon.missileWarning() && dungeon.firebombs().empty();
+          };
+          if( !boss || boss->getBNpcBaseId() != 1439 || !alone() )
+            return failed( __LINE__ );
+          pPlayer->setLookAt( Common::CharaLook::Race, 1 );
+          pPlayer->setLookAt( Common::CharaLook::Tribe, 1 );
+          pPlayer->setClassJob( Common::ClassJob::Lancer );
+          pPlayer->setLevel( 49 );
+          pPlayer->updateContainer( Common::GearSet0, Common::MainHand, make_Item( 1, 1821 ) );
+          pPlayer->calculateStats();
+          pPlayer->resetHp();
+          const auto start = boss->getPos();
+          // Binding a character alone does not register it for ground hazards.
+          pPlayer->setPos( start, false );
+          instance.pushActor( pPlayer );
+          const auto immunity = pPlayer->getInvincibilityType();
+          pPlayer->setInvincibilityType( Common::InvincibilityIgnoreDamage );
+          auto advance = [&]( int ms ) {
+            for( ; ms > 0; ms -= 100 )
+            {
+              clock.advance( 100 );
+              boss->processActions();
+              if( auto helper = pFight->getBNpc( 4267205 ) )
+                helper->processActions();
+              tick();
+            }
+          };
+          auto pull = [&] {
+            pPlayer->setPos( start, false );
+            boss->addInRangeActor( pPlayer );
+            boss->aggro( pPlayer );
+            advance( 100 );
+          };
+          pull();
+          boss->setHp( boss->getMaxHp() * 4 / 5 + 1 );
+          // A pull at the entrance used to land Shield Skewer from 30 yalms.
+          pPlayer->setPos( start + Common::Vector3{ 30, 0, 0 }, false );
+          const auto beforeSkewer = instance.getNextActionResultId();
+          advance( 2100 );
+          if( instance.getNextActionResultId() != beforeSkewer + 1 )
+            return failed( __LINE__ );
+          pPlayer->setPos( start, false );
+          advance( 13000 );
+          if( instance.getNextActionResultId() != beforeSkewer + 3 )
+            return failed( __LINE__ );
+          if( !alone() )
+            return failed( __LINE__ );
+          boss->setHp( boss->getMaxHp() * 4 / 5 );
+          advance( 13400 );
+          if( !alone() )
+            return failed( __LINE__ );
+          pPlayer->setPos( start + Common::Vector3{ 6, 0, 0 }, false );
+          advance( 1400 );
+          if( dungeon.firebombs().size() != 1 || ( dungeon.firebombs().front().actor->getPos() - start ).lengthSq() > 0.1f )
+            return failed( __LINE__ );
+          boss->setHp( boss->getMaxHp() * 3 / 5 );
+          const auto oldHp = pPlayer->getHp();
+          pPlayer->setInvincibilityType( Common::InvincibilityNone );
+          pPlayer->setHp( 100 );
+          advance( 3000 );
+          if( pPlayer->getHp() != 100 )
+            return failed( __LINE__ );
+          pPlayer->setPos( start, false );
+          advance( 3000 );
+          if( pPlayer->getHp() != 55 )
+            return failed( __LINE__ );
+          pPlayer->setInvincibilityType( Common::InvincibilityIgnoreDamage );
+          pPlayer->setHp( oldHp );
+          advance( 1700 );
+          if( pFight->getBNpc( 4267197 ) || pFight->getBNpc( 4267200 ) )
+            return failed( __LINE__ );
+          advance( 100 );
+          for( auto layout : { 4267197u, 4267200u } )
+          {
+            auto guard = pFight->getBNpc( layout );
+            if( !guard || guard->getBNpcBaseId() != 1872 || guard->getPos().x < -670.f || !guard->hateListGetHighest() )
+              return failed( __LINE__ );
+          }
+          advance( 10500 );
+          if( !dungeon.firebombs().empty() )
+            return failed( __LINE__ );
+          boss->setHp( boss->getMaxHp() * 2 / 5 );
+          advance( 5700 );
+          if( !dungeon.missileWarning() || ( *dungeon.missileWarning() - start ).lengthSq() > 0.1f )
+            return failed( __LINE__ );
+          boss->setPos( start + Common::Vector3{ 10, 0, 0 }, false );
+          advance( 2400 );
+          auto helper = pFight->getBNpc( 4267205 );
+          auto cast = helper ? helper->getCurrentAction() : nullptr;
+          if( dungeon.missileWarning() || !cast || !cast->isAreaAttack() || cast->getId() != 1144 || cast->getCastTime() != 2000 ||
+              !cast->coversPosition( start - Common::Vector3{ 14, 0, 0 } ) ||
+              cast->coversPosition( start + Common::Vector3{ 16, 0, 0 } ) )
+            return failed( __LINE__ );
+          helper->addInRangeActor( pPlayer );
+          std::vector< Entity::CharaPtr > hits;
+          if( !cast->snapshotAffectedActors( hits ) || std::find( hits.begin(), hits.end(), pPlayer ) == hits.end() )
+            return failed( __LINE__ );
+          pFight->setStatus( EncounterStatus::FAIL );
+          advance( 200 );
+          auto fresh = pFight->getBNpc( 4267191 );
+          if( !fresh || fresh == boss || !alone() )
+            return failed( __LINE__ );
+          boss = fresh;
+          pull();
+          boss->setHp( boss->getMaxHp() / 4 );
+          advance( 8200 );
+          if( !pFight->getBNpc( 4267197 ) || !pFight->getBNpc( 4267200 ) ||
+              !pFight->getBNpc( 4267205 ) || dungeon.firebombs().empty() )
+            return failed( __LINE__ );
+          boss->takeDamage( boss->getHp(), false );
+          advance( 200 );
+          pPlayer->setInvincibilityType( immunity );
+          if( pFight->getStatus() != EncounterStatus::SUCCESS || !dungeon.firebombs().empty() ||
+              instance.getState() != InstanceContentState::DutyFinished || pFight->getBNpc( 4267205 ) ||
+              pFight->getBNpc( 4267197 ) || pFight->getBNpc( 4267200 ) )
+            return failed( __LINE__ );
+          Logger::info( "Cape Westwind gate guards, Firebomb, missile snapshot, wipe and burst clear passed" );
+          continue;
+        }
         if( contentId == 20003 && key == "Garuda" )
         {
           SimulationClock::Scope clock( now );
           auto boss = pFight->getBNpc( 4246177 );
           auto rock = pFight->getBNpc( 4246138 );
           auto other = pFight->getBNpc( 4246139 );
-          if( !rock || !other || rock->getHp() != 4 || rock->getBNpcBaseId() != 237 ||
+          static_assert( HowlingEye::blastPotency( 0 ) > 3500 && HowlingEye::blastPotency( 12 ) == 1000 );
+          for( unsigned sections = 1; sections <= 12; ++sections )
+            if( HowlingEye::blastPotency( sections ) >= HowlingEye::blastPotency( sections - 1 ) )
+              return failed( __LINE__ );
+          if( !rock || !other || rock->getHp() != 3 || rock->getBNpcBaseId() != 237 ||
+              NpcSpawnPacket( *rock, *pPlayer ).data().State[ 2 ] != 26 ||
               !rock->hasFlag( Entity::PassiveObject ) || !rock->hasFlag( Entity::Untargetable ) )
             return failed( __LINE__ );
           const Common::Vector3 center{ 0.f, -2.f, 0.f };
@@ -2506,19 +2689,20 @@ namespace Sapphire::World::Tests
           shriek.setTargetId( boss->getId() );
           if( !shriek.init( 320 ) || shriek.coversPosition( behind ) || !shriek.coversPosition( inFront ) )
             return failed( __LINE__ );
-          for( int i = 0; i < 3; ++i )
-          {
+          auto erode = [&] {
             Action::Action friction( boss, 656, 0 );
             friction.setPos( rock->getPos() );
             if( !friction.init( 115 ) )
-              return failed( __LINE__ );
+              return false;
             friction.buildActionResults();
-            if( rock->getHp() != 3 - i || other->getHp() != 4 || shriek.coversPosition( behind ) )
+            return true;
+          };
+          for( int i = 1; i <= 2; ++i )
+          {
+            if( !erode() || rock->getHp() != 3 - i || other->getHp() != 3 || shriek.coversPosition( behind ) ||
+                NpcSpawnPacket( *rock, *pPlayer ).data().State[ 2 ] != 26 + i )
               return failed( __LINE__ );
           }
-          NpcSpawnPacket damaged( *rock, *pPlayer );
-          if( damaged.data().PartsState[ 1 ] != 2 || damaged.data().PartsState[ 2 ] != 2 || damaged.data().State[ 0 ] != 2 )
-            return failed( __LINE__ );
           // Verify actual hit selection on the last section as well as the
           // navigation preview. The next cast sees the newly open lane.
           boss->addInRangeActor( pPlayer );
@@ -2527,6 +2711,9 @@ namespace Sapphire::World::Tests
           const auto& hits = shriek.getHitCharas();
           if( std::find( hits.begin(), hits.end(), pPlayer ) != hits.end() ||
               std::find( hits.begin(), hits.end(), other ) != hits.end() )
+            return failed( __LINE__ );
+          if( rock->getHp() != 1 || shriek.coversPosition( behind ) || !erode() ||
+              NpcSpawnPacket( *rock, *pPlayer ).data().State[ 2 ] != 29 )
             return failed( __LINE__ );
           std::vector< Entity::CharaPtr > exposed;
           shriek.snapshotAffectedActors( exposed );
@@ -2547,6 +2734,8 @@ namespace Sapphire::World::Tests
           bool hidden = false, featherHit = false;
           std::set< uint32_t > seen;
           Entity::BNpcPtr survivor;
+          Common::Vector3 start{};
+          uint64_t spawned = 0;
           Action::ActionPtr previous, windCast;
           const auto before = now;
           for( int i = 0; i < 1800; ++i )
@@ -2608,15 +2797,43 @@ namespace Sapphire::World::Tests
                     plume->getLayoutId() != ( waves < 2 ? 4246290 : 4246291 ) )
                   return failed( __LINE__ );
                 if( !waves && !survivor )
+                {
                   survivor = plume;
+                  start = plume->getPos();
+                  spawned = now;
+                }
                 else
                   plume->takeDamage( plume->getHp(), false );
               }
               ++waves;
             }
+            if( survivor && survivor->isAlive() )
+            {
+              const auto age = now - spawned;
+              if( age == 2000 )
+              {
+                // Shadowbind supplies LockMovement explicitly in 3.3.
+                const auto flags = static_cast< uint32_t >( Common::StatusEffectFlag::LockMovement );
+                survivor->addStatusEffect( StatusEffect::make_StatusEffect( 13, pPlayer, survivor, 6000,
+                    std::vector< Action::StatusModifier >{}, flags, 1000 ) );
+              }
+              if( age <= 4000 && Common::Util::distance( start, survivor->getPos() ) > 0.01f )
+                return failed( __LINE__ );
+              if( age == 4000 )
+                survivor->removeSingleStatusEffectById( 13 );
+              if( age == 4100 )
+              {
+                const auto moved = Common::Util::distance( start, survivor->getPos() );
+                if( moved < 0.1f || moved > 0.3f )
+                  return failed( __LINE__ );
+              }
+            }
             if( survivor && !survivor->isAlive() && !featherHit )
             {
-              if( Common::Util::distance( survivor->getPos(), boss->getSpawnPos() ) < 5.f )
+              unsigned remaining = 0;
+              for( unsigned id = 4246138; id <= 4246141; ++id )
+                remaining += pFight->getBNpc( id )->getHp();
+              if( remaining != 8 || Common::Util::distance( survivor->getPos(), start ) < 5.f )
                 return failed( __LINE__ );
               featherHit = true;
             }
@@ -2648,7 +2865,7 @@ namespace Sapphire::World::Tests
           {
             auto fresh = pFight->getBNpc( id );
             auto name = id == 4246138 ? "sgbg_r1fa_a_rockcol" : "sgbg_r1fa_a_rockcol_" + std::to_string( id - 4246138 );
-            if( !fresh || fresh->getHp() != 4 || fresh->getPartStates()[ 0 ] ||
+            if( !fresh || fresh->getHp() != 3 || NpcSpawnPacket( *fresh, *pPlayer ).data().State[ 2 ] != 26 ||
                 instance.getEObjByName( name )->getPermissionInvisibility() )
               return failed( __LINE__ );
           }
@@ -3083,8 +3300,22 @@ namespace Sapphire::World::Tests
                                "Stonepedestal", "Stonepedestal_1", "Stonepedestal_2", "Stonepedestal_3" } )
             use( object );
         }
+        if( name == "theVault" && key == "Nave" )
+        {
+          auto enemy = pFight->getBNpc( 70003401 );
+          if( !enemy || monsterBaseExp( *enemy ) != 4562 )
+            return failed( __LINE__ );
+          Logger::info( "Dungeon kill XP passed for Copperbell and the Vault" );
+        }
         if( name == "sohmAl" )
         {
+          if( key == "Pollen" )
+          {
+            auto recorded = pFight->getBNpc( 70003701 );
+            auto estimated = pFight->getBNpc( 70003702 );
+            if( !recorded || !estimated || monsterBaseExp( *recorded ) != 2663 || monsterBaseExp( *estimated ) != 2661 )
+              return failed( __LINE__ );
+          }
           auto matches = [ & ]( uint32_t layout, uint32_t hp, uint32_t attack, uint32_t exp, uint16_t model ) {
             auto boss = pFight->getBNpc( layout );
             return boss && boss->getModelChara() == model && boss->getMaxHp() == hp &&
@@ -3107,6 +3338,11 @@ namespace Sapphire::World::Tests
             auto second = pFight->getBNpc( 70003727 );
             if( !first || !second || first->getBNpcNameId() != 3796 || second->getBNpcNameId() != 3797 )
               return failed( __LINE__ );
+            if( !first->hasFlag( Entity::EncounterAdd ) || monsterBaseExp( *first ) != 360 )
+            {
+              Logger::error( "Myath add level {}, flags {}, base XP {}", first->getLevel(), first->getFlags(), monsterBaseExp( *first ) );
+              return failed( __LINE__ );
+            }
             first->setHp( 0 );
             boss->addInRangeActor( second );
             now += 11800;
@@ -3438,14 +3674,18 @@ namespace Sapphire::World::Tests
           if( pFight->getAvailableDevice() )
             return failed( __LINE__ );
           auto final = slimes();
+          uint32_t ireExp = 0;
           for( const auto& piece : final )
           {
             if( pFight->getStatus() != EncounterStatus::ACTIVE )
               return failed( __LINE__ );
+            if( ireExp )
+              return failed( __LINE__ );
+            ireExp += monsterBaseExp( *piece );
             piece->takeDamage( piece->getHp(), false );
             tick();
           }
-          if( pFight->getStatus() != EncounterStatus::SUCCESS )
+          if( pFight->getStatus() != EncounterStatus::SUCCESS || ireExp != 2381 )
             return failed( __LINE__ );
           Logger::info( "Copperbell Ire misses, replacement caps, mixed sizes, wipe and eight final kills passed" );
           continue;
@@ -3937,7 +4177,8 @@ namespace Sapphire::World::Tests
               return failed( __LINE__ );
           }
           bool exploded = false;
-          if( key == "Kottos" && wave.layouts.front() == 2790179 && !dodgeSlam( pFight->getBNpc( 2790179 ), 422, 2500 ) )
+          if( key == "Kottos" && wave.layouts.front() == 2790179 &&
+              ( monsterBaseExp( *pFight->getBNpc( 2790179 ) ) != 1429 || !dodgeSlam( pFight->getBNpc( 2790179 ), 422, 2500 ) ) )
             return failed( __LINE__ );
           if( key == "Kottos" && wave.layouts.front() == 4086957 )
           {
@@ -4330,7 +4571,7 @@ namespace Sapphire::World::Tests
     if( name == "haukke" && !counterAndFlags( 1, 15 ) )
       return failed( __LINE__ );
     if( name == "copperbell" || name == "totorak" || name == "brayflox" || name == "sohmAl" || contentId == 11 || contentId == 13 ||
-        ( contentId == 9 && !solveScales ) )
+        contentId == 20007 || ( contentId == 9 && !solveScales ) )
       instance.removeActor( pPlayer );
     else
       instance.unbindPlayer( pPlayer->getId() );
@@ -4440,6 +4681,9 @@ namespace Sapphire::World::Tests
         if( !actor->isDungeonHazard() )
           continue;
         ++count;
+        auto growth = Common::Service< Data::ExdData >::ref().getRow< Excel::ParamGrow >( actor->getLevel() );
+        if( !growth || monsterBaseExp( *actor ) != growth->data().BaseExp )
+          return fail( __LINE__ );
         if( !actor->hasFlag( Entity::Immobile ) || !actor->hasFlag( Entity::Untargetable ) ||
             actor->getInvincibilityType() != Common::InvincibilityIgnoreDamage )
           return fail( __LINE__ );
@@ -4600,13 +4844,315 @@ namespace Sapphire::World::Tests
     return true;
   }
 
+  static bool testPalaceFloorOne()
+  {
+    auto& mgr = Common::Service< Manager::TerritoryMgr >::ref();
+    auto origin = mgr.getTerritoryByTypeId( 129 );
+    if( !origin )
+      return false;
+    auto player = Entity::make_Player();
+    player->initInventory();
+    player->setId( 0x10000009 );
+    player->setLookAt( Common::CharaLook::Tribe, 1 );
+    player->setClassJob( Common::ClassJob::Lancer );
+    player->setLevel( 20 );
+    equipAdventurer( *player, { 1821 } );
+    player->setHp( 345 );
+    player->setTerritoryId( origin->getGuId() );
+    player->setTerritoryTypeId( 129 );
+    const Common::Vector3 home{ -84.f, 18.f, 20.f };
+    auto cap = make_Item( 2672, 1 );
+    cap->setDurability( 17625 );
+    player->updateContainer( Common::GearSet0, Common::Head, cap );
+    player->setPos( home, false );
+    player->setIsLogin( false );
+    player->setConnected( true );
+    player->setLoadingComplete( true );
+    origin->pushActor( player );
+    auto transfer = [&] {
+      auto& tasks = Common::Service< Manager::TaskMgr >::ref();
+      const auto tick = Common::Util::getTimeMs();
+      tasks.update( tick );
+      tasks.update( tick + 1100 );
+      if( !Common::Service< Manager::WarpMgr >::ref().finishWarp( *player ) )
+        return false;
+      player->setLoadingComplete( true );
+      player->setIsLogin( false );
+      return true;
+    };
+    if( !Palace::handleCommand( *player, "!palace" ) || !transfer() )
+    {
+      Logger::error( "Palace entry transfer failed" );
+      return false;
+    }
+    auto zone = mgr.getTerritoryByGuId( player->getTerritoryId() );
+    auto floor = zone ? zone->getAsInstanceContent() : nullptr;
+    if( !floor || floor->getInstanceContentId() != 60001 || floor->getTerritoryTypeId() != 561 )
+      return false;
+    auto passage = floor->getEObjByName( "PalaceFloorOne_Passage" );
+    if( !passage || !passage->getPermissionInvisibility() )
+      return false;
+    auto now = Common::Util::getTimeMs();
+    auto update = [&] { floor->onUpdate( now += 100 ); };
+    auto guard = [&] { return floor->getActiveBNpcByEntityId( floor->getCustomVar( Palace::Guard ) ); };
+    auto fail = [&]( int line ) {
+      Logger::error( "Palace Floor 1 failed at line {}, state {}, kills {}", line,
+                     static_cast< int >( floor->getState() ), floor->getCustomVar( Palace::Kills ) );
+      return false;
+    };
+    const auto xp = player->getCurrentExp();
+    const auto route = floor->getCustomVar( Palace::Route );
+    update();
+    now += 1500;
+    update();
+    if( floor->getState() != DutyInProgress || !guard() || route >= Palace::RouteCount )
+      return fail( __LINE__ );
+    auto first = guard();
+    auto open = [&]( uint32_t i ) {
+      auto chest = floor->getEObjByName( Palace::cofferName( i ) );
+      if( !chest ) return false;
+      floor->onTalk( *player, 0, chest->getId() );
+      return chest->getPermissionInvisibility() != 0;
+    };
+    // Validate the live roll, then pin the rewards needed by the command checks below.
+    auto prepareCoffers = [&] {
+      constexpr uint32_t rewards[] = { Palace::Sight, Palace::Arm, Palace::Strength,
+                                       Palace::Armor, Palace::Steel, Palace::Arm };
+      for( uint32_t i = 0; i < Palace::NormalCount; ++i )
+      {
+        const auto key = floor->getCustomVar( Palace::RewardBase + i );
+        if( i % 2 ? ( key != Palace::Arm && key != Palace::Armor )
+                  : ( key != Palace::Sight && key != Palace::Strength && key != Palace::Steel ) )
+          return false;
+        floor->setCustomVar( Palace::RewardBase + i, rewards[ i ] );
+      }
+      return true;
+    };
+    if( !prepareCoffers() || open( 2 ) || !open( 0 ) || !open( 0 ) || floor->getCustomVar( Palace::Sight ) != 1 ||
+        !Palace::handleCommand( *player, "!palace open" ) || floor->getCustomVar( Palace::Arm ) != 1 ||
+        !Palace::handleCommand( *player, "!palace use sight" ) || floor->getCustomVar( Palace::Sight ) ||
+        !floor->getCustomVar( Palace::SightActive ) || !floor->getDungeon().getLootRights( *player ).empty() )
+      return fail( __LINE__ );
+    for( auto room : Palace::Routes[ route ] )
+      if( !( floor->getCustomVar( Palace::SeenRooms ) & ( 1u << room ) ) )
+        return fail( __LINE__ );
+    if( !Palace::handleCommand( *player, "!palace move" ) || !transfer() ||
+        std::abs( Common::Util::distance( player->getPos(), first->getPos() ) - 6.f ) > 0.1f )
+      return fail( __LINE__ );
+    player->die();
+    update();
+    now += 12000;
+    update();
+    if( floor->getState() != DutyReset || floor->getActiveBNpcByEntityId( first->getId() ) ||
+        !passage->getPermissionInvisibility() )
+      return fail( __LINE__ );
+    update();
+    now += 3000;
+    update();
+    if( !transfer() || !player->isAlive() || cap->getDurability() != 17625 ||
+        Common::Util::distance( player->getPos(), floor->getEntrancePosition().first ) > 0.1f )
+      return fail( __LINE__ );
+    now += 5000;
+    update();
+    if( floor->getState() != DutyInProgress || floor->getCustomVar( Palace::Route ) != route ||
+        !guard() || guard() == first )
+      return fail( __LINE__ );
+    if( !prepareCoffers() || floor->getCustomVar( Palace::Arm ) || floor->getCustomVar( Palace::SightActive ) ||
+        floor->getCustomVar( Palace::Opened ) || floor->getEObjByName( Palace::cofferName( 0 ) )->getPermissionInvisibility() )
+      return fail( __LINE__ );
+    for( uint32_t i = 0; i < Palace::GuardCount; ++i )
+    {
+      const auto pos = Palace::cofferPosition( route, i * 2 );
+      player->setPos( { pos.x, pos.y, pos.z }, false );
+      if( !open( 2 * i ) || !open( 2 * i + 1 ) )
+        return fail( __LINE__ );
+      if( i == 1 && ( !Palace::handleCommand( *player, "!palace use strength" ) ||
+                      !floor->getCustomVar( Palace::StrengthUntil ) || !floor->getCustomVar( Palace::Armor ) ) )
+        return fail( __LINE__ );
+      if( i == 2 && ( !Palace::handleCommand( *player, "!palace use steel" ) ||
+                      !floor->getCustomVar( Palace::SteelUntil ) || floor->getCustomVar( Palace::Arm ) != 2 ||
+                      !floor->getDungeon().getLootRights( *player ).empty() ) )
+        return fail( __LINE__ );
+      auto enemy = guard();
+      if( !enemy || !enemy->isAlive() || enemy->getHp() != 100 + i * 25 ||
+          enemy->getLayoutId() != Palace::FirstGuardLayout + i ||
+          !passage->getPermissionInvisibility() || floor->getState() != DutyInProgress )
+        return fail( __LINE__ );
+      player->setPos( enemy->getPos(), false );
+      enemy->aggro( player );
+      enemy->takeDamage( enemy->getHp(), false );
+      update();
+      if( floor->getCustomVar( Palace::Kills ) != i + 1 || player->getCurrentExp() != xp )
+        return fail( __LINE__ );
+    }
+    if( passage->getPermissionInvisibility() || guard() )
+      return fail( __LINE__ );
+    player->setPos( passage->getPos(), false );
+    update();
+    if( floor->getState() != DutyFinished || floor->getExpireValue() > 10 ||
+        player->getCurrentExp() != xp || player->getLevel() != 20 )
+      return fail( __LINE__ );
+    floor->setExpireValue( 0 );
+    update();
+    if( !transfer() || floor->isPlayerBound( player->getId() ) || player->getTerritoryId() != origin->getGuId() ||
+        Common::Util::distance( player->getPos(), home ) > 0.1f )
+      return fail( __LINE__ );
+    mgr.removeTerritoryInstance( floor->getGuId() );
+    auto reenter = [&] {
+      if( !Palace::handleCommand( *player, "!palace" ) || !transfer() )
+        return false;
+      auto destination = mgr.getTerritoryByGuId( player->getTerritoryId() );
+      floor = destination ? destination->getAsInstanceContent() : nullptr;
+      if( !floor || floor->getCustomVar( Palace::Kills ) )
+        return false;
+      update();
+      now += 1500;
+      update();
+      return floor->getState() == DutyInProgress && guard() && guard()->isAlive();
+    };
+    if( !reenter() )
+      return false;
+    const auto newRoute = floor->getCustomVar( Palace::Route );
+    const auto mineSite = floor->getCustomVar( Palace::TrapSite0 );
+    const auto weakSite = floor->getCustomVar( Palace::TrapSite1 );
+    if( floor->getCustomVar( Palace::TrapKind0 ) == floor->getCustomVar( Palace::TrapKind1 ) )
+      return fail( __LINE__ );
+    floor->setCustomVar( Palace::TrapKind0, static_cast< uint32_t >( Palace::TrapKind::Mine ) );
+    floor->setCustomVar( Palace::TrapKind1, static_cast< uint32_t >( Palace::TrapKind::Weakness ) );
+    if( mineSite >= Palace::TrapSiteCount || weakSite >= Palace::TrapSiteCount ||
+        mineSite / Palace::SitesPerRoom == weakSite / Palace::SitesPerRoom )
+      return fail( __LINE__ );
+    const auto mine = Palace::trapPosition( newRoute, static_cast< uint32_t >( mineSite ) );
+    const auto bronze = Palace::cofferPosition( newRoute, Palace::NormalCount );
+    floor->setCustomVar( Palace::MimicIndex, Palace::NormalCount );
+    auto originalGuard = guard();
+    player->setPos( { bronze.x, bronze.y, bronze.z }, false );
+    if( !open( Palace::NormalCount ) ) return fail( __LINE__ );
+    update();
+    auto mimic = floor->getActiveBNpcByEntityId( floor->getCustomVar( Palace::Mimic ) );
+    if( !mimic || mimic == originalGuard || mimic->getLayoutId() != Palace::MimicLayout )
+      return fail( __LINE__ );
+    player->setPos( { mine.x, mine.y, mine.z }, false );
+    const auto beforeMine = player->getHp();
+    update();
+    if( beforeMine < 2 || !player->isAlive() || player->getHp() != beforeMine - beforeMine * 4 / 5 ||
+        floor->getCustomVar( Palace::Triggered ) != 1 )
+    {
+      Logger::error( "Palace mine HP {} -> {} (max {}), traps {}, route {}, at {} {} {}, guard HP {}, mimic HP {}",
+                     beforeMine, player->getHp(), player->getMaxHp(), floor->getCustomVar( Palace::Triggered ),
+                     newRoute, player->getPos().x, player->getPos().y, player->getPos().z,
+                     originalGuard->getHp(), mimic->getHp() );
+      return fail( __LINE__ );
+    }
+    mimic->takeDamage( mimic->getHp(), false );
+    update();
+    if( floor->getCustomVar( Palace::Mimic ) || guard() != originalGuard || floor->getCustomVar( Palace::Kills ) ||
+        player->getCurrentExp() != xp || !floor->getDungeon().getLootRights( *player ).empty() )
+      return fail( __LINE__ );
+    player->setHp( beforeMine );
+    // A second chat command in the same tick must not replace the exit warp.
+    if( !Palace::handleCommand( *player, "!palace leave" ) || !Palace::handleCommand( *player, "!palace move" ) ||
+        !transfer() || guard() || player->getTerritoryId() != origin->getGuId() ||
+        Common::Util::distance( player->getPos(), home ) > 0.1f )
+      return fail( __LINE__ );
+    mgr.removeTerritoryInstance( floor->getGuId() );
+    if( !reenter() )
+      return false;
+    // The smoke fixture has no save directory. Exercise all nine intra-duty
+    // warps with the real actor, script and WarpMgr, keeping file tests separate.
+    floor->setCustomVar( Palace::SetStart, 1 );
+    floor->setCustomVar( Palace::Strength, 2 );
+    floor->setCustomVar( Palace::TrapKind0, static_cast< uint32_t >( Palace::TrapKind::Luring ) );
+    floor->setCustomVar( Palace::TrapKind1, static_cast< uint32_t >( Palace::TrapKind::Impeding ) );
+    for( uint32_t slot = 0; slot < 2; ++slot )
+    {
+      const auto site = Palace::trapPosition( floor->getCustomVar( Palace::Route ),
+                                              floor->getCustomVar( Palace::TrapSite0 + slot ) );
+      player->setPos( { site.x, site.y, site.z }, false );
+      update();
+    }
+    if( !player->hasStatusEffect( 6 ) || !player->hasStatusEffect( 7 ) )
+      return fail( __LINE__ );
+    for( uint32_t j = 0; j < Palace::LureCount; ++j )
+    {
+      auto enemy = floor->getActiveBNpcByEntityId( floor->getCustomVar( Palace::Lure0 + j ) );
+      if( !enemy || enemy->getLayoutId() != Palace::FirstLureLayout + j )
+        return fail( __LINE__ );
+      enemy->takeDamage( enemy->getHp(), false );
+    }
+    update();
+    if( floor->getCustomVar( Palace::Kills ) || player->getCurrentExp() != xp ||
+        !floor->getDungeon().getLootRights( *player ).empty() )
+      return fail( __LINE__ );
+    auto setPassage = floor->getEObjByName( "PalaceFloorOne_Passage" );
+    uint32_t previousRoute = Palace::RouteCount;
+    for( uint32_t n = 1; n <= Palace::FloorsPerSet; ++n )
+    {
+      if( floor->getState() != DutyInProgress || floor->getCustomVar( Palace::FloorNumber ) != n ||
+          floor->getCustomVar( Palace::Strength ) != 2 || floor->getCustomVar( Palace::Kills ) ||
+          !setPassage->getPermissionInvisibility() )
+        return fail( __LINE__ );
+      const auto current = floor->getCustomVar( Palace::Route );
+      const auto required = n == 10 ? 1u : 3u;
+      if( current == previousRoute || current >= Palace::RouteCount ) return fail( __LINE__ );
+      previousRoute = current;
+      const auto& exit = Palace::target( current, required );
+      if( setPassage->getPos().x != exit.x || setPassage->getPos().z != exit.z ) return fail( __LINE__ );
+      for( uint32_t i = 0; i < required; ++i )
+      {
+        auto enemy = guard();
+        if( !enemy || !enemy->isAlive() ) return fail( __LINE__ );
+        if( n == 10 && ( enemy->getBNpcNameId() != 4986 || enemy->getBNpcBaseId() != 58 ||
+                         enemy->getHp() != 420 || !floor->getEObjByName( Palace::cofferName( 0 ) )->getPermissionInvisibility() ) )
+          return fail( __LINE__ );
+        enemy->takeDamage( enemy->getHp(), false );
+        update();
+      }
+      if( setPassage->getPermissionInvisibility() ) return fail( __LINE__ );
+      player->setPos( setPassage->getPos(), false );
+      update();
+      if( player->hasStatusEffect( 6 ) || player->hasStatusEffect( 7 ) )
+        return fail( __LINE__ );
+      if( n < Palace::FloorsPerSet && ( !transfer() || player->getTerritoryId() != floor->getGuId() ||
+          Common::Util::distance( player->getPos(), floor->getEntrancePosition().first ) > 0.1f ) )
+        return fail( __LINE__ );
+    }
+    if( floor->getState() != DutyFinished || player->getCurrentExp() != xp ) return fail( __LINE__ );
+    floor->setExpireValue( 0 );
+    update();
+    if( !transfer() || player->getTerritoryId() != origin->getGuId() ) return fail( __LINE__ );
+    mgr.removeTerritoryInstance( floor->getGuId() );
+    Logger::info( "Palace Luring, Impeding, nine layout changes, passage warps and Deathgaze clear passed" );
+    if( !reenter() ) return false;
+    player->setConnected( false );
+    floor->removeActor( player );
+    if( floor->isPlayerBound( player->getId() ) || guard() )
+      return fail( __LINE__ );
+    mgr.removeTerritoryInstance( floor->getGuId() );
+    player->setLoadingComplete( false );
+    player->setConnected( true );
+    if( !mgr.joinWorld( *player ) || player->getTerritoryId() != origin->getGuId() ||
+        Common::Util::distance( player->getPos(), home ) > 0.1f || player->getCurrentExp() != xp ||
+        player->getItemAt( Common::GearSet0, Common::Head ) != cap || cap->getDurability() != 17625 )
+      return fail( __LINE__ );
+    player->setConnected( false );
+    origin->removeActor( player );
+    Logger::info( "Palace Floor 1 entry, wipe, three kills, return, mimic, landmine, abort and reconnect passed" );
+    return true;
+  }
+
   bool testEncounterInstances()
   {
     using namespace Sapphire::World::Encounter;
+    if( !testPalaceFloorOne() )
+    {
+      Logger::error( "Palace Floor 1 instance check failed" );
+      return false;
+    }
     auto& mgr = Common::Service< Manager::TerritoryMgr >::ref();
-    for( const auto contentId : { 5u, 14u, 1u, 2u, 3u, 4u, 6u, 8u, 10001u, 10002u, 10003u, 10005u, 10006u, 10007u, 10008u, 20001u, 20002u,
+    for( const auto contentId : { 5u, 14u, 10u, 17u, 18u, 19u, 20u, 21u, 22u, 23u, 24u, 25u, 26u, 28u, 20008u, 20009u, 20010u, 1u, 2u, 3u, 4u, 6u, 8u, 10001u, 10002u, 10003u, 10005u, 10006u, 10007u, 10008u, 20001u, 20002u,
                              10011u, 10012u, 10013u, 10014u, 12u, 11u, 13u, 20003u, 20007u, 15u, 16u,
-                             9u, 27u, 32u, 34u, 37u, 39u, 10004u, 10009u, 10010u, 20004u, 20005u, 20006u, 20011u, 20017u, 20022u, 20024u, 20028u, 20029u, 20031u, 20033u } )
+                             9u, 27u, 32u, 34u, 37u, 39u, 10004u, 10009u, 10010u, 20004u, 20005u, 20006u, 20019u, 20020u, 20011u, 20017u, 20022u, 20024u, 20028u, 20029u, 20031u, 20033u } )
     {
       InstanceContentPtr pInstance;
       for( const auto& [ id, pCondition ] : Common::Service< Data::ExdData >::ref().getRows< Excel::ContentFinderCondition >() )
@@ -4624,7 +5170,7 @@ namespace Sapphire::World::Tests
             return false;
           }
         }
-        if( contentId == 12 )
+        if( contentId == 12 || contentId == 14 || contentId == 5 )
         {
           auto traps = mgr.createInstanceContent( id );
           if( !traps || !testDungeonEnemies( *traps->getAsInstanceContent(), contentId ) )
@@ -4668,35 +5214,54 @@ namespace Sapphire::World::Tests
           ( contentId == 11 && dz > -0.9f ) || ( contentId == 9 && dx < 0.8f ) )
         return false;
 
-      // Shared field maps contain several entrance objects. Check the actual
-      // spawn used by Duty Finder and by a wipe before any route checkpoint.
+      // Check the physical lock independently of the interaction marker. The
+      // latter is more than ten yalms away in Castrum Meridianum.
+      const auto entrance = pInstance->getEObjByName( "Entrance" );
+      const auto circle = pInstance->getStartCircle();
+      const auto group = entrance ? Common::Service< InstanceObjectCache >::ref().getSharedGroup(
+        pInstance->getTerritoryTypeId(), entrance->getBoundInstanceId() ) : nullptr;
+      if( !group || !circle )
+      {
+        Logger::error( "Duty {} missing starting circle", contentId );
+        return false;
+      }
+      const auto& origin = group->header.Transformation.Translation;
+      const Common::Vector3 center{ origin.x, origin.y, origin.z };
+      auto entrant = Entity::make_Player();
+      entrant->setId( 0x10000003 );
+      entrant->setTerritoryId( pInstance->getGuId() );
+      entrant->setTerritoryTypeId( pInstance->getTerritoryTypeId() );
+      pInstance->movePlayerToEntrance( *entrant );
+      if( Common::Util::distance( startPos, center ) > 0.01f ||
+          Common::Util::distance( entrant->getPos(), center ) > 0.01f ||
+          !circle->contains( center ) || circle->contains( center + Common::Vector3{ circle->radius + 0.1f, 0.f, 0.f } ) )
+        return false;
+      if( auto nav = pInstance->getNaviProvider() )
+      {
+        CompanionNavigation formation( nav );
+        for( size_t slot = 0; slot < 7; ++slot )
+        {
+          const auto landing = formation.placeAtStart( slot, center, circle->radius );
+          if( !circle->contains( landing ) || std::abs( landing.y - center.y ) > 2.f )
+          {
+            Logger::error( "Duty {} initial placement failed for slot {}", contentId, slot );
+            return false;
+          }
+        }
+      }
+      // Shared field maps contain several entrance objects.
       static const std::map< uint32_t, uint32_t > guildhestEntrances{
         { 10002, 4138424 }, { 10003, 4138489 }, { 10006, 4138602 },
         { 10007, 4138622 }, { 10008, 4138434 }
       };
       if( auto it = guildhestEntrances.find( contentId ); it != guildhestEntrances.end() )
       {
-        const auto entrance = pInstance->getEObjByName( "Entrance" );
-        auto player = Entity::make_Player();
-        player->setId( 0x10000003 );
-        player->setTerritoryId( pInstance->getGuId() );
-        player->setTerritoryTypeId( pInstance->getTerritoryTypeId() );
-        pInstance->movePlayerToEntrance( *player );
-        if( !entrance || entrance->getInstanceId() != it->second ||
-            Common::Util::distance( pInstance->getEntrancePosition().first, entrance->getPos() ) > 0.01f ||
-            Common::Util::distance( player->getPos(), entrance->getPos() ) > 0.01f )
+        if( entrance->getInstanceId() != it->second )
         {
           Logger::error( "Guildhest {} did not start at layout {}", contentId, it->second );
           return false;
         }
         Logger::info( "Guildhest {} entry and reset matched layout {}", contentId, it->second );
-      }
-
-      if( contentId == 5 || contentId == 14 )
-      {
-        if( !testDungeonEnemies( *pInstance, contentId ) )
-          return false;
-        continue;
       }
 
       const std::map< uint32_t, std::string > routes = {
@@ -4728,6 +5293,25 @@ namespace Sapphire::World::Tests
         { 10012, "longLiveTheQueen" },
         { 10013, "wardUp" },
         { 10014, "solemnTrinity" },
+        { 5, "theAurumVale" },
+        { 10, "theWanderersPalace" },
+        { 14, "amdaporKeep" },
+        { 17, "pharosSirius" },
+        { 18, "copperbellMinesHard" },
+        { 19, "haukkeManorHard" },
+        { 20, "brayfloxsLongstopHard" },
+        { 21, "halataliHard" },
+        { 22, "theLostCityofAmdapor" },
+        { 23, "hullbreakerIsle" },
+        { 24, "theTamTaraDeepcroftHard" },
+        { 25, "theStoneVigilHard" },
+        { 26, "theSunkenTempleofQarnHard" },
+        { 28, "sastashaHard" },
+        { 20008, "theBowlofEmbersExtreme" },
+        { 20009, "theNavelExtreme" },
+        { 20010, "theHowlingEyeExtreme" },
+        { 20019, "relicChimera" },
+        { 20020, "relicHydra" },
         { 20004, "theBowlofEmbersHard" },
         { 20005, "theNavelHard" },
         { 20006, "theHowlingEyeHard" },

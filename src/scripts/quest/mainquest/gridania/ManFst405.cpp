@@ -141,31 +141,21 @@ private:
 
   void Scene00003Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
+    if( result.errorCode != Common::EVENT_SCENE_SUCCESS || !result.numOfResults || result.getResult( 0 ) != 1 )
+      return;
 
-    if( result.getResult( 0 ) == 1 )
-    {
-      auto& objectCache = Common::Service< Sapphire::InstanceObjectCache >::ref();
-
-      auto popRangeInfo = objectCache.getPopRangeInfo( Poprange1 );
-
-      if( popRangeInfo )
+    // The reward choice belongs to the prompt, not the closing cutscene.
+    const auto choice = result.numOfResults > 1 ? result.getResult( 1 ) : 0;
+    eventMgr().playQuestScene( player, getId(), 4, FADE_OUT | CONDITION_CUTSCENE | HIDE_UI,
+      [ this, choice ]( World::Quest& active, Entity::Player& viewer, const Event::SceneResult& movie )
       {
-        warpMgr().requestWarp( player, Common::WarpType::WARP_TYPE_NORMAL, popRangeInfo->m_pos, popRangeInfo->m_rotation );
-        Scene00004( quest, player );
-      }
-    }
-  }
+        if( movie.errorCode != Common::EVENT_SCENE_SUCCESS || active.getSeq() != SeqFinish )
+          return;
 
-  //////////////////////////////////////////////////////////////////////
-
-  void Scene00004( World::Quest& quest, Entity::Player& player )
-  {
-    eventMgr().playQuestScene( player, getId(), 4, FADE_OUT | CONDITION_CUTSCENE | HIDE_UI, bindSceneReturn( &ManFst405::Scene00004Return ) );
-  }
-
-  void Scene00004Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
-  {
-    player.finishQuest( getId(), result.getResult( 1 ) );
+        // Scene 4 ends on black. The Solar warp restores the screen with the new story layer.
+        viewer.finishQuest( getId(), choice );
+        warpMgr().requestPopRange( viewer, Common::WarpType::WARP_TYPE_NORMAL, Poprange1 );
+      } );
   }
 
   //////////////////////////////////////////////////////////////////////

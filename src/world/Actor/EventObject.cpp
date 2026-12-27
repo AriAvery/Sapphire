@@ -211,7 +211,9 @@ void EventObject::spawn( PlayerPtr pTarget )
   if( m_fateId )
     eobjStatePacket->data().ContentId = Common::FATE_DIRECTOR_ID;
   eobjStatePacket->data().BindLayoutId = getBoundInstanceId();
-  if( getBoundInstanceId() && ( m_state == eDoorState::Open || m_state == eDoorState::Closed ) )
+  if( getBoundInstanceId() && ( m_state == eDoorState::Open || m_state == eDoorState::Closed ||
+                                 ( getBaseId() == 2005058 && getInstanceId() == 5571069 ) ||
+                                 ( getBaseId() == 2005059 && getInstanceId() >= 5674998 && getInstanceId() <= 5675001 ) ) )
     eobjStatePacket->data().SharedGroupTimelineState = m_state;
   eobjStatePacket->data().OwnerId = getOwnerId();
   eobjStatePacket->data().Pos = getPos();

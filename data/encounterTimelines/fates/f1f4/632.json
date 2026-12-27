@@ -4,7 +4,7 @@
   "name": "Rude Awakening",
   "arena": {"type": "cylinder", "center": [18.44, -0.55, -82.44], "radius": 50.0, "height": 20.0},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4309463},
-  "fate": {"start": "immediate", "id": 632, "level": 48, "syncLevel": 51, "rangeId": 4309456, "duration": 900, "cooldown": 480, "exp": 4080, "gil": 96, "seals": 288},
+  "fate": {"start": "immediate", "id": 632, "level": 48, "syncLevel": 51, "rangeId": 4309456, "duration": 900, "cooldown": 480, "exp": 6840, "gil": 96, "seals": 288},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

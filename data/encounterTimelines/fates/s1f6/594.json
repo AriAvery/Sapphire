@@ -4,7 +4,7 @@
   "name": "I'm a Rock, Not a Number",
   "arena": {"type": "cylinder", "center": [-350.446, 50.454, -299.93], "radius": 50.131, "height": 29.498},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4322680},
-  "fate": {"start": "immediate", "id": 594, "level": 34, "syncLevel": 39, "rangeId": 4322679, "duration": 900, "cooldown": 480, "exp": 2890, "gil": 68, "seals": 204},
+  "fate": {"start": "immediate", "id": 594, "level": 34, "syncLevel": 39, "rangeId": 4322679, "duration": 900, "cooldown": 480, "exp": 3655, "gil": 68, "seals": 204},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

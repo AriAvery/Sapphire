@@ -7,6 +7,7 @@
 
 namespace Sapphire::World::Workshop
 {
+  uint32_t relicRecipe( Common::ClassJob job, uint32_t product );
   uint32_t ixalRecipe( Common::ClassJob job, uint32_t product );
   bool handleCommand( Entity::Player& player, const std::string& message );
   void startCraft( Entity::Player& player, uint32_t mode, uint32_t recipe, uint32_t count, uint64_t now = 0 );

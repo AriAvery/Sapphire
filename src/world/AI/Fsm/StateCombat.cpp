@@ -57,19 +57,6 @@ void AI::Fsm::StateCombat::onUpdate( Entity::GameObjectPtr& pEntity, uint64_t ti
       return;
     }
 
-    // Razor Plumes fly to different monoliths. Keep player enmity intact
-    // so the encounter still tracks the party and resets on a wipe.
-    if( bnpc.getBNpcNameId() == 1647 && ( bnpc.getLayoutId() == 4246290 || bnpc.getLayoutId() == 4246291 ) )
-    {
-      const auto first = bnpc.getLayoutId() == 4246290 ? 0u : 3u;
-      for( unsigned i = 0; i < 4; ++i )
-        if( auto rock = pZone->getActiveBNpcByLayoutId( 4246138 + ( first + i ) % 4 ); rock && rock->isAlive() )
-        {
-          pHatedActor = rock;
-          break;
-        }
-    }
-
     auto distance = Common::Util::distance( bnpc.getPos(), pHatedActor->getPos() );
 
     // All possibilities to automatically lose aggro go here

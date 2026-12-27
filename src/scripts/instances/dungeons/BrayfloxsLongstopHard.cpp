@@ -1,5 +1,6 @@
 #include <ScriptObject.h>
 #include <Territory/InstanceContent.h>
+#include <Territory/Dungeon.h>
 #include <Actor/EventObject.h>
 
 using namespace Sapphire;
@@ -84,6 +85,7 @@ public:
     pEObj = instance.addEObj( "unknown_8", 2003429, 0, 4663860, 4, { 44.358749f, 7.554582f, -132.341095f }, 1.000000f, 0.000000f, 0 ); 
 
 
+    instance.getDungeon().load( "brayfloxsLongstopHard" );
   }
 
   void onUpdate( InstanceContent& instance, uint64_t tickCount ) override
@@ -93,7 +95,7 @@ public:
 
   void onTalk( InstanceContent& instance, Entity::Player& player, Entity::EventObject& eobj, uint32_t eventId ) override
   {
-
+    instance.getDungeon().interact( player, eobj );
   }
 
   void onTalk( InstanceContent& instance, Entity::Player& player, uint32_t eventId, uint64_t actorId ) override

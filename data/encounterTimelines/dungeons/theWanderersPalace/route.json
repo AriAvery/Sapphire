@@ -1,0 +1,52 @@
+{
+  "steps": [
+    {
+      "objects": [
+        "Shortcut"
+      ],
+      "destination": [
+        125,
+        -12,
+        110
+      ],
+      "checkpoint": [
+        125,
+        -12,
+        110
+      ]
+    },
+    {
+      "encounter": "KeeperOfHalidom",
+      "sequence": 1,
+      "destination": [
+        43,
+        0,
+        -231
+      ],
+      "checkpoint": [
+        43,
+        0,
+        -231
+      ]
+    },
+    {
+      "encounter": "GiantBavarois",
+      "sequence": 2,
+      "destination": [
+        73,
+        6,
+        -436
+      ],
+      "checkpoint": [
+        73,
+        6,
+        -436
+      ]
+    },
+    {
+      "encounter": "TonberryKing",
+      "sequence": 3
+    }
+  ],
+  "treasure": []
+}

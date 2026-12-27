@@ -4,7 +4,7 @@
   "name": "Spare the Hair",
   "arena": {"type": "cylinder", "center": [245.964, 6.735, 15.186], "radius": 40.0, "height": 10.0},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4108058},
-  "fate": {"start": "immediate", "id": 407, "level": 29, "syncLevel": 34, "rangeId": 4106236, "duration": 900, "cooldown": 480, "exp": 2465, "gil": 58, "seals": 174},
+  "fate": {"start": "immediate", "id": 407, "level": 29, "syncLevel": 34, "rangeId": 4106236, "duration": 900, "cooldown": 480, "exp": 3040, "gil": 58, "seals": 174},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

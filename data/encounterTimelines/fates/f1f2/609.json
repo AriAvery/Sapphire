@@ -4,7 +4,7 @@
   "name": "The Squirrel Trapper's Wife",
   "arena": {"type": "cylinder", "center": [84.36, 9.25, -17.63], "radius": 55.0, "height": 20.0},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4309361},
-  "fate": {"start": "immediate", "id": 609, "level": 43, "syncLevel": 48, "rangeId": 4309359, "duration": 900, "cooldown": 480, "exp": 3655, "gil": 86, "seals": 258},
+  "fate": {"start": "immediate", "id": 609, "level": 43, "syncLevel": 48, "rangeId": 4309359, "duration": 900, "cooldown": 480, "exp": 5720, "gil": 86, "seals": 258},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

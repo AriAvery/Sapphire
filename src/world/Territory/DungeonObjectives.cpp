@@ -11,6 +11,7 @@
 #include <Network/PacketDef/Zone/ServerZoneDef.h>
 #include <WorldServer.h>
 #include <Action/Action.h>
+#include <Action/NpcTiming.h>
 #include <Action/ActionResultBuilder.h>
 #include <Actor/EventObject.h>
 #include <Actor/Player.h>
@@ -41,9 +42,9 @@ namespace Sapphire::World
     // Brayflox has five permanent checkmarks. The key is shared and consumed
     // by opening the headgate, while the meeting stays checked for the run.
     enum LongstopObjective : uint8_t { Ally = 1, Runstop = 2, Mudstop = 4, Heart = 8, Aiatar = 16 };
-    // Whistle, Bang Toss and takeoff have scripted effects. Emit the action
+    // Whistle, Bang Toss, takeoff and missile launch have scripted effects. Emit the action
     // packet directly so the combat handler doesn't reject a zero-potency cast.
-    void playLongstopAction( InstanceContent& area, const Entity::BNpcPtr& source,
+    void playScriptedAction( InstanceContent& area, const Entity::BNpcPtr& source,
                              uint32_t action, const Entity::BNpcPtr& target )
     {
       Action::ActionResultBuilder result( source, action, 1.f, area.getNextActionResultId(), 0 );
@@ -785,7 +786,7 @@ namespace Sapphire::World
       auto target = boss->hateListGetHighest();
       if( !target )
         return;
-      playLongstopAction( m_instance, boss, 983, boss );
+      playScriptedAction( m_instance, boss, 983, boss );
       m_nextWhistle = now + 35000;
       for( auto layout : { 4102260u, 4102269u, 4102276u } )
       {
@@ -828,7 +829,7 @@ namespace Sapphire::World
         return;
       helper->face( boss->getPos() );
       helper->sendPositionUpdate( now );
-      playLongstopAction( m_instance, helper, 990, boss );
+      playScriptedAction( m_instance, helper, 990, boss );
       if( !boss->hasStatusEffect( 197 ) )
         boss->addStatusEffect( StatusEffect::make_StatusEffect( 197, boss, boss, 15000, 3000 ) );
       goblinYell( m_instance, *helper, 156 );
@@ -856,7 +857,7 @@ namespace Sapphire::World
         eft->takeDamage( eft->getHp(), false );
       if( cleared && dragon && dragon->isAlive() )
       {
-        playLongstopAction( m_instance, dragon, 565, dragon );
+        playScriptedAction( m_instance, dragon, 565, dragon );
         fight->removeBNpcs( true );
       }
     }
@@ -2431,6 +2432,172 @@ namespace Sapphire::World
     }
   }
 
+  void Dungeon::updateWestwind( uint64_t now )
+  {
+    using Phase = Westwind::Phase;
+    auto& state = m_westwind;
+    auto fight = m_instance.getEncounter( "Rhitahtyn" );
+    auto boss = fight->getBNpc( 4267191 );
+    auto speak = [&]( uint32_t row ) {
+      for( const auto& [ id, player ] : m_instance.getPlayers() )
+        Manager::PlayerMgr::sendBattleTalk( *player, row, m_instance.getDirectorId(), 2, 2160, boss->getId(), 4000 );
+    };
+    const bool active = boss && boss->isAlive() && fight->getStatus() == Encounter::EncounterStatus::ACTIVE;
+    if( !active || state.bossId != boss->getId() )
+    {
+      for( const auto& fire : state.fires )
+        m_instance.removeActor( fire.actor );
+      state = {};
+      if( !active )
+        return;
+      state.bossId = boss->getId();
+      state.due = now + 2000;
+      speak( 3600 );
+    }
+
+    const auto hp = boss->getHp() * 100;
+    const auto maxHp = boss->getMaxHp();
+    const auto phase = hp <= 40 * maxHp ? Phase::Missiles : hp <= 60 * maxHp ? Phase::Reinforcements :
+                       hp <= 80 * maxHp ? Phase::Shields : Phase::Opening;
+    if( phase > state.phase )
+    {
+      if( state.phase < Phase::Reinforcements && phase >= Phase::Reinforcements )
+        state.addsAt = now + 7700;
+      if( phase == Phase::Shields || phase == Phase::Missiles )
+        speak( phase == Phase::Shields ? 3601 : 3602 );
+      state.phase = phase;
+      state.step = 0;
+      state.due = now;
+    }
+
+    auto tank = boss->hateListGetHighest();
+    if( state.addsAt && now >= state.addsAt && tank )
+    {
+      for( auto layout : { 4267197u, 4267200u } )
+        fight->spawnParticipant( layout, 0, 0, 0, nullptr, 0.f, tank );
+      state.addsAt = 0;
+    }
+
+    auto& actions = Common::Service< Manager::ActionMgr >::ref();
+    if( state.strikeAt && now >= state.strikeAt )
+    {
+      // The ground cast belongs to the gimmick actor. Rhitahtyn can move
+      // and use Winds of Tartarus while the missile circle is visible.
+      auto helper = fight->getBNpc( 4267205 );
+      if( helper )
+        helper->warpTo( state.strikePos );
+      else
+        helper = fight->spawnParticipant( 4267205, 0, 0, 0, &state.strikePos );
+      if( helper )
+        actions.handleTargetedAction( *helper, 1144, helper->getId(), 0, 560 );
+      state.strikeAt = 0;
+    }
+
+    while( !state.fires.empty() && now >= state.fires.front().expires )
+    {
+      m_instance.removeActor( state.fires.front().actor );
+      state.fires.pop_front();
+    }
+    if( state.fireAt && now >= state.fireAt )
+    {
+      auto fire = std::make_shared< Entity::AreaObject >( m_instance.getNextActorId(), 1142, 45, 196,
+                                                         4.f, boss, state.firePos );
+      m_instance.pushActor( fire );
+      if( state.fires.empty() )
+        state.pulseAt = now + 3000;
+      state.fires.push_back( { fire, now + 18000 } );
+      state.fireAt = 0;
+    }
+    if( !state.fires.empty() && now >= state.pulseAt )
+    {
+      state.pulseAt = now + 3000;
+      for( const auto& actor : dungeonParty( m_instance ) )
+        if( auto member = actor->getAsPlayer(); member && member->isAlive() &&
+            std::any_of( state.fires.begin(), state.fires.end(), [&]( const auto& fire ) {
+              return onPanel( member->getPos(), fire.actor->getPos(), 4.f );
+            } ) )
+          member->takeDamage( 45, true, boss->getId(), true );
+    }
+
+    if( !tank || now < state.due || boss->getCurrentAction() )
+      return;
+
+    // Delays are from one action to the next. The gate call has a
+    // one-off lead-in before the regular shield rotation resumes.
+    struct Step { uint16_t action, delay, potency; };
+    static constexpr Step opening[] = {
+      { 1137, 8600, 140 }, { 1137, 8400, 140 }, { 1137, 5400, 140 }, { 1139, 5400, 170 }
+    };
+    static constexpr Step shields[] = {
+      { 1137, 4300, 140 }, { 1140, 4500, 150 }, { 1138, 4300, 145 }, { 1142, 4300, 110 },
+      { 1137, 4300, 140 }, { 1141, 4300, 160 }, { 1138, 4300, 145 }, { 1142, 4300, 110 }
+    };
+    static constexpr Step missiles[] = {
+      { 1140, 4500, 150 }, { 1142, 1000, 110 }, { 1143, 3300, 0 }, { 1138, 6300, 145 },
+      { 1141, 4300, 160 }, { 1142, 4300, 110 }, { 1138, 16500, 145 }
+    };
+    auto next = [&]() -> Step {
+      switch( state.phase )
+      {
+        case Phase::Opening: return opening[ state.step % std::size( opening ) ];
+        case Phase::Missiles: return missiles[ state.step % std::size( missiles ) ];
+        case Phase::Reinforcements:
+        {
+          if( state.step == 0 ) return { 1139, 3500, 170 };
+          if( state.step == 1 ) return { 1137, 5200, 140 };
+          auto step = shields[ ( state.step - 2 ) % std::size( shields ) ];
+          step.delay += 200;
+          return step;
+        }
+        default: return shields[ state.step % std::size( shields ) ];
+      }
+    };
+    const auto step = next();
+    // The targeted NPC action path does not check melee reach. Skip a
+    // distant Skewer without stopping the later ranged attacks.
+    const bool outOfReach = step.action == 1137 &&
+      Common::Util::distance( boss->getPos(), tank->getPos() ) > 3.f + boss->getRadius() + tank->getRadius();
+    if( step.action == 1143 )
+    {
+      if( !m_instance.getPlayers().empty() )
+        m_instance.sendEventLogMessage( *m_instance.getPlayers().begin()->second, m_instance, 2176, { boss->getBNpcNameId() } );
+      playScriptedAction( m_instance, boss, 1143, boss );
+      state.strikePos = boss->getPos();
+      state.strikeAt = now + 2500;
+    }
+    else if( !outOfReach )
+    {
+      auto target = tank;
+      if( step.action == 1141 || step.action == 1142 )
+      {
+        std::vector< Entity::PlayerPtr > party;
+        for( const auto& actor : dungeonParty( m_instance ) )
+          if( auto player = actor->getAsPlayer(); player && player->isAlive() && fight->isPositionInside( player->getPos() ) )
+            party.push_back( player );
+        if( !party.empty() )
+        {
+          auto& rng = Common::Service< Common::Random::RNGMgr >::ref();
+          target = party[ rng.getRandGenerator< int >( 0, static_cast< int >( party.size() ) - 1 ).next() ];
+        }
+      }
+      if( step.action == 1139 || step.action == 1140 )
+      {
+        const auto dir = tank->getPos() - boss->getPos();
+        boss->setRot( std::atan2( dir.x, dir.z ) );
+      }
+      const bool self = step.action >= 1138 && step.action <= 1140;
+      if( !actions.handleTargetedAction( *boss, step.action, self ? boss->getId() : target->getId(), 0, step.potency ) )
+        return;
+      if( step.action == 1142 )
+      {
+        state.firePos = target->getPos();
+        state.fireAt = now + Action::integrityDelayMs( true, 1142 );
+      }
+    }
+    ++state.step;
+    state.due = now + step.delay;
+  }
+
   void Dungeon::updateGaruda( uint64_t now )
   {
     using Phase = HowlingEye::Phase;
@@ -2475,6 +2642,25 @@ namespace Sapphire::World
     if( auto wind = fight->getBNpc( 4246419 ); wind && !wind->getCurrentAction() )
       actions.handleTargetedAction( *wind, 664, wind->getId(), 0, 180 );
 
+    // Stop on the near face. Separate feathers sharing a pillar instead of
+    // making them cross it to reach a single point on the far side.
+    auto aimPlume = [&]( HowlingEye::Plume& flight, const Common::Vector3& from, unsigned first, float side ) {
+      flight.rock = 0;
+      for( unsigned i = 0; i < 4; ++i )
+      {
+        auto rock = fight->getBNpc( 4246138 + ( first + i ) % 4 );
+        if( !rock || !rock->isAlive() )
+          continue;
+        flight.rock = rock->getLayoutId();
+        auto pos = rock->getPos();
+        pos.y = center.y;
+        const auto d = from - pos;
+        const float len = std::max( 0.1f, std::hypot( d.x, d.z ) );
+        flight.destination = { pos.x + ( 2.f * d.x - side * d.z ) / len, pos.y,
+                               pos.z + ( 2.f * d.z + side * d.x ) / len };
+        break;
+      }
+    };
     for( auto it = eye.plumes.begin(); it != eye.plumes.end(); )
     {
       auto plume = m_instance.getActiveBNpcByEntityId( it->actorId );
@@ -2483,12 +2669,26 @@ namespace Sapphire::World
         it = eye.plumes.erase( it );
         continue;
       }
-      auto rock = fight->getBNpc( it->rock );
-      if( !rock || !rock->isAlive() )
+      if( it->rock )
+      {
+        auto rock = fight->getBNpc( it->rock );
+        if( !rock || !rock->isAlive() )
+          aimPlume( *it, plume->getPos(), it->actorId % 4, 0.f );
+      }
+      if( !it->rock )
+      {
         if( auto target = plume->hateListGetHighest() )
           it->destination = target->getPos();
-      auto moved = eye.moveAt;
-      moveScriptedActor( *plume, it->destination, 2.8f, moved, now );
+      }
+      // Scripted flight bypasses the normal combat movement controller.
+      // Advance the clock even while bound to prevent a catch-up leap.
+      if( now > it->depart && !plume->hasStatusEffectByFlag( Common::StatusEffectFlag::LockMovement ) &&
+          !plume->hasStatusEffectByFlag( Common::StatusEffectFlag::LockControl ) &&
+          ( plume->getPos() - it->destination ).lengthSq() > 0.01f )
+      {
+        auto moved = std::max( eye.moveAt, it->depart );
+        moveScriptedActor( *plume, it->destination, 2.8f, moved, now );
+      }
       if( now < it->expires )
       {
         ++it;
@@ -2515,7 +2715,7 @@ namespace Sapphire::World
       wave.m_count = wave.m_maxCount = count;
       for( unsigned i = 0; i < count; ++i )
       {
-        const auto angle = 6.2831853f * i / count;
+        const auto angle = 6.2831853f * ( i + ( outer ? 0.5f : 0.f ) ) / count;
         auto pos = outer ? center : boss->getPos();
         const float radius = outer ? 19.f : 1.f;
         wave.m_positions.push_back( { pos.x + radius * std::sin( angle ), pos.y, pos.z + radius * std::cos( angle ) } );
@@ -2528,19 +2728,11 @@ namespace Sapphire::World
       unsigned index = 0;
       for( auto& plume : created )
       {
-        auto destination = center;
-        uint32_t layout = 0;
-        for( unsigned offset = 0; offset < 4; ++offset )
-        {
-          auto rock = fight->getBNpc( 4246138 + ( index + offset ) % 4 );
-          if( !rock || !rock->isAlive() )
-            continue;
-          layout = rock->getLayoutId();
-          destination = rock->getPos() * 1.24f;
-          destination.y = center.y;
-          break;
-        }
-        eye.plumes.push_back( { plume->getId(), layout, now + ( outer ? 26000 : 17500 ) + 400 * index, destination } );
+        const auto from = plume->getPos();
+        const unsigned quadrant = ( from.x > center.x ? 1u : 0u ) + ( from.z < center.z ? 2u : 0u );
+        const auto depart = now + ( outer ? 0 : 2400 + 180 * index );
+        eye.plumes.push_back( { plume->getId(), 0, depart, now + ( outer ? 26000 : 17500 ) + 400 * index, center } );
+        aimPlume( eye.plumes.back(), from, outer ? quadrant : index, outer ? 0.f : index < 4 ? -0.9f : 0.9f );
         ++index;
       }
     };

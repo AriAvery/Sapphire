@@ -36,7 +36,19 @@ CompanionNavigation::Position CompanionNavigation::getPosition( int id ) const
 float CompanionNavigation::getSpeed( size_t slot ) const
 {
   const auto* pAgent = m_pCrowd->getAgent( m_agents[ slot ].id );
-  return pAgent ? std::hypot( pAgent->vel[ 0 ], pAgent->vel[ 2 ] ) : 0.f;
+  if( !pAgent )
+    return 0.f;
+  // Keep publishing the fall speed even when gravity has no horizontal component.
+  const float rise = pAgent->state == DT_CROWDAGENT_STATE_OFFMESH ? pAgent->vel[ 1 ] : 0.f;
+  return std::sqrt( pAgent->vel[ 0 ] * pAgent->vel[ 0 ] + pAgent->vel[ 2 ] * pAgent->vel[ 2 ] + rise * rise );
+}
+
+bool CompanionNavigation::airborne( const Agent& agent ) const
+{
+  if( agent.id < 0 )
+    return false;
+  const auto* pAgent = m_pCrowd->getAgent( agent.id );
+  return pAgent && pAgent->active && pAgent->state == DT_CROWDAGENT_STATE_OFFMESH;
 }
 
 bool CompanionNavigation::blocked( const Position& from, const Position& to ) const
@@ -67,16 +79,41 @@ bool CompanionNavigation::blocked( const Position& from, const Position& to ) co
 void CompanionNavigation::advance( float seconds )
 {
   std::array< Position, Common::OfflineRoster::suggestions.size() > previous{};
+  std::array< bool, Common::OfflineRoster::suggestions.size() > wasAirborne{};
   for( size_t i = 0; i < m_agents.size(); ++i )
   {
     if( m_agents[ i ].id >= 0 )
+    {
       previous[ i ] = getPosition( m_agents[ i ].id );
+      wasAirborne[ i ] = airborne( m_agents[ i ] );
+    }
   }
   m_pCrowd->update( seconds, nullptr );
   for( size_t i = 0; i < m_agents.size(); ++i )
   {
-    const auto& agent = m_agents[ i ];
+    auto& agent = m_agents[ i ];
     if( agent.id < 0 )
+      continue;
+    if( agent.stopPending && !airborne( agent ) )
+    {
+      m_pCrowd->resetMoveTarget( agent.id );
+      agent.stopPending = false;
+    }
+    if( agent.replan && !airborne( agent ) )
+    {
+      agent.replan = false;
+      if( agent.moving )
+      {
+        Position goal{};
+        const auto ref = project( agent.goal, goal );
+        const float target[]{ goal.x, goal.y, goal.z };
+        if( !ref || !m_pNaviProvider->isPointReachable( getPosition( agent.id ), goal ) ||
+            !m_pCrowd->requestMoveTarget( agent.id, ref, target ) )
+          stop( i );
+      }
+    }
+    // Detour owns the whole falling arc, including its exact landing frame.
+    if( wasAirborne[ i ] || airborne( agent ) )
       continue;
     const auto& from = previous[ i ];
     const auto to = getPosition( agent.id );
@@ -278,6 +315,12 @@ void CompanionNavigation::update( uint64_t tickCount, std::vector< Obstacle > ob
       if( agent.id < 0 || !agent.moving )
         continue;
       agent.nextPlan = 0;
+      if( airborne( agent ) )
+      {
+        agent.replan = true;
+        continue;
+      }
+      agent.replan = false;
       Position goal{};
       const auto ref = project( agent.goal, goal );
       const float target[]{ goal.x, goal.y, goal.z };
@@ -309,9 +352,23 @@ void CompanionNavigation::update( uint64_t tickCount, std::vector< Obstacle > ob
 void CompanionNavigation::stop( size_t slot )
 {
   auto& agent = m_agents[ slot ];
-  if( agent.id >= 0 && agent.moving )
-    m_pCrowd->resetMoveTarget( agent.id );
+  if( agent.id >= 0 )
+  {
+    if( airborne( agent ) )
+    {
+      const auto* pAgent = m_pCrowd->getAgent( agent.id );
+      agent.stopPending = agent.stopPending || agent.moving ||
+                          ( pAgent && pAgent->targetState != DT_CROWDAGENT_TARGET_NONE );
+    }
+    else
+    {
+      if( agent.moving || agent.stopPending )
+        m_pCrowd->resetMoveTarget( agent.id );
+      agent.stopPending = false;
+    }
+  }
   agent.moving = false;
+  agent.replan = false;
   agent.nextPlan = 0;
   agent.moveAt = 0;
 }
@@ -344,6 +401,13 @@ dtPolyRef CompanionNavigation::project( const Position& point, Position& result 
 bool CompanionNavigation::followGround( Agent& agent, const Position& surface, Position& position ) const
 {
   position = surface;
+  if( airborne( agent ) )
+  {
+    // Gravity, not the collision floor, controls the whole descent.
+    agent.lastPosition = position;
+    agent.hasPosition = true;
+    return false;
+  }
   if( m_ground.empty() )
     return true;
 
@@ -434,6 +498,7 @@ bool CompanionNavigation::chooseGoal( size_t slot, const Position& anchor, const
     if( !project( candidate, floor ) || Common::Util::distance( center, floor ) < targetRadius + 1.15f ||
         blocked( floor, floor ) || unsafe( floor, slot ) )
       continue;
+    const bool lowerGoal = floor.y < from.y - 0.5f;
     if( combat && ( Common::Util::distance( center, floor ) > radius + 0.35f ||
                     Common::Util::distance( owner, floor ) > 29.f ) )
       continue;
@@ -448,7 +513,9 @@ bool CompanionNavigation::chooseGoal( size_t slot, const Position& anchor, const
     {
       // Work around the hitbox in visible steps, facing the enemy away
       // from the leader through normal enmity and BNpc facing updates.
-      if( blocked( from, floor ) || !hasClearPath( from, floor ) )
+      if( blocked( from, floor ) ||
+          ( !hasClearPath( from, floor ) &&
+            ( !lowerGoal || !m_pNaviProvider->isPointReachable( from, floor ) ) ) )
         continue;
       const auto angleToFloor = std::atan2( floor.x - center.x, floor.z - center.z );
       score = score * 0.15f + ( 1.f + std::cos( angleToFloor - approach ) ) * radius * 2.f;
@@ -475,10 +542,20 @@ bool CompanionNavigation::chooseGoal( size_t slot, const Position& anchor, const
     }
     if( score >= best )
       continue;
-    if( combat ? !hasLineOfSight( floor, anchor, m_agents[ slot ].focusId ) ||
-                 !m_pNaviProvider->isPointReachable( from, floor ) :
-                 !hasClearPath( center, floor ) || !hasClearPath( floor, center ) )
-      continue;
+    if( combat )
+    {
+      if( !hasLineOfSight( floor, anchor, m_agents[ slot ].focusId ) ||
+          !m_pNaviProvider->isPointReachable( from, floor ) )
+        continue;
+    }
+    else
+    {
+      // Validate the formation on the leader's floor separately from
+      // the directed approach. Never choose a slot across a ledge from them.
+      if( !hasClearPath( center, floor ) || !hasClearPath( floor, center ) ||
+          ( lowerGoal && !m_pNaviProvider->isPointReachable( from, floor ) ) )
+        continue;
+    }
     // Avoid parking on the simplified edge of a polygon above a gap.
     float height = 0.f;
     if( !m_ground.empty() && !m_ground.getHeight( floor.x, floor.y, floor.z, height ) )
@@ -490,6 +567,8 @@ bool CompanionNavigation::chooseGoal( size_t slot, const Position& anchor, const
     return true;
   // Only fall back to the leader's position if the floor there is free.
   if( combat || blocked( center, center ) || unsafe( center, slot ) )
+    return false;
+  if( center.y < from.y - 0.5f && !m_pNaviProvider->isPointReachable( from, center ) )
     return false;
   result = center;
   float height = 0.f;
@@ -540,6 +619,25 @@ bool CompanionNavigation::place( size_t slot, const Position& origin, const Posi
   return false;
 }
 
+CompanionNavigation::Position CompanionNavigation::placeAtStart( size_t slot, const Position& center, float radius )
+{
+  // Use stable slots even when the admitted lineup has gaps. A wide follow
+  // formation can extend past the barrier before the party is released.
+  const float angle = 6.2831853f * static_cast< float >( slot ) / m_agents.size();
+  const float reach = std::min( 1.7f, radius * 0.75f );
+  const Position offset{ std::sin( angle ) * reach, 0.f, std::cos( angle ) * reach };
+  Position landing{};
+  for( const auto& point : { center + offset, center + offset * 0.5f, center } )
+  {
+    // Both projection and crowd admission can move the requested point.
+    if( place( slot, center, point, landing ) &&
+        std::hypot( landing.x - center.x, landing.z - center.z ) <= radius )
+      return landing;
+  }
+  remove( slot );
+  return center;
+}
+
 bool CompanionNavigation::regroup( size_t slot, const Position& owner, Position& position )
 {
   // Check visibility from the landing side. The old route may be on another floor.
@@ -555,6 +653,17 @@ bool CompanionNavigation::walkTo( size_t slot, const Position& point, float spee
     return false;
 
   auto* pAgent = m_pCrowd->getEditableAgent( agent.id );
+  if( airborne( agent ) )
+  {
+    // Do not replace the off-mesh fall target; submit the new route on landing.
+    pAgent->params.maxSpeed = speed;
+    pAgent->params.maxAcceleration = speed * 2.f;
+    agent.goal = destination;
+    agent.moving = true;
+    agent.stopPending = false;
+    agent.replan = true;
+    return true;
+  }
   const float target[]{ destination.x, destination.y, destination.z };
   const auto start = pAgent->corridor.getFirstPoly();
   dtPolyRef path[ 96 ];
@@ -567,6 +676,11 @@ bool CompanionNavigation::walkTo( size_t slot, const Position& point, float spee
   pAgent->params.maxAcceleration = speed * 2.f;
   agent.goal = destination;
   agent.moving = m_pCrowd->requestMoveTarget( agent.id, ref, target );
+  if( agent.moving )
+  {
+    agent.stopPending = false;
+    agent.replan = false;
+  }
   return agent.moving;
 }
 
@@ -578,7 +692,6 @@ bool CompanionNavigation::sample( size_t slot, Position& position )
   const auto* pAgent = m_pCrowd->getAgent( agent.id );
   if( !pAgent->active || pAgent->state == DT_CROWDAGENT_STATE_INVALID )
     return false;
-
   followGround( agent, getPosition( agent.id ), position );
   return true;
 }
@@ -605,6 +718,13 @@ bool CompanionNavigation::step( size_t slot, uint64_t tickCount, const Position&
   // search can select a different floor at a seam or underneath a bridge.
   const auto surface = getPosition( agent.id );
   const bool supported = followGround( agent, surface, position );
+  if( airborne( agent ) )
+  {
+    // Detour publishes the gravity arc; defer range/stop/replan decisions until landing.
+    agent.progressPoint = surface;
+    agent.lastProgress = tickCount;
+    return true;
+  }
   tanking = tanking && Common::Util::distance( owner, focus ) > 1.f;
   const bool rangeChanged = agent.targetDistance != targetDistance || agent.targetRadius != targetRadius ||
                             agent.tanking != tanking || agent.facing != facing || agent.focusId != focusId;
@@ -681,6 +801,7 @@ bool CompanionNavigation::step( size_t slot, uint64_t tickCount, const Position&
                                           -0.85f * ( distance + targetRadius ) * Common::Util::distance( owner, focus );
   const bool positioned = facing == Action::Facing::Any || Action::facingFrom( focus, rotation, surface ) == facing;
   const bool settled = facingAway && positioned && supported && distance >= minimum && distance < stop && !blocked( surface, surface ) &&
+                       ( combat || surface.y - focus.y <= 0.6f || hasClearPath( surface, focus ) ) &&
                        ( !combat || Common::Util::distance( surface, owner ) <= 29.f ) &&
                        ( !agent.moving || Common::Util::distance( surface, agent.goal ) < 0.65f ) &&
                        hasLineOfSight( surface, focus, focusId );

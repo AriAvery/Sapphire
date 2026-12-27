@@ -11,6 +11,8 @@
 #include <Quest/QuestRequirements.h>
 #include <Quest/TribalFate.h>
 #include <Quest/Ixal.h>
+#include <Quest/Relic.h>
+#include <Quest/ZodiacDuty.h>
 #include <xiv_offline/Workshop.h>
 #include <Script/NativeScriptMgr.h>
 #include <Script/ScriptMgr.h>
@@ -44,6 +46,11 @@ bool Tests::testRegionalQuests()
     std::vector< uint32_t > ids;
   };
   const Offer offers[] = {
+    { 1, {
+      66655, 66656, 66657, 66658, 66659, 66660, 66661, 66662, 66663, 67115,
+      66971, 66972, 66998, 67000, 66676, 66677, 65742, 65892, 65893, 65894,
+      65895, 65896, 65897, 66096, 66097, 67823, 67206
+    } },
     { 1, {
       67001, 67002, 67003, 67004, 67005, 67006, 67007, 67008, 67009, 67023,
       67024, 67025, 67026, 67027, 67028, 67029, 67030, 67031, 67032, 67033,
@@ -173,6 +180,72 @@ bool Tests::testRegionalQuests()
       65714, 65715, 65973, 66024, 66025, 66082, 66177, 66670
     } },
   };
+  // An old clear cannot advance the newly accepted job quest. A new
+  // completion of the same duty can, but only on the requested job.
+  for( const auto& w : Relic::weapons )
+  {
+    auto member = Entity::make_Player();
+    auto row = exd.getRow< Excel::Quest >( w.quest );
+    auto& maps = Common::Service< Manager::MapMgr >::ref();
+    if( !row || !exd.getRow< Excel::Item >( w.precursor ) || !exd.getRow< Excel::Item >( w.materiaItem ) )
+      return failed( w.quest, __LINE__ );
+    member->setClassJob( w.job );
+    member->setLevel( 50 );
+    if( maps.canAcceptQuest( *member, w.quest, row->data() ) )
+      return failed( w.quest, __LINE__ );
+    for( auto id : row->data().PrevQuest )
+      if( id )
+        member->updateQuestsCompleted( id );
+    if( maps.questOfferState( *member, w.quest, row->data().Client, row->data() ) !=
+        Event::EventHandler::QuestAvailability::Available )
+      return failed( w.quest, __LINE__ );
+
+    auto& quest = member->getQuestByIndex( 0 );
+    auto& progress = member->getDutyProgress();
+    quest = Quest( static_cast< uint16_t >( w.quest ), 4, 0 );
+    progress.onQuest( *member, quest );
+    if( !progress.isUnlocked( 20019 ) || progress.isUnlocked( 20020 ) || Relic::eligible( *member, w.quest ) )
+      return failed( w.quest, __LINE__ );
+    member->setClassJob( Common::ClassJob::Rogue );
+    progress.complete( *member, 20019 );
+    if( quest.getSeq() != 4 )
+      return failed( w.quest, __LINE__ );
+    member->setClassJob( w.job );
+    progress.complete( *member, 20019 );
+    if( quest.getSeq() != 5 || quest.getUI8BH() != 1 )
+      return failed( w.quest, __LINE__ );
+    quest = Quest( static_cast< uint16_t >( w.quest ), 7, 0 );
+    if( !Relic::credit( quest, 14, w.job, 0 ) || quest.getSeq() != 8 || !quest.getUI8BH() )
+      return failed( w.quest, __LINE__ );
+    quest = Quest( static_cast< uint16_t >( w.quest ), 12, 0 );
+    progress.restore( *member );
+    if( !progress.isUnlocked( 20020 ) || Relic::credit( quest, 20020, w.job, w.precursor ) ||
+        !Relic::credit( quest, 20020, w.job, w.unfinished ) || quest.getSeq() != 13 )
+      return failed( w.quest, __LINE__ );
+    quest.setSeq( 15 );
+    if( Relic::credit( quest, 20005, w.job, 0 ) || !Relic::credit( quest, 20004, w.job, 0 ) ||
+        !Relic::credit( quest, 20006, w.job, 0 ) || !Relic::credit( quest, 20005, w.job, 0 ) ||
+        quest.getSeq() != 18 || !quest.getUI8BH() || !quest.getUI8BL() || !quest.getUI8CH() )
+      return failed( w.quest, __LINE__ );
+  }
+  {
+    auto member = Entity::make_Player();
+    if( Relic::eligible( *member, 66971 ) || Relic::eligible( *member, 65897 ) || Relic::eligible( *member, 67823 ) )
+      return failed( 66971, __LINE__ );
+    Quest pair( 65893 - 65536, 2, 0 );
+    if( ZodiacDuty::credit( pair, 21 ) || !ZodiacDuty::credit( pair, 20 ) || ZodiacDuty::credit( pair, 20 ) ||
+        !ZodiacDuty::credit( pair, 13 ) || pair.getSeq() != 3 || !pair.getUI8BH() || !pair.getUI8BL() || pair.getUI8CH() )
+      return failed( 65893, __LINE__ );
+    Quest triple( 65896 - 65536, 3, 0 );
+    if( !ZodiacDuty::credit( triple, 24 ) || !ZodiacDuty::credit( triple, 14 ) || ZodiacDuty::credit( triple, 24 ) ||
+        !ZodiacDuty::credit( triple, 17 ) || triple.getSeq() != 4 || !triple.getUI8BH() || !triple.getUI8BL() ||
+        !triple.getUI8CH() || triple.getUI8CL() || triple.getUI8DH() )
+      return failed( 65896, __LINE__ );
+    Quest daily( 66677 - 65536, 1, 0 );
+    if( ZodiacDuty::credit( daily, 16 ) || !ZodiacDuty::credit( daily, 32 ) || daily.getSeq() != 255 )
+      return failed( 66677, __LINE__ );
+  }
+
   // Call of the Wild requires all five final stories and offers just the
   // player's company entry, even if they later switch companies.
   for( const auto& [ company, lead ] : std::initializer_list< std::pair< uint8_t, uint32_t > >{
@@ -213,6 +286,20 @@ bool Tests::testRegionalQuests()
   static_assert( TribalJournal::ixalAward( static_cast< uint16_t >( 67105 ), 1 ) == 50 );
   static_assert( TribalJournal::ixalAward( static_cast< uint16_t >( 67030 ), 1 ) == 20 );
   static_assert( std::size( Ixal::components ) == 39 );
+  // Ensure the live recipe catalogue admits all ten precursor weapons and
+  // all eight high quality commissions, restricted to the correct crafts.
+  for( const auto& [ product, job ] : std::initializer_list< std::pair< uint32_t, uint8_t > >{
+         { 1810, 9 }, { 1670, 9 }, { 1740, 12 }, { 1879, 8 }, { 2102, 11 },
+         { 2049, 14 }, { 1949, 8 }, { 2202, 14 }, { 2201, 14 }, { 9224, 14 },
+         { 9510, 11 }, { 9511, 8 }, { 9512, 10 }, { 9513, 9 }, { 9514, 12 }, { 9515, 14 }, { 9516, 15 }, { 9517, 13 } } )
+    for( int craft = 8; craft <= 15; ++craft )
+      if( !!Workshop::relicRecipe( static_cast< Common::ClassJob >( craft ), product ) != ( craft == job ) )
+        return failed( product, __LINE__ );
+  if( Relic::atma( 148 ) != 7851 || Relic::atma( 138 ) != 7862 || Relic::atma( 155 ) ||
+      Relic::dutyStage( 14 ) != 3 || Relic::dutyStage( 27 ) != 5 || Relic::dutyStage( 20024 ) != 7 ||
+      Relic::dutyStage( 20019 ) )
+    return failed( 66971, __LINE__ );
+
   std::set< uint32_t > ixalRecipes;
   for( const auto& entry : Ixal::components )
   {
@@ -987,6 +1074,25 @@ bool Tests::testRegionalQuests()
       events.handleReturnEventScene( *pPlayer, id, scene + 1, 0, 0, {} );
       return true;
     };
+    quest = Quest( 66655 - 65536, 3, 0 );
+    auto axe = std::make_shared< Item >( 1, 1810 );
+    axe->setStackSize( 1 );
+    axe->materia[ 0 ] = { 17, 2 };
+    pPlayer->updateContainer( Common::HandIn, 0, axe );
+    if( !trade( 66655, 1003075, 6 ) || quest.getSeq() != 3 || pPlayer->getItemAt( Common::HandIn, 0 ) != axe )
+      return failed( 66655, __LINE__ );
+    axe->materia[ 1 ] = { 17, 1 };
+    if( !trade( 66655, 1003075, 6 ) || quest.getSeq() != 3 || pPlayer->getItemAt( Common::HandIn, 0 ) != axe )
+      return failed( 66655, __LINE__ );
+    pPlayer->updateContainer( Common::HandIn, 0, nullptr );
+
+    quest = Quest( 65893 - 65536, 2, 0 );
+    if( !ZodiacDuty::credit( quest, 13 ) || !ZodiacDuty::credit( quest, 20 ) ||
+        !trade( 65893, 1010809, 4 ) || quest.getSeq() != 4 || quest.getUI8BL() || quest.getUI8CH() ||
+        !ZodiacDuty::credit( quest, 27 ) || quest.getSeq() != 4 ||
+        !ZodiacDuty::credit( quest, 21 ) || quest.getSeq() != 5 )
+      return failed( 65893, __LINE__ );
+
     quest = Quest( static_cast< uint16_t >( 67023 ), 3, 0 );
     auto sample = std::make_shared< Item >( 1, 8129 );
     sample->setStackSize( 1 );

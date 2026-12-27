@@ -4,7 +4,7 @@
   "name": "Grim Undertakings",
   "arena": {"type": "cylinder", "center": [-361.745, -9.964, -216.19], "radius": 40.0, "height": 10.0},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4108056},
-  "fate": {"start": "immediate", "id": 401, "level": 17, "syncLevel": 22, "rangeId": 4106230, "duration": 900, "cooldown": 480, "exp": 1445, "gil": 34, "seals": 102},
+  "fate": {"start": "immediate", "id": 401, "level": 17, "syncLevel": 22, "rangeId": 4106230, "duration": 900, "cooldown": 480, "exp": 1560, "gil": 34, "seals": 102},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

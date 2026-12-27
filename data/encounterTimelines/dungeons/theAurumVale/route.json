@@ -1,0 +1,52 @@
+{
+  "steps": [
+    {
+      "objects": [
+        "Shortcut"
+      ],
+      "destination": [
+        37,
+        -9,
+        4
+      ],
+      "checkpoint": [
+        37,
+        -9,
+        4
+      ]
+    },
+    {
+      "encounter": "Locksmith",
+      "sequence": 1,
+      "destination": [
+        -158,
+        -30,
+        -142
+      ],
+      "checkpoint": [
+        -158,
+        -30,
+        -142
+      ]
+    },
+    {
+      "encounter": "Coincounter",
+      "sequence": 2,
+      "destination": [
+        -403,
+        -33,
+        -125
+      ],
+      "checkpoint": [
+        -403,
+        -33,
+        -125
+      ]
+    },
+    {
+      "encounter": "MiserSMistress",
+      "sequence": 3
+    }
+  ],
+  "treasure": []
+}

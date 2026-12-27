@@ -79,6 +79,11 @@ def audit(packets, counts, quests, sequences):
             continue
         if opcode == 0x190 and len(body) >= 0x280 and body[50] == 2:
             layout, name, base = struct.unpack_from("<III", body)
+            # Compare claim type with the independent battle display flags.
+            # Do not log player or party identifiers from the capture.
+            if body[51] == 5 and word(body, 0x10) >> 16 == 1:
+                claim, flags = body[0x7F], word(body, 0x90)
+                counts[f"field quest Create claim {claim}, flags {flags:#x}"] += 1
             if body[51] == 3 and base == 952 and name == 780:
                 counts["battle chocobo spawns"] += 1
             if layout in (5777779, 5777981, 5778002) or (body[51] == 1 and base in (4276, 4277)):

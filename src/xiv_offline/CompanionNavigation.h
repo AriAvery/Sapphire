@@ -53,6 +53,8 @@ namespace Sapphire::World
       Position lastPosition{};
       bool hasPosition = false;
       bool moving = false;
+      bool stopPending = false;
+      bool replan = false;
       bool tanking = false;
       Action::Facing facing = Action::Facing::Any;
       float rotation = 0.f;
@@ -87,6 +89,7 @@ namespace Sapphire::World
     bool addAgent( size_t slot, const Position& start );
     dtPolyRef project( const Position& point, Position& result ) const;
     Position getPosition( int id ) const;
+    bool airborne( const Agent& agent ) const;
     bool blocked( const Position& from, const Position& to ) const;
     void advance( float seconds );
     bool followGround( Agent& agent, const Position& surface, Position& position ) const;
@@ -99,11 +102,13 @@ namespace Sapphire::World
     CompanionNavigation& operator=( const CompanionNavigation& ) = delete;
 
     bool place( size_t slot, const Position& origin, const Position& point, Position& position );
+    Position placeAtStart( size_t slot, const Position& center, float radius );
     bool regroup( size_t slot, const Position& owner, Position& position );
     bool walkTo( size_t slot, const Position& point, float speed, Position& destination );
     bool sample( size_t slot, Position& position );
     void remove( size_t slot );
     void stop( size_t slot );
+    bool isFalling( size_t slot ) const { return airborne( m_agents.at( slot ) ); }
     float getSpeed( size_t slot ) const;
     void update( uint64_t tickCount, std::vector< Obstacle > obstacles,
                  std::vector< std::weak_ptr< Action::Action > > hazards = {} );

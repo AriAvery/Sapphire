@@ -4,7 +4,7 @@
   "name": "Doomed",
   "arena": {"type": "cylinder", "center": [161.286, 18.194, 3.491], "radius": 40.0, "height": 20.0},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4107973},
-  "fate": {"start": "immediate", "id": 347, "level": 9, "syncLevel": 14, "rangeId": 4099169, "duration": 900, "cooldown": 480, "exp": 765, "gil": 18, "seals": 54},
+  "fate": {"start": "immediate", "id": 347, "level": 9, "syncLevel": 14, "rangeId": 4099169, "duration": 900, "cooldown": 480, "exp": 810, "gil": 18, "seals": 54},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

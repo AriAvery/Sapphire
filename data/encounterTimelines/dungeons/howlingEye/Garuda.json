@@ -52,7 +52,7 @@
         "activation": "timeline"
       },
       "layoutId": 4246290,
-      "hp": 1280,
+      "hp": 100,
       "flags": [
         "NoRoam",
         "Immobile",
@@ -74,7 +74,7 @@
         "activation": "timeline"
       },
       "layoutId": 4246291,
-      "hp": 1280,
+      "hp": 100,
       "flags": [
         "NoRoam",
         "Immobile",
@@ -93,7 +93,7 @@
       "type": "bnpc",
       "binding": { "source": "definition", "activation": "initial" },
       "layoutId": 4246138,
-      "hp": 4,
+      "hp": 3,
       "friendly": true,
       "flags": [ "PassiveObject", "Untargetable" ],
       "completionRole": "supporting",
@@ -107,7 +107,7 @@
       "type": "bnpc",
       "binding": { "source": "definition", "activation": "initial" },
       "layoutId": 4246139,
-      "hp": 4,
+      "hp": 3,
       "friendly": true,
       "flags": [ "PassiveObject", "Untargetable" ],
       "completionRole": "supporting",
@@ -121,7 +121,7 @@
       "type": "bnpc",
       "binding": { "source": "definition", "activation": "initial" },
       "layoutId": 4246140,
-      "hp": 4,
+      "hp": 3,
       "friendly": true,
       "flags": [ "PassiveObject", "Untargetable" ],
       "completionRole": "supporting",
@@ -135,7 +135,7 @@
       "type": "bnpc",
       "binding": { "source": "definition", "activation": "initial" },
       "layoutId": 4246141,
-      "hp": 4,
+      "hp": 3,
       "friendly": true,
       "flags": [ "PassiveObject", "Untargetable" ],
       "completionRole": "supporting",

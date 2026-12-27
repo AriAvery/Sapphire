@@ -364,6 +364,9 @@ namespace Sapphire::World::Encounter
       npc.despawnEvent = binding.value( "despawnEvent", std::string{} );
       npc.targetInstigator = binding.value( "targetInstigator", false );
       npc.timelineOnly = binding.at( "activation" ) == "timeline";
+      // Waves, spawners and split fragments all inherit the definition's flags.
+      if( npc.timelineOnly )
+        npc.flags |= Entity::EncounterAdd;
       npc.remainOnSuccess = binding.value( "remainOnSuccess", false );
       npc.followsBoss = binding.value( "followsBoss", false );
       require( !npc.followsBoss || ( !def.retreatPhase.empty() && !npc.remainOnSuccess && !npc.timelineOnly &&

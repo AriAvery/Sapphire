@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include <Actor/Player.h>
+#include <Quest/Relic.h>
 #include <AI/Controller/Controller.h>
 #include <Territory/Territory.h>
 #include <Manager/MgrUtil.h>
@@ -230,6 +231,22 @@ namespace Sapphire::World
     if( gc && gc <= std::size( currencies ) )
       seals = award( currencies[ gc - 1 ], scale( config().seals, rules.fateSeals ) );
     sendFateReward( player, config().id, rank, gained, gil, seals );
+    if( player.getCharacterId() && player.isQuestCompleted( 66971 ) )
+    {
+      auto main = player.getEquippedWeapon();
+      const auto* w = Relic::current( player );
+      if( w && main && main->getId() == w->stages[ 1 ] )
+      {
+        if( auto item = Relic::atma( player.getTerritoryTypeId() ) )
+          player.addItem( item );
+      }
+      else if( w && main && player.isQuestCompleted( 67000 ) )
+      {
+        for( unsigned stage = 3; stage <= 7; ++stage )
+          if( main->getId() == w->stages[ stage ] )
+            player.addItem( 7883 );
+      }
+    }
     Common::Service< WorldServer >::ref().playerEvents().fateCredited.publish( { player, config().id } );
   }
 }// namespace Sapphire::World

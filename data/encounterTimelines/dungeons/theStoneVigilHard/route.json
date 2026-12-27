@@ -1,0 +1,52 @@
+{
+  "steps": [
+    {
+      "objects": [
+        "Shortcut"
+      ],
+      "destination": [
+        -48,
+        -4,
+        40
+      ],
+      "checkpoint": [
+        -48,
+        -4,
+        40
+      ]
+    },
+    {
+      "encounter": "Giruveganaus",
+      "sequence": 1,
+      "destination": [
+        0,
+        4,
+        -229
+      ],
+      "checkpoint": [
+        0,
+        4,
+        -229
+      ]
+    },
+    {
+      "encounter": "CucaFera",
+      "sequence": 2,
+      "destination": [
+        -112,
+        -8,
+        -56
+      ],
+      "checkpoint": [
+        -112,
+        -8,
+        -56
+      ]
+    },
+    {
+      "encounter": "Gorynich",
+      "sequence": 3
+    }
+  ],
+  "treasure": []
+}

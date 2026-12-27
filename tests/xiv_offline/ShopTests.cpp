@@ -725,7 +725,13 @@ namespace Sapphire::World::Tests
     if( !rows || !rows->next() || rows->getUInt( 1 ) )
       return false;
     rows.reset();
-    const bool passed = runShopScenes( zone ) && checkRewardConditions( zone ) && testCompanyCounter( zone ) &&
+    // Reclamation's Solar return grants an item, so run the story checks inside the inventory fixture.
+    const bool layers = testStoryLayerSets();
+    if( layers )
+      Logger::info( "Story layer selection for all five territories, login and re-entry passed" );
+    else
+      Logger::error( "Quest-dependent InitZone layer selection failed" );
+    const bool passed = layers && runShopScenes( zone ) && checkRewardConditions( zone ) && testCompanyCounter( zone ) &&
                         testChocoboIssuances( zone ) && testRegionalTurnIns( zone ) && testTurnInMap() && testJobUnlocks();
     db.directExecute( "DELETE FROM charaglobalitem WHERE CharacterId = 0" );
     return passed;

@@ -32,6 +32,7 @@ namespace Sapphire::Common::Navi
   {
     uint32_t m_group;
     uint32_t m_mask;
+    bool wasFalling = false;
   };
 
   /** 1. Memory Allocator for Tile Cache **/
@@ -69,15 +70,7 @@ namespace Sapphire::Common::Navi
     }
   };
 
-  /** 3. Mesh Processor (Assigns Area IDs and Flags) **/
-  struct MeshProcess : public dtTileCacheMeshProcess {
-    ~MeshProcess() {}
-    void process( struct dtNavMeshCreateParams* params, unsigned char* polyAreas, unsigned short* polyFlags ) override
-    {
-      for( int i = 0; i < params->polyCount; ++i )
-        polyFlags[ i ] = polygonFlags( polyAreas[ i ] );
-    }
-  };
+  struct MeshProcess;
 
   class NaviProvider
   {
@@ -105,7 +98,7 @@ namespace Sapphire::Common::Navi
     static const int MAX_LAYERS = 32;
 
     static const int TILECACHESET_MAGIC = 'T' << 24 | 'S' << 16 | 'E' << 8 | 'T';//'TSET';
-    static const int TILECACHESET_VERSION = 1;
+    static const int LegacyMeshVersion = 1;
 
   public:
     explicit NaviProvider( const std::string& internalName );
@@ -143,6 +136,11 @@ namespace Sapphire::Common::Navi
     Common::Vector3 getAgentPos( int32_t naviAgentId );
     float getAgentSpeed( int32_t naviAgentId );
 
+    bool isFalling( int32_t id ) const;
+    bool justLanded( int32_t id ) const
+    {
+      return isAgentActive( id ) && m_layers[ id ].wasFalling && !isFalling( id );
+    }
     bool isAgentActive( int32_t naviAgentId ) const;
     bool hasTargetState( int32_t naviAgentId ) const;
 

@@ -4,7 +4,7 @@
   "name": "Shell Shocked",
   "arena": {"type": "cylinder", "center": [353.978, -3.08, 156.19], "radius": 40.0, "height": 20.0},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4306060},
-  "fate": {"start": "immediate", "id": 329, "level": 31, "syncLevel": 36, "rangeId": 4306034, "duration": 900, "cooldown": 480, "exp": 2635, "gil": 62, "seals": 186},
+  "fate": {"start": "immediate", "id": 329, "level": 31, "syncLevel": 36, "rangeId": 4306034, "duration": 900, "cooldown": 480, "exp": 3200, "gil": 62, "seals": 186},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

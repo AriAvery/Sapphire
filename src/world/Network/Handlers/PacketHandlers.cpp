@@ -16,16 +16,23 @@
 #include "Network/GameConnection.h"
 
 #include "Territory/Territory.h"
+#include "Territory/InstanceContent.h"
 #include "Territory/InstanceObjectCache.h"
 
 
 #include "Network/PacketWrappers/PlayerSetupPacket.h"
+#include "Network/PacketWrappers/UpdateFindContentPacket.h"
+#include "Network/PacketWrappers/UpdateContentPacket.h"
 #include "Network/PacketWrappers/RetainerListPacket.h"
 #include "Network/PacketWrappers/OfflineServicePackets.h"
 #include "Network/PacketWrappers/CompanyProfilePacket.h"
 #include "xiv_offline/Wishlist.h"
 #include <Exd/ExdData.h>
 #include "xiv_offline/OfflineMode.h"
+#include "xiv_offline/Palace.h"
+#include "xiv_offline/PalaceProgress.h"
+#include "xiv_offline/PalaceItems.h"
+#include <Actor/EventObject.h>
 #include "ContentFinder/ContentFinder.h"
 #include "xiv_offline/Cactpot.h"
 #include "Network/PacketWrappers/PingPacket.h"
@@ -72,6 +79,116 @@ namespace Sapphire::World::Frontline
     if( !Common::isOfflineSession() || command != "!frontline" )
       return false;
     Common::Service< ContentFinder >::ref().registerContentRequest( player, 376, 0 );
+    return true;
+  }
+}
+
+namespace Sapphire::World::Palace
+{
+  void advanceToEntrance( Entity::Player& player )
+  {
+    const auto& start = Rooms[ 0 ];
+    player.setCondition( PlayerCondition::BetweenAreas );
+    Common::Service< WarpMgr >::ref().requestWarp( player, WarpType::WARP_TYPE_EXIT_RANGE,
+                                                   { start.x, start.y, start.z }, 0.f );
+  }
+
+  bool handleCommand( Entity::Player& player, const std::string& command )
+  {
+    const bool set = command == "!palace set";
+    const bool use = command == "!palace use" || command.rfind( "!palace use ", 0 ) == 0;
+    if( !Common::isOfflineSession() ||
+        ( command != "!palace" && command != "!palace leave" && command != "!palace move" &&
+          command != "!palace open" && !use && !set ) )
+      return false;
+
+    auto tell = [ &player ]( const std::string& reason )
+    {
+      Network::Util::Packet::sendChat( player, ChatType::SystemMessage, reason );
+      return true;
+    };
+
+    auto& mgr = Common::Service< TerritoryMgr >::ref();
+    auto zone = mgr.getTerritoryByGuId( player.getTerritoryId() );
+    auto floor = zone ? zone->getAsInstanceContent() : nullptr;
+    if( floor && floor->getInstanceContentId() == 60001 && floor->isPlayerBound( player.getId() ) )
+    {
+      if( !player.isConnected() || !player.isLoadingComplete() || player.hasCondition( PlayerCondition::BetweenAreas ) ||
+          floor->getState() == InstanceContentState::DutyReset )
+        return tell( "Please wait for the transfer to finish." );
+      if( command == "!palace leave" )
+      {
+        Common::Service< PlayerMgr >::ref().onExitInstance( player );
+        return true;
+      }
+      if( floor->getState() != InstanceContentState::DutyInProgress )
+        return tell( "The floor is not in progress." );
+      const auto route = floor->getCustomVar( Route );
+      const auto kills = floor->getCustomVar( Kills );
+      if( route >= RouteCount || kills > GuardCount || !floor->getEObjByName( "PalaceFloorOne_Passage" ) )
+        return tell( "The floor is unavailable. Use !palace leave to return." );
+      if( use || command == "!palace open" )
+      {
+        if( !player.isAlive() || player.isOccupiedByEvent() || player.getCurrentAction() )
+          return tell( "Wait until you are alive and finished casting." );
+        if( use )
+          return tell( usePomander( *floor, command.size() > 12 ? command.substr( 12 ) : "",
+                                    Common::Util::getTimeMs() ) );
+        return tell( openCoffer( *floor, player.getPos() ) );
+      }
+      if( command == "!palace move" )
+      {
+        if( !player.isAlive() || player.isInCombat() || player.isOccupiedByEvent() || player.getCurrentAction() ||
+            floor->getCustomVar( BronzePending ) )
+          return tell( "Wait until you are alive, idle and out of combat." );
+        const auto& landing = Landings[ Routes[ route ][ kills + 1 ] ];
+        const auto& goal = target( route, kills );
+        player.setCondition( PlayerCondition::BetweenAreas );
+        Common::Service< WarpMgr >::ref().requestWarp( player, WarpType::WARP_TYPE_EXIT_RANGE,
+          { landing.x, landing.y, landing.z }, std::atan2( goal.x - landing.x, goal.z - landing.z ) );
+        return true;
+      }
+      const auto pos = player.getPos();
+      return tell( objective( route, kills, pos.x, pos.z, floor->getCustomVar( FloorNumber ) ) );
+    }
+    if( command != "!palace" && !set )
+      return tell( "You are not in the Palace." );
+    // updatePrevTerritory records a safe return point only in these territory types.
+    if( !zone || floor || ( !mgr.isDefaultTerritory( player.getTerritoryTypeId() ) &&
+                            !mgr.isHousingTerritory( player.getTerritoryTypeId() ) ) ||
+        !player.isConnected() || !player.isLoadingComplete() || !player.isAlive() || player.isInCombat() ||
+        player.isOccupiedByEvent() || player.getOnlineStatus() == OnlineStatus::Busy ||
+        player.hasCondition( PlayerCondition::BetweenAreas ) || player.hasCondition( PlayerCondition::BoundByDuty ) ||
+        player.hasCondition( PlayerCondition::WaitingForDutyFinder ) ||
+        Common::Service< ContentFinder >::ref().isQueued( player ) ||
+        player.hasCondition( PlayerCondition::Mounted ) || player.getCurrentMount() != 0 || player.getPartyId() != 0 ||
+        player.getRole() == Role::None || player.getRole() == Role::Gatherer || player.getRole() == Role::Crafter )
+      return tell( "You cannot enter a duty right now." );
+
+    Ranks saved;
+    if( set && !loadRanks( progressDirectory(), player.getCharacterId(), saved ) )
+      return tell( "Cannot read your Palace checkpoint. No progress has been changed." );
+    if( set && saved.checkpoint == LastFloor )
+      return tell( "All prototype sets cleared. Use !palace for standalone Floor 1." );
+    auto pZone = mgr.createInstanceContent( 174 );
+    auto pInstance = pZone ? pZone->getAsInstanceContent() : nullptr;
+    if( !pInstance || pInstance->getInstanceContentId() != 60001 || pInstance->getTerritoryTypeId() != 561 ||
+        !pInstance->getEObjByName( "PalaceFloorOne_Passage" ) || !pInstance->bindPlayer( player.getId(), 1 ) )
+    {
+      if( pInstance )
+        mgr.removeTerritoryInstance( pInstance->getGuId() );
+      return tell( "The duty could not be created." );
+    }
+
+    auto& server = Common::Service< WorldServer >::ref();
+    auto& warpMgr = Common::Service< WarpMgr >::ref();
+    if( set )
+      pInstance->setCustomVar( SetStart, saved.checkpoint + 1 );
+    const auto [ pos, rot ] = pInstance->getEntrancePosition();
+    player.setCondition( PlayerCondition::BetweenAreas );
+    server.queueForPlayer( player.getCharacterId(), makeUpdateFindContent( player.getId(), 561, SetResultReadyToEnter, 1 ) );
+    server.queueForPlayer( player.getCharacterId(), makeUpdateContent( player.getId(), 561, 0 ) );
+    warpMgr.requestMoveTerritory( player, WarpType::WARP_TYPE_INSTANCE_CONTENT, pInstance->getGuId(), pos, rot );
     return true;
   }
 }
@@ -220,8 +337,21 @@ void Sapphire::Network::GameConnection::moveHandler( const Packets::FFXIVARR_PAC
     return;
   }
 
-  //if( !bPosChanged && player.getRot() == data.rotation )
-    //return;
+  // An intro can end on one client while the rest of the party is loading.
+  if( bPosChanged && player.hasCondition( Common::PlayerCondition::BoundByDuty ) )
+  {
+    auto zone = Common::Service< TerritoryMgr >::ref().getTerritoryByGuId( player.getTerritoryId() );
+    auto duty = zone ? zone->getAsInstanceContent() : nullptr;
+    if( duty && duty->getState() == InstanceContentState::Created )
+    {
+      auto circle = duty->getStartCircle();
+      if( circle && !circle->contains( { data.pos.x, data.pos.y, data.pos.z } ) )
+      {
+        player.setPos( circle->contains( player.getPos() ) ? player.getPos() : circle->center, false, true );
+        return;
+      }
+    }
+  }
 
   player.setRot( data.dir );
   player.setPos( { data.pos.x, data.pos.y, data.pos.z } );
@@ -496,6 +626,7 @@ void Sapphire::Network::GameConnection::chatHandler( const Packets::FFXIVARR_PAC
     if( Common::Service< World::Manager::FreeCompanyMgr >::ref().command( player, command ) ||
       World::BattleLeve::handleCommand( player, command ) || World::Workshop::handleCommand( player, command ) ||
       World::Frontline::handleCommand( player, command ) ||
+      World::Palace::handleCommand( player, command ) ||
       World::Cactpot::handleCommand( player, command ) ||
         World::OfflineParty::handleCommand( player, command ) )
       return;
@@ -624,6 +755,7 @@ void Sapphire::Network::GameConnection::chatToChannelHandler( const Packets::FFX
   if( Common::Service< World::Manager::FreeCompanyMgr >::ref().command( player, message ) ||
       World::BattleLeve::handleCommand( player, message ) || World::Workshop::handleCommand( player, message ) ||
       World::Frontline::handleCommand( player, message ) ||
+      World::Palace::handleCommand( player, message ) ||
       World::Cactpot::handleCommand( player, message ) ||
       World::OfflineParty::handleCommand( player, message ) )
     return;

@@ -4,6 +4,7 @@
 #include "OfflineMode.h"
 #include "OfflineRules.h"
 #include "Quest/Ixal.h"
+#include "Quest/Relic.h"
 
 #include <Actor/Player.h>
 #include <Exd/ExdData.h>
@@ -286,6 +287,7 @@ namespace Sapphire::World::Workshop
       uint32_t quantity;
       bool quick;
       bool special;
+      bool relic;
       bool hq;
       std::map< uint32_t, uint32_t > materials;
     };
@@ -299,6 +301,7 @@ namespace Sapphire::World::Workshop
         {
           if( !key || row.size() != 42 )
             continue;
+          const auto jobIndex = column( row, 1 );
           const auto level = column( row, 2 );
           const auto product = column( row, 3 );
           const auto quantity = column( row, 4 );
@@ -310,21 +313,31 @@ namespace Sapphire::World::Workshop
                               !column( row, 33 ) && !column( row, 36 ) && !column( row, 39 ) &&
                               !column( row, 40 ) && !column( row, 41 );
           const bool special = pIxal &&
-                               column( row, 1 ) >= 0 && column( row, 1 ) < 8 &&
-                               column( row, 26 ) == 1056 + column( row, 1 ) &&
+                               jobIndex >= 0 && jobIndex < 8 &&
+                               column( row, 26 ) == 1056 + jobIndex &&
                                column( row, 39 ) == static_cast< int32_t >( pIxal->status ) &&
                                column( row, 40 ) == Ixal::Gloves &&
                                column( row, 5 ) == static_cast< int32_t >( pIxal->material ) &&
                                column( row, 6 ) == 1 &&
                                ( ( column( row, 38 ) != 0 ) == pIxal->hq ) &&
                                column( row, 4 ) == 1;
-          if( !normal && !special )
+          constexpr uint32_t relicPrecursors[] = { 1810, 1670, 1740, 1879, 2102,
+                                                   2049, 1949, 2202, 2201, 9224 };
+          const bool relicPrecursor = std::find( std::begin( relicPrecursors ), std::end( relicPrecursors ),
+                                                 product ) != std::end( relicPrecursors );
+          const bool relicHigh = product >= 9510 && product <= 9517;
+          const bool relic = jobIndex >= 0 && jobIndex < 8 && quantity == 1 &&
+                             !column( row, 39 ) && !column( row, 40 ) && !column( row, 41 ) &&
+                             ( ( relicPrecursor && level == 55 && !column( row, 26 ) ) ||
+                               ( relicHigh && level == 90 && column( row, 26 ) == 1000 + jobIndex ) );
+          if( !normal && !special && !relic )
             continue;
 
-          Recipe recipe{ column( row, 1 ) + static_cast< int >( Common::ClassJob::Carpenter ), level,
+          Recipe recipe{ jobIndex + static_cast< int >( Common::ClassJob::Carpenter ),
+                         relic ? 50 : level,
                          static_cast< uint32_t >( product ), static_cast< uint32_t >( quantity ),
-                         !special && column( row, 37 ) && !column( row, 34 ) && !column( row, 35 ),
-                         special, special && pIxal->hq, {} };
+                         !special && !relic && column( row, 37 ) && !column( row, 34 ) && !column( row, 35 ),
+                         special, relic, ( special && pIxal->hq ) || ( relic && relicHigh ), {} };
           for( size_t i = 5; i < 21; i += 2 )
             if( column( row, i ) > 0 && column( row, i + 1 ) > 0 )
               recipe.materials[ column( row, i ) ] += column( row, i + 1 );
@@ -368,6 +381,136 @@ namespace Sapphire::World::Workshop
         Logger::error( "Could not save synthesis record for {}", player.getCharacterId() );
     }
 
+    bool atForge( Entity::Player& player )
+    {
+      auto forge = exd().getRow< Excel::Level >( 4311940 );
+      if( !forge || player.getTerritoryTypeId() != forge->data().TerritoryType )
+        return false;
+      const auto& spot = forge->data();
+      return Common::Util::distance( player.getPos(), { spot.TransX, spot.TransY, spot.TransZ } ) <= 8.f;
+    }
+
+    void upgradeRelic( Entity::Player& player, uint32_t requested )
+    {
+      const auto* w = Relic::current( player );
+      if( !w || !atForge( player ) )
+        return reply( player, "Visit Gerolt on a job that has completed A Relic Reborn." );
+      const bool shield = w->job == Common::ClassJob::Paladin &&
+        std::find( std::begin( Relic::shields ), std::end( Relic::shields ), requested ) != std::end( Relic::shields );
+      const auto* chain = shield ? Relic::shields : w->stages;
+      auto equipped = player.getItemAt( Common::GearSet0, shield ? Common::GearSetSlot::OffHand : Common::GearSetSlot::MainHand );
+      unsigned stage = 1;
+      while( stage < 8 && ( !equipped || equipped->getId() != chain[ stage - 1 ] ) )
+        ++stage;
+      if( stage == 8 )
+        return reply( player, "Equip a relic eligible for enhancement." );
+      const auto target = chain[ stage ];
+      if( requested != target )
+        return reply( player, "Next enhancement: " + name( target ) + " (" + std::to_string( target ) + ")." );
+      if( stage > 1 && !player.isQuestCompleted( Relic::unlocks[ stage ] ) )
+        return reply( player, "Complete the corresponding Zodiac quest first." );
+      if( stage == 3 || stage == 5 || stage == 7 )
+        return reply( player, std::string( "With this weapon equipped, clear " ) +
+                      ( stage == 3 ? "Amdapor Keep." : stage == 5 ? "Snowcloak." : "Akh Afah Amphitheatre (Hard)." ) );
+
+      if( Relic::owns( player, target ) || !player.canReceiveItems( { { target, 1 } } ) )
+        return reply( player, "Check your inventory for the enhancement and make room first." );
+      std::map< uint32_t, uint32_t > materials;
+      // Keep old stages. A Paladin shield follows the matching sword upgrade.
+      if( shield && stage > 1 )
+      {
+        if( !Relic::owns( player, w->stages[ stage ] ) )
+          return reply( player, "Enhance Curtana first." );
+      }
+      else if( stage == 1 )
+        materials[ 6268 ] = shield ? 1 : w->job == Common::ClassJob::Paladin ? 2 : 3;
+      else if( stage == 2 )
+        for( uint32_t item = 7851; item <= 7862; ++item )
+          materials[ item ] = 1;
+      else if( stage == 4 )
+        materials = { { 7883, 75 }, { 7885, 3 } };
+      else if( stage == 6 )
+        materials = { { 9506, 1 }, { 9507, 1 }, { 9508, 1 }, { 9509, 1 } };
+      else
+        return;
+
+      for( const auto& [ item, count ] : materials )
+        if( stock( player, item ) < count )
+          return reply( player, "Requires " + std::to_string( count ) + " " + name( item ) + "." );
+      std::map< uint32_t, uint32_t > spent;
+      for( const auto& [ item, count ] : materials )
+      {
+        if( !player.removeItem( item, count ) )
+          break;
+        spent[ item ] = count;
+      }
+      if( spent.size() == materials.size() && player.addItem( target ) )
+        return reply( player, "Enhanced to " + name( target ) + "." );
+      for( const auto& [ item, count ] : spent )
+        player.addItem( item, count );
+      reply( player, "Enhancement cancelled." );
+    }
+
+    // The local client has no treasure hunt service for the daily map.
+    void exchangeMap( Entity::Player& player )
+    {
+      if( !atForge( player ) || !player.isQuestCompleted( 66676 ) )
+        return reply( player, "Visit Gerolt after completing One Man's Trash." );
+      if( !stock( player, 7884 ) || !player.canReceiveItems( { { 7883, 5 } } ) || !player.removeItem( 7884, 1 ) )
+        return reply( player, "Bring a mysterious map and make room for five pieces of alexandrite." );
+      if( player.addItem( 7883, 5 ) )
+        return reply( player, "Exchanged a mysterious map for five pieces of alexandrite." );
+      player.addItem( 7884 );
+      reply( player, "Map exchange cancelled." );
+    }
+
+    // Only quote items needed by the current relic work. Require the exact
+    // quoted price on a second invocation before charging any gil.
+    void relicSupply( Entity::Player& player, uint32_t item, uint32_t quote )
+    {
+      if( !atForge( player ) )
+        return reply( player, "Visit Gerolt at Hyrstmill." );
+      uint32_t price = 0;
+      for( const auto& w : Relic::weapons )
+      {
+        auto quest = player.getQuest( w.quest );
+        if( !quest )
+          continue;
+        if( quest->getSeq() == 3 )
+        {
+          if( item == w.materiaItem || item == 5601 )
+            price = 1000;
+          for( const auto& [ key, recipe ] : catalogue() )
+            if( recipe.relic && recipe.product == w.precursor && recipe.materials.count( item ) )
+              price = item <= 19 ? 100 : 2000;
+        }
+        if( quest->getSeq() == 255 && item == 6267 )
+          price = 5000;
+      }
+      if( item == 6268 && Relic::current( player ) )
+        price = 2000;
+      if( item == 7885 && ( player.hasQuest( 66998 ) || player.isQuestCompleted( 66998 ) ) )
+        price = 3000;
+      if( player.isQuestCompleted( 65892 ) )
+      {
+        if( item == 9538 || item == 9539 || item == 9540 || ( item >= 9542 && item <= 9544 ) )
+          price = 10000;
+        for( const auto& [ key, recipe ] : catalogue() )
+          if( recipe.relic && recipe.product >= 9510 && recipe.product <= 9517 && recipe.materials.count( item ) )
+            price = item <= 19 ? 100 : 2500;
+      }
+      if( !price )
+        return reply( player, "Gerolt has no such supply for your current stage." );
+      if( quote != price )
+        return reply( player, name( item ) + " costs " + std::to_string( price ) + " gil. Buy one with !relicbuy " +
+                      std::to_string( item ) + " " + std::to_string( price ) + "." );
+      if( player.getCurrency( Common::CurrencyType::Gil ) < price || !player.canReceiveItems( { { item, 1 } } ) ||
+          !player.addItem( item ) )
+        return reply( player, "Check your inventory space and gil." );
+      player.removeCurrency( Common::CurrencyType::Gil, price );
+      reply( player, "Bought " + name( item ) + "." );
+    }
+
     void supply( Entity::Player& player, Activity& state, uint32_t item, uint64_t now )
     {
       auto quest = player.getQuest( 67105 );
@@ -381,7 +524,7 @@ namespace Sapphire::World::Workshop
       loadRecipes( player, state );
       for( const auto& [ id, recipe ] : catalogue() )
       {
-        if( recipe.special || recipe.product != item || !state.completed.count( id ) )
+        if( recipe.special || recipe.relic || recipe.product != item || !state.completed.count( id ) )
           continue;
         if( !stock( player, item ) || !player.removeItem( item, 1 ) )
           return reply( player, "You need a normal-quality " + name( item ) + "." );
@@ -410,7 +553,7 @@ namespace Sapphire::World::Workshop
       std::map< uint32_t, uint32_t > recipes;
       for( const auto& [ key, recipe ] : catalogue() )
       {
-        const auto& [ job, level, product, quantity, quick, special, hq, materials ] = recipe;
+        const auto& [ job, level, product, quantity, quick, special, relic, hq, materials ] = recipe;
         if( ( id && id != key ) || static_cast< int >( player.getClass() ) != job || level > player.getLevel() )
           continue;
         if( !id )
@@ -616,6 +759,14 @@ namespace Sapphire::World::Workshop
     }
   }
 
+  uint32_t relicRecipe( Common::ClassJob job, uint32_t product )
+  {
+    for( const auto& [ id, recipe ] : catalogue() )
+      if( recipe.relic && recipe.job == static_cast< int >( job ) && recipe.product == product )
+        return id;
+    return 0;
+  }
+
   uint32_t ixalRecipe( Common::ClassJob job, uint32_t product )
   {
     for( const auto& [ id, recipe ] : catalogue() )
@@ -744,14 +895,24 @@ namespace Sapphire::World::Workshop
       cancelCraft( player );
       return true;
     }
-    if( command != "!gather" && command != "!ixal" && command != "!craft" && command != "!recipes" &&
-        command != "!repair" && command != "!supply" && command != "!meld" && command != "!company" )
+    if( command != "!gather" && command != "!ixal" && command != "!reliccraft" && command != "!craft" &&
+        command != "!recipes" && command != "!repair" && command != "!supply" && command != "!meld" &&
+        command != "!company" && command != "!relicmap" && command != "!relicupgrade" && command != "!relicbuy" )
       return false;
     const auto now = Common::Util::getTimeMs();
     auto& state = activities[ player.getId() ];
     if( state.remaining || now < state.ready || !canWork( player ) )
     {
       reply( player, "You cannot do that right now." );
+      return true;
+    }
+    if( command == "!relicmap" )
+    {
+      std::string extra;
+      if( input >> extra )
+        reply( player, "Use !relicmap at Gerolt to exchange one mysterious map." );
+      else
+        exchangeMap( player );
       return true;
     }
     if( command == "!company" )
@@ -770,7 +931,21 @@ namespace Sapphire::World::Workshop
     }
     uint32_t id = 0;
     input >> id;
-    if( command == "!supply" || command == "!ixal" )
+    if( command == "!relicupgrade" || command == "!relicbuy" )
+    {
+      uint32_t quote = 0;
+      std::string extra;
+      const bool validItem = input && id;
+      if( validItem && !input.eof() )
+        input >> std::ws;
+      if( !validItem || ( command == "!relicbuy" && !input.eof() && !( input >> quote ) ) || input >> extra )
+        reply( player, "Use !relicupgrade <target ID> or !relicbuy <item ID> [gil price]." );
+      else if( command == "!relicupgrade" )
+        upgradeRelic( player, id );
+      else
+        relicSupply( player, id, quote );
+    }
+    else if( command == "!supply" || command == "!ixal" )
     {
       std::string extra;
       if( !input || !id || input >> extra )
@@ -781,6 +956,16 @@ namespace Sapphire::World::Workshop
         startCraft( player, 0, recipe, 0, now );
       else
         reply( player, "No Ixal recipe for this component and class." );
+    }
+    else if( command == "!reliccraft" )
+    {
+      std::string extra;
+      if( !input || !id || input >> extra )
+        reply( player, "Use !reliccraft <product ID>." );
+      else if( auto recipe = relicRecipe( player.getClass(), id ) )
+        startCraft( player, 0, recipe, 0, now );
+      else
+        reply( player, "No relic recipe for this product and class." );
     }
     else if( command == "!meld" )
     {
@@ -807,7 +992,8 @@ namespace Sapphire::World::Workshop
 
   void wear( Entity::Player& player )
   {
-    if( !Common::isOfflineSession() || !player.isConnected() )
+    // The standalone Palace floor uses a temporary encounter with no gear cost.
+    if( !Common::isOfflineSession() || !player.isConnected() || player.getTerritoryTypeId() == 561 )
       return;
     bool changed = false;
     const auto wearAmount = World::FcBonuses::reduce( 300, World::FcBonuses::value( player, World::FcBonuses::GearWear ) );

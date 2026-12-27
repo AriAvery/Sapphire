@@ -4,7 +4,7 @@
   "name": "Cold-blooded",
   "arena": {"type": "cylinder", "center": [343.217, -19.438, -87.607], "radius": 40.0, "height": 10.0},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4107977},
-  "fate": {"start": "immediate", "id": 385, "level": 14, "syncLevel": 19, "rangeId": 4106053, "duration": 900, "cooldown": 480, "exp": 1190, "gil": 28, "seals": 84},
+  "fate": {"start": "immediate", "id": 385, "level": 14, "syncLevel": 19, "rangeId": 4106053, "duration": 900, "cooldown": 480, "exp": 1380, "gil": 28, "seals": 84},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

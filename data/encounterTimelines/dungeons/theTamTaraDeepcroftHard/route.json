@@ -1,0 +1,52 @@
+{
+  "steps": [
+    {
+      "objects": [
+        "Shortcut"
+      ],
+      "destination": [
+        47,
+        16.4,
+        108
+      ],
+      "checkpoint": [
+        47,
+        16.4,
+        108
+      ]
+    },
+    {
+      "encounter": "Liavinne",
+      "sequence": 1,
+      "destination": [
+        96,
+        22,
+        -50
+      ],
+      "checkpoint": [
+        96,
+        22,
+        -50
+      ]
+    },
+    {
+      "encounter": "SpareBody",
+      "sequence": 2,
+      "destination": [
+        -58,
+        14,
+        -6
+      ],
+      "checkpoint": [
+        -58,
+        14,
+        -6
+      ]
+    },
+    {
+      "encounter": "EddaPureheart",
+      "sequence": 3
+    }
+  ],
+  "treasure": []
+}

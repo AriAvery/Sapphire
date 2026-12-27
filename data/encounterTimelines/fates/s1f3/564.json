@@ -4,7 +4,7 @@
   "name": "Say My Name",
   "arena": {"type": "cylinder", "center": [-137.848, 44.708, 182.195], "radius": 50.057, "height": 29.477},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4322461},
-  "fate": {"start": "immediate", "id": 564, "level": 32, "syncLevel": 37, "rangeId": 4322460, "duration": 900, "cooldown": 480, "exp": 2720, "gil": 64, "seals": 192},
+  "fate": {"start": "immediate", "id": 564, "level": 32, "syncLevel": 37, "rangeId": 4322460, "duration": 900, "cooldown": 480, "exp": 3485, "gil": 64, "seals": 192},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

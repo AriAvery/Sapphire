@@ -6,6 +6,7 @@
 #include "Manager/PlayerMgr.h"
 #include "Network/Util/PacketUtil.h"
 #include "Quest/QuestRewards.h"
+#include "Quest/Relic.h"
 
 #include "Player.h"
 #include "WorldServer.h"
@@ -45,7 +46,8 @@ void Player::finishQuest( uint16_t questId, uint32_t optionalChoice )
       return;
     // Daily turn-ins have no permanent completion bit to reject a replay.
     auto row = Common::Service< Data::ExdData >::ref().getRow< Excel::Quest >( 65536u + questId );
-    if( row && TribalJournal::supported( row->data().BeastTribe ) && row->data().RepeatCycle == 1 )
+    if( 65536u + questId == TribalJournal::morbidMotivation ||
+        ( row && TribalJournal::supported( row->data().BeastTribe ) && row->data().RepeatCycle == 1 ) )
       return;
   }
 
@@ -81,8 +83,17 @@ void Player::removeQuest( uint16_t questId, bool completing )
   auto row = Common::Service< Data::ExdData >::ref().getRow< Excel::Quest >( 65536u + questId );
   const auto tribe = row ? row->data().BeastTribe : 0;
   const bool tribal = TribalJournal::supported( tribe );
-  const bool daily = tribal && row->data().RepeatCycle == 1;
-  if( daily )
+  const bool morbid = 65536u + questId == TribalJournal::morbidMotivation;
+  const bool daily = morbid || ( tribal && row->data().RepeatCycle == 1 );
+  if( morbid )
+  {
+    if( completing )
+    {
+      m_tribalJournal.morbidTurnInDay = TribalJournal::today();
+      saveTribalJournal();
+    }
+  }
+  else if( daily )
   {
     if( completing )
     {
@@ -185,7 +196,10 @@ bool Player::addQuest( const World::Quest& quest )
     return false;
   }
 
-  auto row = Common::Service< Data::ExdData >::ref().getRow< Excel::Quest >( 65536u + quest.getId() );
+  const auto fullId = 65536u + quest.getId();
+  if( Relic::isQuest( fullId ) && !Relic::eligible( *this, fullId ) )
+    return false;
+  auto row = Common::Service< Data::ExdData >::ref().getRow< Excel::Quest >( fullId );
   const bool daily = row && TribalJournal::supported( row->data().BeastTribe ) && row->data().RepeatCycle == 1;
   if( row && TribalJournal::supported( row->data().BeastTribe ) )
   {

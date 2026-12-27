@@ -4,7 +4,7 @@
   "name": "What a Boar",
   "arena": {"type": "cylinder", "center": [91.83, -29.59, -158.23], "radius": 50.3, "height": 20.49},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4507196},
-  "fate": {"start": "immediate", "id": 692, "level": 49, "syncLevel": 52, "rangeId": 4507193, "duration": 900, "cooldown": 480, "exp": 4165, "gil": 98, "seals": 294},
+  "fate": {"start": "immediate", "id": 692, "level": 49, "syncLevel": 52, "rangeId": 4507193, "duration": 900, "cooldown": 480, "exp": 6960, "gil": 98, "seals": 294},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

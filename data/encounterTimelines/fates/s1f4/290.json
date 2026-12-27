@@ -4,7 +4,7 @@
   "name": "Tender Buttons",
   "arena": {"type": "cylinder", "center": [572.692, 29.989, 336.526], "radius": 50.0, "height": 20.0},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4126651},
-  "fate": {"start": "immediate", "id": 290, "level": 12, "syncLevel": 17, "rangeId": 4126638, "duration": 900, "cooldown": 480, "exp": 1020, "gil": 24, "seals": 72},
+  "fate": {"start": "immediate", "id": 290, "level": 12, "syncLevel": 17, "rangeId": 4126638, "duration": 900, "cooldown": 480, "exp": 1155, "gil": 24, "seals": 72},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

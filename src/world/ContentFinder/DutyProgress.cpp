@@ -1,4 +1,6 @@
 #include "DutyProgress.h"
+#include <Quest/Relic.h>
+#include <Quest/ZodiacDuty.h>
 
 #include <Logging/Logger.h>
 #include <Network/CommonActorControl.h>
@@ -216,6 +218,14 @@ bool DutyProgress::complete( Entity::Player& player, uint32_t contentId )
     unlock( player, contentId + 1 );
 
   creditDutyItem( player, contentId );
+  Relic::awardUpgrade( player, contentId );
+  const auto main = player.getEquippedWeapon();
+  for( const auto& w : Relic::weapons )
+    if( auto quest = player.getQuest( w.quest ); quest && Relic::credit( *quest, contentId, player.getClass(), main ? main->getId() : 0 ) )
+      player.updateQuest( *quest );
+  for( auto id : { 65893, 65894, 65895, 65896, 66677, 67206 } )
+    if( auto quest = player.getQuest( id ); quest && ZodiacDuty::credit( *quest, contentId ) )
+      player.updateQuest( *quest );
 
   // A repeated clear can still satisfy a quest that was abandoned and accepted again.
   for( const auto& entry : dutyQuests() )

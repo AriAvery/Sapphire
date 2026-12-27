@@ -35,6 +35,9 @@ public:
     if( !input || header.magic != TILECACHESET_MAGIC || header.version != TILECACHESET_VERSION ||
         header.numTiles <= 0 || header.numTiles > header.cacheParams.maxTiles )
       return false;
+    FallLinks falls;
+    if( !falls.read( input ) )
+      return false;
     const auto size = fs::file_size( path );
     for( int i = 0; i < header.numTiles; ++i )
     {
@@ -51,7 +54,7 @@ public:
     GroundMesh ground;
     const auto cache = getNavMeshCachePath( path );
     if( dtStatusFailed( mesh.init( &header.meshParams ) ) || !isNavMeshCacheFresh( path, cache ) ||
-        !loadNavMeshCache( cache, &mesh, nullptr ) || !ground.load( directory / ( name + ".ground" ) ) )
+        !loadNavMeshCache( cache, &mesh, nullptr ) || !falls.matches( mesh ) || !ground.load( directory / ( name + ".ground" ) ) )
       return false;
     const auto sight = directory / ( name + ".visibility" );
     GroundMesh visibility;

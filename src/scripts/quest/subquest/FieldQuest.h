@@ -1,5 +1,6 @@
 #pragma once
 
+#include "QuestEnemy.h"
 #include <Actor/BNpc.h>
 #include <Actor/Player.h>
 #include <Manager/EventMgr.h>
@@ -122,14 +123,9 @@ namespace Sapphire::ScriptAPI
       auto pEnemy = pZone->getActiveBNpcByLayoutIdAndTriggerOwner( layoutId, player.getId() );
       if( !pEnemy )
       {
-        pEnemy = pZone->createBNpcFromLayoutIdNoPush( layoutId, 0, Common::BNpcType::Enemy, player.getId() );
+        pEnemy = makeQuestEnemy( *pZone, player, getId(), layoutId, trigger );
         if( !pEnemy )
           return;
-        pEnemy->setDirectorId( getId() );
-        // Range callbacks can run without an event handler. For object interactions
-        // the live event has the layout ID, while the route can hold the base ID.
-        if( trigger && !pEnemy->getQuestTriggerId() )
-          pEnemy->setQuestTriggerId( trigger );
         pZone->pushActor( pEnemy );
         if( requiresItem )
           pEnemy->setInvincibilityType( weaken ? Common::InvincibilityStayAlive : Common::InvincibilityIgnoreDamage );

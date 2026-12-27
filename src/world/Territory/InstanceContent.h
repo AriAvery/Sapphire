@@ -9,6 +9,7 @@
 #include <ForwardsCommon.h>
 #include <Exd/Structs.h>
 #include <memory>
+#include <optional>
 
 #include <Encounter/ForwardsEncounter.h>
 
@@ -222,6 +223,15 @@ namespace Sapphire
     size_t getInstancePlayerCount() const;
 
     std::set< uint32_t > getSpawnedPlayerIds() const;
+
+    struct StartCircle
+    {
+      Common::Vector3 center;
+      float radius;
+      bool contains( const Common::Vector3& pos ) const;
+    };
+
+    std::optional< StartCircle > getStartCircle() const;
 
     std::pair< Common::Vector3, float > getEntrancePosition() const;
     void movePlayerToEntrance( Entity::Player& player );

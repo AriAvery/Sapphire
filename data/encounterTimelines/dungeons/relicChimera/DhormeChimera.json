@@ -1,0 +1,70 @@
+{
+  "version": 31,
+  "key": "DhormeChimera",
+  "name": "Dhorme Chimera",
+  "arena": {
+    "type": "cylinder",
+    "center": [
+      536,
+      348.5,
+      -742
+    ],
+    "radius": 38,
+    "height": 24
+  },
+  "completion": {
+    "type": "allRequiredDefeated"
+  },
+  "linkParticipants": true,
+  "lockout": {
+    "enabled": false,
+    "delayMs": 15000,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "DhormeChimera1",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial"
+      },
+      "layoutId": 4600355,
+      "hp": 35400,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "actions": [
+    {
+      "nameId": 2162,
+      "actionId": 1101,
+      "initialDelayMs": 3500,
+      "cooldownMs": 15200,
+      "range": 7,
+      "fallbackPotency": 120,
+      "targetSelf": true
+    },
+    {
+      "nameId": 2162,
+      "actionId": 1102,
+      "initialDelayMs": 10000,
+      "cooldownMs": 19700,
+      "range": 7,
+      "fallbackPotency": 140,
+      "targetSelf": true
+    }
+  ]
+}

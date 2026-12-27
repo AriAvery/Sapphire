@@ -1,5 +1,6 @@
 #include <ScriptObject.h>
 #include <Territory/InstanceContent.h>
+#include <Territory/Dungeon.h>
 #include <Actor/EventObject.h>
 
 using namespace Sapphire;
@@ -141,6 +142,7 @@ public:
     pEObj = instance.addEObj( "sgpl_w1d8_b0094_boss_line", 2004772, 4878447, 5034812, 4, { 98.950607f, -4.000012f, -2.245166f }, 1.000000f, 0.000000f, 0 ); 
 
 
+    instance.getDungeon().load( "theSunkenTempleofQarnHard" );
   }
 
   void onUpdate( InstanceContent& instance, uint64_t tickCount ) override
@@ -150,7 +152,7 @@ public:
 
   void onTalk( InstanceContent& instance, Entity::Player& player, Entity::EventObject& eobj, uint32_t eventId ) override
   {
-
+    instance.getDungeon().interact( player, eobj );
   }
 
   void onTalk( InstanceContent& instance, Entity::Player& player, uint32_t eventId, uint64_t actorId ) override

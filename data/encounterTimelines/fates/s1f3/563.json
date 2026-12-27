@@ -4,7 +4,7 @@
   "name": "Ho Ho Ho",
   "arena": {"type": "cylinder", "center": [-229.252, 44.567, 503.824], "radius": 50.272, "height": 32.382},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4322451},
-  "fate": {"start": "immediate", "id": 563, "level": 33, "syncLevel": 38, "rangeId": 4322430, "duration": 900, "cooldown": 480, "exp": 2805, "gil": 66, "seals": 198},
+  "fate": {"start": "immediate", "id": 563, "level": 33, "syncLevel": 38, "rangeId": 4322430, "duration": 900, "cooldown": 480, "exp": 3570, "gil": 66, "seals": 198},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

@@ -4,6 +4,7 @@
 #include <Random/RNGMgr.h>
 
 #include "NavMeshCacheIO.h"
+#include "FallLinks.h"
 #include "NaviProvider.h"
 #include "../../xiv_offline/GroundMesh.h"
 #include <algorithm>
@@ -15,6 +16,19 @@
 #include <filesystem>
 #include <fstream>
 #include <Service.h>
+
+namespace Sapphire::Common::Navi
+{
+  struct MeshProcess : public dtTileCacheMeshProcess {
+    FallLinks falls;
+    void process( struct dtNavMeshCreateParams* params, unsigned char* polyAreas, unsigned short* polyFlags ) override
+    {
+      for( int i = 0; i < params->polyCount; ++i )
+        polyFlags[ i ] = polygonFlags( polyAreas[ i ] );
+      falls.apply( *params );
+    }
+  };
+}
 
 Sapphire::Common::Navi::NaviProvider::NaviProvider( const std::string& internalName ) :
   m_naviMesh( nullptr ),
@@ -445,6 +459,9 @@ std::vector< Sapphire::Common::Vector3 >
   float epos[ 3 ] = { endPos.x, endPos.y, endPos.z };
 
   auto filter = queryFilter();
+  // These point lists also drive instantaneous knockback and camera hints.
+  // Only crowd agents have a movement state that can execute a fall.
+  filter.setExcludeFlags( filter.getExcludeFlags() | FallFlag );
 
   m_naviMeshQuery->findNearestPoly( spos, m_polyFindRange, &filter, &startRef, 0 );
   m_naviMeshQuery->findNearestPoly( epos, m_polyFindRange, &filter, &endRef, 0 );
@@ -604,7 +621,7 @@ bool Sapphire::Common::Navi::NaviProvider::loadMesh( const std::string& path )
   // Read header.
   TileCacheSetHeader header;
   fp.read( reinterpret_cast<char*>( &header ), sizeof( TileCacheSetHeader ) );
-  if( !fp || header.magic != TILECACHESET_MAGIC || header.version != TILECACHESET_VERSION )
+  if( !fp || header.magic != TILECACHESET_MAGIC || ( header.version != LegacyMeshVersion && header.version != FallMeshVersion ) )
   {
     return false;
   }
@@ -636,6 +653,8 @@ bool Sapphire::Common::Navi::NaviProvider::loadMesh( const std::string& path )
   m_talloc = new LinearAllocator( 128 * 1024 );
   m_tcomp = new FastLZCompressor();
   m_tmproc = new MeshProcess();
+  if( header.version == FallMeshVersion && !m_tmproc->falls.read( fp ) )
+    return false;
 
   status = m_tileCache->init( &header.cacheParams, m_talloc, m_tcomp, m_tmproc );
   if( dtStatusFailed( status ) )
@@ -679,14 +698,15 @@ bool Sapphire::Common::Navi::NaviProvider::loadMesh( const std::string& path )
   if( isNavMeshCacheFresh( navPath, cachePath ) )
   {
     std::string cacheError;
-    if( loadNavMeshCache( cachePath, m_naviMesh, &cacheError ) )
+    const bool loaded = loadNavMeshCache( cachePath, m_naviMesh, &cacheError );
+    if( loaded && m_tmproc->falls.matches( *m_naviMesh ) )
     {
       loadedFromCache = true;
       Logger::info( "Loaded navmesh from fast-cache for {}", path );
     }
     else
     {
-      Logger::warn( "Rejected navmesh cache {}: {}", cachePath.string(), cacheError );
+      Logger::warn( "Rejected navmesh cache {}: {}", cachePath.string(), loaded ? "fall link mismatch" : cacheError );
       if( !resetNavMesh() )
       {
         return false;
@@ -705,11 +725,11 @@ bool Sapphire::Common::Navi::NaviProvider::loadMesh( const std::string& path )
     {
       return false; // eof or navmesh is porked as hell
     }
-    if( !tileHeader.tileRef || !tileHeader.dataSize )
-      break;
+    if( !tileHeader.tileRef || tileHeader.dataSize <= 0 )
+      return false;
 
     auto* data = static_cast< unsigned char* >( dtAlloc( tileHeader.dataSize, DT_ALLOC_PERM ) );
-    if( !data ) break;
+    if( !data ) return false;
     memset( data, 0, tileHeader.dataSize );
     fp.read( reinterpret_cast< char* >( data ), tileHeader.dataSize );
     if( !fp )
@@ -724,16 +744,19 @@ bool Sapphire::Common::Navi::NaviProvider::loadMesh( const std::string& path )
     {
       Logger::error( "[Navmesh] Unable to add tile to cache for {0}", path );
       dtFree( data );
+      return false;
     }
 
-    if( tile && rebuildNavMesh )
-      m_tileCache->buildNavMeshTile( tile, m_naviMesh );
+    if( rebuildNavMesh && dtStatusFailed( m_tileCache->buildNavMeshTile( tile, m_naviMesh ) ) )
+      return false;
   }
 
   fp.close();
 
   if( rebuildNavMesh )
   {
+    if( !m_tmproc->falls.matches( *m_naviMesh ) )
+      return false;
     std::string cacheError;
     if( writeNavMeshCache( cachePath, m_naviMesh, &cacheError ) )
     {
@@ -842,6 +865,8 @@ void Sapphire::Common::Navi::NaviProvider::update( float timeInSeconds )
 
   if( !flushTiles() )
     return;
+  for( int i = 0; i < m_pCrowd->getAgentCount(); ++i )
+    m_layers[ i ].wasFalling = isFalling( i );
   m_pCrowd->update( timeInSeconds, &info );
 
   // Sweep on X, then reject separate floors before resolving overlaps in XZ.
@@ -850,7 +875,7 @@ void Sapphire::Common::Navi::NaviProvider::update( float timeInSeconds )
   for( int i = 0; i < m_pCrowd->getAgentCount(); ++i )
   {
     auto* a = m_pCrowd->getEditableAgent( i );
-    if( !a || !a->active || !m_layers[ i ].m_mask )
+    if( !a || !a->active || a->state != DT_CROWDAGENT_STATE_WALKING || m_layers[ i ].wasFalling || !m_layers[ i ].m_mask )
       continue;
     largest = std::max( largest, a->params.radius );
     active.push_back( a );
@@ -919,8 +944,8 @@ void Sapphire::Common::Navi::NaviProvider::resetMoveTarget( int32_t naviAgentId 
 void Sapphire::Common::Navi::NaviProvider::setMoveTarget( int32_t naviAgentId,
                                                          const Sapphire::Common::Vector3& endPos )
 {
-  // Find nearest point on navmesh and set move request to that location.
-  if( !isAgentActive( naviAgentId ) )
+  // Finish a committed descent before steering again.
+  if( !isAgentActive( naviAgentId ) || isFalling( naviAgentId ) )
     return;
   const auto* agent = m_pCrowd->getAgent( naviAgentId );
   const auto* filter = m_pCrowd->getFilter( agent->params.queryFilterType );
@@ -953,6 +978,11 @@ float Sapphire::Common::Navi::NaviProvider::getAgentSpeed( int32_t naviAgentId )
   float currentSpeed = sqrtf(vel[0] * vel[0] + vel[2] * vel[2]); // 2D speed (XZ plane)
 
   return currentSpeed;
+}
+
+bool Sapphire::Common::Navi::NaviProvider::isFalling( int32_t id ) const
+{
+  return isAgentActive( id ) && m_pCrowd->getAgent( id )->state == DT_CROWDAGENT_STATE_OFFMESH;
 }
 
 bool Sapphire::Common::Navi::NaviProvider::isAgentActive( int32_t naviAgentId ) const
@@ -1013,6 +1043,32 @@ namespace Sapphire::Common::Navi
         return false;
       }
     }
+    // A gate may cross the drop without touching either walkable floor.
+    // Re-evaluate the traversal after Detour has replaced all affected tiles.
+    m_tmproc->falls.visit( *m_naviMesh, [&]( dtPolyRef ref, const float* p ) {
+      unsigned short flags = FLAG_WALK | FallFlag;
+      const Vector3 start{ p[ 0 ], p[ 1 ], p[ 2 ] }, end{ p[ 3 ], p[ 4 ], p[ 5 ] };
+      const Vector3 lip{ p[ 0 ] + 0.55f * ( p[ 3 ] - p[ 0 ] ), p[ 1 ], p[ 2 ] + 0.55f * ( p[ 5 ] - p[ 2 ] ) };
+      for( const auto& [ id, v ] : m_volumes )
+      {
+        const auto mask = polygonFlags( static_cast< unsigned char >( v.kind ) ) & MovementBlockers;
+        if( !mask )
+          continue;
+        bool blocked = v.intersects( start, lip );
+        auto previous = lip;
+        for( int step = 1; !blocked && step <= 5; ++step )
+        {
+          const float u = step / 5.f;
+          const Vector3 next{ lip.x + u * ( end.x - lip.x ), lip.y + u * u * ( end.y - lip.y ),
+                              lip.z + u * ( end.z - lip.z ) };
+          blocked = v.intersects( previous, next );
+          previous = next;
+        }
+        if( blocked )
+          flags |= mask;
+      }
+      m_naviMesh->setPolyFlags( ref, flags );
+    } );
     m_pendingChanges = 0;
     ++m_revision;
     return true;

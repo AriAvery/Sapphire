@@ -22,6 +22,7 @@ namespace Sapphire::World::Tests
   bool testGridaniaQuests( Sapphire::Territory& territory );
   bool testInventory();
   bool testGilShops( Sapphire::Territory& territory );
+  bool testStoryLayerSets();
   bool testJobUnlocks();
   bool testNavigation( Common::Vector3& start );
   bool testDutyFinder( Entity::Player& player );

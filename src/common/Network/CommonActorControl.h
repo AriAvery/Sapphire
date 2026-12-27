@@ -38,6 +38,7 @@ namespace Sapphire::Network::ActorControl
     ResetPhysicalBonus = 0x1C,
     SetPhysicalBonus = 0x1D,
     SetPartState = 0x1E,
+    SetBNpcState = 0x1F,
     TargetMark = 0x1F6,
     HpSetStat = 0x0D,
     DeathAnimation = 0x0E,

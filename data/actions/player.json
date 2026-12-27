@@ -13432,7 +13432,7 @@
   },
   "902": {
     "name": "the Lion's Breath",
-    "potency": 0,
+    "potency": 145,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -13444,12 +13444,14 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        { "id": 267, "duration": 9000, "maxDuration": 9000, "statusRefreshPolicy": 17, "flag": 32802, "modifiers": [ { "modifier": "TickDamage", "value": 25 } ] }
+      ]
     }
   },
   "903": {
     "name": "Swinge",
-    "potency": 0,
+    "potency": 230,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -13461,7 +13463,10 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        { "id": 6, "duration": 5000, "maxDuration": 5000, "statusRefreshPolicy": 17, "flag": 32802 },
+        { "id": 7, "duration": 5000, "maxDuration": 5000, "statusRefreshPolicy": 17, "flag": 32802 }
+      ]
     }
   },
   "904": {
@@ -15335,7 +15340,7 @@
   },
   "1020": {
     "name": "Typhoon",
-    "potency": 0,
+    "potency": 78,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -15347,7 +15352,9 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        { "id": 269, "duration": 6000, "maxDuration": 6000, "statusRefreshPolicy": 17, "flag": 32802, "modifiers": [ { "modifier": "TickDamage", "value": 20 } ] }
+      ]
     }
   },
   "1021": {

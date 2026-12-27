@@ -20,6 +20,7 @@
 
 #include "Network/PacketWrappers/ActorControlPacket.h"
 #include "Network/PacketWrappers/ActorControlSelfPacket.h"
+#include "Network/PacketWrappers/EffectPacket1.h"
 
 #include "Event/EventHandler.h"
 
@@ -29,6 +30,8 @@
 #include "ContentFinder/GuildhestRewards.h"
 #include "xiv_offline/OfflineParty.h"
 #include "xiv_offline/OfflineMode.h"
+#include "xiv_offline/Palace.h"
+#include "xiv_offline/PalaceItems.h"
 #include "Network/PacketWrappers/UpdateContentPacket.h"
 #include "Network/PacketWrappers/EventLogMessagePacket.h"
 #include "Action/Resurrection.h"
@@ -48,6 +51,59 @@ using namespace Sapphire::Network::Packets;
 using namespace Sapphire::Network::Packets::WorldPackets::Server;
 using namespace Sapphire::Network::ActorControl;
 using namespace Sapphire::World::Manager;
+
+// The instance script resolves hits against the positions locked at cast start.
+void Sapphire::World::Palace::showBossAction( Entity::Player& player, uint32_t source, uint16_t action, bool casting,
+                                               float x, float y, float z, float facing )
+{
+  auto& server = Common::Service< World::WorldServer >::ref();
+  if( !casting )
+  {
+    auto packet = makeEffectPacket1( source, player.getId(), action );
+    packet->setRotation( Common::Util::floatToUInt16Rot( facing ) );
+    server.queueForPlayer( player.getCharacterId(), packet );
+    return;
+  }
+  auto packet = makeZonePacket< FFXIVIpcActorCast >( source );
+  auto& data = packet->data();
+  data.Action = data.ActionKey = action;
+  data.ActionKind = 1;
+  data.CastTime = 3.f;
+  data.Target = action == 6419 ? player.getId() : source;
+  data.Dir = facing;
+  data.BallistaEntityId = Common::INVALID_GAME_OBJECT_ID;
+  data.TargetPos[ 0 ] = Common::Util::floatToUInt16( x );
+  data.TargetPos[ 1 ] = Common::Util::floatToUInt16( y );
+  data.TargetPos[ 2 ] = Common::Util::floatToUInt16( z );
+  server.queueForPlayer( player.getCharacterId(), packet );
+}
+
+// Visual packets for the solo floor. Damage is applied once by the instance script.
+void Sapphire::World::Palace::showHazard( Entity::Player& player, uint32_t source, HazardEvent event )
+{
+  auto& server = Common::Service< World::WorldServer >::ref();
+  constexpr uint16_t Infatuation = 2619;
+  if( event == HazardEvent::Casting )
+  {
+    auto packet = makeZonePacket< FFXIVIpcActorCast >( source );
+    auto& data = packet->data();
+    data.Action = data.ActionKey = Infatuation;
+    data.ActionKind = 1;
+    data.CastTime = 5.f;
+    data.Target = player.getId();
+    data.BallistaEntityId = Common::INVALID_GAME_OBJECT_ID;
+    const auto pos = player.getPos();
+    data.TargetPos[ 0 ] = Common::Util::floatToUInt16( pos.x );
+    data.TargetPos[ 1 ] = Common::Util::floatToUInt16( pos.y );
+    data.TargetPos[ 2 ] = Common::Util::floatToUInt16( pos.z );
+    server.queueForPlayer( player.getCharacterId(), packet );
+  }
+  else if( event == HazardEvent::Interrupted )
+    Network::Util::Packet::sendActorControl( player, source, ActorControlType::CastInterrupt, 0x219, 1, Infatuation, 1 );
+  else if( event == HazardEvent::Mine || event == HazardEvent::Pox )
+    server.queueForPlayer( player.getCharacterId(), makeEffectPacket1( source, player.getId(),
+                           event == HazardEvent::Mine ? 2001 : Infatuation ) );
+}
 
 Sapphire::InstanceContent::InstanceContent( std::shared_ptr< Excel::ExcelStruct< Excel::InstanceContent > > pInstanceConfiguration,
                                             std::shared_ptr< Excel::ExcelStruct< Excel::ContentFinderCondition > > pContentFinderCondition,
@@ -117,8 +173,11 @@ void Sapphire::InstanceContent::onPlayerZoneIn( Entity::Player& player )
   // The 3.3 Duty Finder keeps both flags set inside party duties, including solo entry.
   player.setConditions( { PlayerCondition::BoundByDuty, PlayerCondition::BoundByDuty48 } );
   // The offline course uses server scoring. A native Frontline director waits
-  // for alliance setup for 45s. Keep the usual loading and cutscene gates.
-  if( Common::isOfflineSession() && m_instanceContentId == 50001 && isPlayerBound( player.getId() ) )
+  // for alliance setup for 45s. Palace floor 1 likewise starts from its bound
+  // session without waiting for an entry scene. Keep the usual loading gates.
+  if( Common::isOfflineSession() &&
+      ( m_instanceContentId == 50001 || m_instanceContentId == 60001 ) &&
+      isPlayerBound( player.getId() ) )
   {
     m_spawnedPlayers.insert( player.getId() );
     player.setDirectorInitialized( true );
@@ -190,7 +249,8 @@ void Sapphire::InstanceContent::updateState( uint64_t tickCount )
         if( !pPlayer->isLoadingComplete() ||
             !pPlayer->isDirectorInitialized() ||
             pPlayer->isInCutscene() ||
-            ( Common::isOfflineSession() && m_instanceContentId == 50001 &&
+            ( Common::isOfflineSession() &&
+              ( m_instanceContentId == 50001 || m_instanceContentId == 60001 ) &&
               pPlayer->hasCondition( PlayerCondition::BetweenAreas ) ) )
           return;
       }
@@ -204,7 +264,11 @@ void Sapphire::InstanceContent::updateState( uint64_t tickCount )
         return;
 
       m_instanceCommenceTime = tickCount;
-      setExpireValue( m_instanceConfiguration->data().Time * 60u );
+      uint32_t timeLimit = m_instanceConfiguration->data().Time;
+      // Palace floor 1 has no configured duty time; use the 30 minute floor limit.
+      if( Common::isOfflineSession() && m_instanceContentId == 60001 && !timeLimit )
+        timeLimit = 30;
+      setExpireValue( timeLimit * 60u );
       sendDutyCommence();
 
       if( m_pEntranceEObj )
@@ -549,6 +613,12 @@ void Sapphire::InstanceContent::onUpdate( uint64_t tickCount )
 {
   auto& scriptMgr = Common::Service< Scripting::ScriptMgr >::ref();
 
+  // An abort has already queued the return warp. A local wipe warp would
+  // cancel it. A disconnected solo player is unbound by logout instead.
+  if( m_instanceContentId == 60001 && Common::isOfflineSession() &&
+      ( !m_exitingPlayers.empty() || ( !m_playerMap.empty() && !m_playerMap.begin()->second->isConnected() ) ) )
+    return;
+
   updateSpawnPoints();
   updateState( tickCount );
   if( m_state != InstanceContentState::Terminate && m_state != InstanceContentState::DutyReset )
@@ -719,10 +789,18 @@ void Sapphire::InstanceContent::endEventCutscene()
 
 void Sapphire::InstanceContent::onAddEObj( Entity::EventObjectPtr object )
 {
-  if( object->getName() != "none" )
+  if( object->getName() == "Entrance" )
+  {
+    // Keep the scripted selection on shared maps, but don't let a later
+    // unbound transition marker replace the actual barrier (Garuda EX).
+    if( !m_pEntranceEObj || !m_pEntranceEObj->getBoundInstanceId() || object->getBoundInstanceId() )
+    {
+      m_pEntranceEObj = object;
+      m_eventObjectMap[ object->getName() ] = object;
+    }
+  }
+  else if( object->getName() != "none" )
     m_eventObjectMap[ object->getName() ] = object;
-  if( object->getName() == "Entrance" )// start
-    m_pEntranceEObj = object;
 
   auto& exdData = Common::Service< Data::ExdData >::ref();
   auto objData = exdData.getRow< Excel::EObj >( object->getBaseId() );
@@ -789,8 +867,10 @@ void Sapphire::InstanceContent::sendDutyComplete()
     return;
 
   m_completionSent = true;
-  // Offline Secure has no loot or native results window. Return after the payout message.
-  const bool offlineShortExit = m_instanceContentId == 50001 && Common::isOfflineSession();
+  // Offline Secure and Palace floor 1 have no loot or native results window.
+  const bool offlineShortExit = ( m_instanceContentId == 50001 || m_instanceContentId == 60001 ) &&
+                                Common::isOfflineSession();
+  const bool offlinePalaceFloorOne = m_instanceContentId == 60001 && Common::isOfflineSession();
   setExpireValue( offlineShortExit ? 10 : 600 );
   m_dutyAvailability = 0;
   m_nextTimerSync = offlineShortExit ? 10 : 300;
@@ -801,7 +881,7 @@ void Sapphire::InstanceContent::sendDutyComplete()
     if( !isPlayerBound( player->getId() ) || m_exitingPlayers.count( player->getId() ) )
       continue;
 
-    if( offlineShortExit && player->isConnected() && m_frontline.done &&
+    if( offlineShortExit && !offlinePalaceFloorOne && player->isConnected() && m_frontline.done &&
         m_frontline.playerId == player->getId() )
     {
       const auto amount = World::Frontline::Match::marks( m_frontline.rank );
@@ -818,12 +898,14 @@ void Sapphire::InstanceContent::sendDutyComplete()
     server.queueForPlayer( player->getCharacterId(), makeUpdateContent( id, getTerritoryTypeId(), 4 ) );
     Network::Util::Packet::sendActorControlSelf( *player, id, DirectorUpdate, getDirectorId(), DutyComplete );
     auto& progress = player->getDutyProgress();
-    const bool firstClear = progress.complete( *player, m_instanceContentId );
+    // Palace floor 1 is a standalone offline floor: no clear progress or rewards.
+    const bool firstClear = !offlinePalaceFloorOne && progress.complete( *player, m_instanceContentId );
     for( uint32_t index : { 0u, 1u } )
       Network::Util::Packet::sendActorControlSelf( *player, id, DirectorUpdate, getDirectorId(), DutyAvailability, index, 0 );
     // The seven commendation slots are content IDs. Offline allies have no eligible account.
     server.queueForPlayer( player->getCharacterId(), makeZonePacket< FFXIVIpcMIPMemberList >( id ) );
-    Network::Util::Packet::sendActorControlSelf( *player, id, DirectorUpdate, getDirectorId(), SyncDutyTimer, 599 );
+    Network::Util::Packet::sendActorControlSelf( *player, id, DirectorUpdate, getDirectorId(), SyncDutyTimer,
+                                                offlinePalaceFloorOne ? 9 : 599 );
     // The local client clears objectives on 03. It needs 02 separately
     // for the victory banner and the duty's ClearMusic.
     Network::Util::Packet::sendActorControlSelf( *player, id, DirectorUpdate, getDirectorId(), DutyClearPresentation,
@@ -935,10 +1017,52 @@ void Sapphire::InstanceContent::setState( InstanceContentState state )
     Common::Service< World::WorldServer >::ref().instanceEvents().stateChanged.publish( { *this, oldState, m_state } );
 }
 
+bool Sapphire::InstanceContent::StartCircle::contains( const Sapphire::Common::Vector3& pos ) const
+{
+  const float dx = pos.x - center.x;
+  const float dz = pos.z - center.z;
+  return dx * dx + dz * dz <= radius * radius;
+}
+
+std::optional< Sapphire::InstanceContent::StartCircle > Sapphire::InstanceContent::getStartCircle() const
+{
+  if( Common::isOfflineSession() && ( m_instanceContentId == 50001 || m_instanceContentId == 60001 ) )
+    return std::nullopt;
+
+  if( !m_pEntranceEObj )
+    return std::nullopt;
+
+  const auto boundId = m_pEntranceEObj->getBoundInstanceId();
+  if( !boundId )
+    return std::nullopt;
+
+  auto& instanceObjectCache = Common::Service< InstanceObjectCache >::ref();
+  auto group = instanceObjectCache.getSharedGroup( getTerritoryTypeId(), boundId );
+  if( !group )
+    return std::nullopt;
+
+  const auto& transform = group->header.Transformation;
+  const auto& center = transform.Translation;
+  // The octagonal walls are centered 3y (6y for the alliance ring) from
+  // the origin. Allow for their thickness and the actor's footprint.
+  const float inset = group->AssetPath.find( "sgvf_w_lvd_b0286.sgb" ) != std::string::npos ? 5.4f : 2.4f;
+  const float radius = inset * std::min( std::abs( transform.Scale.x ), std::abs( transform.Scale.z ) );
+  if( !std::isfinite( center.x ) || !std::isfinite( center.y ) || !std::isfinite( center.z ) ||
+      !std::isfinite( radius ) || radius <= 0.f )
+    return std::nullopt;
+
+  return StartCircle{ { center.x, center.y, center.z }, radius };
+}
+
 std::pair< Sapphire::Common::Vector3, float > Sapphire::InstanceContent::getEntrancePosition() const
 {
   if( Common::isOfflineSession() && m_instanceContentId == 50001 )
     return { { 0.f, -15.f, -200.f }, 0.f };
+  if( Common::isOfflineSession() && m_instanceContentId == 60001 )
+  {
+    const auto& entry = World::Palace::Rooms[ 0 ];
+    return { { entry.x, entry.y, entry.z }, 0.f };
+  }
   auto& exdData = Common::Service< Data::ExdData >::ref();
   auto& instanceObjectCache = Common::Service< InstanceObjectCache >::ref();
   auto contentInfo = exdData.getRow< Excel::InstanceContent >( m_instanceContentId );
@@ -952,11 +1076,14 @@ std::pair< Sapphire::Common::Vector3, float > Sapphire::InstanceContent::getEntr
     pos = { transform.Translation.x, transform.Translation.y, transform.Translation.z };
     rot = Util::eulerToDirection( { transform.Rotation.x, transform.Rotation.y, transform.Rotation.z } );
   }
-  if( !m_pEntranceEObj )
+  const auto rectPos = pos;
+  if( const auto circle = getStartCircle() )
+    pos = circle->center;
+  else if( m_pEntranceEObj )
+    pos = m_pEntranceEObj->getPos();
+  else
     return { pos, rot };
 
-  const auto rectPos = pos;
-  pos = m_pEntranceEObj->getPos();
   if( auto direction = instanceObjectCache.getEntranceDirection( getTerritoryTypeId(), pos ) )
     return { pos, *direction };
 
@@ -1062,6 +1189,25 @@ Sapphire::Entity::EventObjectPtr Sapphire::InstanceContent::getEObjById( uint32_
 
 void Sapphire::InstanceContent::onTalk( Sapphire::Entity::Player& player, uint32_t eventId, uint64_t actorId )
 {
+  if( getInstanceContentId() == 60001 && Common::isOfflineSession() )
+  {
+    namespace P = World::Palace;
+    for( uint32_t i = 0; i < P::CofferCount; ++i )
+    {
+      auto chest = getEObjByName( P::cofferName( i ) );
+      if( !chest || chest->getId() != static_cast< uint32_t >( actorId ) )
+        continue;
+      // The talk handler itself has already occupied the player.
+      if( player.isOccupiedByEvent() && ( player.getEventCount() != 1 || !player.getEvent( eventId ) ) )
+        return;
+      if( getState() == DutyInProgress && isPlayerBound( player.getId() ) && player.isConnected() &&
+          player.isLoadingComplete() && player.isAlive() && !player.getCurrentAction() &&
+          !player.hasCondition( Common::PlayerCondition::BetweenAreas ) )
+        Network::Util::Packet::sendChat( player, Common::ChatType::SystemMessage, P::openCoffer( *this, player.getPos(), i ) );
+      return;
+    }
+  }
+
   // todo: handle exit (and maybe shortcut?) behaviour here
 
   /*auto it = m_eventIdToObjectMap.find( eventId );
@@ -1177,7 +1323,13 @@ bool Sapphire::InstanceContent::bindPlayer( uint32_t playerId, uint8_t partySize
 
 bool Sapphire::InstanceContent::requestExit( uint32_t playerId )
 {
-  return m_exitingPlayers.insert( playerId ).second;
+  if( !m_exitingPlayers.insert( playerId ).second )
+    return false;
+  // Block !palace move during the delay before the exit transfer executes.
+  if( m_instanceContentId == 60001 && Common::isOfflineSession() )
+    if( auto player = getPlayer( playerId ) )
+      player->setCondition( PlayerCondition::BetweenAreas );
+  return true;
 }
 
 bool Sapphire::InstanceContent::isPlayerBound( uint32_t playerId ) const

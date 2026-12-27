@@ -28,6 +28,7 @@
 
 #include "WorldServer.h"
 #include "xiv_offline/OfflineMode.h"
+#include "xiv_offline/Palace.h"
 #include "xiv_offline/OfflineRules.h"
 #include "xiv_offline/MonsterRewards.h"
 #include "xiv_offline/OfflineParty.h"
@@ -85,15 +86,6 @@ using namespace Sapphire::World::Manager;
 
 namespace
 {
-  auto makeClaimPacket( const BNpc& enemy )
-  {
-    auto packet = makeZonePacket< FFXIVIpcFirstAttack >( enemy.getId() );
-    const auto claim = enemy.getFirstAttack();
-    packet->data().Type = claim.type;
-    packet->data().Id = claim.id;
-    return packet;
-  }
-
   std::shared_ptr< Excel::ExcelStruct< Excel::ModelSkeleton > > movementSkeleton( Data::ExdData& data, uint16_t modelId )
   {
     auto model = data.getRow< Excel::ModelChara >( modelId );
@@ -531,7 +523,9 @@ void BNpc::spawn( PlayerPtr pTarget )
   m_lastRoamTargetReachedTime = Common::Util::getTimeSeconds();
 
   auto& server = Common::Service< World::WorldServer >::ref();
-  server.queueForPlayer( pTarget->getCharacterId(), std::make_shared< NpcSpawnPacket >( *this, *pTarget ) );
+  sendNpcSpawn( *this, *pTarget, [&]( auto packet ) {
+    server.queueForPlayer( pTarget->getCharacterId(), std::move( packet ) );
+  } );
   for( const auto& actor : m_subActors )
     server.queueForPlayer( pTarget->getCharacterId(), std::make_shared< NpcSpawnPacket >( *this, *pTarget, &actor ) );
 }
@@ -593,7 +587,13 @@ bool BNpc::moveTo( const Vector3& pos, float targetReachedDist )
 
   auto distance = Common::Util::distance( pos1, pos );
 
-  if( dXZ <= targetReachedDist && dY <= yThreshold )
+  if( pNaviProvider->isFalling( getAgentId() ) )
+  {
+    setPos( pos1 );
+    return false;
+  }
+  if( dXZ <= targetReachedDist && dY <= yThreshold &&
+      ( dY <= 0.6f || pNaviProvider->hasLineOfSight( pos1, pos, true ) ) )
   {
     // Reached destination
     face( pos );
@@ -698,7 +698,9 @@ void BNpc::sendPositionUpdate( uint64_t tickCount )
     float s1 = mapSpeedToRange( getCurrentSpeed(), 0, 25.5f );
     uint8_t dirS1 = Common::Util::floatToUInt8Rot( s1 );
 
-    auto movePacket = std::make_shared< MoveActorPacket >( *this, 0x3A, animationType, 0, dirS1 );
+    const auto nav = pZone->getNaviProvider();
+    const auto state = nav && nav->isFalling( getAgentId() ) ? Common::MoveState::StartFalling : Common::MoveState::No;
+    auto movePacket = std::make_shared< MoveActorPacket >( *this, 0x3A, animationType, state, dirS1 );
     server().queueForPlayers( getInRangePlayerIds(), movePacket );
   }
   m_lastPos = m_pos;
@@ -973,6 +975,7 @@ void BNpc::aggro( const Sapphire::Entity::CharaPtr& pChara )
     setStance( Stance::Active );
     m_state = BNpcState::Combat;
     Network::Util::Packet::sendActorControl( getInRangePlayerIds(), getId(), SetBattle, 1 );
+    sendQuestClaim();
   }
   if( getTargetId() != leader->getId() )
     changeTarget( leader->getId() );
@@ -1134,6 +1137,18 @@ void BNpc::onDeath()
 
   taskMgr.queueTask( World::makeFadeBNpcTask( 10000, getAsBNpc() ) );
   taskMgr.queueTask( World::makeRemoveBNpcTask( 12000, getAsBNpc() ) );
+
+  if( auto pZone = Common::Service< World::Manager::TerritoryMgr >::ref().getTerritoryByGuId( getTerritoryId() );
+      pZone && Common::isOfflineSession() && pZone->getTerritoryTypeId() == 561 &&
+      ( getLayoutId() == World::Palace::MimicLayout ||
+        ( getLayoutId() >= World::Palace::FirstLureLayout &&
+          getLayoutId() < World::Palace::FirstLureLayout + World::Palace::LureCount ) ||
+        ( getLayoutId() >= World::Palace::FirstGuardLayout &&
+          getLayoutId() < World::Palace::FirstGuardLayout + World::Palace::GuardCount ) ) )
+  {
+    hateListClear();
+    return;
+  }
 
   const auto baseExp = monsterBaseExp( *this );
 
@@ -1487,7 +1502,10 @@ void BNpc::setQuestOwner( Player& player )
 {
   m_triggerOwnerId = player.getId();
   m_questOwner = player.getAsPlayer();
-  setOwner( player.getAsChara() );
+  // getFirstAttack already supplies the personal claim. Leave combat
+  // ownership open so the first real hit sends the usual claim update,
+  // even when a companion lands it after the ambush has entered combat.
+  sendQuestClaim();
 }
 
 bool BNpc::isQuestEnemy() const

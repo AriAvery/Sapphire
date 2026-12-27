@@ -48,6 +48,8 @@ namespace Sapphire::World
     };
     const std::deque< Pool >& toxicPools() const { return m_toxicPools; }
     const std::deque< Pool >& icePools() const { return m_icePools; }
+    const std::deque< Pool >& firebombs() const { return m_westwind.fires; }
+    const Common::Vector3* missileWarning() const { return m_westwind.strikeAt ? &m_westwind.strikePos : nullptr; }
     const std::optional< Common::Vector3 >& sandPillar() const { return m_worm.pillar; }
     const std::optional< Common::Vector3 >& earthbreak() const { return m_worm.breach; }
 
@@ -123,6 +125,17 @@ namespace Sapphire::World
     void updateGraffias( uint64_t now );
     void updateVigilAmbushes( uint64_t now );
     void updateGaruda( uint64_t now );
+    void updateWestwind( uint64_t now );
+    struct Westwind
+    {
+      enum class Phase { Opening, Shields, Reinforcements, Missiles };
+      Phase phase{ Phase::Opening };
+      uint32_t bossId{};
+      unsigned step{};
+      uint64_t due{}, addsAt{}, strikeAt{}, fireAt{}, pulseAt{};
+      Common::Vector3 strikePos{}, firePos{};
+      std::deque< Pool > fires;
+    } m_westwind;
     struct HowlingEye {
       enum class Phase { Ground, Depart, Return, Casting, Recover };
       enum class Jump { North, South, Plumes, Blast, Song, Shriek };
@@ -133,7 +146,7 @@ namespace Sapphire::World
       Action::ActionPtr cast;
       struct Plume {
         uint32_t actorId, rock;
-        uint64_t expires;
+        uint64_t depart, expires;
         Common::Vector3 destination;
       };
       std::vector< Plume > plumes;

@@ -1,4 +1,5 @@
 #include "../../TrainingQuest.h"
+#include "quest/subquest/QuestEnemy.h"
 
 using namespace Sapphire;
 
@@ -38,7 +39,7 @@ class ClsLnc005 : public ScriptAPI::TrainingQuest
     };
     for( ; accounted < BatCount; ++accounted )
     {
-      auto bat = zone->createBNpcFromLayoutIdNoPush( BloodBat, 0, Common::BNpcType::Enemy, player.getId() );
+      auto bat = ScriptAPI::makeQuestEnemy( *zone, player, getId(), BloodBat );
       if( !bat )
         return;
       bat->setPos( bat->getSpawnPos() + offsets[ accounted ], false );

@@ -1,0 +1,52 @@
+{
+  "steps": [
+    {
+      "objects": [
+        "Shortcut"
+      ],
+      "destination": [
+        160,
+        14,
+        -72
+      ],
+      "checkpoint": [
+        160,
+        14,
+        -72
+      ]
+    },
+    {
+      "encounter": "Karlabos",
+      "sequence": 1,
+      "destination": [
+        -104,
+        16,
+        123
+      ],
+      "checkpoint": [
+        -104,
+        16,
+        123
+      ]
+    },
+    {
+      "encounter": "CaptainMadison",
+      "sequence": 2,
+      "destination": [
+        -314,
+        5.6,
+        311
+      ],
+      "checkpoint": [
+        -314,
+        5.6,
+        311
+      ]
+    },
+    {
+      "encounter": "Kraken",
+      "sequence": 3
+    }
+  ],
+  "treasure": []
+}

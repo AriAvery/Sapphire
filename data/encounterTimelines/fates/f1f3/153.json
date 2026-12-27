@@ -4,7 +4,7 @@
   "name": "The Hunted",
   "arena": {"type": "cylinder", "center": [-79.41, 0.03, 59.01], "radius": 51.59, "height": 18.99},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 3877985},
-  "fate": {"start": "immediate", "id": 153, "level": 23, "syncLevel": 28, "rangeId": 3877983, "duration": 900, "cooldown": 480, "exp": 1955, "gil": 46, "seals": 138},
+  "fate": {"start": "immediate", "id": 153, "level": 23, "syncLevel": 28, "rangeId": 3877983, "duration": 900, "cooldown": 480, "exp": 1920, "gil": 46, "seals": 138},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

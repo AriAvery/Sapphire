@@ -637,7 +637,17 @@ bool Territory::update( uint64_t tickCount )
   auto dt = static_cast< float >( std::difftime( tickCount, m_lastUpdate ) / 1000.f );
 
   if( m_pNaviProvider )
+  {
     m_pNaviProvider->update( dt );
+    // A pet can enter follow range or a combat controller can stop steering
+    // mid-drop. Continue publishing the descent through the landing tick.
+    for( const auto& [ id, actor ] : m_bNpcMap )
+    {
+      const auto agent = actor->getAgentId();
+      if( m_pNaviProvider->isFalling( agent ) || m_pNaviProvider->justLanded( agent ) )
+        actor->setPos( m_pNaviProvider->getAgentPos( agent ) );
+    }
+  }
 
   updateSessions( tickCount, changedWeather );
   if( getTerritoryTypeId() == 144 )

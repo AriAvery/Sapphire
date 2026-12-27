@@ -4,7 +4,7 @@
   "name": "There Might Be Giants",
   "arena": {"type": "cylinder", "center": [-382.47, 23.899, -542.996], "radius": 40.0, "height": 10.0},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4108483},
-  "fate": {"start": "immediate", "id": 357, "level": 21, "syncLevel": 26, "rangeId": 4103910, "duration": 900, "cooldown": 480, "exp": 1785, "gil": 42, "seals": 126},
+  "fate": {"start": "immediate", "id": 357, "level": 21, "syncLevel": 26, "rangeId": 4103910, "duration": 900, "cooldown": 480, "exp": 1800, "gil": 42, "seals": 126},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

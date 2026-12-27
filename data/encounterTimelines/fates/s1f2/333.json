@@ -4,7 +4,7 @@
   "name": "Under the Bridge",
   "arena": {"type": "cylinder", "center": [-47.748, 36.279, 597.936], "radius": 50.0, "height": 15.0},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4108273},
-  "fate": {"start": "immediate", "id": 333, "level": 10, "syncLevel": 15, "rangeId": 4108253, "duration": 900, "cooldown": 480, "exp": 850, "gil": 20, "seals": 60},
+  "fate": {"start": "immediate", "id": 333, "level": 10, "syncLevel": 15, "rangeId": 4108253, "duration": 900, "cooldown": 480, "exp": 855, "gil": 20, "seals": 60},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

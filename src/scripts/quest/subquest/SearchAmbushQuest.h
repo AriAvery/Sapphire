@@ -1,5 +1,6 @@
 #pragma once
 
+#include "QuestEnemy.h"
 #include <Actor/BNpc.h>
 #include <Actor/Player.h>
 #include <Manager/EventMgr.h>
@@ -93,9 +94,14 @@ namespace Sapphire::ScriptAPI
 
       auto pEnemy = pZone->getActiveBNpcByLayoutIdAndTriggerOwner( m_enemyLayout, player.getId() );
       if( !pEnemy )
-        pEnemy = pZone->createBNpcFromLayoutId( m_enemyLayout, 0, Common::BNpcType::Enemy, player.getId() );
+      {
+        pEnemy = makeQuestEnemy( *pZone, player, getId(), m_enemyLayout, m_object );
+        if( !pEnemy )
+          return;
+        pZone->pushActor( pEnemy );
+      }
 
-      if( pEnemy && !pEnemy->hateListHasActor( player.getAsPlayer() ) )
+      if( !pEnemy->hateListHasActor( player.getAsPlayer() ) )
         pEnemy->hateListAdd( player.getAsPlayer(), 1 );
     }
 

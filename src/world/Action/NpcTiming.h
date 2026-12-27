@@ -100,6 +100,14 @@ namespace Sapphire::World::Action
       case 1027: return 1533; // Touchdown impact VFX begins at frame 46
       case 1028: return 1200; // Snowfall
       case 1030: return 733;  // Corridor Blazing Trail
+      // Cape Westwind 3.3 action timelines, C011 at 30 frames per second.
+      case 1137: return 667;
+      case 1138: return 667;
+      case 1139: return 667;
+      case 1140: return 867;
+      case 1141: return 1033;
+      case 1142: return 1333;
+      case 1144: return 467;
       case 1461: return 845;
       case 1874: return 1117;
       case 1920: return 553;

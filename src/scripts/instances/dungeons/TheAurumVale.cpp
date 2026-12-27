@@ -1,5 +1,6 @@
 #include <ScriptObject.h>
 #include <Territory/InstanceContent.h>
+#include <Territory/Dungeon.h>
 #include <Actor/EventObject.h>
 #include <Encounter/Encounter.h>
 
@@ -68,6 +69,7 @@ public:
     pEObj->addCollisionBox( { -169.906296, -25.204550, -169.152496 }, -0.000000, 7.500000, 4.000000, 0.750000 );
 
 
+    instance.getDungeon().load( "theAurumVale" );
   }
 
   void onUpdate( InstanceContent& instance, uint64_t tickCount ) override
@@ -77,7 +79,7 @@ public:
 
   void onTalk( InstanceContent& instance, Entity::Player& player, Entity::EventObject& eobj, uint32_t eventId ) override
   {
-
+    instance.getDungeon().interact( player, eobj );
   }
 
   void onTalk( InstanceContent& instance, Entity::Player& player, uint32_t eventId, uint64_t actorId ) override

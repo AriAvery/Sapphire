@@ -4,7 +4,7 @@
   "name": "Peryton, Perhaps",
   "arena": {"type": "cylinder", "center": [-336.98, 63.078, -139.84], "radius": 50.359, "height": 8.926},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4322670},
-  "fate": {"start": "immediate", "id": 591, "level": 30, "syncLevel": 35, "rangeId": 4322668, "duration": 900, "cooldown": 480, "exp": 2550, "gil": 60, "seals": 180},
+  "fate": {"start": "immediate", "id": 591, "level": 30, "syncLevel": 35, "rangeId": 4322668, "duration": 900, "cooldown": 480, "exp": 3120, "gil": 60, "seals": 180},
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},

@@ -1,0 +1,171 @@
+{
+  "version": 31,
+  "key": "IfritExtreme",
+  "name": "Ifrit (Extreme)",
+  "arena": {
+    "type": "cylinder",
+    "center": [
+      0,
+      0,
+      0
+    ],
+    "radius": 37,
+    "height": 23
+  },
+  "completion": {
+    "type": "allRequiredDefeated"
+  },
+  "linkParticipants": true,
+  "lockout": {
+    "enabled": false,
+    "delayMs": 15000,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "IfritExtreme1",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial"
+      },
+      "layoutId": 4265974,
+      "hp": 47000,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "IfritExtreme2",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4265990,
+      "hp": 2300,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 3,
+      "name": "IfritExtreme3",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4265991,
+      "hp": 2300,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "IfritExtreme4",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4266590,
+      "hp": 2300,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "IfritExtreme5",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4266591,
+      "hp": 2300,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "actions": [
+    {
+      "nameId": 1185,
+      "actionId": 453,
+      "range": 10,
+      "initialDelayMs": 4000,
+      "cooldownMs": 8200,
+      "fallbackPotency": 145,
+      "targetSelf": true
+    },
+    {
+      "nameId": 1185,
+      "actionId": 454,
+      "range": 16,
+      "initialDelayMs": 10000,
+      "cooldownMs": 13200,
+      "fallbackPotency": 105,
+      "targetSelf": true
+    },
+    {
+      "nameId": 1185,
+      "actionId": 458,
+      "range": 30,
+      "initialDelayMs": 16000,
+      "cooldownMs": 24600,
+      "fallbackPotency": 225,
+      "targetSelf": true
+    }
+  ],
+  "waves": [
+    {
+      "source": 4265974,
+      "hpMax": 60,
+      "actors": [
+        4265990,
+        4265991,
+        4266590,
+        4266591
+      ]
+    }
+  ]
+}

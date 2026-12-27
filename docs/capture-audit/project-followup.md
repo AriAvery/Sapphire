@@ -21,6 +21,53 @@ In `after_login_job_change.xml` and `central_shroud_idling.xml`, the 14-slot gea
 
 Pugilist spawns (0x190) include both weapon models even when the off-hand inventory slot is empty. Weathered Hora uses model triples (301, 9, 1) and (351, 9, 1). In the 3.3 single-target results (0x146), 21 damaging Bootshines, seven True Strikes and eight Snap Punches carry damage type 3 and element 7. The weapon supplies the type when the Action sheet specifies -1. The tests check these fields and the order of the hit and form effects after changing sets and loading the inventory again.
 
+### Dungeon kill XP
+
+[Patch 2.1](https://na.finalfantasyxiv.com/lodestone/topics/detail/03843d6bf7ba69adc37d7955ff7af43f3c43828a) raised dungeon enemy XP. [Patch 3.1](https://na.finalfantasyxiv.com/lodestone/topics/detail/903444f2b2789767bba60554a1ad32e90623d123) raised the five Heavensward leveling dungeons and added enemy XP to level 50 dungeons. The notes give no per-enemy formula.
+
+The 3.3 client has 36 dungeon records with a positive `InstanceContent.Reward.TotalExp`. For ordinary enemies, [the recorded awards](actors.csv) suggest a per-kill share of that total. Divide the earned amount by one plus the recorded bonus to estimate base XP.
+
+| Dungeon | Ordinary kills | Recorded XP | Estimated base | Sheet total | Share |
+| --- | ---: | --- | ---: | ---: | ---: |
+| Tam-Tara Deepcroft | 50 | 1,041 at +170% | 386 | 32,156 | 1.20% |
+| Sohm Al | 15 | 3,994 at +50%, 4,528 at +70% or 4,795 at +80% | 2,663 | 241,920 | 1.10% |
+
+[MonsterRewards.h](../../src/xiv_offline/MonsterRewards.h) uses 1.2% through level 50 and 1.1% above, rounded to the nearest point. These are estimates for ordinary enemies without individual data. The total is a reference for sizing each kill. Route length, optional packs and boss rewards vary, so a clear can earn a different amount.
+
+| Ordinary enemy | Level | Field XP | Dungeon XP | At 200% before bonuses |
+| --- | ---: | ---: | ---: | ---: |
+| Copperbell Mines | 17 | 130 | 476 | 952 |
+| The Stone Vigil | 41 | 250 | 1,330 | 2,660 |
+| The Aurum Vale | 47 | 280 | 1,584 | 3,168 |
+| The Aery | 55 | 420 | 3,548 | 7,096 |
+| The Vault | 57 | 480 | 4,562 | 9,124 |
+
+Existing Sastasha, Tam-Tara, Sohm Al and quest battle overrides take precedence. Timeline adds, attached parts, scenery, hazards and repeatable shade seekers keep their prior fallback. Only a matching dungeon territory with a positive total can supply the estimate. The kill rate applies once before player bonuses. First-clear rewards remain separate.
+
+### Dungeon boss XP
+
+[DungeonBossExp.h](../../src/xiv_offline/DungeonBossExp.h) identifies 99 boss targets in 31 implemented routes by territory and layout. The three extra Sohm Al layouts match recorded versions of the same bosses. A match replaces the ordinary kill amount before the configured rate, chain and player bonuses. Clearing the duty pays no second boss award.
+
+[Patch 3.0](https://na.finalfantasyxiv.com/lodestone/topics/detail/8fe819184fa9f441fe018c134584e3bd75a7a4d1) moved a larger share to bosses in Qarn, Cutter's Cry, Stone Vigil, Dzemael Darkhold and Aurum Vale. [Patch 3.1](https://na.finalfantasyxiv.com/lodestone/topics/detail/903444f2b2789767bba60554a1ad32e90623d123) increased Heavensward leveling rewards. Avoid using modern boss amounts for this client. [Patch 6.0](https://na.finalfantasyxiv.com/lodestone/topics/detail/66a742165e9415790247c1a1f7d909abf5becb5c) transferred ordinary enemy XP to bosses.
+
+| Recorded kill | Award | Player bonus | Base XP used |
+| --- | ---: | ---: | ---: |
+| Denn the Orcatoothed | 7,332 | 120% | 3,333 |
+| Galvanth the Dominator | 5,449 | 135% | 2,319 |
+| Raskovnik | 45,170 | 50% | 30,113 |
+| Myath | 69,960 | 50% | 46,640 |
+| Tioman | 124,737 | 50% | 83,158 |
+
+These are rounded estimates from [source-linked awards](actors.csv). Chopper's 1,111 is less certain. His coffer appeared near a 2,444 award at +120% in a partial recording. The boss spawn was outside the clip.
+
+For missing captures, use the following estimates for this build. The percentages are local tuning choices. They do not establish an official formula or guarantee an exact full-clear total.
+
+- Early ARR uses roughly 3.6%, 6% and 10.8% of the duty total, anchored to Chopper and Denn. Haukke splits the middle reward between the Steward and Jester. Brayflox adds an intermediate 4.8% fight.
+- The five redistributed dungeons and most level 50 routes use 6%, 9% and 15%. Four-fight level 50 routes use 6%, 8%, 10% and 15%. The Praetorium uses 6%, 8%, 10%, 10%, 15% and 20%.
+- The Vault uses 48,206, 74,250 and 128,851 from the three nonzero, unlabeled reward fields in the 3.3 duty row. Their sizes and ordering resemble Sohm Al's shares. The Aery uses 105,867 from its corresponding field for Nidhogg and scales the first two Sohm Al awards by the ratio of duty totals (4/3). The field assignments are provisional.
+
+Verify Captain Madison at both retreats. Only a successful escape awards XP to participating players and a reset pays nothing. In Copperbell, Kottos enters as the last wave. Ichorous Ire pays when the last fragment dies, including when a larger piece survives an earlier blast. In Brayflox, the retreating dragon at Hellbender has a different layout from the final Aiatar fight.
+
 ### Monster EXP chain evidence
 
 The 63 recorded self controls with category 12 (ExpChainMsg) precede the EXP award. The first two arguments occur in five pairs.
@@ -40,6 +87,12 @@ In `quest_instanced_battle_failed.pcap.xml`, chain 1 advances to 2 after 77 seco
 Across 42 triggered monster spawns in the 3.3 captures, Create (0x0190) carries the quest event ID at 0x10, the triggering player's entity ID at 0x14 and the range or object layout ID at 0x18. All have a zero parent ID and active type 2. The initial target can differ from the owner. The 22 solo claims use type 1 at 0x7f and the player entity ID at 0x80. The other 20 use type 2 and a 64-bit party ID. No subsequent FirstAttack (0x01a2) was observed for those spawns.
 
 For example, `full_cap_00001_20160703152231.xml` shows quest 67216 spawning layouts 5854715 and 5854716 from range 5854728. In `quest_battle.xml`, quest 67161 spawns layouts 5864455 and 5864456 from range 5858517 with a party claim. The personal quest owner stays the same when party membership or enmity changes.
+
+All 42 field quest Creates set the display flags at offset 0x90 to 0x03. The 22 type 1 claims and 20 type 2 claims agree, including four spawns seen by a bystander. Run [auditCaptureGaps.py](../../tests/xiv_offline/auditCaptureGaps.py) on the XML exports and check the field quest Create totals. The offline server sets those bits for live quest enemies and preserves other flags. Quest ownership supplies the initial claim while the first hostile action still establishes combat ownership. A companion can hit first without taking the quest owner's claim.
+
+The offline server also sends FirstAttack directly to each viewer immediately after Create and refreshes the claim on entry into combat. This is a compatibility measure for reports of unclaimed quest nameplates. The initial ownership broadcast can run before the enemy has viewers. Re-entering range should preserve the original player or current party claim.
+
+Check the nameplate before attacking, after the first enemy swing and after returning to range. Try an object search (65633), the mead trade (65974) and a circle (67217). The owner's nameplate for the enemy should be red. A bystander should see the same owner without receiving credit. Repeat in a party and compare with an untouched ordinary enemy.
 
 ### Follow-up checks on 21 December
 
