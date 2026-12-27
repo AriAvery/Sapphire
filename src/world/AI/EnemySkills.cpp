@@ -47,7 +47,9 @@ namespace Sapphire::World::AI
     bool ordinarySpawn( Entity::BNpc& actor )
     {
       const auto info = actor.getInstanceObjectInfo();
-      return actor.getLayoutId() && info && info->Nonpop != 1 && !info->FateLayoutLabelId &&
+      // Stone Vigil's window sprites are normal combatants after the range trigger publishes them.
+      const bool windowSprite = actor.getTerritoryTypeId() == 168 && actor.getBNpcBaseId() == 1465;
+      return actor.getLayoutId() && info && ( info->Nonpop != 1 || windowSprite ) && !info->FateLayoutLabelId &&
              !actor.getFateId() && !actor.getDirectorId() && !actor.getTriggerOwnerId() &&
              !actor.getBoundEncounterId() && actor.getEnemyType() && actor.getBNpcType() == Common::BNpcType::Enemy;
     }

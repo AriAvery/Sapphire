@@ -25,7 +25,19 @@
     "exits": []
   },
   "bgm": {},
-  "lifecycle": {},
+  "lifecycle": {
+    "onSuccess": [
+      {
+        "id": 1,
+        "startTime": 0,
+        "type": "setEObjState",
+        "data": {
+          "target": "FireWall",
+          "state": 5
+        }
+      }
+    ]
+  },
   "actors": [
     {
       "id": 1,
@@ -58,6 +70,8 @@
       "flags": [
         "NoRoam",
         "Immobile",
+        "NoDeaggro",
+        "Untargetable",
         "AutoAttackDisabled"
       ],
       "completionRole": "supporting",
@@ -78,6 +92,8 @@
       "flags": [
         "NoRoam",
         "Immobile",
+        "NoDeaggro",
+        "Untargetable",
         "AutoAttackDisabled"
       ],
       "completionRole": "supporting",
@@ -98,7 +114,29 @@
       "flags": [
         "NoRoam",
         "Immobile",
+        "NoDeaggro",
+        "Untargetable",
         "AutoAttackDisabled"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "Typhoon",
+      "type": "bnpc",
+      "binding": { "source": "definition", "activation": "initial" },
+      "layoutId": 4257042,
+      "hp": 1,
+      "flags": [
+        "PassiveObject",
+        "Immobile",
+        "NoDeaggro",
+        "Untargetable",
+        "Invincible",
+        "NoRoam"
       ],
       "completionRole": "supporting",
       "triggers": [],
@@ -107,6 +145,16 @@
     }
   ],
   "eobjs": [
+    {
+      "id": 81,
+      "name": "FireWall",
+      "binding": {
+        "source": "instance",
+        "name": "sgbg_r1d1_t1_fwal1_1"
+      },
+      "triggers": [],
+      "phases": []
+    },
     {
       "id": 80,
       "name": "EntryWall",
@@ -121,38 +169,46 @@
   "actions": [
     {
       "nameId": 1678,
-      "actionId": 901,
-      "initialDelayMs": 3000,
-      "cooldownMs": 8900,
+      "actionId": 1017,
+      "initialDelayMs": 2500,
+      "cooldownMs": 9000,
+      "range": 8,
+      "fallbackPotency": 120,
+      "targetSelf": true
+    },
+    {
+      "nameId": 1678,
+      "actionId": 1018,
+      "initialDelayMs": 5000,
+      "cooldownMs": 14500,
       "range": 6,
       "fallbackPotency": 155
     },
     {
       "nameId": 1678,
-      "actionId": 1030,
-      "initialDelayMs": 7000,
-      "cooldownMs": 14000,
+      "actionId": 1021,
+      "initialDelayMs": 8500,
+      "cooldownMs": 12500,
       "range": 15,
       "fallbackPotency": 180,
       "targetSelf": true
     },
     {
       "nameId": 1678,
-      "actionId": 1020,
-      "initialDelayMs": 14300,
-      "cooldownMs": 19000,
-      "range": 6,
-      "fallbackPotency": 118,
+      "actionId": 1019,
+      "initialDelayMs": 41000,
+      "cooldownMs": 24000,
+      "range": 30,
       "targetSelf": true
     },
     {
       "nameId": 1680,
-      "actionId": 1025,
-      "initialDelayMs": 7600,
-      "cooldownMs": 19000,
+      "actionId": 1028,
+      "initialDelayMs": 12000,
+      "cooldownMs": 7000,
       "range": 100,
       "fallbackPotency": 66,
-      "targetSelf": true
+      "target": "randomPlayer"
     }
   ],
   "waves": [

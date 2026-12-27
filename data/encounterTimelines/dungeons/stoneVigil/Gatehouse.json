@@ -9,11 +9,12 @@
       7,
       231
     ],
-    "radius": 60,
+    "radius": 71,
     "height": 25
   },
   "completion": {
-    "type": "allRequiredDefeated"
+    "type": "allRequiredDefeated",
+    "preserveDefeated": true
   },
   "linkParticipants": false,
   "useEnemySkills": true,
@@ -97,7 +98,23 @@
       "triggers": [],
       "phases": [],
       "subactors": []
-    }
+    },
+    { "id": 5, "name": "Npc4000951", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4000951, "hp": 1850, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 6, "name": "Npc4000952", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4000952, "hp": 1850, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 7, "name": "Npc4000956", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4000956, "hp": 1850, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 8, "name": "Npc4000968", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4000968, "hp": 1850, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 9, "name": "Npc4001086", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4001086, "hp": 1850, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 10, "name": "Npc4001087", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4001087, "hp": 1850, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 11, "name": "Npc4001090", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4001090, "hp": 1850, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 12, "name": "Npc4002732", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4002732, "hp": 1850, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 13, "name": "Npc4002733", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4002733, "hp": 1850, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 14, "name": "Npc4323147", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4323147, "hp": 1850, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 15, "name": "Npc4323148", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4323148, "hp": 1850, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 16, "name": "Npc4323150", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4323150, "hp": 1850, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 17, "name": "Npc4323157", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4323157, "hp": 1850, "flags": [], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 18, "name": "Npc4323158", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4323158, "hp": 1850, "flags": [], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 19, "name": "Npc4323219", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4323219, "hp": 1850, "flags": [], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 20, "name": "Npc4323228", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4323228, "hp": 1850, "flags": [], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] }
   ],
   "eobjs": [],
   "actions": [],

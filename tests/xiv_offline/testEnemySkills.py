@@ -19,7 +19,15 @@ class EnemySkillTests(unittest.TestCase):
         for action, row in rows.items():
             if int(row["pairs"]) >= 30:
                 self.assertIn(action, delays)
+        # Impact frames in the 30 fps client timelines for uncaptured attacks.
+        frames = {650: 22, 652: 64, 901: 17, 902: 40, 903: 30, 1017: 30, 1018: 22,
+                  1020: 5, 1021: 22, 1022: 30, 1023: 32, 1024: 5, 1025: 19, 1026: 20,
+                  1027: 46, 1028: 36, 1030: 22}
+        for action, frame in frames.items():
+            self.assertEqual(delays[action], round(frame * 1000 / 30), action)
         for action, delay in delays.items():
+            if action in frames and action not in rows:
+                continue
             row = rows[action]
             self.assertEqual(delay, int(float(row["median_ms"]) + 0.5), action)
             if int(row["pairs"]) < 30:
@@ -40,6 +48,8 @@ class EnemySkillTests(unittest.TestCase):
         special = mapper.dungeon_behaviors(catalogue, groups, enabled, ambient, actions)
         self.assertEqual(special[157, 344, 982], ("auto-attack", 872))
         self.assertEqual(special[172, 1535, 1473], ("auto-attack", 1041))
+        self.assertEqual(enabled[168, 114, 1465], {967})
+        self.assertEqual(len(groups[168, 114, 1465]), 9)
         self.assertEqual(special[169, 437, 261], ("hazard", 730))
         self.assertEqual(special[170, 1806, 1628], ("hazard", 953))
         for base, action in [(1493, 720), (1494, 475), (1495, 722)]:
@@ -50,6 +60,23 @@ class EnemySkillTests(unittest.TestCase):
         catalogue["hazards"].append(catalogue["hazards"][0])
         with self.assertRaises(ValueError):
             mapper.dungeon_behaviors(catalogue, groups, enabled, ambient, actions)
+
+    def test_stone_vigil_packs_follow_layout(self):
+        layout = mapper.read(mapper.DATA / "bnpcs/r1d1/r1d1.json")
+        regular = {int(lid): npc for group, section in layout.items() if group.startswith("LVD_BNPC_")
+                   for lid, npc in section["bnpcs"].items() if not npc["popInfo"]["nonpop"]}
+        route = mapper.DATA / "encounterTimelines/dungeons/stoneVigil"
+        seen = set()
+        for pack, count in (("Gatehouse", 20), ("Barracks", 18), ("Strongroom", 12)):
+            actors = mapper.read(route / (pack + ".json"))["actors"]
+            self.assertEqual(len(actors), count, pack)
+            for actor in actors:
+                lid = actor["layoutId"]
+                self.assertNotIn(lid, seen, pack)
+                seen.add(lid)
+                path = regular[lid]["Behaviour"]["serverPathId"]
+                self.assertEqual("NoRoam" in actor["flags"], not path, lid)
+        self.assertEqual(seen, set(regular))
 
     def test_field_coverage(self):
         _, _, groups, _ = mapper.inventory()

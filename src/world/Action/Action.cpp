@@ -708,7 +708,7 @@ static bool isEncounterAnnouncement( const Entity::Chara& source, uint32_t actio
 {
   if( !source.isBattleNpc() )
     return false;
-  return ( action == 565 && source.getTerritoryTypeId() == 168 ) ||
+  return ( ( action == 565 || action == 1019 ) && source.getTerritoryTypeId() == 168 ) ||
          action == 645 || action == 653 || action == 654 || action == 655 || action == 1477 ||
          ( source.getTerritoryTypeId() == 441 && ( action == 3805 || action == 3814 || action == 3815 || action == 5013 ) );
 }

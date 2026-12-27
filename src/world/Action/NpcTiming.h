@@ -52,7 +52,6 @@ namespace Sapphire::World::Action
       case 637: return 847;
       case 650: return 733; // Landslide impact, mon_sp007 frame 22.
       case 652: return 2133; // Earthen Fury impact, mon_sp009 frame 64.
-      case 1027: return 1533; // Touchdown impact VFX starts on frame 46 at 30 fps.
       case 720: return 2124;
       case 722: return 808;
       case 739: return 561;
@@ -64,6 +63,11 @@ namespace Sapphire::World::Action
       case 871: return 570;
       case 872: return 563;
       case 873: return 753;
+      // Stone Vigil. For actions without enough captured pairs use the
+      // 3.3 action timeline's impact frame at 30 fps.
+      case 901: return 567;   // Rake, frame 17
+      case 902: return 1333;  // Lion's Breath, frame 40
+      case 903: return 1000;  // Swinge, frame 30
       case 907: return 731;
       case 937: return 1101;
       case 965: return 878;
@@ -73,6 +77,18 @@ namespace Sapphire::World::Action
       case 969: return 1200;
       case 970: return 1206;
       case 971: return 977;
+      case 1017: return 1000; // Collapse
+      case 1018: return 733;  // Spiked Tail
+      case 1020: return 167;  // Typhoon pulse
+      case 1021: return 733;  // Blazing Trail
+      case 1022: return 1000; // Frost Breath
+      case 1023: return 1067; // Sheet of Ice
+      case 1024: return 167;  // Airborne Sheet of Ice
+      case 1025: return 633;  // Rime Wreath
+      case 1026: return 667;  // Cauterize
+      case 1027: return 1533; // Touchdown impact VFX begins at frame 46
+      case 1028: return 1200; // Snowfall
+      case 1030: return 733;  // Corridor Blazing Trail
       case 1461: return 845;
       case 1874: return 1117;
       case 1920: return 553;

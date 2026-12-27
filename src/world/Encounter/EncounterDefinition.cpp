@@ -663,6 +663,10 @@ namespace Sapphire::World::Encounter
     def.useEnemySkills = data.value( "useEnemySkills", false );
     require( !def.useEnemySkills || ( !def.hasLockout && !def.ambient && !def.fate.id &&
              completion.at( "type" ) == "allRequiredDefeated" ), "Only unsealed packs can inherit enemy skills" );
+    def.preserveDefeated = completion.value( "preserveDefeated", false );
+    require( !def.preserveDefeated || ( def.useEnemySkills && !def.linkParticipants && !def.hasLockout &&
+             completion.at( "type" ) == "allRequiredDefeated" && def.waves.empty() ),
+             "Only unlinked unsealed enemy skill packs without waves can preserve defeated actors" );
     require( !( def.ambient || def.fate.id ) || !def.hasLockout, "Ambient timelines cannot seal the territory" );
     require( lockout.at( "delayMs" ).is_number_integer() && lockout.at( "delayMs" ) >= 0, "Invalid lockout delay" );
     def.lockoutDelayMs = lockout.at( "delayMs" ).get< uint64_t >();

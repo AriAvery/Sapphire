@@ -9,11 +9,12 @@
       0,
       -18
     ],
-    "radius": 64,
+    "radius": 87,
     "height": 25
   },
   "completion": {
-    "type": "allRequiredDefeated"
+    "type": "allRequiredDefeated",
+    "preserveDefeated": true
   },
   "linkParticipants": false,
   "useEnemySkills": true,
@@ -79,7 +80,22 @@
       "triggers": [],
       "phases": [],
       "subactors": []
-    }
+    },
+    { "id": 4, "name": "Npc4000974", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4000974, "hp": 1850, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 5, "name": "Npc4001054", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4001054, "hp": 1850, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 6, "name": "Npc4002738", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4002738, "hp": 1850, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 7, "name": "Npc4002743", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4002743, "hp": 1850, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 8, "name": "Npc4002744", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4002744, "hp": 1850, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 9, "name": "Npc4002745", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4002745, "hp": 1850, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 10, "name": "Npc4002749", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4002749, "hp": 1850, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 11, "name": "Npc4002750", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4002750, "hp": 1850, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 12, "name": "Npc4002751", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4002751, "hp": 1850, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 13, "name": "Npc4002810", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4002810, "hp": 1850, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 14, "name": "Npc4314021", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4314021, "hp": 1850, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 15, "name": "Npc4314023", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4314023, "hp": 1850, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 16, "name": "Npc4323231", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4323231, "hp": 1850, "flags": [], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 17, "name": "Npc4323236", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4323236, "hp": 1850, "flags": [], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 18, "name": "Npc4323272", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4323272, "hp": 1850, "flags": [], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] }
   ],
   "eobjs": [],
   "actions": [],

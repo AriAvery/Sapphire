@@ -260,6 +260,8 @@ namespace Sapphire::World
   {
     updateLoot( tickCount );
     updateLifts( tickCount );
+    if( m_instance.getInstanceContentId() == 11 )
+      updateVigilAmbushes( tickCount );
     if( m_instance.getInstanceContentId() == 8 && m_completed.count( "RunstopGutgate" ) )
       updatePathfinders();
     if( m_instance.getInstanceContentId() == 13 )
@@ -287,8 +289,15 @@ namespace Sapphire::World
         pEncounter->update( tickCount );
         if( m_instance.getInstanceContentId() == 37 && key == "Tioman" )
           updateTioman( tickCount );
-        if( m_instance.getInstanceContentId() == 11 && key == "Isgebind" )
-          updateIsgebind( tickCount );
+        if( m_instance.getInstanceContentId() == 11 )
+        {
+          if( key == "ChudoYudo" )
+            updateChudoYudo( tickCount );
+          else if( key == "Koshchei" )
+            updateKoshchei( tickCount );
+          else if( key == "Isgebind" )
+            updateIsgebind( tickCount );
+        }
         if( m_instance.getInstanceContentId() == 12 && key == "GiantTunnelWorm" )
           updateTunnelWorm( tickCount );
         if( m_instance.getInstanceContentId() == 1 && key == "Graffias" )

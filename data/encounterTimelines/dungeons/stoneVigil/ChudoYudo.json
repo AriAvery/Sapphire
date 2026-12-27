@@ -25,7 +25,19 @@
     "exits": []
   },
   "bgm": {},
-  "lifecycle": {},
+  "lifecycle": {
+    "onSuccess": [
+      {
+        "id": 1,
+        "startTime": 0,
+        "type": "setEObjState",
+        "data": {
+          "target": "FireWall",
+          "state": 5
+        }
+      }
+    ]
+  },
   "actors": [
     {
       "id": 1,
@@ -47,6 +59,16 @@
     }
   ],
   "eobjs": [
+    {
+      "id": 81,
+      "name": "FireWall",
+      "binding": {
+        "source": "instance",
+        "name": "sgbg_r1d1_t1_fwal1"
+      },
+      "triggers": [],
+      "phases": []
+    },
     {
       "id": 80,
       "name": "EntryWall",
@@ -74,15 +96,6 @@
       "cooldownMs": 11000,
       "range": 8,
       "fallbackPotency": 145,
-      "targetSelf": true
-    },
-    {
-      "nameId": 1677,
-      "actionId": 903,
-      "initialDelayMs": 12400,
-      "cooldownMs": 17600,
-      "range": 40,
-      "fallbackPotency": 230,
       "targetSelf": true
     }
   ],

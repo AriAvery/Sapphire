@@ -1,11 +1,10 @@
 {
   "steps": [
     {
-      "encounter": "Gatehouse",
-      "sequence": 1
-    },
-    {
       "encounter": "ChudoYudo",
+      "optional": [
+        "Gatehouse"
+      ],
       "sequence": 2,
       "open": [
         "sgbg_r1d1_t1_fwal1"
@@ -17,11 +16,10 @@
       ]
     },
     {
-      "encounter": "Barracks",
-      "sequence": 3
-    },
-    {
       "encounter": "Koshchei",
+      "optional": [
+        "Barracks"
+      ],
       "sequence": 4,
       "open": [
         "sgbg_r1d1_t1_fwal1_1"
@@ -33,7 +31,12 @@
       ]
     },
     {
-      "encounter": "Strongroom",
+      "objects": [
+        "Strongroomgate"
+      ],
+      "optional": [
+        "Strongroom"
+      ],
       "sequence": 5,
       "open": [
         "Strongroomgate"

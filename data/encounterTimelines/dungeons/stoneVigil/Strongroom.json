@@ -13,7 +13,8 @@
     "height": 25
   },
   "completion": {
-    "type": "allRequiredDefeated"
+    "type": "allRequiredDefeated",
+    "preserveDefeated": true
   },
   "linkParticipants": false,
   "useEnemySkills": true,
@@ -115,20 +116,17 @@
       "triggers": [],
       "phases": [],
       "subactors": []
-    }
+    },
+    { "id": 6, "name": "Npc4001002", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4001002, "hp": 1850, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 7, "name": "Npc4314027", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4314027, "hp": 1850, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 8, "name": "Npc4323253", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4323253, "hp": 1850, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 9, "name": "Npc4323257", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4323257, "hp": 1850, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 10, "name": "Npc4323261", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4323261, "hp": 1850, "flags": [], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 11, "name": "Npc4323262", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4323262, "hp": 1850, "flags": [], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] },
+    { "id": 12, "name": "Npc4323268", "type": "bnpc", "binding": { "source": "definition", "activation": "initial" }, "layoutId": 4323268, "hp": 1850, "flags": [], "completionRole": "required", "triggers": [], "phases": [], "subactors": [] }
   ],
   "eobjs": [],
-  "actions": [
-    {
-      "nameId": 1675,
-      "actionId": 318,
-      "initialDelayMs": 3700,
-      "cooldownMs": 10200,
-      "range": 7,
-      "fallbackPotency": 130,
-      "targetSelf": true
-    }
-  ],
+  "actions": [],
   "selectors": [],
   "mechanics": {}
 }

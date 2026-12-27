@@ -121,6 +121,27 @@ namespace Sapphire::World
     } m_breach;
     void updateBattrap( uint64_t now );
     void updateGraffias( uint64_t now );
+    void updateVigilAmbushes( uint64_t now );
+    void updateChudoYudo( uint64_t now );
+    void updateKoshchei( uint64_t now );
+    struct VigilAmbushes {
+      std::set< uint32_t > triggered;
+      std::map< uint32_t, uint64_t > departures;
+    } m_vigil;
+    struct Swinge {
+      enum class Phase { Ground, Run, Cast, Recover };
+      Phase phase{ Phase::Ground };
+      uint32_t bossId{ 0 }, addedFlags{ 0 };
+      uint64_t due{ 0 }, movedAt{ 0 };
+      unsigned remaining{ 0 };
+      Common::Vector3 destination{};
+    } m_swinge;
+    struct Typhoon {
+      uint32_t bossId{ 0 };
+      uint64_t movedAt{ 0 }, pulseAt{ 0 }, expires{ 0 };
+      Action::ActionPtr cast;
+      Common::Vector3 destination{};
+    } m_typhoon;
     void updateIsgebind( uint64_t now );
     void updateTioman( uint64_t now );
     struct TiomanFight {

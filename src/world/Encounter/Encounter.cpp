@@ -1013,6 +1013,13 @@ namespace Sapphire::World::Encounter
       return;
     }
 
+    // Isgebind visits one window at a time. A fast burn can cross several
+    // thresholds, but a surviving visitor must never shield Koshchei or gate a kill.
+    if( wave.source == 4240164 && m_nextWave > 0 )
+      for( auto layout : m_definition.waves[ m_nextWave - 1 ].layouts )
+        if( auto visitor = getBNpc( layout ); visitor && visitor->isAlive() )
+          return;
+
     if( !wave.device.empty() )
     {
       if( !m_deviceActive )
@@ -1102,6 +1109,9 @@ namespace Sapphire::World::Encounter
       engageTarget.reset();
     if( spawn( wave.layouts, engageTarget, wave.spawnAtSource || pCaptive ? &position : nullptr ) )
     {
+      if( wave.source == 4240164 && !m_pTeri->getPlayers().empty() )
+        if( auto instance = m_pTeri->getAsInstanceContent() )
+          instance->sendEventLogMessage( *m_pTeri->getPlayers().begin()->second, *instance, 1582 );
       if( pCaptive )
         restrain( pCaptive, getBNpc( wave.layouts.front() ), wave.captiveStatus );
       m_waveDeadline = wave.deadlineMs ? time + wave.deadlineMs : 0;
@@ -1425,10 +1435,15 @@ namespace Sapphire::World::Encounter
         auto pEnemy = pActor->getAsBNpc();
         if( !pEnemy || pEnemy->getState() != Entity::BNpcState::Combat || !pEnemy->isAlive() ||
             m_staggerUntil.count( pEnemy->getLayoutId() ) ||
+            // Chudo-Yudo remains targetable while running to the wall for Swinge.
+            ( pEnemy->getLayoutId() == 4000969 && pEnemy->hasFlag( Entity::TurningDisabled ) ) ||
             pEnemy->hasStatusEffectByFlag( Common::StatusEffectFlag::LockActions ) ||
             ( !m_definition.ambient && !m_definition.fate.id && getBNpc( pEnemy->getLayoutId() ) != pEnemy ) ||
             pEnemy->getFateId() != m_definition.fate.id ||
+            // The dragon outside Koshchei's window casts Snowfall but can
+            // only be driven away by its matching Bertha.
             ( pEnemy->hasFlag( Entity::Untargetable ) &&
+              !( pEnemy->getTerritoryTypeId() == 168 && pEnemy->getBNpcBaseId() == 1456 ) &&
               !( m_partFlags && m_nextWave > m_completedWaves && m_definition.waves[ m_nextWave - 1 ].source == pEnemy->getLayoutId() ) ) ||
             pEnemy->getCurrentAction() || pEnemy->isFacingLocked() )
           continue;
@@ -1642,7 +1657,7 @@ namespace Sapphire::World::Encounter
         if( auto pTarget = pBoss->hateListGetHighest() )
         {
           engaged = true;
-          if( m_status == EncounterStatus::IDLE )
+          if( m_status == EncounterStatus::IDLE && !m_definition.preserveDefeated )
           {
             onEnterRange( pBoss );
             if( pTarget->isPlayer() )
@@ -1729,7 +1744,7 @@ namespace Sapphire::World::Encounter
   void Encounter::reset()
   {
     // Territory actors persist through a boss wipe, including defeated groups and opened doors.
-    if( !m_pTimeline || m_definition.ambient )
+    if( !m_pTimeline || m_definition.ambient || m_definition.preserveDefeated )
       return;
     m_retreatEnd = 0;
     releaseCaptive();

@@ -38,7 +38,9 @@ def inventory():
             for layout, obj in group.get("bnpcs", {}).items():
                 b = obj["baseInfo"]
                 key = territory, b["nameId"], b["baseId"]
-                if (obj["popInfo"]["nonpop"] == 1 or b["fateLayoutLabelId"] or
+                # Match EnemySkills::ordinarySpawn for Stone Vigil's triggered window packs.
+                window_sprite = key == (168, 114, 1465)
+                if ((obj["popInfo"]["nonpop"] == 1 and not window_sprite) or b["fateLayoutLabelId"] or
                         not all(key) or not b["level"]):
                     continue
                 groups[key].append((int(layout), b["level"]))

@@ -1,7 +1,11 @@
 #include "Dungeon.h"
 #include "InstanceContent.h"
+#include "InstanceObjectCache.h"
+#include <DatCategories/InstanceObjectParser.h>
 
+#include <Actor/AreaObject.h>
 #include <Actor/BNpc.h>
+#include <Actor/SubActor.h>
 #include <DatCategories/InstanceObject.h>
 #include <Manager/MgrUtil.h>
 #include <Network/PacketDef/Zone/ServerZoneDef.h>
@@ -20,11 +24,13 @@
 #include <Random/RNGMgr.h>
 #include <StatusEffect/StatusEffect.h>
 #include <Util/UtilMath.h>
+#include <Network/PacketWrappers/NpcSpawnPacket.h>
 #include <xiv_offline/OfflineMode.h>
 #include <xiv_offline/OfflineParty.h>
 
 #include <algorithm>
 #include <array>
+#include <memory>
 
 namespace Sapphire::World
 {
@@ -119,6 +125,54 @@ namespace Sapphire::World
       auto delta = actor - panel;
       return std::abs( delta.y ) < 5.f && delta.x * delta.x + delta.z * delta.z <= radius * radius;
     }
+
+    // VFX 127 needs a body on 3.3. Give this area a client-only, untargetable
+    // cast helper appearance. Deep Freeze never enters the combat status list.
+    class IsgebindIce final : public Entity::AreaObject
+    {
+    public:
+      IsgebindIce( uint32_t actorId, uint32_t action, const Entity::BNpcPtr& boss,
+                   const Entity::BNpcPtr& helper, const Common::Vector3& pos, uint64_t expires ) :
+        Entity::AreaObject( actorId, action, 30, 0, 5.f, boss, pos ),
+        m_helper( helper ), m_expires( expires )
+      {
+      }
+
+      void spawn( Entity::PlayerPtr pTarget ) override
+      {
+        const auto now = Common::Util::getTimeMs();
+        if( now >= m_expires || pTarget->hasSpawnedActor( getId() ) )
+          return;
+        auto helper = m_helper.lock();
+        if( !helper || !pTarget->canSpawnGroup( 1 ) )
+          return;
+
+        Entity::SubActor part{};
+        part.actorId = getId();
+        part.pos = getPos();
+        auto packet = std::make_shared< Network::Packets::WorldPackets::Server::NpcSpawnPacket >(
+          *helper, *pTarget, &part );
+        auto& data = packet->data();
+        data.LayoutId = 0;
+        // The base supplies the 5x scale. The invisible model anchors the
+        // crystals at the impact point without showing the base's own model.
+        data.NpcId = 487;
+        data.ModelCharaId = 669;
+        data.Status[ 0 ].Id = 487; // Deep Freeze
+        data.Status[ 0 ].Time = static_cast< float >( m_expires - now ) / 1000.f;
+        data.Status[ 0 ].Source = getOwnerId();
+        Manager::server().queueForPlayer( pTarget->getCharacterId(), packet );
+      }
+
+      void despawn( Entity::PlayerPtr pTarget ) override
+      {
+        pTarget->freePlayerSpawnId( getId() );
+      }
+
+    private:
+      std::weak_ptr< Entity::BNpc > m_helper;
+      uint64_t m_expires;
+    };
   }
 
   void Dungeon::openGate( const std::string& name )
@@ -1237,6 +1291,236 @@ namespace Sapphire::World
     }
   }
 
+  void Dungeon::updateVigilAmbushes( uint64_t now )
+  {
+    for( auto it = m_vigil.departures.begin(); it != m_vigil.departures.end(); )
+    {
+      if( now < it->second )
+      {
+        ++it;
+        continue;
+      }
+      if( auto wyvern = m_instance.getActiveBNpcByEntityId( it->first ) )
+      {
+        if( wyvern->getBNpcBaseId() == 1456 )
+        {
+          if( wyvern->getState() != Entity::BNpcState::Retreat )
+          {
+            wyvern->setState( Entity::BNpcState::Retreat );
+            Network::Util::Packet::sendActorControl( wyvern->getInRangePlayerIds(), wyvern->getId(),
+                                                     Network::ActorControl::PlayActionTimeline, 1827 );
+            it->second = now + 4500; // m0163/mon_sp002 runs for 135 frames.
+            ++it;
+            continue;
+          }
+          m_instance.getEncounter( "Koshchei" )->removeBNpc( wyvern->getLayoutId() );
+        }
+        m_instance.removeActor( wyvern );
+      }
+      it = m_vigil.departures.erase( it );
+    }
+
+    // The planner separates the corridor triggers from the actors at the windows.
+    // Read their local axes here because three of the four wyvern boxes face east/west.
+    struct Ambush {
+      size_t step;
+      uint32_t range;
+      uint32_t actors[ 3 ];
+    };
+    static constexpr Ambush traps[] = {
+      { 0, 4240064, { 4240190 } }, { 0, 4240075, { 4240192 } },
+      { 1, 4240078, { 4240197 } }, { 1, 4240080, { 4240201 } },
+      { 1, 4240100, { 4004499, 4005249, 4005250 } },
+      { 2, 4240136, { 4002759, 4002764, 4002766 } },
+      { 2, 4240137, { 4002767, 4002769, 4240155 } }
+    };
+    for( const auto& trap : traps )
+    {
+      if( m_step != trap.step || m_vigil.triggered.count( trap.range ) )
+        continue;
+      auto range = Common::Service< InstanceObjectCache >::ref().getEventRange( trap.range );
+      if( !range )
+        continue;
+      const auto& t = range->header.Transformation;
+      const float c = std::cos( t.Rotation.y ), s = std::sin( t.Rotation.y );
+      for( const auto& [ id, player ] : m_instance.getPlayers() )
+      {
+        if( !player->isAlive() || !m_instance.isPlayerBound( id ) || player->getTerritoryId() != m_instance.getGuId() )
+          continue;
+        const auto pos = player->getPos();
+        const float dx = pos.x - t.Translation.x, dz = pos.z - t.Translation.z;
+        if( std::abs( c * dx - s * dz ) > t.Scale.x || std::abs( s * dx + c * dz ) > t.Scale.z ||
+            std::abs( pos.y - t.Translation.y ) > t.Scale.y )
+          continue;
+
+        const bool sprites = trap.actors[ 1 ] != 0;
+        for( auto layout : trap.actors )
+        {
+          if( !layout )
+            break;
+          auto actor = m_instance.createBNpcFromLayoutIdNoPush( layout, sprites ? 1250 : 1, Common::Enemy );
+          if( !actor )
+            continue;
+          if( sprites )
+          {
+            actor->resetFlags( Entity::NoRoam );
+            m_instance.pushActor( actor );
+            actor->aggro( player );
+          }
+          else
+          {
+            // The lesser wyvern only strafes the hall. Preserve the layout heading
+            // through the wind-up even if the party runs past it.
+            actor->resetFlags( Entity::PassiveObject | Entity::Untargetable | Entity::Invincible );
+            actor->setInvincibilityType( Common::InvincibilityIgnoreDamage );
+            m_instance.pushActor( actor );
+            Common::Service< Manager::ActionMgr >::ref().handleTargetedAction( *actor, 1030, actor->getId(), 0, 125 );
+            m_vigil.departures[ actor->getId() ] = now + 4500;
+          }
+        }
+        m_vigil.triggered.insert( trap.range );
+        break;
+      }
+    }
+  }
+
+  namespace
+  {
+    // These actors temporarily leave navigation control. Advance in world time
+    // and publish intermediate positions, including the final facing before a cast.
+    bool moveVigilActor( Entity::BNpc& actor, const Common::Vector3& target, float speed, uint64_t& movedAt, uint64_t now )
+    {
+      auto delta = target - actor.getPos();
+      const float distance = Common::Util::distance( actor.getPos(), target );
+      const float step = now > movedAt ? speed * ( now - movedAt ) / 1000.f : 0.f;
+      movedAt = now;
+      if( distance > 0.001f )
+        actor.setRot( std::atan2( delta.x, delta.z ) );
+      const bool arrived = distance <= step || distance <= 0.001f;
+      actor.setPos( arrived ? target : actor.getPos() + delta * ( step / distance ) );
+      actor.sendPositionUpdate( now );
+      return arrived;
+    }
+  }
+
+  void Dungeon::updateChudoYudo( uint64_t now )
+  {
+    using Phase = Swinge::Phase;
+    auto fight = m_instance.getEncounter( "ChudoYudo" );
+    auto boss = fight->getBNpc( 4000969 );
+    auto& run = m_swinge;
+    if( !boss || !boss->isAlive() || fight->getStatus() != Encounter::EncounterStatus::ACTIVE )
+    {
+      if( boss && boss->getId() == run.bossId && run.addedFlags )
+        boss->removeFlag( run.addedFlags );
+      run = {};
+      return;
+    }
+    if( run.bossId != boss->getId() )
+    {
+      run = {};
+      run.bossId = boss->getId();
+      run.due = now + 18000;
+    }
+    if( now < run.due || boss->getCurrentAction() || boss->isFacingLocked() )
+      return;
+
+    const auto center = fight->getPos();
+    switch( run.phase )
+    {
+      case Phase::Ground:
+      {
+        if( !boss->hateListGetHighest() )
+          return;
+        // Alternate sides of the snow-covered floor. Rake and Lion's Breath
+        // resume only once the entire Swinge sequence has finished.
+        run.destination = center;
+        run.destination.x += boss->getPos().x > center.x ? -15.f : 15.f;
+        run.destination.y = boss->getPos().y;
+        run.addedFlags = ( Entity::Immobile | Entity::TurningDisabled | Entity::AutoAttackDisabled ) & ~boss->getFlags();
+        boss->setFlag( run.addedFlags );
+        run.remaining = boss->getHpPercent() <= 50 ? 2 : 1;
+        run.movedAt = now;
+        run.phase = Phase::Run;
+        break;
+      }
+      case Phase::Run:
+        if( moveVigilActor( *boss, run.destination, 10.f, run.movedAt, now ) )
+        {
+          boss->face( center );
+          run.due = now + 500;
+          run.phase = Phase::Cast;
+        }
+        break;
+      case Phase::Cast:
+        boss->sendPositionUpdate( now );
+        if( !Common::Service< Manager::ActionMgr >::ref().handleTargetedAction( *boss, 903, boss->getId(), 0, 230 ) )
+          return;
+        if( !--run.remaining )
+          run.phase = Phase::Recover;
+        run.due = now + 3500;
+        break;
+      case Phase::Recover:
+        boss->removeFlag( run.addedFlags );
+        run.addedFlags = 0;
+        run.phase = Phase::Ground;
+        run.due = now + 18000;
+        break;
+    }
+  }
+
+  void Dungeon::updateKoshchei( uint64_t now )
+  {
+    auto fight = m_instance.getEncounter( "Koshchei" );
+    auto boss = fight->getBNpc( 4240164 );
+    auto wind = fight->getBNpc( 4257042 );
+    auto& storm = m_typhoon;
+    const bool active = boss && boss->isAlive() && wind && fight->getStatus() == Encounter::EncounterStatus::ACTIVE;
+    if( !active || storm.bossId != boss->getId() )
+    {
+      storm = {};
+      if( !active )
+        return;
+      storm.bossId = boss->getId();
+    }
+
+    // Let the cannon hit and departure play before opening another lane.
+    // Key by entity so a wipe cannot despawn the next pull's visitor.
+    for( auto layout : { 4240177, 4240179, 4240180 } )
+      if( auto visitor = fight->getBNpc( layout ); visitor && visitor->hasFlag( Entity::PassiveObject ) )
+        m_vigil.departures.emplace( visitor->getId(), now + 733 ); // Cannon hit VFX at frame 22.
+
+    // 1019 is the wyvern's summon. 1020 is the smaller, damaging whirlwind
+    // and has its own moving caster in the 3.3 layout.
+    auto current = boss->getCurrentAction();
+    auto last = storm.cast;
+    storm.cast = current && current->getId() == 1019 ? current : nullptr;
+    if( last && last != current && !last->isInterrupted() && !last->getCastTimeRest() )
+    {
+      auto target = boss->hateListGetHighest();
+      if( !target )
+        return;
+      wind->setPos( boss->getPos() );
+      storm.destination = target->getPos();
+      storm.movedAt = storm.pulseAt = now;
+      storm.expires = now + 15000;
+    }
+    if( now >= storm.expires )
+      return;
+    if( moveVigilActor( *wind, storm.destination, 2.f, storm.movedAt, now ) )
+    {
+      auto& rng = Common::Service< Common::Random::RNGMgr >::ref();
+      storm.destination = fight->getPos();
+      storm.destination.x += rng.getRandGenerator< int >( -12, 6 ).next();
+      storm.destination.z += rng.getRandGenerator< int >( -8, 8 ).next();
+    }
+    if( now >= storm.pulseAt )
+    {
+      Common::Service< Manager::ActionMgr >::ref().handleTargetedAction( *wind, 1020, wind->getId(), 0, 78 );
+      storm.pulseAt = now + 2000;
+    }
+  }
+
   void Dungeon::updateIsgebind( uint64_t now )
   {
     using Phase = IsgebindFlight::Phase;
@@ -1277,10 +1561,11 @@ namespace Sapphire::World
       }
       if( !cast->isInterrupted() && !cast->getCastTimeRest() )
       {
-        auto pool = std::make_shared< Entity::AreaObject >( m_instance.getNextActorId(), cast->getId(), 30, 127,
-                                                           5.f, boss, cast->getPos() );
+        const auto expires = now + 30000;
+        auto pool = std::make_shared< IsgebindIce >( m_instance.getNextActorId(), cast->getId(), boss, helper,
+                                                     cast->getPos(), expires );
         m_instance.pushActor( pool );
-        m_icePools.push_back( { pool, now + 30000 } );
+        m_icePools.push_back( { pool, expires } );
       }
       it = flight.sheets.erase( it );
     }
@@ -1361,9 +1646,12 @@ namespace Sapphire::World
         auto origin = fight->getPos() - dir * 24.f;
         origin.x += dir.z * lane;
         origin.z -= dir.x * lane;
-        boss->setPos( origin );
+        // Takeoff and each flyby leave Isgebind hidden on 3.3. Play warp_end
+        // at the new heading before each cast or the lane and flyby stay hidden.
         boss->setRot( std::atan2( dir.x, dir.z ) );
-        boss->sendPositionUpdate( now );
+        boss->warpTo( origin );
+        Network::Util::Packet::sendActorControl( boss->getInRangePlayerIds(), boss->getId(),
+                                                 Network::ActorControl::PlayActionTimeline, 4610 );
         flight.phase = Phase::Cauterize;
         flight.due = now + 500;
         break;
