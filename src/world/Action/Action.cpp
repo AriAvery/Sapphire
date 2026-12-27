@@ -276,6 +276,23 @@ bool Action::Action::init( uint16_t fallbackPotency, const ActionEntry* enemySki
   if( fallbackPotency && !m_lutEntry.isValid() )
     m_lutEntry.potency = fallbackPotency;
 
+  // Slipstream shares an action row with other encounters. Only apply the
+  // normal trial's stun to targets caught in the resolved frontal attack.
+  if( getId() == 659 && m_pSource->isBattleNpc() && m_pSource->getAsBNpc()->getLayoutId() == 4246177 &&
+      m_lutEntry.statuses.target.empty() )
+  {
+    auto& stun = m_lutEntry.statuses.target.emplace_back();
+    stun.id = 2;
+    stun.duration = 3000;
+    stun.statusRefreshPolicy = 1;
+    stun.flag = static_cast< uint32_t >( StatusEffectFlag::DebuffCategory ) |
+                static_cast< uint32_t >( StatusEffectFlag::LockActions ) |
+                static_cast< uint32_t >( StatusEffectFlag::LockControl ) |
+                static_cast< uint32_t >( StatusEffectFlag::LockMovement ) |
+                static_cast< uint32_t >( StatusEffectFlag::RemoveOnDeath );
+    stun.requiresHit = true;
+  }
+
   m_actionResultBuilder = make_ActionResultBuilder( m_pSource, getId(), m_lutEntry.aggroModifier, m_resultId, m_requestId );
   if( m_castOrigin )
   {
@@ -1002,7 +1019,7 @@ namespace
     if( !instance || instance->getInstanceContentId() != 20003 )
       return rocks;
     auto fight = instance->getEncounter( "Garuda" );
-    if( !fight || fight->getBNpc( source.getLayoutId() ).get() != &source )
+    if( !fight || ( fight->getBNpc( source.getLayoutId() ).get() != &source && !fight->isSpawnedParticipant( source ) ) )
       return rocks;
     for( size_t i = 0; i < rocks.size(); ++i )
       rocks[ i ] = fight->getBNpc( 4246138 + i );
@@ -2199,6 +2216,15 @@ bool Action::Action::preFilterActor( Entity::GameObject& actor ) const
 
   auto pChara = actor.getAsChara();
   auto pSrc = m_pSource->getAsChara();
+  // The four monoliths store sections, not combat HP. resolveMonoliths
+  // takes one section after cover is sampled. A regular queued damage
+  // result would destroy the remaining sections on the same hit.
+  if( kind == ObjKind::BattleNpc && actor.getTerritoryTypeId() == 208 )
+  {
+    const auto layout = actor.getAsBNpc()->getLayoutId();
+    if( layout >= 4246138 && layout <= 4246141 )
+      return false;
+  }
   // A battle companion shares its owner's engagements. Its cones must
   // not pull nearby neutral monsters, and Medica only heals the party.
   if( auto bird = pSrc->getAsBNpc(); bird && bird->getBuddyOwner() )

@@ -287,6 +287,8 @@ namespace Sapphire::World
         auto pEncounter = m_instance.getEncounter( key );
         updateObjectives( key, tickCount );
         pEncounter->update( tickCount );
+        if( m_instance.getInstanceContentId() == 20003 && key == "Garuda" )
+          updateGaruda( tickCount );
         if( m_instance.getInstanceContentId() == 37 && key == "Tioman" )
           updateTioman( tickCount );
         if( m_instance.getInstanceContentId() == 11 )

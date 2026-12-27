@@ -27,7 +27,7 @@
   "actors": [
     {
       "id": 1,
-      "name": "Npc4246177",
+      "name": "Garuda",
       "type": "bnpc",
       "binding": {
         "source": "definition",
@@ -45,7 +45,7 @@
     },
     {
       "id": 2,
-      "name": "Npc4246290",
+      "name": "RazorPlume",
       "type": "bnpc",
       "binding": {
         "source": "definition",
@@ -55,6 +55,8 @@
       "hp": 1280,
       "flags": [
         "NoRoam",
+        "Immobile",
+        "TurningDisabled",
         "AutoAttackDisabled"
       ],
       "completionRole": "supporting",
@@ -65,7 +67,7 @@
     },
     {
       "id": 3,
-      "name": "Npc4246291",
+      "name": "OuterRazorPlume",
       "type": "bnpc",
       "binding": {
         "source": "definition",
@@ -75,6 +77,8 @@
       "hp": 1280,
       "flags": [
         "NoRoam",
+        "Immobile",
+        "TurningDisabled",
         "AutoAttackDisabled"
       ],
       "completionRole": "supporting",
@@ -138,6 +142,19 @@
       "triggers": [],
       "phases": [],
       "subactors": []
+    },
+    {
+      "id": 8,
+      "name": "EyeOfTheStorm",
+      "type": "bnpc",
+      "binding": { "source": "definition", "activation": "timeline" },
+      "layoutId": 4246419,
+      "hp": 1,
+      "flags": [ "PassiveObject", "Immobile", "Untargetable", "Invincible" ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
     }
   ],
   "eobjs": [],
@@ -163,7 +180,7 @@
     {
       "nameId": 1644,
       "actionId": 656,
-      "initialDelayMs": 9800,
+      "initialDelayMs": 600,
       "cooldownMs": 12600,
       "range": 50,
       "fallbackPotency": 115,
@@ -171,87 +188,12 @@
     },
     {
       "nameId": 1644,
-      "actionId": 660,
-      "initialDelayMs": 0,
-      "cooldownMs": 10000,
-      "range": 35,
-      "fallbackPotency": 310,
-      "targetSelf": true,
-      "once": true,
-      "hpMax": 85
-    },
-    {
-      "nameId": 1644,
-      "actionId": 661,
-      "initialDelayMs": 0,
-      "cooldownMs": 10000,
-      "range": 26,
-      "fallbackPotency": 320,
-      "targetSelf": true,
-      "once": true,
-      "hpMax": 65
-    },
-    {
-      "nameId": 1644,
-      "actionId": 662,
-      "initialDelayMs": 0,
-      "cooldownMs": 10000,
-      "range": 50,
-      "fallbackPotency": 240,
-      "targetSelf": true,
-      "once": true,
-      "hpMax": 50
-    },
-    {
-      "nameId": 1644,
-      "actionId": 664,
-      "initialDelayMs": 0,
-      "cooldownMs": 21800,
-      "range": 35,
-      "fallbackPotency": 180,
-      "targetSelf": true,
-      "hpMax": 48
-    },
-    {
-      "nameId": 1644,
       "actionId": 658,
-      "initialDelayMs": 5600,
-      "cooldownMs": 14800,
+      "initialDelayMs": 13500,
+      "cooldownMs": 21200,
       "range": 8,
       "fallbackPotency": 152,
-      "targetSelf": true,
-      "hpMax": 48
-    },
-    {
-      "nameId": 1644,
-      "actionId": 663,
-      "initialDelayMs": 8900,
-      "cooldownMs": 12500,
-      "range": 50,
-      "fallbackPotency": 170,
-      "target": "randomPlayer",
-      "hpMax": 48
-    },
-    {
-      "nameId": 1647,
-      "actionId": 665,
-      "initialDelayMs": 14200,
-      "cooldownMs": 16000,
-      "range": 55,
-      "fallbackPotency": 162,
-      "targetSelf": true,
-      "selfDestruct": true
-    }
-  ],
-  "waves": [
-    {
-      "source": 4246177,
-      "hpMax": 76,
-      "actors": [
-        4246290,
-        4246291
-      ],
-      "spawnAtSource": true
+      "targetSelf": true
     }
   ],
   "selectors": [],

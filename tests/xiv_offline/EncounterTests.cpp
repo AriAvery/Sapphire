@@ -2476,6 +2476,7 @@ namespace Sapphire::World::Tests
         }
         if( contentId == 20003 && key == "Garuda" )
         {
+          SimulationClock::Scope clock( now );
           auto boss = pFight->getBNpc( 4246177 );
           auto rock = pFight->getBNpc( 4246138 );
           auto other = pFight->getBNpc( 4246139 );
@@ -2485,10 +2486,22 @@ namespace Sapphire::World::Tests
           const Common::Vector3 center{ 0.f, -2.f, 0.f };
           boss->setPos( center, false );
           pPlayer->setPos( center, false );
+          // A real territory tick also puts the friendly rocks in range.
+          // Queuing ordinary action damage for them would consume every
+          // remaining section when the action integrity packet fires.
+          for( uint32_t layout = 4246138; layout <= 4246141; ++layout )
+            boss->addInRangeActor( pFight->getBNpc( layout ) );
           boss->aggro( pPlayer );
           tick();
           auto behind = rock->getPos() * 1.5f;
           auto inFront = rock->getPos() * 0.5f;
+          boss->setRot( 0.f );
+          Action::Action slipstream( boss, 659, 0 );
+          slipstream.setTargetId( boss->getId() );
+          slipstream.setPos( center );
+          if( !slipstream.init( 175 ) || slipstream.getCastTime() != 2500 ||
+              !slipstream.coversPosition( { 0, -2, 4 } ) || slipstream.coversPosition( { 0, -2, -4 } ) )
+            return failed( __LINE__ );
           Action::Action shriek( boss, 661, 0 );
           shriek.setTargetId( boss->getId() );
           if( !shriek.init( 320 ) || shriek.coversPosition( behind ) || !shriek.coversPosition( inFront ) )
@@ -2506,36 +2519,131 @@ namespace Sapphire::World::Tests
           NpcSpawnPacket damaged( *rock, *pPlayer );
           if( damaged.data().PartsState[ 1 ] != 2 || damaged.data().PartsState[ 2 ] != 2 || damaged.data().State[ 0 ] != 2 )
             return failed( __LINE__ );
+          // Verify actual hit selection on the last section as well as the
+          // navigation preview. The next cast sees the newly open lane.
+          boss->addInRangeActor( pPlayer );
+          pPlayer->setPos( behind, false );
           shriek.buildActionResults();
+          const auto& hits = shriek.getHitCharas();
+          if( std::find( hits.begin(), hits.end(), pPlayer ) != hits.end() ||
+              std::find( hits.begin(), hits.end(), other ) != hits.end() )
+            return failed( __LINE__ );
+          std::vector< Entity::CharaPtr > exposed;
+          shriek.snapshotAffectedActors( exposed );
+          if( std::find( exposed.begin(), exposed.end(), pPlayer ) == exposed.end() )
+            return failed( __LINE__ );
+          pPlayer->setPos( center, false );
           tick();
           if( rock->isAlive() || other->getHp() != 3 || !shriek.coversPosition( behind ) ||
               !instance.getEObjByName( "sgbg_r1fa_a_rockcol" )->getPermissionInvisibility() ||
               instance.getEObjByName( "sgbg_r1fa_a_rockcol_1" )->getPermissionInvisibility() )
             return failed( __LINE__ );
-          boss->setHp( boss->getMaxHp() / 2 );
-          tick();
-          auto plume = pFight->getBNpc( 4246290 );
-          if( !plume || !other->isAlive() )
+          // Burst across all HP gates. Each departure must still have its own
+          // return, cast and recovery. Let one feather reach a living pillar.
+          const auto immunity = pPlayer->getInvincibilityType();
+          pPlayer->setInvincibilityType( Common::InvincibilityIgnoreDamage );
+          boss->setHp( boss->getMaxHp() * 2 / 5 );
+          unsigned waves = 0, jumps = 0, gusts = 0;
+          bool hidden = false, featherHit = false;
+          std::set< uint32_t > seen;
+          Entity::BNpcPtr survivor;
+          Action::ActionPtr previous, windCast;
+          const auto before = now;
+          for( int i = 0; i < 1800; ++i )
+          {
+            clock.advance( 100 );
+            boss->processActions();
+            if( auto wind = pFight->getBNpc( 4246419 ) )
+              wind->processActions();
+            tick();
+            hidden |= boss->hasFlag( Entity::Untargetable );
+            auto cast = boss->getCurrentAction();
+            if( cast && cast != previous && cast->getId() >= 660 && cast->getId() <= 662 )
+            {
+              const auto id = cast->getId();
+              const auto pos = boss->getPos();
+              Logger::info( "Garuda transition {} action {} at {},{} after {} ms", jumps, id, pos.x, pos.z, now - before );
+              if( !hidden || !boss->hasFlag( Entity::Immobile ) || boss->hasFlag( Entity::Untargetable ) ||
+                  cast->getCastTime() != ( id == 662 ? 4000 : 3000 ) )
+                return failed( __LINE__ );
+              if( jumps < 2 )
+              {
+                auto cover = pFight->getBNpc( jumps ? 4246139 : 4246141 );
+                auto delta = cover->getPos() - pos;
+                if( id != 661 || pFight->getSafeRadius() != 20.f || ( jumps ? pos.z < 17.f : pos.z > -17.f ) ||
+                    cast->coversPosition( pos + delta * 1.3f ) || !cast->coversPosition( pos + delta * 0.6f ) ||
+                    !cast->coversPosition( pos + delta * 1.3f + Common::Vector3{ 5.f, 0.f, 0.f } ) )
+                  return failed( __LINE__ );
+              }
+              else if( jumps == 2 )
+              {
+                if( waves != 3 || id != 662 || ( pos - center ).lengthSq() > 0.1f || !cast->coversPosition( behind ) )
+                  return failed( __LINE__ );
+              }
+              else if( jumps == 3 )
+              {
+                const Common::Vector3 forward{ std::sin( boss->getRot() ), 0, std::cos( boss->getRot() ) };
+                if( id != 660 || !gusts || !cast->coversPosition( pos + forward * 5.f ) ||
+                    cast->coversPosition( pos - forward * 5.f ) )
+                  return failed( __LINE__ );
+              }
+              else if( id != 661 || pos.z > -17.f || cast->coversPosition( { 0, -2, 11 } ) )
+                return failed( __LINE__ );
+              hidden = false;
+              ++jumps;
+            }
+            previous = cast;
+            std::vector< Entity::BNpcPtr > fresh;
+            for( const auto& [ id, actor ] : instance.getBNpcs() )
+              if( actor->getBNpcNameId() == 1647 && actor->isAlive() && seen.insert( id ).second )
+                fresh.push_back( actor );
+            if( !fresh.empty() )
+            {
+              Logger::info( "Garuda wave {} with {} plumes", waves, fresh.size() );
+              if( fresh.size() != ( waves == 0 ? 6 : 8 ) || waves > 3 )
+                return failed( __LINE__ );
+              for( auto& plume : fresh )
+              {
+                if( !pFight->isPriorityTarget( *plume ) ||
+                    plume->getLayoutId() != ( waves < 2 ? 4246290 : 4246291 ) )
+                  return failed( __LINE__ );
+                if( !waves && !survivor )
+                  survivor = plume;
+                else
+                  plume->takeDamage( plume->getHp(), false );
+              }
+              ++waves;
+            }
+            if( survivor && !survivor->isAlive() && !featherHit )
+            {
+              if( Common::Util::distance( survivor->getPos(), boss->getSpawnPos() ) < 5.f )
+                return failed( __LINE__ );
+              featherHit = true;
+            }
+            if( auto wind = pFight->getBNpc( 4246419 ) )
+            {
+              auto pulse = wind->getCurrentAction();
+              if( !pulse || pulse->getId() != 664 || pulse->coversPosition( { 11, -2, 0 } ) ||
+                  !pulse->coversPosition( { 13, -2, 0 } ) || pFight->getSafeRadius() != 11.f )
+                return failed( __LINE__ );
+              if( windCast != pulse )
+                ++gusts;
+              windCast = pulse;
+            }
+            if( jumps == 5 )
+              break;
+          }
+          pPlayer->setInvincibilityType( immunity );
+          if( jumps != 5 || waves != 4 || !featherHit || gusts < 2 )
             return failed( __LINE__ );
-          plume->setPos( other->getPos(), false );
-          Action::Action feather( plume, 665, 0 );
-          feather.setTargetId( plume->getId() );
-          if( !feather.init( 162 ) )
-            return failed( __LINE__ );
-          feather.buildActionResults();
-          if( other->getHp() != 2 )
-            return failed( __LINE__ );
-          Action::Action blast( boss, 662, 0 );
-          blast.setTargetId( boss->getId() );
-          if( !blast.init( 240 ) )
-            return failed( __LINE__ );
-          blast.buildActionResults();
           for( unsigned id = 4246138; id <= 4246141; ++id )
             if( pFight->getBNpc( id )->isAlive() )
               return failed( __LINE__ );
           pFight->setStatus( EncounterStatus::FAIL );
           tick();
           tick();
+          if( pFight->getBNpc( 4246419 ) || pFight->getSafeRadius() || pFight->getBNpc( 4246177 ) == boss )
+            return failed( __LINE__ );
           for( unsigned id = 4246138; id <= 4246141; ++id )
           {
             auto fresh = pFight->getBNpc( id );

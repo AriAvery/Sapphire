@@ -52,6 +52,17 @@ namespace Sapphire::World::Action
       case 637: return 847;
       case 650: return 733; // Landslide impact, mon_sp007 frame 22.
       case 652: return 2133; // Earthen Fury impact, mon_sp009 frame 64.
+      // Garuda normal 3.3 actions, impact frames at 30 fps.
+      case 656: return 1333; // frame 40
+      case 657: return 767;  // frame 23
+      case 658: return 1100; // frame 33
+      case 659: return 1067; // frame 32
+      case 660: return 267;  // frame 8
+      case 661: return 800;  // frame 24
+      case 662: return 1233; // frame 37
+      case 663: return 167;  // frame 5
+      case 664: return 167;  // frame 5
+      case 665: return 500;  // frame 15
       case 720: return 2124;
       case 722: return 808;
       case 739: return 561;

@@ -22,6 +22,7 @@ target_include_directories( xiv_offline_tests PRIVATE
   "${CMAKE_SOURCE_DIR}/src/xiv_offline"
 )
 target_link_libraries( xiv_offline_tests PRIVATE world )
+add_dependencies( xiv_offline_tests runtime_scripts )
 set_target_properties( xiv_offline_tests PROPERTIES
   ENABLE_EXPORTS ON
   WINDOWS_EXPORT_ALL_SYMBOLS ON

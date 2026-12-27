@@ -259,7 +259,10 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
     const auto firstBird = fight->getBNpc( 4102260 );
     bool whistled = false, bangToss = false;
     unsigned elapsed = 0;
-    for( ; elapsed < 240000 && fight->getStatus() != Encounter::EncounterStatus::SUCCESS; elapsed += 100 )
+    // The full normal Garuda run includes four waves and two additional
+    // returns. Allow the six-minute reference pull plus one recovery.
+    const unsigned limit = content == 20003 ? 390000 : 240000;
+    for( ; elapsed < limit && fight->getStatus() != Encounter::EncounterStatus::SUCCESS; elapsed += 100 )
     {
       clock.advance( 100 );
       auto now = Common::Util::getTimeMs();
@@ -268,7 +271,7 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
         nav->update( 0.1f );
       for( auto layout : { 3656529, 3862492, 3656506, 3877515, 3632946, 3632947, 3632940, 3632944, 3632945,
                            4102303, 4107077, 3977798, 4145900, 4249552, 4002746, 70000901, 4312326,
-                           4003474, 4003475, 4003480, 4295752, 4323645, 4323648, 4323653, 4323654, 4246290, 4246291 } )
+                           4003474, 4003475, 4003480, 4295752, 4323645, 4323648, 4323653, 4323654 } )
         if( auto add = fight->getBNpc( layout ) )
           adds[ layout ] = add;
       std::vector< Entity::BNpcPtr > mobs;
@@ -277,6 +280,8 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
           mobs.push_back( mob );
       for( auto& mob : mobs )
       {
+        if( content == 20003 && mob->getBNpcNameId() == 1647 && fight->isSpawnedParticipant( *mob ) )
+          adds[ mob->getId() ] = mob;
         if( !owner->isInRangeSet( mob ) )
         {
           owner->addInRangeActor( mob );
@@ -413,7 +418,7 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
       web |= area.getActiveBNpcByLayoutId( 3656521 ) != nullptr;
       for( const auto& [ layout, enemy ] : adds )
         if( !enemy->isAlive() )
-          killed.insert( layout );
+          killed.insert( enemy->getLayoutId() );
       if( !owner->isAlive() || fight->getBNpc( boss->getLayoutId() ) != boss )
         break;
     }

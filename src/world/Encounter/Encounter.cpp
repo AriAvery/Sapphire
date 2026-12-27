@@ -498,12 +498,19 @@ namespace Sapphire::World::Encounter
     add.aggro( target );
   }
 
-  void Encounter::spawnWave( Entity::BNpcPtr pOwner, const TimepointDataBNpcSpawner& spawner )
+  void Encounter::spawnWave( Entity::BNpcPtr pOwner, const TimepointDataBNpcSpawner& spawner,
+                             std::vector< Entity::BNpcPtr >* created )
   {
     auto it = std::find_if( m_definition.participants.begin(), m_definition.participants.end(), [ & ]( const auto& actor ) {
       return actor.layoutId == spawner.m_layoutId && actor.timelineOnly;
     } );
     if( it == m_definition.participants.end() )
+      return;
+
+    if( !m_definition.fate.id && pOwner && !spawner.m_positions.empty() &&
+        ( spawner.m_positions.size() < spawner.m_maxCount ||
+          std::any_of( spawner.m_positions.begin(), spawner.m_positions.end(),
+                       []( const auto& pos ) { return pos.size() < 3; } ) ) )
       return;
 
     // Repeated layouts cannot use the single participant index. Keep slots per owner and layout.
@@ -555,10 +562,18 @@ namespace Sapphire::World::Encounter
         pChild = m_pTeri->createBNpcFromLayoutIdNoPush( it->layoutId, it->hp, it->type, ownerId );
       if( !pChild )
         return;
-      if( !m_definition.fate.id && !spawner.m_offsets.empty() )
+      if( !m_definition.fate.id )
       {
-        const auto& offset = spawner.m_offsets[ slot ];
-        pChild->setPos( Common::Util::getOffsettedPosition( pChild->getSpawnPos(), pOwner->getRot(), offset[ 0 ], offset[ 1 ], offset[ 2 ] ), false );
+        if( !spawner.m_positions.empty() )
+        {
+          const auto& pos = spawner.m_positions[ slot ];
+          pChild->setPos( { pos[ 0 ], pos[ 1 ], pos[ 2 ] }, false );
+        }
+        else if( !spawner.m_offsets.empty() )
+        {
+          const auto& offset = spawner.m_offsets[ slot ];
+          pChild->setPos( Common::Util::getOffsettedPosition( pChild->getSpawnPos(), pOwner->getRot(), offset[ 0 ], offset[ 1 ], offset[ 2 ] ), false );
+        }
       }
       if( !spawner.m_emitters.empty() )
       {
@@ -596,6 +611,8 @@ namespace Sapphire::World::Encounter
           }
         }
       }
+      if( created )
+        created->push_back( pChild );
       slots[ slot ] = pChild->getId();
       if( it->completionRole == EncounterBNpcCompletionRole::Required )
         m_bossBnpcs.emplace( pChild->getId(), pChild );
@@ -1156,10 +1173,20 @@ namespace Sapphire::World::Encounter
         engageAdd( *pMember, pTarget );
   }
 
+  bool Encounter::isSpawnedParticipant( const Entity::BNpc& actor ) const
+  {
+    if( actor.getTerritoryId() != m_pTeri->getGuId() )
+      return false;
+    const auto slot = m_spawnSlots.find( { actor.getTriggerOwnerId(), actor.getLayoutId() } );
+    return slot != m_spawnSlots.end() &&
+           std::find( slot->second.begin(), slot->second.end(), actor.getId() ) != slot->second.end();
+  }
+
   bool Encounter::isPriorityTarget( const Entity::BNpc& actor ) const
   {
     const auto layout = actor.getLayoutId();
-    if( m_status != EncounterStatus::ACTIVE || !actor.isAlive() || getBNpc( layout ).get() != &actor ||
+    if( m_status != EncounterStatus::ACTIVE || !actor.isAlive() ||
+        ( getBNpc( layout ).get() != &actor && !isSpawnedParticipant( actor ) ) ||
         actor.hasFlag( Entity::Untargetable ) || actor.getInvincibilityType() != Common::InvincibilityNone )
       return false;
 
@@ -1218,6 +1245,17 @@ namespace Sapphire::World::Encounter
   {
     if( m_status != EncounterStatus::ACTIVE )
       return 0.f;
+
+    if( m_definition.key == "Garuda" )
+    {
+      // Stay in the eye between pulses. Before the storm, allow the full
+      // arena search for cover when a tank starts at the opposite edge.
+      if( getBNpc( 4246419 ) )
+        return 11.f;
+      if( auto boss = getBNpc( 4246177 ) )
+        if( auto cast = boss->getCurrentAction(); cast && cast->getId() == 661 )
+          return 20.f;
+    }
 
     // Plan for an announced collapse before the lethal boundary takes effect.
     if( m_landingAt || m_arenaRadius )
@@ -1437,6 +1475,7 @@ namespace Sapphire::World::Encounter
             m_staggerUntil.count( pEnemy->getLayoutId() ) ||
             // Chudo-Yudo remains targetable while running to the wall for Swinge.
             ( pEnemy->getLayoutId() == 4000969 && pEnemy->hasFlag( Entity::TurningDisabled ) ) ||
+            ( pEnemy->getLayoutId() == 4246177 && pEnemy->hasFlag( Entity::TurningDisabled ) ) ||
             pEnemy->hasStatusEffectByFlag( Common::StatusEffectFlag::LockActions ) ||
             ( !m_definition.ambient && !m_definition.fate.id && getBNpc( pEnemy->getLayoutId() ) != pEnemy ) ||
             pEnemy->getFateId() != m_definition.fate.id ||
@@ -1496,18 +1535,7 @@ namespace Sapphire::World::Encounter
               continue;
 
             const auto shape = static_cast< Common::CastType >( pAction->data().EffectType );
-            if( pEnemy->getLayoutId() == 4246177 && actionId >= 660 && actionId <= 662 )
-            {
-              // Mistral Song faces inward from the north edge. Shriek and
-              // Aerial Blast originate at the center. Rebase the nav agent too.
-              pEnemy->setFlag( Entity::Immobile );
-              pEnemy->setPos( actionId == 660 ? pEnemy->getSpawnPos() : m_position );
-              pEnemy->removeFlag( Entity::Immobile );
-              if( actionId == 660 )
-                pEnemy->face( m_position );
-              pEnemy->sendPositionUpdate( time );
-            }
-            else if( ( rule.randomPlayer || ( rule.targetSelf && ( shape == Common::CastType::Box || shape == Common::CastType::Cone ) ) ) &&
+            if( ( rule.randomPlayer || ( rule.targetSelf && ( shape == Common::CastType::Box || shape == Common::CastType::Cone ) ) ) &&
                 !pEnemy->hasFlag( Entity::TurningDisabled ) )
             {
               pEnemy->face( pTarget->getPos() );
@@ -2004,10 +2032,8 @@ namespace Sapphire::World::Encounter
       auto pBNpc = pActor->getAsBNpc();
       // An add chasing a player across the arena boundary still belongs to
       // this fight. Unbinding it here makes companion attacks fail validation.
-      const auto slot = m_spawnSlots.find( { pBNpc->getTriggerOwnerId(), pBNpc->getLayoutId() } );
-      const bool spawned = slot != m_spawnSlots.end() &&
-        std::find( slot->second.begin(), slot->second.end(), pBNpc->getId() ) != slot->second.end();
-      if( pBNpc->getTerritoryId() != m_pTeri->getGuId() || ( !spawned && getBNpc( pBNpc->getLayoutId() ) != pBNpc ) )
+      if( pBNpc->getTerritoryId() != m_pTeri->getGuId() ||
+          ( !isSpawnedParticipant( *pBNpc ) && getBNpc( pBNpc->getLayoutId() ) != pBNpc ) )
         unbindActor( pBNpc );
     }
     m_actorsInside.erase( pActor );

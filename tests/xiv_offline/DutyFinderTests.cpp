@@ -608,6 +608,38 @@ bool Tests::testDutyFinder( Entity::Player& player )
   mgr.removeTerritoryInstance( pInstance->getGuId() );
   Logger::info( "Duty exit, original roster and instance cleanup passed" );
 
+  // Use the ordinary Duty Finder path with the active virtual party. Direct
+  // instance tests bypass reservation and the subsequent territory transfer.
+  const auto originalLevel = player.getLevel();
+  player.setLevel( 44 );
+  progress.unlock( player, 20003 );
+  finder.registerContentRequest( player, 208, 0 );
+  finder.update();
+  finder.accept( player );
+  finder.update();
+  move();
+  auto garudaZone = mgr.getTerritoryByGuId( player.getTerritoryId() );
+  auto pGaruda = garudaZone ? garudaZone->getAsInstanceContent() : nullptr;
+  if( !pGaruda || pGaruda->getInstanceContentId() != 20003 || pParty->PartyCount != 4 ||
+      !pGaruda->isPlayerBound( player.getId() ) || !player.hasCondition( Common::PlayerCondition::BoundByDuty ) ||
+      !pGaruda->getEObjByName( "Entrance" ) || !pGaruda->getEObjByName( "sgbg_r1fa_a_rockcol" ) )
+    return false;
+  if( !finishTransfer() )
+    return false;
+  pGaruda->onEventHandlerOrder( player, pGaruda->getDirectorId(), InstanceContent::AbortContent, 0, 0, 0 );
+  if( warps.finishWarp( player ) )
+    return false;
+  move();
+  if( player.getTerritoryId() != pStart->getGuId() || !pGaruda->isTerminationReady() ||
+      player.hasCondition( Common::PlayerCondition::BoundByDuty ) ||
+      player.hasCondition( Common::PlayerCondition::BoundByDuty48 ) )
+    return false;
+  if( !finishTransfer() || pParty->PartyCount != 8 || progress.isCleared( 20003 ) )
+    return false;
+  mgr.removeTerritoryInstance( pGaruda->getGuId() );
+  player.setLevel( originalLevel );
+  Logger::info( "Garuda normal entrance objects and abort return passed" );
+
   finder.registerContentRequest( player, 202, 0 );
   finder.update();
   finder.accept( player );

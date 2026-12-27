@@ -361,6 +361,7 @@ namespace Sapphire::World::Encounter
     void applyCombatProfile( Entity::BNpc& actor ) const;
     bool controlsSkills( const Entity::BNpc& actor ) const;
     Entity::BNpcPtr getBNpc( uint32_t layoutId ) const;
+    bool isSpawnedParticipant( const Entity::BNpc& actor ) const;
     bool isPriorityTarget( const Entity::BNpc& actor ) const;
     bool isCaptive( const Entity::Chara& actor ) const;
     float getSafeRadius() const;
@@ -377,7 +378,8 @@ namespace Sapphire::World::Encounter
                                       const Common::Vector3* pPos = nullptr, float rot = 0.f,
                                       std::optional< Entity::CharaPtr > initialTarget = std::nullopt );
     FateDefeat onParticipantDefeated( Entity::BNpc& npc );
-    void spawnWave( Entity::BNpcPtr pOwner, const TimepointDataBNpcSpawner& spawner );
+    void spawnWave( Entity::BNpcPtr pOwner, const TimepointDataBNpcSpawner& spawner,
+                    std::vector< Entity::BNpcPtr >* created = nullptr );
     void engageAdd( Entity::BNpc& add, Entity::CharaPtr target, bool publish = false );
     bool hasLivingSpawn( uint32_t layoutId ) const;
     void notifyEvent( const std::string& event, Entity::CharaPtr pInstigator = nullptr );

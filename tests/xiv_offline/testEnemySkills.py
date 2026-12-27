@@ -22,7 +22,10 @@ class EnemySkillTests(unittest.TestCase):
         # Impact frames in the 30 fps client timelines for uncaptured attacks.
         frames = {650: 22, 652: 64, 901: 17, 902: 40, 903: 30, 1017: 30, 1018: 22,
                   1020: 5, 1021: 22, 1022: 30, 1023: 32, 1024: 5, 1025: 19, 1026: 20,
-                  1027: 46, 1028: 36, 1030: 22}
+                  1027: 46, 1028: 36, 1030: 22,
+                  # Garuda normal 3.3 actions.
+                  656: 40, 657: 23, 658: 33, 659: 32, 660: 8,
+                  661: 24, 662: 37, 663: 5, 664: 5, 665: 15}
         for action, frame in frames.items():
             self.assertEqual(delays[action], round(frame * 1000 / 30), action)
         for action, delay in delays.items():

@@ -16,6 +16,10 @@ if( "${CMAKE_UNITY_BUILD}" STREQUAL "" )
     set(SCRIPT_UNITY_BUILD ON)
 endif()
 
+# Each native module links world and shares its in-memory types with the
+# host. A server-only build must also publish the corresponding modules.
+add_custom_target( runtime_scripts )
+add_dependencies( server runtime_scripts )
 file(GLOB children "${CMAKE_CURRENT_SOURCE_DIR}/*" )
 foreach(_scriptDir ${children})
     get_filename_component(_name "${_scriptDir}" NAME_WE)
@@ -61,6 +65,7 @@ foreach(_scriptDir ${children})
         configure_file("${CMAKE_CURRENT_SOURCE_DIR}/ScriptLoader.cpp.in" "${_scriptDir}/ScriptLoader.cpp")
 
         set(ScriptTargetName "script_${_name}")
+        add_dependencies( runtime_scripts "${ScriptTargetName}" )
 
         # Copy the modules over once they're built. Prevent watchdog from trying to reload partially written files.
         if(WIN32)

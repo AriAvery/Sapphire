@@ -122,6 +122,22 @@ namespace Sapphire::World
     void updateBattrap( uint64_t now );
     void updateGraffias( uint64_t now );
     void updateVigilAmbushes( uint64_t now );
+    void updateGaruda( uint64_t now );
+    struct HowlingEye {
+      enum class Phase { Ground, Depart, Return, Casting, Recover };
+      enum class Jump { North, South, Plumes, Blast, Song, Shriek };
+      Phase phase{ Phase::Ground };
+      Jump jump{ Jump::North };
+      uint32_t bossId{ 0 }, addedFlags{ 0 };
+      uint64_t due{ 0 }, waveAt{ 0 }, stormAt{ 0 }, moveAt{ 0 };
+      Action::ActionPtr cast;
+      struct Plume {
+        uint32_t actorId, rock;
+        uint64_t expires;
+        Common::Vector3 destination;
+      };
+      std::vector< Plume > plumes;
+    } m_garuda;
     void updateChudoYudo( uint64_t now );
     void updateKoshchei( uint64_t now );
     struct VigilAmbushes {

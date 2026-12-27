@@ -16,7 +16,9 @@
 #include <Actor/Player.h>
 #include <AI/Controller/Controller.h>
 #include <Encounter/Encounter.h>
+#include <Encounter/Timepoint.h>
 #include <Manager/ActionMgr.h>
+#include <Manager/PlayerMgr.h>
 #include <Navi/NaviProvider.h>
 #include <Network/CommonActorControl.h>
 #include <Network/Util/PacketUtil.h>
@@ -1388,7 +1390,7 @@ namespace Sapphire::World
   {
     // These actors temporarily leave navigation control. Advance in world time
     // and publish intermediate positions, including the final facing before a cast.
-    bool moveVigilActor( Entity::BNpc& actor, const Common::Vector3& target, float speed, uint64_t& movedAt, uint64_t now )
+    bool moveScriptedActor( Entity::BNpc& actor, const Common::Vector3& target, float speed, uint64_t& movedAt, uint64_t now )
     {
       auto delta = target - actor.getPos();
       const float distance = Common::Util::distance( actor.getPos(), target );
@@ -1445,7 +1447,7 @@ namespace Sapphire::World
         break;
       }
       case Phase::Run:
-        if( moveVigilActor( *boss, run.destination, 10.f, run.movedAt, now ) )
+        if( moveScriptedActor( *boss, run.destination, 10.f, run.movedAt, now ) )
         {
           boss->face( center );
           run.due = now + 500;
@@ -1507,7 +1509,7 @@ namespace Sapphire::World
     }
     if( now >= storm.expires )
       return;
-    if( moveVigilActor( *wind, storm.destination, 2.f, storm.movedAt, now ) )
+    if( moveScriptedActor( *wind, storm.destination, 2.f, storm.movedAt, now ) )
     {
       auto& rng = Common::Service< Common::Random::RNGMgr >::ref();
       storm.destination = fight->getPos();
@@ -2426,6 +2428,237 @@ namespace Sapphire::World
       }
       if( !occupied && m_terminalSince.erase( name ) )
         terminal->setState( 3 );
+    }
+  }
+
+  void Dungeon::updateGaruda( uint64_t now )
+  {
+    using Phase = HowlingEye::Phase;
+    using Jump = HowlingEye::Jump;
+    auto& eye = m_garuda;
+    auto fight = m_instance.getEncounter( "Garuda" );
+    auto boss = fight ? fight->getBNpc( 4246177 ) : nullptr;
+    if( !boss || !boss->isAlive() || fight->getStatus() != Encounter::EncounterStatus::ACTIVE )
+    {
+      eye = {};
+      return;
+    }
+
+    auto talk = [&]( uint32_t row ) {
+      for( const auto& [ id, player ] : m_instance.getPlayers() )
+        Manager::PlayerMgr::sendBattleTalk( *player, row, m_instance.getDirectorId(), 2, 1644, boss->getId(), 4000 );
+    };
+    auto announce = [&]( uint32_t row ) {
+      if( !m_instance.getPlayers().empty() )
+        m_instance.sendEventLogMessage( *m_instance.getPlayers().begin()->second, m_instance, row );
+    };
+    if( eye.bossId != boss->getId() )
+    {
+      eye = {};
+      eye.bossId = boss->getId();
+      talk( 3700 );
+    }
+
+    const auto center = fight->getPos();
+    auto& actions = Common::Service< Manager::ActionMgr >::ref();
+    // The invisible layout stays at the arena origin while Garuda changes
+    // targets. Recast the native ring there, independently of her rotation.
+    if( eye.stormAt && now >= eye.stormAt )
+    {
+      auto wind = fight->spawnParticipant( 4246419, 0, 0, 0, &center );
+      if( wind )
+      {
+        announce( 2119 );
+        eye.stormAt = 0;
+      }
+    }
+    if( auto wind = fight->getBNpc( 4246419 ); wind && !wind->getCurrentAction() )
+      actions.handleTargetedAction( *wind, 664, wind->getId(), 0, 180 );
+
+    for( auto it = eye.plumes.begin(); it != eye.plumes.end(); )
+    {
+      auto plume = m_instance.getActiveBNpcByEntityId( it->actorId );
+      if( !plume || !plume->isAlive() )
+      {
+        it = eye.plumes.erase( it );
+        continue;
+      }
+      auto rock = fight->getBNpc( it->rock );
+      if( !rock || !rock->isAlive() )
+        if( auto target = plume->hateListGetHighest() )
+          it->destination = target->getPos();
+      auto moved = eye.moveAt;
+      moveScriptedActor( *plume, it->destination, 2.8f, moved, now );
+      if( now < it->expires )
+      {
+        ++it;
+        continue;
+      }
+      // Featherlance is instant. A stunned plume must stay tracked until it
+      // can burst or the party kills it.
+      if( !actions.handleTargetedAction( *plume, 665, plume->getId(), 0, 135 ) )
+      {
+        ++it;
+        continue;
+      }
+      if( plume->isAlive() )
+        plume->takeDamage( plume->getHp(), false );
+      it = eye.plumes.erase( it );
+    }
+    eye.moveAt = now;
+
+    // Early feathers fan out from Garuda. Later waves converge from the rim.
+    // Repeated layouts use independent encounter slots, including on reset.
+    auto feathers = [&]( unsigned count, bool outer ) {
+      Encounter::TimepointDataBNpcSpawner wave;
+      wave.m_layoutId = outer ? 4246291 : 4246290;
+      wave.m_count = wave.m_maxCount = count;
+      for( unsigned i = 0; i < count; ++i )
+      {
+        const auto angle = 6.2831853f * i / count;
+        auto pos = outer ? center : boss->getPos();
+        const float radius = outer ? 19.f : 1.f;
+        wave.m_positions.push_back( { pos.x + radius * std::sin( angle ), pos.y, pos.z + radius * std::cos( angle ) } );
+      }
+      std::vector< Entity::BNpcPtr > created;
+      fight->spawnWave( boss, wave, &created );
+      if( created.empty() )
+        return;
+      announce( 2120 );
+      unsigned index = 0;
+      for( auto& plume : created )
+      {
+        auto destination = center;
+        uint32_t layout = 0;
+        for( unsigned offset = 0; offset < 4; ++offset )
+        {
+          auto rock = fight->getBNpc( 4246138 + ( index + offset ) % 4 );
+          if( !rock || !rock->isAlive() )
+            continue;
+          layout = rock->getLayoutId();
+          destination = rock->getPos() * 1.24f;
+          destination.y = center.y;
+          break;
+        }
+        eye.plumes.push_back( { plume->getId(), layout, now + ( outer ? 26000 : 17500 ) + 400 * index, destination } );
+        ++index;
+      }
+    };
+
+    if( eye.waveAt && now >= eye.waveAt )
+    {
+      const bool late = eye.jump == Jump::Shriek;
+      feathers( eye.jump == Jump::South ? 6 : 8, late );
+      eye.waveAt = 0;
+    }
+    if( now < eye.due || boss->getCurrentAction() || boss->isFacingLocked() )
+      return;
+
+    const auto play = [&]( uint32_t timeline ) {
+      Network::Util::Packet::sendActorControl( boss->getInRangePlayerIds(), boss->getId(),
+                                               Network::ActorControl::PlayActionTimeline, timeline );
+    };
+    switch( eye.phase )
+    {
+      case Phase::Ground:
+      {
+        const auto hp = boss->getHpPercent();
+        if( eye.waveAt || !eye.plumes.empty() ||
+            ( eye.jump == Jump::North && hp > 80 ) || ( eye.jump == Jump::South && hp > 60 ) ||
+            ( eye.jump == Jump::Plumes && hp > 50 ) || ( eye.jump == Jump::Blast && hp > 43 ) )
+          return;
+        eye.addedFlags = ( Entity::Immobile | Entity::TurningDisabled | Entity::AutoAttackDisabled |
+                           Entity::Untargetable ) & ~boss->getFlags();
+        boss->setFlag( eye.addedFlags );
+        boss->setInvincibilityType( Common::InvincibilityIgnoreDamage );
+        play( 1415 ); // m0095 warp in, last frame 43
+        eye.phase = Phase::Depart;
+        eye.due = now + 1500;
+        return;
+      }
+      case Phase::Depart:
+      {
+        auto pos = center;
+        if( eye.jump == Jump::North || eye.jump == Jump::Shriek )
+          pos = boss->getSpawnPos();
+        if( eye.jump == Jump::South )
+          pos.z += 18.f;
+        auto aim = center;
+        if( eye.jump == Jump::Song )
+          if( auto target = boss->hateListGetHighest() )
+            aim = target->getPos();
+        boss->setRot( std::atan2( aim.x - pos.x, aim.z - pos.z ) );
+        boss->warpTo( pos );
+        play( 1416 ); // m0095 warp out, 32 frames
+        if( eye.jump == Jump::Blast )
+          talk( 3702 );
+        else if( eye.jump == Jump::Plumes )
+          talk( 3701 );
+        eye.phase = Phase::Return;
+        eye.due = now + 1100;
+        return;
+      }
+      case Phase::Return:
+      {
+        boss->removeFlag( eye.addedFlags & Entity::Untargetable );
+        boss->setInvincibilityType( Common::InvincibilityNone );
+        if( eye.jump == Jump::Plumes )
+        {
+          feathers( 8, true );
+          eye.phase = Phase::Recover;
+          eye.due = now + 1000;
+          return;
+        }
+        const bool blast = eye.jump == Jump::Blast;
+        const auto action = blast ? 662 : eye.jump == Jump::Song ? 660 : 661;
+        if( !actions.handleTargetedAction( *boss, action, boss->getId(), 0, blast ? 360 : 560 ) )
+          return;
+        eye.cast = boss->getCurrentAction();
+        eye.phase = Phase::Casting;
+        return;
+      }
+      case Phase::Casting:
+        if( !eye.cast || eye.cast->isInterrupted() )
+        {
+          eye.phase = Phase::Return;
+          eye.due = now + 1000;
+          return;
+        }
+        eye.cast.reset();
+        eye.phase = Phase::Recover;
+        eye.due = now + ( eye.jump == Jump::Blast ? 4400 : 2200 );
+        return;
+      case Phase::Recover:
+        boss->removeFlag( eye.addedFlags );
+        eye.phase = Phase::Ground;
+        eye.due = now + 3000;
+        switch( eye.jump )
+        {
+          case Jump::North:
+          case Jump::South:
+            eye.jump = eye.jump == Jump::North ? Jump::South : Jump::Plumes;
+            eye.waveAt = now + 10000;
+            break;
+          case Jump::Plumes:
+            eye.jump = Jump::Blast;
+            break;
+          case Jump::Blast:
+            talk( 3703 );
+            eye.stormAt = now + 9000;
+            eye.due = now + 30000;
+            eye.jump = Jump::Song;
+            break;
+          case Jump::Song:
+            eye.waveAt = now + 10000;
+            eye.due = now + 38000;
+            eye.jump = Jump::Shriek;
+            break;
+          case Jump::Shriek:
+            eye.due = now + 24000;
+            eye.jump = Jump::Song;
+            break;
+        }
+        return;
     }
   }
 
