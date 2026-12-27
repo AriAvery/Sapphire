@@ -1,6 +1,7 @@
 #include "TestSuites.h"
 
 #include <algorithm>
+#include <cmath>
 #include <fstream>
 #include <map>
 #include <set>
@@ -22,6 +23,7 @@
 #include <Territory/InstanceObjectCache.h>
 #include <Script/ScriptMgr.h>
 #include <Territory/QuestBattle.h>
+#include <Navi/NaviProvider.h>
 #include <xiv_offline/CompanionCombat.h>
 
 using namespace Sapphire;
@@ -348,8 +350,29 @@ namespace
           continue;
         if( pPlayer->getTargetId() != pEnemy->getId() )
         {
-          auto position = pEnemy->getPos();
+          const auto enemyPos = pEnemy->getPos();
+          auto position = enemyPos;
           position.z += 2.f;
+          // A fixed +Z approach can put the simulated player behind a wall.
+          // Keep the same melee distance and let normal action checks decide each hit.
+          const auto nav = pZone->getNaviProvider();
+          if( nav && !nav->visible( position, enemyPos, pEnemy->getId() ) )
+          {
+            constexpr int steps = 16;
+            constexpr float pi = 3.14159265358979323846f;
+            for( int step = 1; step < steps; ++step )
+            {
+              const float angle = 2.f * pi * step / steps;
+              auto candidate = enemyPos;
+              candidate.x += 2.f * std::sin( angle );
+              candidate.z += 2.f * std::cos( angle );
+              if( nav->visible( candidate, enemyPos, pEnemy->getId() ) )
+              {
+                position = candidate;
+                break;
+              }
+            }
+          }
           pPlayer->setPos( position, false );
           pPlayer->face( pEnemy->getPos() );
           pPlayer->setTargetId( pEnemy->getId() );
