@@ -349,11 +349,9 @@ void Chara::die( uint32_t killerId, bool periodic )
 
   removeStatusEffectByFlag( Common::StatusEffectFlag::RemoveOnDeath );
 
-  // if the actor is a player, the update needs to be send to himself too
-  bool selfNeedsUpdate = isPlayer();
-  Network::Util::Packet::sendActorControl( getInRangePlayerIds( selfNeedsUpdate ), getId(), SetStatus,
-                                           static_cast< uint8_t >( ActorStatus::Dead ) );
-  Network::Util::Packet::sendActorControl( getInRangePlayerIds( selfNeedsUpdate ), getId(), DeathAnimation );
+  const auto recipients = getInRangePlayerIds( isPlayer() );
+  Network::Util::Packet::sendActorControl( recipients, getId(), DeathAnimation );
+  Network::Util::Packet::sendActorControl( recipients, getId(), SetStatus, static_cast< uint8_t >( ActorStatus::Dead ) );
 }
 
 uint64_t Chara::getLastAttack() const
