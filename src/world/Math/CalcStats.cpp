@@ -7,6 +7,7 @@
 #include <Service.h>
 
 #include "Actor/Chara.h"
+#include "Action/CommonAction.h"
 #include "Actor/BNpc.h"
 #include "Actor/Player.h"
 #include "Util/UtilMath.h"
@@ -719,6 +720,9 @@ std::pair< float, Sapphire::Common::CalcResultType > CalcStats::calcActionHealin
     factor = std::floor( adjusted * weapon / 100.f );
     factor *= actionTraitMultiplier( chara, true );
   }
+
+  if( !physical && chara.getStatusEffectById( World::Action::ClericStanceStatus ) )
+    factor *= 0.8f;
 
   Sapphire::Common::CalcResultType hitType = Sapphire::Common::CalcResultType::TypeRecoverHp;
 

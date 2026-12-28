@@ -106,6 +106,13 @@ namespace Sapphire::ScriptAPI
       std::vector< uint32_t > outfit;
       uint16_t refusal{ 0 };
       Quantities items;
+      std::string rewardItemName;
+
+      Objective& rewardItem( const std::string& name )
+      {
+        rewardItemName = name;
+        return *this;
+      }
 
       Objective& when( uint32_t value )
       {
@@ -712,6 +719,10 @@ namespace Sapphire::ScriptAPI
 
     void advance( World::Quest& quest, Entity::Player& player, const Objective& objective )
     {
+      if( !objective.rewardItemName.empty() &&
+          !World::Manager::QuestMgr::giveQuestRewardItem( player, getId(), objective.rewardItemName ) )
+        return;
+
       if( objective.bit )
         quest.setBitFlag8( objective.bit, true );
       for( auto marker : objective.markers )

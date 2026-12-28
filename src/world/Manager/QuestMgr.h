@@ -23,6 +23,8 @@ namespace Sapphire::World::Manager
 
     void sendQuestsInfo( Entity::Player& player );
 
+    static bool giveQuestRewardItem( Entity::Player& player, uint32_t handler, const std::string& name );
+
     bool prepareQuestRewards( Entity::Player& player, uint16_t questId, uint32_t optionalChoice,
                               std::map< uint32_t, uint32_t >& items );
 

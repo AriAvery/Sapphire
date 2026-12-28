@@ -10,7 +10,7 @@ The [quest list](arr-progression.csv) follows the 3.3 Quest sheet backward from 
 | 36-39 | Checked the Coerthas story offers and the three-way prerequisite for The Best Inventions. |
 | 40-43 | Added the second set of job steps including Ninja and Scholar battles. Checked the Stone Vigil quest gate. |
 | 44 | Connected the solo battle in Notorious Biggs. Kept the Howling Eye gate and its subsequent Summoner prerequisite. |
-| 45 | Added the remaining job routes at this level. The ten armor hunts grant missing original artifact pieces at hand-in with the ordinary rewards. The server checks space for the combined rewards. |
+| 45 | All ten job quests award original armor at the relevant caches, trials, handoffs or rituals. Alberic gives the Drachen Armet at turn-in. Higher-level sets keep their original quest rewards, including the separate Black Mage and Ninja quests. |
 | 46 | Replaced automatic progress with solo battles in Fool Me Twice, Every Little Thing She Does Is Magitek and Escape from Castrum Centri. |
 | 49-50 | Added Cape Westwind, Castrum Meridianum and the Praetorium to [duty progression](duties.md). Added the remaining level 50 job scripts and encounters. |
 
@@ -25,7 +25,7 @@ The offline suite checks every listed offer at its giver, missing prerequisites,
 ## Live checks still needed
 
 1. Play the field objectives in order from level 35. Check range prompts, enemy ownership, targeted actions, journal counts, and resuming after leaving the zone. Confirm the next offer appears after each turn-in.
-2. Check original armor acquisition at level 45 with a partly full armory. This implementation awards pieces together at turn-in. The original order of pickups and equipment dialogue can differ.
+2. Check level 45 pickups with a partly full armory. A full inventory should leave the objective available to retry. Turn-in recovers any missing original pieces for quests already in progress.
 3. Check solo combat balance, actors, scene order and camera transitions. The new encounters use simplified waves. Some Ninja NPC metadata and positions are approximations. The Dragoon fight uses attackable dragon-power enemies before Estinien.
 4. Play the three final duties with companions. Verify floor transfers, wipe recovery and the arrival scenes after exit. The reduced routes omit much of the original traversal and mechanics.
 

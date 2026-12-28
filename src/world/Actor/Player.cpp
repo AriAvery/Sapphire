@@ -464,7 +464,10 @@ void Player::calculateStats()
   {
     for( auto param : { BaseParam::Strength, BaseParam::Dexterity, BaseParam::Vitality,
                         BaseParam::Intelligence, BaseParam::Mind, BaseParam::Piety } )
-      m_bonusStats[ static_cast< uint32_t >( param ) ] += getStatValue( param ) * percent / 100;
+    {
+      const auto index = static_cast< uint32_t >( param );
+      m_bonusStats[ index ] += ( m_baseStats[ index ] + m_bonusStats[ index ] ) * percent / 100;
+    }
   }
   m_bonusStats[ static_cast< uint32_t >( BaseParam::Gathering ) ] += m_fcStatBonuses[ 1 ];
   m_bonusStats[ static_cast< uint32_t >( BaseParam::Perception ) ] += m_fcStatBonuses[ 2 ];

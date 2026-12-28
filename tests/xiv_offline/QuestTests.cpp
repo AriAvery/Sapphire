@@ -3,6 +3,7 @@
 #include <Database/DatabaseDef.h>
 #include <Inventory/Item.h>
 #include <AI/Controller/Controller.h>
+#include <AI/Fsm/Condition.h>
 #include <xiv_offline/OfflineRules.h>
 #include <Network/CommonActorControl.h>
 #include <Quest/QuestRequirements.h>
@@ -411,6 +412,27 @@ namespace Sapphire::World::Tests
           {
             Logger::error( "Missing, friendly or untargetable quest enemy {}", layout );
             return failed( __LINE__ );
+          }
+          // Biggs reinforcements spawn over 40 yalms from their layout homes.
+          // Tick through idle, combat and the would-be retreat before defeating them.
+          if( battleId == 62 && seen > wave.size() )
+          {
+            auto ally = pEnemy->hateListGetHighest();
+            if( !ally || !ally->isBattleNpc() || !ally->isFriendly( *pPlayer ) ||
+                !pEnemy->hasFlag( Entity::NoDeaggro ) )
+              return failed( __LINE__ );
+            Entity::GameObjectPtr entity = pEnemy;
+            AI::Fsm::SpawnPointDistanceGtMaxDistanceCondition retreat;
+            pEnemy->removeFlag( Entity::NoDeaggro );
+            const bool wouldRetreat = retreat.isConditionMet( entity );
+            pEnemy->setFlag( Entity::NoDeaggro );
+            if( !wouldRetreat || retreat.isConditionMet( entity ) )
+              return failed( __LINE__ );
+            for( auto elapsed : { 100, 200, 300 } )
+              pEnemy->update( now + elapsed );
+            if( pEnemy->getState() != Entity::BNpcState::Combat ||
+                pEnemy->hateListGetHighest() != ally || !ally->getAsBNpc()->hateListHasActor( pEnemy ) )
+              return failed( __LINE__ );
           }
           if( battleId == 59 && ( layout == 4295472 || layout == 4295470 ) )
           {
@@ -1125,8 +1147,182 @@ namespace Sapphire::World::Tests
            loaded.refresh( 93 * period ) && loaded.allowances == 100;
   }
 
+  static int checkJobArmor( Entity::Player& player, uint32_t id )
+  {
+    struct Pickup { uint8_t seq; uint32_t actor; uint16_t scene; uint32_t item; };
+    // Visit parallel objectives out of order. Guarded caches start after the kills.
+    struct Hunt { uint32_t upgradedHead; std::vector< Pickup > pickups; };
+    static const std::map< uint32_t, Hunt > hunts = {
+      { 65768, { 7953, { { 4, 2005006, 13, 7893 }, { 6, 2005007, 22, 7889 }, { 8, 2005008, 31, 7891 }, { 10, 2005009, 40, 7892 } } } },
+      { 66588, { 6054, { { 1, 2002310, 10, 3891 }, { 1, 2002308, 4, 3460 }, { 1, 2002309, 7, 3684 }, { 4, 2002311, 23, 2899 } } } },
+      { 66594, { 6049, { { 1, 2002350, 10, 3889 }, { 1, 2002348, 4, 3458 }, { 1, 2002351, 13, 2897 }, { 1, 2002349, 7, 3682 } } } },
+      { 66601, { 6059, { { 2, 2002448, 7, 3890 }, { 2, 2002548, 3, 3459 }, { 2, 2002447, 5, 3683 }, { 5, 1007877, 18, 2898 } } } },
+      { 66606, { 6064, { { 4, 1007858, 6, 3461 }, { 6, 1007859, 8, 3685 }, { 8, 1007860, 10, 3892 } } } },
+      { 66613, { 6079, { { 1, 2002436, 5, 3895 }, { 1, 2002434, 3, 3690 }, { 1, 2002435, 4, 3464 }, { 4, 2002437, 16, 2903 } } } },
+      { 66618, { 6074, { { 1, 2002397, 5, 3463 }, { 1, 2002396, 3, 3687 }, { 1, 2002398, 7, 3894 }, { 5, 2002400, 21, 2902 } } } },
+      { 66625, { 6069, { { 1, 2002530, 8, 2901 }, { 1, 2002527, 2, 3462 }, { 1, 2002529, 6, 3893 }, { 1, 2002528, 4, 3686 } } } },
+      { 66630, { 6084, { { 3, 1006789, 4, 3465 }, { 5, 1006790, 6, 3688 }, { 7, 1006791, 8, 3896 }, { 8, 1006725, 9, 2904 } } } },
+      { 66636, { 6089, { { 3, 1003818, 13, 3466 }, { 4, 1004093, 16, 2905 }, { 5, 1000691, 19, 3689 }, { 6, 1000357, 21, 3897 } } } },
+    };
+    const auto hunt = hunts.find( id );
+    if( hunt == hunts.end() )
+      return 0;
+    auto& events = Common::Service< Manager::EventMgr >::ref();
+    auto& manager = Common::Service< Manager::QuestMgr >::ref();
+    auto& scripts = Common::Service< Scripting::ScriptMgr >::ref();
+    auto script = scripts.getNativeScriptHandler().getScript< ScriptAPI::QuestScript >( id );
+    auto& quest = player.getQuestByIndex( 0 );
+    const auto shortId = static_cast< uint16_t >( id );
+    player.setConfigFlags( 0 );
+    std::map< uint32_t, uint32_t > items;
+    // A save already at turn-in can still recover every missed pickup.
+    quest = Quest( shortId, 255, 0 );
+    if( !script || !manager.prepareQuestRewards( player, shortId, 0, items ) )
+      return __LINE__;
+    for( auto step : hunt->second.pickups )
+      if( !items.count( step.item ) )
+        return __LINE__;
+
+    uint8_t previous = 0;
+    for( auto step : hunt->second.pickups )
+    {
+      if( previous != step.seq )
+      {
+        quest = Quest( shortId, step.seq, 0 );
+        if( id == 66588 || id == 66594 )
+        {
+          quest.setUI8E( 0xff );
+          auto guards = id == 66594 ? 2 : 1;
+          quest.setUI8AL( guards );
+          quest.setUI8BH( guards );
+          quest.setUI8BL( guards );
+          quest.setUI8CH( guards );
+        }
+      }
+      auto collect = [ & ]( uint8_t error ) {
+        events.eventStart( player, step.actor, id, Event::EventHandler::Talk, 0, 0 );
+        if( id == 66618 )
+          script->onEmote( quest, step.actor, 58, player );
+        else if( id == 66613 )
+          script->onEventItem( quest, player, step.actor );
+        else
+          script->onTalk( quest, player, step.actor );
+        if( player.getCurrentAction() )
+        {
+          player.getCurrentAction()->execute();
+          player.setCurrentAction( nullptr );
+        }
+        auto answer = [ & ]( uint16_t scene, uint8_t code ) {
+          auto event = player.getEvent( id );
+          if( !event || !event->acceptsReturn( scene ) )
+            return false;
+          events.handleReturnEventScene( player, id, scene, code, 2, { 1, 0 } );
+          return true;
+        };
+        return ( id != 66636 || answer( step.scene - 1, Common::EVENT_SCENE_SUCCESS ) ) && answer( step.scene, error );
+      };
+      auto count = [ & ] { return player.getSlotsOfItemsInInventory( step.item ).size(); };
+      const auto before = quest;
+      if( count() || !collect( Common::EVENT_SCENE_ERROR_USER_CANCEL ) || count() || quest != before )
+        return __LINE__;
+      if( id == 66606 && !previous )
+      {
+        for( auto bag : { Common::Bag0, Common::Bag1, Common::Bag2, Common::Bag3 } )
+          for( uint16_t slot = 0; slot < 25; ++slot )
+            player.updateContainer( bag, slot, make_Item( 4551, 1 ) );
+        if( !collect( Common::EVENT_SCENE_SUCCESS ) || count() || quest != before )
+          return __LINE__;
+        for( uint16_t slot = 0; slot < 8; ++slot )
+          player.updateContainer( Common::Bag0, slot, nullptr );
+      }
+      if( !collect( Common::EVENT_SCENE_SUCCESS ) || count() != 1 || quest == before )
+        return __LINE__;
+      previous = step.seq;
+    }
+    if( !Manager::QuestMgr::giveQuestRewardItem( player, id, "RITEM0" ) )
+      return __LINE__;
+    quest.setSeq( 255 );
+    if( !manager.prepareQuestRewards( player, shortId, 0, items ) )
+      return __LINE__;
+    for( auto step : hunt->second.pickups )
+      if( items.count( step.item ) || player.getSlotsOfItemsInInventory( step.item ).size() != 1 )
+        return __LINE__;
+    if( id == 66606 && ( items.size() != 5 || !items.count( 2900 ) ) )
+      return __LINE__;
+
+    // The i90 pieces are fixed rewards. NIN receives them one quest later,
+    // BLM one quest earlier. The body is a separate level 50 reward.
+    if( id == 65768 || id == 66613 )
+    {
+      const auto other = static_cast< uint16_t >( id == 65768 ? 65769 : 66612 );
+      if( !items.empty() || !manager.prepareQuestRewards( player, other, 0, items ) )
+        return __LINE__;
+    }
+    for( auto offset : { 0, 2, 3, 4 } )
+      if( items[ hunt->second.upgradedHead + offset ] != 1 )
+        return __LINE__;
+    quest = Quest( 0, 0, 0 );
+    return 0;
+  }
+
+  static bool testWailerCure()
+  {
+    auto& zones = Common::Service< Manager::TerritoryMgr >::ref();
+    auto area = zones.getTerritoryByTypeId( 152 );
+    if( !area ) area = zones.createTerritoryInstance( 152 );
+    if( !area ) return false;
+    auto caster = Entity::make_Player();
+    caster->setId( 0x1000000e );
+    caster->initInventory();
+    caster->setTerritoryId( area->getGuId() );
+    caster->setTerritoryTypeId( 152 );
+    caster->setClassJob( Common::ClassJob::Conjurer );
+    caster->setLevel( 15 );
+    caster->setLookAt( Common::CharaLook::Tribe, 1 );
+    caster->updateContainer( Common::GearSet0, Common::MainHand, make_Item( 1, 1995 ) ); // Weathered Cane
+    caster->calculateStats();
+    caster->resetHp();
+    caster->resetMp();
+    caster->setPos( { -232.f, 18.3f, 245.7f }, false );
+    constexpr uint64_t wailer = ( 1ull << 32 ) | 3854494;
+    auto& quest = caster->getQuestByIndex( 0 );
+    auto ready = [&]( uint32_t spell, uint64_t target ) {
+      Action::Action action( caster, spell, 0 );
+      action.setTargetId( target );
+      return action.init() && action.preCheck();
+    };
+    auto failure = [&]( int line ) {
+      Logger::error( "Wailer Cure check failed at {}, seq {}, HP {}, MP {}, zone {}", line, quest.getSeq(),
+                     caster->getHp(), caster->getMp(), caster->getTerritoryTypeId() );
+      return false;
+    };
+    if( ready( 120, wailer ) ) return failure( __LINE__ );
+    quest = Quest( 92, 4, 0 );
+    if( ready( 120, ( 1ull << 32 ) | 3891735 ) || ready( 135, wailer ) ) return failure( __LINE__ );
+    const auto mp = caster->getMp();
+    for( int attempt = 0; attempt < 3; ++attempt )
+    {
+      Action::Action cure( caster, 120, 0 );
+      cure.setTargetId( wailer );
+      if( !cure.init() || !cure.preCheck() ) return failure( __LINE__ );
+      if( attempt == 0 ) cure.setInterrupted( Common::ActionInterruptType::RegularInterrupt );
+      if( attempt == 1 ) caster->setPos( { -132.f, 18.3f, 245.7f }, false );
+      cure.execute();
+      if( attempt < 2 && ( quest.getSeq() != 4 || caster->getMp() != mp ) ) return failure( __LINE__ );
+      caster->setPos( { -232.f, 18.3f, 245.7f }, false );
+    }
+    if( quest.getSeq() != 5 || caster->getMp() >= mp || ready( 120, wailer ) ) return failure( __LINE__ );
+    return true;
+  }
+
   bool testJobUnlocks()
   {
+    if( !testWailerCure() )
+    {
+      Logger::error( "Trial by Water Cure target or impact check failed" );
+      return false;
+    }
+    Logger::info( "Trial by Water Cure targeting, interrupt, range and impact passed" );
     auto& exd = Common::Service< Data::ExdData >::ref();
     auto& events = Common::Service< Manager::EventMgr >::ref();
     auto& scripts = Common::Service< Scripting::ScriptMgr >::ref();
@@ -1599,18 +1795,8 @@ namespace Sapphire::World::Tests
             } ) )
           return __LINE__;
 
-        if( quest.ClassLevel == 45 )
-        {
-          std::map< uint32_t, uint32_t > items;
-          for( const auto& def : quest.Define )
-            if( def.Value && sheet->getString( def.Name ) == "RITEM0" )
-            {
-              if( !Common::Service< Manager::QuestMgr >::ref().prepareQuestRewards( *player, row.id, 0, items ) ||
-                  !items.count( def.Value ) || items.size() < 4 )
-                return __LINE__;
-              break;
-            }
-        }
+        if( auto line = checkJobArmor( *player, row.id ) )
+          return line;
         // The new job routes all start with an offer and acceptance scene.
         const bool continuation = ( row.id >= 65750 && row.id <= 65771 ) ||
                                   ( row.id >= 66586 && row.id <= 66608 ) ||
@@ -3448,6 +3634,31 @@ namespace Sapphire::World::Tests
         events.checkEvent( *pPlayer, eventId );
       return played;
     };
+    // Disorderly Conduct. Roger's scene 5 trades four event items from BH,
+    // independently of the journal count in AL. No reload between orders.
+    quest = World::Quest( 65860 - 65536, 1, 0 );
+    if( !interact( 2464393, 3, 0, Common::EVENT_SCENE_ERROR_USER_CANCEL ) ||
+        quest.getUI8AL() || quest.getUI8BH() || !interact( 2464393, 3 ) ||
+        interact( 2464393, 3 ) || quest.getUI8AL() != 1 || quest.getUI8BH() != 1 ||
+        !interact( 2464389, 1 ) || !interact( 2464398, 4 ) || quest.getSeq() != 1 ||
+        !interact( 2464390, 2 ) || quest.getSeq() != 255 || quest.getUI8AL() != 4 ||
+        quest.getClientQuestData().b.UI8BH != 4 || !interact( 2494901, 5, 0 ) ||
+        quest.getUI8BH() != 4 || !interact( 2494901, 5, 1 ) )
+      return false;
+    auto rogerTrade = pPlayer->getEvent( 65860 );
+    if( !rogerTrade || !rogerTrade->acceptsReturn( 100 ) )
+      return false;
+    events.handleReturnEventScene( *pPlayer, 65860, 100, Common::EVENT_SCENE_ERROR_USER_CANCEL, 1, { 1 } );
+    if( quest.getSeq() != 255 || quest.getUI8BH() != 4 || pPlayer->isQuestCompleted( 65860 ) )
+      return false;
+    quest.setUI8BH( 1 ); // Save from the old script.
+    Common::Service< Manager::QuestMgr >::ref().sendQuestsInfo( *pPlayer );
+    if( quest.getClientQuestData().b.UI8BH != 4 || !interact( 2494901, 5, 1 ) ||
+        !pPlayer->getEvent( 65860 ) || !pPlayer->getEvent( 65860 )->acceptsReturn( 100 ) )
+      return false;
+    events.handleReturnEventScene( *pPlayer, 65860, 100, 0, 2, { 0, 0 } );
+    Logger::info( "Disorderly Conduct orders, retry and saved trade quantity passed" );
+
     // Repeated visits to one informant must not substitute for the other two.
     quest = World::Quest( 67255 - 65536, 1, 0 );
     if( !interact( 5889925, 2 ) || quest.getSeq() != 2 || !interact( 4256958, 5 ) ||
@@ -3581,6 +3792,36 @@ namespace Sapphire::World::Tests
       for( uint8_t i = 0; i < count; ++i )
         scripts.onBNpcKill( { *pPlayer, *pEnemy } );
     };
+
+    // Way of the Conjurer. Back-to-back kills and surplus kills in every order.
+    std::array< uint32_t, 3 > monsters{ 37, 47, 49 };
+    do
+    {
+      quest = World::Quest( 22, 1, 0 );
+      kill( 37, 37, 1 );
+      if( quest.getUI8AL() ) return false;
+      quest.setSeq( 2 );
+      kill( monsters[ 0 ], monsters[ 0 ], 5 );
+      kill( monsters[ 1 ], monsters[ 1 ], 4 );
+      kill( monsters[ 2 ], monsters[ 2 ], 2 );
+      if( quest.getSeq() != 2 || quest.getUI8AL() + quest.getUI8BH() + quest.getUI8BL() != 8 )
+        return false;
+      kill( monsters[ 2 ], monsters[ 2 ], 2 );
+      if( quest.getSeq() != 255 || quest.getUI8AL() || quest.getUI8BH() || quest.getUI8BL() )
+        return false;
+    } while( std::next_permutation( monsters.begin(), monsters.end() ) );
+    quest = World::Quest( 22, 2, 0 );
+    quest.setUI8AL( 4 );
+    quest.setUI8BH( 2 );
+    quest.setUI8BL( 5 );
+    Common::Service< Manager::QuestMgr >::ref().sendQuestsInfo( *pPlayer );
+    if( quest.getSeq() != 2 || quest.getUI8AL() != 3 || quest.getUI8BH() != 2 || quest.getUI8BL() != 3 )
+      return false;
+    quest.setUI8BH( 3 );
+    quest.setUI8AL( 4 );
+    Common::Service< Manager::QuestMgr >::ref().sendQuestsInfo( *pPlayer );
+    if( quest.getSeq() != 255 ) return false;
+    Logger::info( "Conjurer starter kill orders, surplus kills and save recovery passed" );
 
     // Soil Despoilers. A lethal Thunder tick removes pending debuffs and shifts later slots.
     quest = World::Quest( 130, 1, 0 );

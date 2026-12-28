@@ -961,6 +961,40 @@ namespace
       player.calculateStats();
       player.resetMp();
       Logger::info( "Conjurer trait gates, Medica, Quick Stoneskin, Freecure and Overcure passed" );
+      using Common::BaseParam;
+      using Math::CalcStats;
+      const auto intellect = player.getStatValue( BaseParam::Intelligence );
+      const auto mind = player.getStatValue( BaseParam::Mind );
+      if( intellect == mind || !self( 122 ) || !player.hasStatusEffect( 145 ) )
+        return fail( __LINE__ );
+      player.calculateStats();
+      if( player.getStatValue( BaseParam::Intelligence ) != mind || player.getStatValue( BaseParam::Mind ) != intellect ||
+          player.getStatValue( BaseParam::AttackMagicPotency ) != mind ||
+          player.getStatValue( BaseParam::HealingMagicPotency ) != intellect )
+        return fail( __LINE__ );
+
+      // Compare the same effective magic stats and random rolls with and without the stance.
+      auto spells = [&] {
+        *engine = saved;
+        const auto damage = CalcStats::calcActionDamage( player, 10000, BaseParam::Intelligence, 40, 0, false, false );
+        const auto heal = CalcStats::calcActionHealing( player, 10000, 40 );
+        return std::pair{ damage.first, heal.first };
+      };
+      const auto active = spells();
+      if( !self( 122 ) || player.hasStatusEffect( 145 ) ||
+          player.getStatValue( BaseParam::Intelligence ) != intellect || player.getStatValue( BaseParam::Mind ) != mind )
+        return fail( __LINE__ );
+      const auto attack = static_cast< uint32_t >( BaseParam::AttackMagicPotency );
+      const auto healing = static_cast< uint32_t >( BaseParam::HealingMagicPotency );
+      std::swap( player.m_baseStats[ attack ], player.m_baseStats[ healing ] );
+      std::swap( player.m_bonusStats[ attack ], player.m_bonusStats[ healing ] );
+      const auto reference = spells();
+      player.calculateStats();
+      *engine = saved;
+      if( !reference.first || !reference.second || std::abs( active.first - reference.first * 1.1f ) > 2.f ||
+          std::abs( active.second - reference.second * 0.8f ) > 2.f )
+        return fail( __LINE__ );
+      Logger::info( "Cleric Stance swap, spell modifiers and removal passed" );
     }
     for( auto cap : { 47, 48 } )
     {

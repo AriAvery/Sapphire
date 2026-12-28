@@ -22,6 +22,7 @@
 #include "AI/TargetHelper.h"
 
 #include "Action/Action.h"
+#include "Action/CommonAction.h"
 #include "WorldServer.h"
 #include "xiv_offline/OfflineParty.h"
 #include "Session.h"
@@ -1132,6 +1133,30 @@ Common::BaseParam Chara::getPrimaryStat() const
 
 uint32_t Chara::getStatValue( Common::BaseParam baseParam ) const
 {
+  using Param = Common::BaseParam;
+  if( ( baseParam == Param::Intelligence || baseParam == Param::Mind ||
+        baseParam == Param::AttackMagicPotency || baseParam == Param::HealingMagicPotency ) &&
+      getStatusEffectById( World::Action::ClericStanceStatus ) )
+  {
+    switch( baseParam )
+    {
+      case Common::BaseParam::Intelligence:
+        baseParam = Common::BaseParam::Mind;
+        break;
+      case Common::BaseParam::Mind:
+        baseParam = Common::BaseParam::Intelligence;
+        break;
+      case Common::BaseParam::AttackMagicPotency:
+        baseParam = Common::BaseParam::HealingMagicPotency;
+        break;
+      case Common::BaseParam::HealingMagicPotency:
+        baseParam = Common::BaseParam::AttackMagicPotency;
+        break;
+      default:
+        break;
+    }
+  }
+
   auto index = static_cast< uint32_t >( baseParam );
   assert( index < m_baseStats.size() );
 

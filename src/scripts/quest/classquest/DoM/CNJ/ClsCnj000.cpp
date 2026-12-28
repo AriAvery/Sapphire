@@ -64,7 +64,8 @@ public:
     {
       case Actor0:
       {
-        Scene00000( quest, player );
+        if( quest.getSeq() == Seq0 )
+          Scene00000( quest, player );
         break;
       }
       case Actor1:
@@ -80,69 +81,50 @@ public:
 
   void onBNpcKill( World::Quest& quest, Sapphire::Entity::BNpc& bnpc, Sapphire::Entity::Player& player ) override
   {
-    if( bnpc.getBNpcNameId() != Enemy0 && bnpc.getBNpcNameId() != Enemy1 && bnpc.getBNpcNameId() != Enemy2 )
+    if( quest.getSeq() != Seq2 )
       return;
 
-
-    auto currentKC37 = quest.getUI8AL() + 1;
-    auto currentKC49 = quest.getUI8BH() + 1;
-    auto currentKC47 = quest.getUI8BL() + 1;
+    if( bnpc.getBNpcNameId() != Enemy0 && bnpc.getBNpcNameId() != Enemy1 && bnpc.getBNpcNameId() != Enemy2 )
+      return;
 
     switch( bnpc.getBNpcNameId() )
     {
       case Enemy0:
       {
-        if( currentKC37 >= 3 )
-        {
-          quest.setUI8AL( currentKC37 );
-          checkQuestCompletion( quest, player );
-          eventMgr().sendEventNotice( player, getId(), 1, 2, currentKC37, 3 );
-        }
-        else if( currentKC37 < 3 )
-        {
-          quest.setUI8AL( currentKC37 );
-          eventMgr().sendEventNotice( player, getId(), 1, 2, currentKC37, 3 );
-        }
-
+        auto current = quest.getUI8AL();
+        if( current >= 3 )
+          break;
+        quest.setUI8AL( current + 1 );
+        eventMgr().sendEventNotice( player, getId(), 1, 2, current + 1, 3 );
         break;
       }
       case Enemy1:
       {
-        if( currentKC49 <= 3 )
-        {
-          quest.setUI8BH( currentKC49 );
-          checkQuestCompletion( quest, player );
-          eventMgr().sendEventNotice( player, getId(), 2, 2, currentKC49, 3 );
-        }
+        auto current = quest.getUI8BH();
+        if( current >= 3 )
+          break;
+        quest.setUI8BH( current + 1 );
+        eventMgr().sendEventNotice( player, getId(), 2, 2, current + 1, 3 );
         break;
       }
       case Enemy2:
       {
-        if( currentKC47 >= 3 )
-        {
-          quest.setUI8BL( currentKC47 );
-          checkQuestCompletion( quest, player );
-          eventMgr().sendEventNotice( player, getId(), 3, 2, currentKC47, 3 );
-        }
-        else if( currentKC47 < 3 )
-        {
-          quest.setUI8BL( currentKC47 );
-          eventMgr().sendEventNotice( player, getId(), 3, 2, currentKC47, 3 );
-        }
-
+        auto current = quest.getUI8BL();
+        if( current >= 3 )
+          break;
+        quest.setUI8BL( current + 1 );
+        eventMgr().sendEventNotice( player, getId(), 3, 2, current + 1, 3 );
         break;
       }
     }
+
+    checkQuestCompletion( quest, player );
   }
 
 private:
   void checkQuestCompletion( World::Quest& quest, Entity::Player& player )
   {
-    auto currentKC37 = quest.getUI8AL();
-    auto currentKC49 = quest.getUI8BH();
-    auto currentKC47 = quest.getUI8BL();
-
-    if( currentKC37 == 3 && currentKC49 == 3 && currentKC47 == 3 )
+    if( quest.getUI8AL() >= 3 && quest.getUI8BH() >= 3 && quest.getUI8BL() >= 3 )
     {
       quest.setUI8AL( 0 );
       quest.setUI8BH( 0 );

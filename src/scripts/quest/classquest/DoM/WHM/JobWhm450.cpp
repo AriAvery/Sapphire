@@ -4,6 +4,7 @@
 
 #include "Manager/EventMgr.h"
 #include <Actor/Player.h>
+#include <Manager/QuestMgr.h>
 #include <ScriptObject.h>
 #include <Service.h>
 
@@ -76,10 +77,6 @@ private:
   static constexpr auto LocVfx2 = 413;
   static constexpr auto LocWs = 184;
   static constexpr auto Logmessage0 = 3657;
-  static constexpr auto Ritem0 = 3687;
-  static constexpr auto Ritem1 = 3894;
-  static constexpr auto Ritem2 = 3463;
-  static constexpr auto Ritem3 = 2902;
   static constexpr auto Ritem0Icon = 48242;
   static constexpr auto Ritem1Icon = 48219;
   static constexpr auto Ritem2Icon = 45189;
@@ -125,7 +122,8 @@ public:
       }
       case Eobject3:
       {
-        Scene00009( quest, player );
+        if( quest.getSeq() == Seq3 )
+          Scene00009( quest, player );
         break;
       }
       case Eobject6:
@@ -140,13 +138,13 @@ public:
   {
     if( emoteId == 58 )
     {
-      if( actorId == Eobject0 )
+      if( actorId == Eobject0 && quest.getSeq() == Seq1 && quest.getUI8AL() == 0 )
         Scene00003( quest, player );
-      else if( actorId == Eobject1 )
+      else if( actorId == Eobject1 && quest.getSeq() == Seq1 && quest.getUI8BH() == 0 )
         Scene00005( quest, player );
-      else if( actorId == Eobject2 )
+      else if( actorId == Eobject2 && quest.getSeq() == Seq1 && quest.getUI8BL() == 0 )
         Scene00007( quest, player );
-      else if( actorId == Eobject6 )
+      else if( actorId == Eobject6 && quest.getSeq() == Seq5 )
         Scene00021( quest, player );
     }
   }
@@ -218,6 +216,12 @@ private:
 
   void Scene00003Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
+    if( result.errorCode != Common::EVENT_SCENE_SUCCESS )
+      return;
+    if( quest.getSeq() != Seq1 || quest.getUI8AL() != 0 )
+      return;
+    if( !World::Manager::QuestMgr::giveQuestRewardItem( player, getId(), "RITEM0" ) )
+      return;
     eventMgr().sendNotice( player, getId(), 0, { Ritem0Icon } );
     playerMgr().sendLogMessage( player, Logmessage0 );
     quest.setUI8AL( 1 );
@@ -245,6 +249,12 @@ private:
 
   void Scene00005Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
+    if( result.errorCode != Common::EVENT_SCENE_SUCCESS )
+      return;
+    if( quest.getSeq() != Seq1 || quest.getUI8BH() != 0 )
+      return;
+    if( !World::Manager::QuestMgr::giveQuestRewardItem( player, getId(), "RITEM2" ) )
+      return;
     eventMgr().sendNotice( player, getId(), 1, { Ritem2Icon } );
     playerMgr().sendLogMessage( player, Logmessage0 );
     quest.setUI8BH( 1 );
@@ -272,6 +282,12 @@ private:
 
   void Scene00007Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
+    if( result.errorCode != Common::EVENT_SCENE_SUCCESS )
+      return;
+    if( quest.getSeq() != Seq1 || quest.getUI8BL() != 0 )
+      return;
+    if( !World::Manager::QuestMgr::giveQuestRewardItem( player, getId(), "RITEM1" ) )
+      return;
     eventMgr().sendNotice( player, getId(), 2, {Ritem1Icon} );
     playerMgr().sendLogMessage( player, Logmessage0 );
     quest.setUI8BL( 1 );
@@ -302,6 +318,8 @@ private:
 
   void Scene00009Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
+    if( result.errorCode != Common::EVENT_SCENE_SUCCESS || quest.getSeq() != Seq3 )
+      return;
     eventMgr().sendEventNotice( player, getId(), 4, 0 );
     quest.setSeq( Seq4 );
   }
@@ -440,6 +458,12 @@ private:
 
   void Scene00021Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
+    if( result.errorCode != Common::EVENT_SCENE_SUCCESS )
+      return;
+    if( quest.getSeq() != Seq5 )
+      return;
+    if( !World::Manager::QuestMgr::giveQuestRewardItem( player, getId(), "RITEM3" ) )
+      return;
     eventMgr().sendNotice( player, getId(), 6, { Ritem3Icon } );
     playerMgr().sendLogMessage( player, Logmessage0 );
     quest.setSeq( SeqFinish );
@@ -455,8 +479,7 @@ private:
 
   void Scene00022Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
-
-    if( result.getResult( 0 ) == 1 )
+    if( result.errorCode == Common::EVENT_SCENE_SUCCESS && quest.getSeq() == SeqFinish && result.getResult( 0 ) == 1 )
     {
       player.finishQuest( getId() );
     }

@@ -32,14 +32,9 @@ public:
     }
     else
     {
-      // Todo: do i need to swap the stats manually or is that handled on client?
-      auto currentPercent0 = pSource->getModifier( Common::ParamModifier::AttackMagicPotency );
-      auto currentPercent1 = pSource->getModifier( Common::ParamModifier::HealingMagicPotency );
-
       pActionBuilder->applyStatusEffectSelf( ClericStanceStatus, 0, 0,
         {
-          StatusModifier{ Common::ParamModifier::AttackMagicPotency, 500 },  // Todo: still dont know if these are right
-          StatusModifier{ Common::ParamModifier::HealingMagicPotency, 100 } //
+          StatusModifier{ Common::ParamModifier::MagicDamagePercent, 10 }
         },
         Flags, false );
     }

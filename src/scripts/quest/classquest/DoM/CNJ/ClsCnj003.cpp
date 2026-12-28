@@ -241,7 +241,7 @@ public:
   void onEObjHit( World::Quest& quest, Sapphire::Entity::Player& player, uint64_t actor, uint32_t actionId ) override
   {
 
-    if( actor == Actor3 && actionId == Action0 )
+    if( quest.getSeq() == Seq4 && actor == Actor3 && actionId == Action0 )
     {
       eventMgr().sendEventNotice( player, getId(), 3, 0 );
       quest.setSeq( Seq5 );

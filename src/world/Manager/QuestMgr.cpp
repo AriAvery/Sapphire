@@ -192,6 +192,33 @@ static uint32_t questRewardLevel( const Excel::Quest& quest )
   return quest.ClassLevel + quest.QuestLevelOffset;
 }
 
+bool QuestMgr::giveQuestRewardItem( Entity::Player& player, uint32_t handler, const std::string& name )
+{
+  auto& exd = Common::Service< Data::ExdData >::ref();
+  auto quest = exd.getRow< Excel::Quest >( handler );
+  if( !quest || !player.isValidInventoryContainer( Bag0 ) )
+    return false;
+
+  for( const auto& def : quest->data().Define )
+  {
+    if( !def.Value || quest->getString( def.Name ) != name )
+      continue;
+    auto item = exd.getRow< Excel::Item >( def.Value );
+    if( !item )
+      return false;
+    // A restart or a retried scene can reach an already collected unique piece.
+    if( Inventory::uniqueItemConflict( player, def.Value, item->data() ) )
+      return true;
+    if( !player.canReceiveItems( { { def.Value, 1 } } ) )
+    {
+      PlayerMgr::sendServerNotice( player, "Make room in your inventory and try again." );
+      return false;
+    }
+    return player.addItem( def.Value, 1 ) != nullptr;
+  }
+  return false;
+}
+
 bool QuestMgr::prepareQuestRewards( Entity::Player& player, uint16_t questId, uint32_t optionalChoice,
                                     std::map< uint32_t, uint32_t >& items )
 {
@@ -207,13 +234,14 @@ bool QuestMgr::prepareQuestRewards( Entity::Player& player, uint16_t questId, ui
     if( reward.Item[ i ] && reward.ItemNum[ i ] )
       items[ reward.Item[ i ] ] += reward.ItemNum[ i ];
   }
-  // These ARR armor hunts put the original artifact pieces in script
-  // definitions. Grant any missing pieces alongside the normal turn-in
-  // rewards so inventory capacity is checked for the entire set.
+  // Alberic hands over the armet with the final rewards. Also recover missing
+  // pieces for saves that passed a pickup before the routes awarded armor.
   switch( 65536u + questId )
   {
     case 65768: case 66588: case 66594: case 66601: case 66606:
     case 66613: case 66618: case 66625: case 66630: case 66636:
+      if( auto active = player.getQuest( questId ); !active || active->getSeq() != 255 )
+        break;
       for( const auto& def : questInfo->data().Define )
       {
         if( !def.Value )
@@ -325,7 +353,30 @@ static void recoverCompletedSearches( Sapphire::World::Quest& quest )
 {
   const auto handler = 65536u + quest.getId();
   const auto sites = quest.getUI8F();
-  if( handler == 66272 && quest.getSeq() == 1 ) // Buried Truth
+  if( handler == 65558 && quest.getSeq() == 2 ) // Way of the Conjurer
+  {
+    // Older scripts let extra kills exceed the three required per species.
+    quest.setUI8AL( std::min< uint8_t >( quest.getUI8AL(), 3 ) );
+    quest.setUI8BH( std::min< uint8_t >( quest.getUI8BH(), 3 ) );
+    quest.setUI8BL( std::min< uint8_t >( quest.getUI8BL(), 3 ) );
+    if( quest.getUI8AL() == 3 && quest.getUI8BH() == 3 && quest.getUI8BL() == 3 )
+      quest = Sapphire::World::Quest( quest.getId(), 255, quest.getFlags() );
+  }
+  else if( handler == 65860 && ( quest.getSeq() == 1 || quest.getSeq() == 255 ) ) // Disorderly Conduct
+  {
+    // Existing saves recorded one order regardless of the actual number collected.
+    uint8_t orders = 0;
+    for( uint8_t bit = 1; bit <= 4; ++bit )
+      orders += quest.getBitFlag8( bit );
+    if( quest.getSeq() == 255 || orders == 4 )
+    {
+      orders = 4;
+      quest.setSeq( 255 );
+    }
+    quest.setUI8AL( orders );
+    quest.setUI8BH( orders );
+  }
+  else if( handler == 66272 && quest.getSeq() == 1 ) // Buried Truth
   {
     const auto oblong = sites & 0x3c;
     if( !( sites & 0xc0 ) || !( oblong & ( oblong - 1 ) ) )

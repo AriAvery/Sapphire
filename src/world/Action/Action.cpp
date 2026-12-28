@@ -1769,7 +1769,31 @@ bool Action::Action::checkCast() const
       case 52: case 3552:
         if( !player->hasStatusEffect( Defiance ) && !player->hasStatusEffect( Deliverance ) ) return false;
         break;
-      case 120: case 135: case 131: // Validate the recipient before spending a Cure proc.
+      case 120: // Validate the recipient before spending a Cure proc.
+        if( hasClientsideTarget() )
+        {
+          // Trial by Water uses a client-side event NPC, not a combat actor.
+          const auto quest = player->getQuest( 65628 );
+          const auto layout = static_cast< uint32_t >( m_targetId );
+          if( !quest || quest->getSeq() != 4 || layout != 3854494 )
+            return false;
+          auto pLevel = Common::Service< Data::ExdData >::ref().getRow< Excel::Level >( layout );
+          if( !pLevel )
+            return false;
+          const auto& level = pLevel->data();
+          if( level.BaseId != 1003001 || player->getTerritoryTypeId() != level.TerritoryType )
+            return false;
+          const Common::Vector3 targetPos{ level.TransX, level.TransY, level.TransZ };
+          if( Common::Util::distance( player->getPos(), targetPos ) > m_range )
+            return false;
+          auto zone = Common::Service< Manager::TerritoryMgr >::ref().getTerritoryByGuId( player->getTerritoryId() );
+          if( zone && zone->getNaviProvider() &&
+              !zone->getNaviProvider()->visible( player->getPos(), targetPos, layout ) )
+            return false;
+          break;
+        }
+        [[fallthrough]];
+      case 135: case 131:
       case 140:
         if( !m_pTarget || !m_pTarget->isAlive() || player->isHostile( *m_pTarget ) ) return false;
         break;

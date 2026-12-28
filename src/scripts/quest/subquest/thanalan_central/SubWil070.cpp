@@ -72,25 +72,25 @@ class SubWil070 : public Sapphire::ScriptAPI::QuestScript
       }
       case Actor1:
       {
-        if( quest.getSeq() == 1 )
+        if( quest.getSeq() == Seq1 && !quest.getBitFlag8( 1 ) )
           Scene00001( quest, player );
         break;
       }
       case Actor2:
       {
-        if( quest.getSeq() == 1 )
+        if( quest.getSeq() == Seq1 && !quest.getBitFlag8( 2 ) )
           Scene00002( quest, player );
         break;
       }
       case Actor3:
       {
-        if( quest.getSeq() == 1 )
+        if( quest.getSeq() == Seq1 && !quest.getBitFlag8( 3 ) )
           Scene00003( quest, player );
         break;
       }
       case Actor4:
       {
-        if( quest.getSeq() == 1 )
+        if( quest.getSeq() == Seq1 && !quest.getBitFlag8( 4 ) )
           Scene00004( quest, player );
         break;
       }
@@ -103,15 +103,22 @@ class SubWil070 : public Sapphire::ScriptAPI::QuestScript
 
 
   private:
-    void checkQuestCompletion( World::Quest& quest, Entity::Player& player, uint32_t varIdx )
+    void checkQuestCompletion( World::Quest& quest, Entity::Player& player )
     {
-      if( varIdx == 1 )
+      uint8_t count = 0;
+      for( uint8_t bit = 1; bit <= 4; ++bit )
       {
-      quest.setUI8AL( quest.getUI8AL() + 1 );
-      if (quest.getUI8AL() == 4)
-        quest.setSeq( SeqFinish );
+        if( quest.getBitFlag8( bit ) )
+          ++count;
       }
-      eventMgr().sendNotice( player, getId(), 0, { quest.getUI8AL(), 4, Item0Icon } );
+
+      quest.setUI8AL( count );
+      // The client uses AL for journal progress and BH for the trade quantity.
+      quest.setUI8BH( count );
+      if( count == 4 )
+        quest.setSeq( SeqFinish );
+
+      eventMgr().sendNotice( player, getId(), 0, { count, 4, Item0Icon } );
     }
   //////////////////////////////////////////////////////////////////////
   // Available Scenes in this quest, not necessarly all are used
@@ -124,13 +131,13 @@ class SubWil070 : public Sapphire::ScriptAPI::QuestScript
 
   void Scene00000Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
+    if( quest.getSeq() != Seq0 || result.errorCode != Common::EVENT_SCENE_SUCCESS )
+      return;
+
     if( result.getResult( 0 ) == 1 ) // accept quest
     {
-      quest.setUI8BH( 1 );
       quest.setSeq( Seq1 );
     }
-
-
   }
 
   //////////////////////////////////////////////////////////////////////
@@ -142,8 +149,11 @@ class SubWil070 : public Sapphire::ScriptAPI::QuestScript
 
   void Scene00001Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
-    checkQuestCompletion( quest, player, 1 );
+    if( quest.getSeq() != Seq1 || result.errorCode != Common::EVENT_SCENE_SUCCESS )
+      return;
+
     quest.setBitFlag8( 1, true );
+    checkQuestCompletion( quest, player );
   }
 
   //////////////////////////////////////////////////////////////////////
@@ -155,8 +165,11 @@ class SubWil070 : public Sapphire::ScriptAPI::QuestScript
 
   void Scene00002Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
-    checkQuestCompletion( quest, player, 1 );
+    if( quest.getSeq() != Seq1 || result.errorCode != Common::EVENT_SCENE_SUCCESS )
+      return;
+
     quest.setBitFlag8( 2, true );
+    checkQuestCompletion( quest, player );
   }
 
   //////////////////////////////////////////////////////////////////////
@@ -168,8 +181,11 @@ class SubWil070 : public Sapphire::ScriptAPI::QuestScript
 
   void Scene00003Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
-    checkQuestCompletion( quest, player, 1 );
+    if( quest.getSeq() != Seq1 || result.errorCode != Common::EVENT_SCENE_SUCCESS )
+      return;
+
     quest.setBitFlag8( 3, true );
+    checkQuestCompletion( quest, player );
   }
 
   //////////////////////////////////////////////////////////////////////
@@ -181,8 +197,11 @@ class SubWil070 : public Sapphire::ScriptAPI::QuestScript
 
   void Scene00004Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
-    checkQuestCompletion( quest, player, 1 );
+    if( quest.getSeq() != Seq1 || result.errorCode != Common::EVENT_SCENE_SUCCESS )
+      return;
+
     quest.setBitFlag8( 4, true );
+    checkQuestCompletion( quest, player );
   }
 
   //////////////////////////////////////////////////////////////////////
@@ -194,6 +213,9 @@ class SubWil070 : public Sapphire::ScriptAPI::QuestScript
 
   void Scene00005Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
+    if( quest.getSeq() != SeqFinish || result.errorCode != Common::EVENT_SCENE_SUCCESS )
+      return;
+
     if( result.getResult( 0 ) == 1 )
     {
       Scene00100( quest, player );
@@ -221,12 +243,13 @@ class SubWil070 : public Sapphire::ScriptAPI::QuestScript
 
   void Scene00100Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
+    if( quest.getSeq() != SeqFinish || result.errorCode != Common::EVENT_SCENE_SUCCESS )
+      return;
 
     if( result.getResult( 0 ) == 1 )
     {
       player.finishQuest( getId(), result.getResult( 1 ) );
     }
-
   }
 
 };

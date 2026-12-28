@@ -71,6 +71,11 @@ namespace Sapphire::World::AI::Fsm
 
     if( pBNpc )
     {
+      // NoDeaggro can be applied after the controller has already wired this
+      // transition (e.g. encounter resetFlags), so check the flag live here too.
+      if( pBNpc->hasFlag( Entity::BNpcFlag::NoDeaggro ) )
+        return false;
+
       auto distanceOrig = Common::Util::distance( pBNpc->getPos(), pBNpc->getSpawnPos() );
       if( distanceOrig > 40 )
         return true;
