@@ -8,6 +8,7 @@
 
 using namespace Sapphire;
 using namespace Sapphire::World::Action;
+using Sapphire::Network::Util::Packet::ActionCostResource;
 
 class ActionSprint : public Sapphire::ScriptAPI::ActionScript
 {
@@ -26,7 +27,7 @@ public:
     uint32_t duration = ( sourceChara->getAsPlayer()->getTp() / 50 ) * 1000; // Todo: Check for parity
     action.getActionResultBuilder()->applyStatusEffectSelf( SprintStatus, duration, 30, true );
     sourceChara->setTp( 0 );
-    Network::Util::Packet::sendActionCost( *sourceChara, Network::Util::Packet::ActionCostResource::Tp, sourceChara->getTp() );
+    Network::Util::Packet::sendActionCost( *sourceChara, ActionCostResource::Tp, sourceChara->getTp() );
   }
 };
 
