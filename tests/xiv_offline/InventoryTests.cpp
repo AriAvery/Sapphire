@@ -5,6 +5,7 @@
 #include <chrono>
 #include <Action/AdditionalActions.h>
 #include <Action/ActionResultBuilder.h>
+#include <Action/ItemAction.h>
 #include <Database/DatabaseDef.h>
 #include <Exd/ExdData.h>
 #include <Inventory/Item.h>
@@ -44,7 +45,7 @@ namespace Sapphire::World::Tests
     {
       using namespace Network::Packets::WorldPackets::Server;
       const auto path = std::filesystem::temp_directory_path() /
-        ( "xiv-wishlist-" + std::to_string( Util::getTimeMs() ) );
+        ( "xiv-wishlist-" + std::to_string( Common::Util::getTimeMs() ) );
       constexpr uint32_t item = 13316;
       const auto row = Service< Data::ExdData >::ref().getRow< Excel::Item >( item );
       Wishlist list( path );
@@ -152,7 +153,7 @@ namespace Sapphire::World::Tests
       const auto use = [ & ]( uint32_t key, uint16_t slot = UINT16_MAX, uint16_t bag = UINT16_MAX ) {
         Service< Manager::ActionMgr >::ref().handleItemAction( player, key, slot, bag, 31 );
         auto& tasks = Service< Manager::TaskMgr >::ref();
-        const auto now = Util::getTimeMs();
+        const auto now = Common::Util::getTimeMs();
         tasks.update( now );
         tasks.update( now + 301 );
       };
@@ -255,6 +256,56 @@ namespace Sapphire::World::Tests
       pMeal = player.getStatusEffectById( 48 );
       if( !pMeal || pMeal->getDuration() < 3590000 || player.getStatValue( BaseParam::Vitality ) != vit + 1 )
         return false;
+      // Simulate a partially elapsed meal before saving it.
+      pMeal->setDuration( 120000 );
+      const auto savedMeal = Action::ItemAction::saveMeal( player );
+      if( savedMeal.param != 146 || !savedMeal.remainingMs || savedMeal.remainingMs > 120000 )
+        return false;
+      player.removeSingleStatusEffectById( 48 );
+      if( player.getStatusEffectById( 48 ) || player.getStatValue( BaseParam::Vitality ) != vit )
+        return false;
+      Action::ItemAction::restoreMeal( player, savedMeal );
+      Action::ItemAction::restoreMeal( player, { 10146, 60000 } );
+      pMeal = player.getStatusEffectById( 48 );
+      if( !pMeal || pMeal->getParam() != 146 || pMeal->getDuration() != savedMeal.remainingMs ||
+          player.getStatValue( BaseParam::Vitality ) != vit + 1 )
+        return false;
+      player.removeSingleStatusEffectById( 48 );
+      if( player.getStatValue( BaseParam::Vitality ) != vit )
+        return false;
+      const auto emptyMeal = Action::ItemAction::saveMeal( player );
+      if( emptyMeal.param || emptyMeal.remainingMs )
+        return false;
+      Action::ItemAction::restoreMeal( player, emptyMeal );
+      Action::ItemAction::restoreMeal( player, { 146, 0 } );
+      Action::ItemAction::restoreMeal( player, { 0, 60000 } );
+      Action::ItemAction::restoreMeal( player, { 20146, 5000 } );
+      if( player.getStatusEffectById( 48 ) || player.getStatValue( BaseParam::Vitality ) != vit )
+        return false;
+
+      if( !player.addItem( 4639, 1, true ) )
+        return false;
+      use( 1004639 );
+      pMeal = player.getStatusEffectById( 48 );
+      if( !pMeal || pMeal->getParam() != 10146 )
+        return false;
+      const auto hqVit = player.getStatValue( BaseParam::Vitality );
+      const auto hqMeal = Action::ItemAction::saveMeal( player );
+      if( hqMeal.param != 10146 || !hqMeal.remainingMs )
+        return false;
+      player.removeSingleStatusEffectById( 48 );
+      if( player.getStatusEffectById( 48 ) || player.getStatValue( BaseParam::Vitality ) != vit )
+        return false;
+      Action::ItemAction::restoreMeal( player, hqMeal );
+      pMeal = player.getStatusEffectById( 48 );
+      if( !pMeal || pMeal->getParam() != 10146 || pMeal->getDuration() != hqMeal.remainingMs ||
+          player.getStatValue( BaseParam::Vitality ) != hqVit )
+        return false;
+      // The save can precede the next status cleanup tick.
+      pMeal->setDuration( 0 );
+      const auto expired = Action::ItemAction::saveMeal( player );
+      if( expired.param || expired.remainingMs )
+        return false;
       player.removeSingleStatusEffectById( 48 );
       if( player.getStatValue( BaseParam::Vitality ) != vit )
         return false;
@@ -264,13 +315,14 @@ namespace Sapphire::World::Tests
       if( !player.addItem( 4594, 1, true ) )
         return false;
       use( 1004594 );
-      if( !player.hasStatusEffect( 49 ) || player.getStatValue( BaseParam::Strength ) !=
-          strength + std::min( strength * 20 / 100, 15u ) )
+      const auto medicine = Action::ItemAction::saveMeal( player );
+      if( medicine.param || medicine.remainingMs || !player.hasStatusEffect( 49 ) ||
+          player.getStatValue( BaseParam::Strength ) != strength + std::min( strength * 20 / 100, 15u ) )
         return false;
       player.removeSingleStatusEffectById( 49 );
       if( player.getStatValue( BaseParam::Strength ) != strength )
         return false;
-      Logger::info( "Potion quality, recovery caps, recasts, ether, elixir, meals and medicine passed" );
+      Logger::info( "Potion quality, recovery caps, recasts, ether, elixir, meal persistence and medicine passed" );
       player.resetRecastGroups();
       auto greens = player.addItem( 4868, 2 );
       if( !greens )

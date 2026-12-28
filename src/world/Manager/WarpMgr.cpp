@@ -348,10 +348,13 @@ bool WarpMgr::tryTeleport( Entity::Player& player, uint16_t aetheryteId, uint8_t
 
   if( teleportType == 2 )
   {
-    constexpr uint32_t warpStart = 140; // ActionTimeline warp/warp_start
-    Network::Util::Packet::sendActorControl( player, player.getId(), PlayActionTimeline, warpStart );
+    Common::Service< WorldServer >::ref().queueForPlayer( player.getCharacterId(),
+      makeAethernetDeparture( player.getId() ) );
     if( !player.getGmInvis() )
+    {
+      constexpr uint32_t warpStart = 140; // ActionTimeline warp/warp_start
       Network::Util::Packet::sendActorControl( player.getInRangePlayerIds(), player.getId(), PlayActionTimeline, warpStart );
+    }
   }
 
   if( sameTerritory && teleportType == 2 )

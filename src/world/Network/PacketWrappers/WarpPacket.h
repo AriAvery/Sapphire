@@ -49,6 +49,14 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
     }
   }
 
+  // Timeline 140 only moves the model. Reuse the arrival flash on the
+  // traveler before the fade without starting a looping teleport cast.
+  inline auto makeAethernetDeparture( uint32_t actor )
+  {
+    return makeActorControlSelf( actor, ActorControl::Appear,
+                                 arrivalAnimation( Common::WARP_TYPE_TOWN_TRANSLATE ), 0u );
+  }
+
   class WarpPacket : public ZoneChannelPacket< FFXIVIpcWarp >
   {
   public:

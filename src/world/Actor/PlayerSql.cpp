@@ -9,6 +9,7 @@
 #include <Service.h>
 #include <type_traits>
 
+#include "Action/ItemAction.h"
 #include "Network/PacketWrappers/PlayerSetupPacket.h"
 
 #include "Manager/TerritoryMgr.h"
@@ -29,7 +30,7 @@ using namespace Sapphire::Network::Packets;
 using namespace Sapphire::Network::Packets::WorldPackets::Server;
 using namespace Sapphire::World::Manager;
 
-bool Player::loadFromDb( uint64_t characterId )
+bool Player::loadFromDb( uint64_t characterId, bool forLogin )
 {
   m_characterId = characterId;
 
@@ -189,6 +190,7 @@ bool Player::loadFromDb( uint64_t characterId )
   m_mp = res->getUInt( "Mp" );
   m_tp = res->getUInt( "Tp" );
   m_mount = res->getUInt8( "Mount" );
+  const World::Action::ItemAction::SavedMeal meal{ res->getUInt16( "MealParam" ), res->getUInt( "MealRemainingMs" ) };
   res.reset();
 
   if( !loadTribalJournal() || !loadActiveQuests() || !loadClassData() || !loadSearchInfo() || !loadHuntingLog() || !loadFriendList() || !loadBlacklist() || !loadAchievements() )
@@ -207,6 +209,9 @@ bool Player::loadFromDb( uint64_t characterId )
 
   m_lastTickTime = 0;
 
+  // The startup cache loads every character before the world is ready.
+  if( forLogin )
+    World::Action::ItemAction::restoreMeal( *this, meal );
   calculateStats();
 
   if( m_bNewGame )
@@ -479,7 +484,8 @@ void Player::updateDbChara() const
   "EquippedMannequin 44, ConfigFlags 45, QuestCompleteFlags 46, OpeningSequence 47, "
   "QuestTracking 48, GrandCompany 49, GrandCompanyRank 50, Discovery 51, GMRank 52, Unlocks 53, "
   "CFPenaltyUntil 54, Pose 55, DutyUnlocks 56, DutyClears 57, ChocoboTaxiStands 58, "
-  "LeveJournal 59, LeveHistory 60, LeveRefresh 61, LeveAllowances 62, BuddyName 63, buddy progress 64-69"*/
+  "LeveJournal 59, LeveHistory 60, LeveRefresh 61, LeveAllowances 62, BuddyName 63, buddy progress 64-69, "
+  "MealParam 70, MealRemainingMs 71, CharacterId 72"*/
 
   auto stmt = db.getPreparedStatement( Db::CHARA_UP );
 
@@ -605,7 +611,10 @@ void Player::updateDbChara() const
   stmt->setUInt( 66, buddy.cap );
   for( size_t i = 0; i < buddy.skills.size(); ++i )
     stmt->setUInt( 67 + i, buddy.skills[ i ] );
-  stmt->setUInt64( 70, m_characterId );
+  const auto meal = World::Action::ItemAction::saveMeal( *this );
+  stmt->setUInt( 70, meal.param );
+  stmt->setUInt( 71, meal.remainingMs );
+  stmt->setUInt64( 72, m_characterId );
 
   db.execute( stmt );
 }

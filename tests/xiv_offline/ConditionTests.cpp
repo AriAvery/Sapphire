@@ -58,6 +58,12 @@ namespace Sapphire::World::Tests
         !camera( 0x80060010, 7 ) || !camera( 0x80060036, 7 ) ||
         !camera( 0x20009, 1000 ) || Event::sceneFlags( 67153, 10, 0 ) != 0xF8402EFBu )
       return false;
+    if( !exact( 65792, 18, HIDE_HOTBAR | CONDITION_CUTSCENE, required & ~FADE_OUT ) ||
+        !exact( 65792, 18, FADE_OUT | extra, required | extra ) ||
+        !exact( 65792, 17, HIDE_HOTBAR, HIDE_HOTBAR ) ||
+        !exact( 66086, 6, FADE_OUT | HIDE_HOTBAR | CONDITION_CUTSCENE | HIDE_UI, required | INVIS_ENPC ) ||
+        !exact( 66086, 5, NONE, required ) || !exact( 66086, 7, NONE, HIDE_HOTBAR ) )
+      return false;
     constexpr uint32_t instanceMask = 0x08502403;
     constexpr uint32_t questMask = 0x00402c02;
     constexpr uint32_t cityMask = 0x004bac05;

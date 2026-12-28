@@ -592,7 +592,7 @@ namespace Sapphire::Entity
     void updateSql();
 
     /*! initialize player data from db, by character id */
-    bool loadFromDb( uint64_t characterId );
+    bool loadFromDb( uint64_t characterId, bool forLogin );
 
     /*! unload player from logout */
     void unload();

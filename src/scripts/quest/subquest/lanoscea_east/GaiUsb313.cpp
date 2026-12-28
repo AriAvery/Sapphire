@@ -11,8 +11,8 @@ public:
     step( 0, Trigger::Talk, 1006266, { prompt( 0 ), dialogue( 1 ) } );
     step( 1, Trigger::Talk, 1006272, { dialogue( 2 ) } )
       .give( Counter::BH, 3 ).give( Counter::BL, 3 ).give( Counter::CH, 2 );
-    step( 2, Trigger::Talk, 2002676, { prompt( 3 ), dialogue( 4 ) } ).give( Counter::BH, 3 ).give( Counter::BL, 2 );
-    step( 3, Trigger::Talk, 2002675, { prompt( 5 ), dialogue( 6 ) } ).give( Counter::BH, 3 );
+    step( 2, Trigger::Talk, 2002676, { prompt( 3 ), dialogue( 4 ) } ).interact( 1 ).give( Counter::BH, 3 ).give( Counter::BL, 2 );
+    step( 3, Trigger::Talk, 2002675, { prompt( 5 ), dialogue( 6 ) } ).interact( 1 ).give( Counter::BH, 3 );
     step( 4, Trigger::Talk, 2002067, { dialogue( 13 ) } ).withoutProgress();
     step( 4, Trigger::UseItem, 2002067, { dialogue( 14 ) } ).count( Counter::AL, 3, 1 ).spend( Counter::BH );
     step( 4, Trigger::Talk, 2002068, { dialogue( 15 ) } ).withoutProgress();

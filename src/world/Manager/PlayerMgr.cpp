@@ -195,7 +195,7 @@ Sapphire::Entity::PlayerPtr PlayerMgr::addPlayer( uint64_t characterId )
 {
   auto pPlayer = Entity::make_Player();
 
-  if( !pPlayer->loadFromDb( characterId ) )
+  if( !pPlayer->loadFromDb( characterId, false ) )
     return nullptr;
 
   m_playerMapById[ pPlayer->getId() ] = pPlayer;
@@ -282,7 +282,7 @@ Sapphire::Entity::PlayerPtr PlayerMgr::syncPlayer( uint64_t characterId )
     m_playerMapByName[ pPlayer->getName() ] = nullptr;
     m_playerMapByCharacterId[ pPlayer->getCharacterId() ] = nullptr;
 
-    if( !pPlayer->loadFromDb( characterId ) )
+    if( !pPlayer->loadFromDb( characterId, true ) )
       return nullptr;
 
     // Use the saved location before login recovery can move the character.

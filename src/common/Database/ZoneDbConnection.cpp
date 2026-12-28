@@ -33,7 +33,7 @@ void Sapphire::Db::ZoneDbConnection::doPrepareStatements()
                     "QuestCompleteFlags, OpeningSequence, QuestTracking, GrandCompany, "
                     "GrandCompanyRank, Discovery, GMRank, EquipDisplayFlags, Unlocks, CFPenaltyUntil, "
                     "Pose, DutyUnlocks, DutyClears, ChocoboTaxiStands, LeveJournal, LeveHistory, LeveRefresh, LeveAllowances, BuddyName, "
-                    "BuddyExp, BuddyRank, BuddyCap, BuddyDefender, BuddyAttacker, BuddyHealer "
+                    "BuddyExp, BuddyRank, BuddyCap, BuddyDefender, BuddyAttacker, BuddyHealer, MealParam, MealRemainingMs "
                     "FROM charainfo WHERE CharacterId = ?;",
                     CONNECTION_SYNC );
 
@@ -51,7 +51,8 @@ void Sapphire::Db::ZoneDbConnection::doPrepareStatements()
                     "QuestTracking = ?, GrandCompany = ?, GrandCompanyRank = ?, Discovery = ?, GMRank = ?, EquipDisplayFlags = ?, Unlocks = ?, "
                     "CFPenaltyUntil = ?, Pose = ?, DutyUnlocks = ?, DutyClears = ?, ChocoboTaxiStands = ?, "
                     "LeveJournal = ?, LeveHistory = ?, LeveRefresh = ?, LeveAllowances = ?, BuddyName = ?, BuddyExp = ?, BuddyRank = ?, "
-                    "BuddyCap = ?, BuddyDefender = ?, BuddyAttacker = ?, BuddyHealer = ?, UPDATE_DATE = CURRENT_TIMESTAMP WHERE CharacterId = ?;",
+                    "BuddyCap = ?, BuddyDefender = ?, BuddyAttacker = ?, BuddyHealer = ?, "
+                    "MealParam = ?, MealRemainingMs = ?, UPDATE_DATE = CURRENT_TIMESTAMP WHERE CharacterId = ?;",
                     CONNECTION_ASYNC );
 
 

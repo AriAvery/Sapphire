@@ -57,12 +57,26 @@ namespace
     auto exit = makeWarpStart( 1, Common::WARP_TYPE_CONTENT_END_RETURN, 148 );
     auto clear = makeWarpStart( 1, Common::WARP_TYPE_CONTENT_END_RETURN, 400, true );
     auto teleport = makeWarpStart( 1, Common::WARP_TYPE_TELEPO, 129 );
-    auto town = makeWarpStart( 1, Common::WARP_TYPE_TOWN_TRANSLATE, 130 );
+    const auto departure = makeAethernetDeparture( 0x10000009 );
+    if( departure->getSourceActor() != 0x10000009 || departure->getTargetActor() != 0x10000009 ||
+        departure->data().category != Network::ActorControl::Appear ||
+        departure->data().param1 != 3 || departure->data().param2 )
+    {
+      Logger::error( "Aethernet departure must flash on the traveler before the fade" );
+      return false;
+    }
+    const auto town = []( uint16_t destination )
+    {
+      auto warp = makeWarpStart( 1, Common::WARP_TYPE_TOWN_TRANSLATE, destination );
+      return warp->data().param1 == 14 &&
+             warp->data().param2 == 4 && !warp->data().param3 &&
+             warp->data().param4 == destination && warp->data().param5 == 1;
+    };
     if( tagQuestExit( 56, 153, true ) || !tagQuestExit( 17, 153, true ) || tagQuestExit( 76, 148, false ) ||
         !tagQuestExit( 76, 148, true ) || entry->data().param1 != 11 || entry->data().param2 != 1 || entry->data().param3 != 1 ||
         entry->data().param4 != 161 || entry->data().param5 != 1 || exit->data().param1 != 12 ||
         exit->data().param3 != 1 || exit->data().param4 || clear->data().param4 != 0x8190 ||
-        teleport->data().param2 != 1 || teleport->data().param3 || town->data().param2 != 4 ||
+        teleport->data().param2 != 1 || teleport->data().param3 || !town( 130 ) || !town( 131 ) ||
         arrivalAnimation( Common::WARP_TYPE_INSTANCE_CONTENT ) || arrivalAnimation( Common::WARP_TYPE_TOWN_TRANSLATE ) != 3 )
       return false;
 
@@ -96,8 +110,10 @@ namespace
   {
     auto player = Entity::make_Player();
     auto& warps = Common::Service< Manager::WarpMgr >::ref();
-    auto zone = Common::Service< Manager::TerritoryMgr >::ref().getTerritoryByTypeId( 129 );
-    if( !zone )
+    auto& territories = Common::Service< Manager::TerritoryMgr >::ref();
+    auto zone = territories.getTerritoryByTypeId( 129 );
+    auto uldah = territories.getTerritoryByTypeId( 130 );
+    if( !zone || !uldah || !territories.getTerritoryByTypeId( 131 ) )
       return false;
     player->initInventory();
     player->setId( 0x10000009 );
@@ -147,7 +163,38 @@ namespace
     move();
     if( warps.acknowledgeWarp( *player ) || player->getPos().x != 1.f )
       return false;
-    Logger::info( "Aethernet departure, free travel and cancellation passed" );
+
+    // Travel from the Adventurers' Guild to the Thaumaturges' Guild in the Steps of Nald.
+    player->setTerritoryTypeId( 130 );
+    player->setTerritoryId( uldah->getGuId() );
+    player->Chara::setPos( { 65.85f, 4.f, -117.95f }, false );
+    warps.requestPlayerTeleport( *player, 34, 2 );
+    move();
+    if( warps.acknowledgeWarp( *player ) )
+      return false;
+    move();
+    const auto shardX = player->getPos().x;
+    if( shardX < -156.f || shardX > -155.f || !warps.acknowledgeWarp( *player ) ||
+        !warps.finishWarp( *player ) || wallet->getStackSize() != balance )
+      return false;
+
+    // Cancel a trip to the Gladiators' Guild in the Steps of Thal before the zone changes.
+    player->Chara::setPos( { 4.f, 5.f, 6.f }, false );
+    player->teleportQuery( 9, false );
+    if( player->getTeleportQuery().targetAetheryte != 9 )
+      return false;
+    warps.requestPlayerTeleport( *player, 35, 2 );
+    if( player->getTeleportQuery().targetAetheryte ) // Only a valid transfer clears the quote.
+      return false;
+    warps.cancelWarp( *player );
+    move();
+    move();
+    const auto pos = player->getPos();
+    if( warps.acknowledgeWarp( *player ) || player->getTerritoryTypeId() != 130 ||
+        player->getTerritoryId() != uldah->getGuId() || wallet->getStackSize() != balance ||
+        pos.x != 4.f || pos.y != 5.f || pos.z != 6.f )
+      return false;
+    Logger::info( "Aethernet departure, free travel and cancellation passed in Limsa and Ul'dah" );
     Logger::info( "Teleport replacement, missing ticket, changed balance and single payment passed" );
     return true;
   }

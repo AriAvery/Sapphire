@@ -171,6 +171,9 @@ void Player::unload()
 {
   // do one last update to db
   updateSql();
+  // Cached players survive logout. Stop the meal clock after saving it.
+  if( auto meal = getStatusEffectById( World::Action::ItemAction::WellFed ) )
+    removeStatusEffect( meal->getSlot(), false );
   // reset isLogin and loading sequences just in case
   setIsLogin( false );
   setConnected( false );

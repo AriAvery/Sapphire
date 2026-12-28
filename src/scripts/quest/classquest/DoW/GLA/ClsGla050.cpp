@@ -224,7 +224,8 @@ class ClsGla050 : public Sapphire::ScriptAPI::QuestScript
           Scene00011( quest, player );
           break;
         case Actor9:
-          Scene00018( quest, player );
+          if( quest.getSeq() == Seq2 )
+            Scene00018( quest, player );
           break;
       }
     }
@@ -524,6 +525,9 @@ class ClsGla050 : public Sapphire::ScriptAPI::QuestScript
 
   void Scene00018Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
+    if( quest.getSeq() != Seq2 || result.errorCode != Common::EVENT_SCENE_SUCCESS )
+      return;
+
     eventMgr().sendEventNotice( player, getId(), 1, 0, 0, 0 );
     quest.setSeq( Seq3 );
   }

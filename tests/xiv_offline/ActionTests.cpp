@@ -36,6 +36,7 @@
 #include "Manager/TaskMgr.h"
 #include "Math/CalcStats.h"
 #include <Network/PacketWrappers/EffectPacket.h>
+#include <Network/PacketWrappers/EffectPacket1.h>
 
 using namespace Sapphire;
 using namespace Sapphire::World;
@@ -75,6 +76,68 @@ namespace
       }
     }
     return false;
+  }
+
+  bool testHealingPackets()
+  {
+    using namespace Network::Packets::WorldPackets::Server;
+    Entity::CharaPtr caster = Entity::make_Player(), ally = Entity::make_Player();
+    caster->setId( 0x10000001 );
+    ally->setId( 0x10000002 );
+
+    for( auto type : { Common::TypeRecoverHp, Common::TypeCriticalRecoverHp } )
+    {
+      auto direct = [ type ]( const Common::CalcResult& row, int amount ) {
+        const auto& heal = row.CalcResultTg[ 0 ];
+        return heal.Type == type && !heal.Arg0 && !heal.Arg1 && !heal.Flag && heal.Value == amount &&
+               !row.CalcResultCt[ 0 ].Type;
+      };
+
+      // Cure, Physick, Benefic and Second Wind.
+      for( auto id : { 120, 190, 3594, 57 } )
+      {
+        for( auto target : { caster, ally } )
+        {
+          if( id == 57 && target != caster )
+            continue;
+          Action::ActionResultBuilder builder( caster, id, 1.f, 42, 17 );
+          builder.heal( target, target, 100, type );
+          auto packet = std::dynamic_pointer_cast< EffectPacket1 >( builder.createActionResultPacket( { target } ) );
+          caster->invalidatePendingImpacts();
+          if( !packet || packet->data().Target != target->getId() || !direct( packet->data().CalcResult, 100 ) )
+            return false;
+        }
+      }
+
+      // Each Medica recipient has a separate row, including the caster.
+      Action::ActionResultBuilder area( caster, 124, 1.f, 42, 17 );
+      area.heal( caster, caster, 80, type );
+      area.heal( ally, ally, 90, type );
+      auto packet = std::dynamic_pointer_cast< EffectPacket >( area.createActionResultPacket( { caster, ally } ) );
+      caster->invalidatePendingImpacts();
+      if( !packet || packet->data().TargetCount != 2 )
+        return false;
+      const auto& data = packet->data();
+      const auto self = data.Target[ 0 ] == caster->getId() ? 0 : 1;
+      if( data.Target[ self ] != caster->getId() || data.Target[ 1 - self ] != ally->getId() ||
+          !direct( data.CalcResult[ self ], 80 ) || !direct( data.CalcResult[ 1 - self ], 90 ) )
+        return false;
+    }
+
+    // Explicit recovery attached to an attack stays on the caster.
+    Action::ActionResultBuilder drain( caster, 119, 1.f, 42, 17 );
+    drain.damage( ally, ally, 60 );
+    drain.heal( ally, caster, 30, Common::TypeRecoverHp, Common::ActionResultFlag::EffectOnSource );
+    drain.restoreMP( ally, caster, 10, Common::ActionResultFlag::EffectOnSource );
+    auto packet = std::dynamic_pointer_cast< EffectPacket1 >( drain.createActionResultPacket( { ally } ) );
+    caster->invalidatePendingImpacts();
+    if( !packet )
+      return false;
+    const auto& row = packet->data().CalcResult;
+    return row.CalcResultTg[ 0 ].Type == Common::TypeDamageHp && row.CalcResultTg[ 0 ].Arg0 == 5 &&
+           row.CalcResultCt[ 0 ].Type == Common::TypeRecoverHp && row.CalcResultCt[ 0 ].Arg0 == 5 &&
+           row.CalcResultCt[ 0 ].Flag == 0x80 && row.CalcResultCt[ 0 ].Value == 30 &&
+           row.CalcResultCt[ 1 ].Type == Common::TypeRecoverMp && row.CalcResultCt[ 1 ].Value == 10;
   }
 
   bool testTraitEffects( Entity::Player& player, Entity::BNpc& enemy )
@@ -1949,6 +2012,12 @@ bool Tests::testActionRules( Entity::Player& player, Entity::BNpc& target )
     target.resetHp();
     player.setLastComboActionId( previousCombo );
   }
+  if( !testHealingPackets() )
+  {
+    Logger::error( "Direct healing or drain packet mismatch" );
+    return false;
+  }
+  Logger::info( "Direct healing, critical recovery and drain packets passed" );
   {
     Network::Packets::WorldPackets::Server::EffectPacket result( target.getId(), target.getId(), 912 );
     Common::CalcResultParam effect{};

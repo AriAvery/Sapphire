@@ -1526,9 +1526,10 @@ namespace Sapphire::World::Tests
         events.eventStart( *player, layout, row.id, Event::EventHandler::Talk, 0, 0 );
         if( !scripts.onTalk( *player, layout, row.id ) || !player->getCurrentAction() )
           return false;
+        // Both quests use quest-defined SEARCH 1 at 2000ms.
         if( ( layout == 4305255 || layout == 4307733 ) &&
-            ( player->getCurrentAction()->getId() != 20 ||
-              player->getCurrentAction()->getCastTime() != 1000 ) )
+            ( player->getCurrentAction()->getId() != 1 ||
+              player->getCurrentAction()->getCastTime() != 2000 ) )
           return false;
         player->getCurrentAction()->execute();
         player->setCurrentAction( nullptr );
@@ -3397,8 +3398,76 @@ namespace Sapphire::World::Tests
     return true;
   }
 
+  static bool testQuestObjectCasts( Sapphire::Territory& zone )
+  {
+    auto& events = Common::Service< Manager::EventMgr >::ref();
+    auto& scripts = Common::Service< Scripting::ScriptMgr >::ref();
+    struct Cast
+    {
+      uint32_t quest;
+      uint8_t sequence;
+      uint32_t object;
+      uint16_t action, milliseconds;
+    };
+    // These are object base IDs. The Bard and Dragoon replays also check layout dispatch.
+    const Cast casts[] = {
+      { 65901, 1, 2005113, 2, 2000 },
+      { 66390, 2, 2002676, 1, 2000 }, { 66390, 3, 2002675, 1, 2000 },
+      { 66425, 1, 2002261, 1, 2000 }, { 66425, 1, 2002111, 1, 2000 }, { 66425, 1, 2002110, 1, 2000 },
+      { 66453, 2, 2002320, 32, 5000 },
+      { 66462, 1, 2002157, 1, 2000 }, { 66463, 1, 2002158, 1, 2000 },
+      { 66475, 1, 2002170, 1, 2000 }, { 66475, 2, 2002590, 1, 2000 },
+      { 66476, 4, 2002174, 1, 2000 }, { 66476, 5, 2002175, 1, 2000 },
+      { 66510, 1, 2002193, 11, 2000 },
+      { 66562, 4, 2002453, 1, 2000 }, { 66562, 6, 2002672, 1, 2000 }, { 66562, 8, 2002673, 1, 2000 },
+      { 66588, 1, 2002308, 3, 5000 }, { 66588, 1, 2002309, 3, 5000 }, { 66588, 1, 2002310, 3, 5000 },
+      { 66588, 4, 2002311, 3, 5000 }, { 66589, 1, 2002312, 3, 5000 },
+      { 66594, 1, 2002348, 1, 2000 }, { 66594, 1, 2002349, 1, 2000 },
+      { 66594, 1, 2002350, 1, 2000 }, { 66594, 1, 2002351, 1, 2000 },
+      { 66756, 7, 2002968, 50, 5000 }, { 66756, 7, 2002969, 50, 5000 },
+      { 66756, 7, 2002970, 50, 5000 }, { 66756, 7, 2002971, 50, 5000 },
+      { 67068, 8, 2004284, 10, 2000 },
+    };
+    for( const auto& row : casts )
+    {
+      auto player = Entity::make_Player();
+      player->setId( 0x10000001 );
+      player->setTerritoryId( zone.getGuId() );
+      player->setTerritoryTypeId( zone.getTerritoryTypeId() );
+      player->setHp( 100 );
+      player->setClassJob( row.quest == 66594 ? Common::ClassJob::Paladin : Common::ClassJob::Warrior );
+      player->setLevel( 50 );
+      auto& quest = player->getQuestByIndex( 0 );
+      quest = World::Quest( static_cast< uint16_t >( row.quest ), row.sequence, 0 );
+      // Start after the guards have been defeated, before the object is collected.
+      for( uint8_t bit = 1; bit <= 8; ++bit )
+        quest.setBitFlag16( bit, true );
+      const auto before = quest;
+      auto script = scripts.getNativeScriptHandler().getScript< ScriptAPI::QuestScript >( row.quest );
+      if( !script )
+        return false;
+      events.eventStart( *player, row.object, row.quest, Event::EventHandler::Talk, 0, 0 );
+      script->onTalk( quest, *player, row.object );
+      events.checkEvent( *player, row.quest );
+      auto action = player->getCurrentAction();
+      if( !action || action->getId() != row.action || action->getCastTime() != row.milliseconds )
+      {
+        Logger::error( "Wrong cast for quest {} object {}", row.quest, row.object );
+        return false;
+      }
+      action->interrupt();
+      player->setCurrentAction( nullptr );
+      if( player->getEventCount() || quest != before )
+        return false;
+    }
+    Logger::info( "Quest object cast IDs, durations and interruption passed for {} steps", std::size( casts ) );
+    return true;
+  }
+
   bool testGridaniaQuests( Sapphire::Territory& zone )
   {
+    if( !testQuestObjectCasts( zone ) )
+      return false;
     if( !testGridaniaScenes( zone ) )
     {
       Logger::error( "Gridania scripted scene sequence failed" );
@@ -3745,6 +3814,31 @@ namespace Sapphire::World::Tests
         events.checkEvent( *pPlayer, eventId );
       return played;
     };
+    // Kicking the Hornet's Nest. Interrupted dialogue must leave /me available.
+    {
+      constexpr uint32_t id = 65792, pfarmurl = 3995609, momodi = 3146810;
+      quest = World::Quest( static_cast< uint16_t >( id ), 2, 0 );
+      auto challenge = [&]( uint8_t error ) {
+        events.eventStart( *pPlayer, pfarmurl, id, Event::EventHandler::Emote, 0, 23 );
+        scripts.onEmote( *pPlayer, pfarmurl, id, 23 );
+        const auto event = pPlayer->getEvent( id );
+        if( !event || !event->isCutscene() || !event->acceptsReturn( 18 ) )
+          return false;
+        events.handleReturnEventScene( *pPlayer, id, 18, error, 0, {} );
+        return !pPlayer->getEventCount();
+      };
+      if( !challenge( Common::EVENT_SCENE_ERROR_BEFORE_PLAY ) || quest.getSeq() != 2 ||
+          !challenge( Common::EVENT_SCENE_SUCCESS ) || quest.getSeq() != 3 ||
+          !interact( momodi, 26 ) || quest.getSeq() != 4 )
+        return false;
+    }
+    // Underneath the Sultantree. An aborted turn-in cannot accept a reward.
+    quest = World::Quest( 550, 255, 0 );
+    if( !interact( 3970164, 6, 1, Common::EVENT_SCENE_ERROR_CLIENT_ABORT ) || quest.getSeq() != 255 ||
+        !interact( 3970164, 6 ) || quest.getSeq() != 255 || pPlayer->getEventCount() )
+      return false;
+    Logger::info( "Pfarmurl cutscene retry, Momodi dialogue and Papashan turn-in cancellation passed" );
+
     // No Lady Is an Island. An interrupted search must leave the gil available.
     constexpr uint32_t gilQuest = 65932;
     auto gilScript = scripts.getNativeScriptHandler().getScript< ScriptAPI::QuestScript >( gilQuest );

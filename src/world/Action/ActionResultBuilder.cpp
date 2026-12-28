@@ -81,6 +81,14 @@ namespace
       return World::Palace::incoming( *floor, amount, time );
     return amount;
   }
+
+  // In 3.3 a direct heal is a target effect even when the recipient is
+  // the caster. A drain on an attack is explicitly flagged EffectOnSource.
+  bool isDirectHpRecovery( uint8_t type, uint8_t flags )
+  {
+    return ( type == Common::TypeRecoverHp || type == Common::TypeCriticalRecoverHp ) &&
+           !( flags & static_cast< uint8_t >( Common::ActionResultFlag::EffectOnSource ) );
+  }
 }
 
 void ActionResultBuilder::addResultToActor( Entity::CharaPtr& chara, ActionResultPtr result )
@@ -124,7 +132,10 @@ void ActionResultBuilder::heal( Entity::CharaPtr& effectTarget, Entity::CharaPtr
   const bool healer = m_sourceChara->isPlayer() && m_sourceChara->getRole() == Common::Role::Healer &&
                       actionData->data().Category != static_cast< uint8_t >( Common::ActionCategory::LimitBreak );
   const auto bonus = actionData->data().EffectType == static_cast< uint8_t >( Common::CastType::SingleTarget ) ? 200 : 100;
-  nextResult->heal( amount, hitType, std::abs( actionData->data().AttackType ), flag, aggro, healer ? bonus : 0 );
+  // Direct recovery has no attack impact. Preserve the hit type for drains.
+  const auto hitEffect = isDirectHpRecovery( hitType, static_cast< uint8_t >( flag ) ) ?
+                         0 : std::abs( actionData->data().AttackType );
+  nextResult->heal( amount, hitType, hitEffect, flag, aggro, healer ? bonus : 0 );
   addResultToActor( effectTarget, nextResult );
 }
 
@@ -458,9 +469,12 @@ std::shared_ptr< FFXIVPacketBase > ActionResultBuilder::createActionResultPacket
 
       for( auto& result : actorResultList )
       {
-        const auto target = actor == m_sourceChara && !hitsCaster && !targetList.empty() ? targetList.front() : actor;
+        const auto& effect = result->getCalcResultParam();
+        const bool directHeal = isDirectHpRecovery( effect.Type, effect.Flag );
+        const auto target = !directHeal && actor == m_sourceChara && !hitsCaster && !targetList.empty() ?
+                            targetList.front() : actor;
         if( target )
-          actionResult->addEffect( target->getId(), result->getCalcResultParam(), result->getTarget() == m_sourceChara );
+          actionResult->addEffect( target->getId(), effect, !directHeal && result->getTarget() == m_sourceChara );
       }
       it = m_actorResultsMap.erase( it );
     }
@@ -486,8 +500,9 @@ std::shared_ptr< FFXIVPacketBase > ActionResultBuilder::createActionResultPacket
       for( auto& result : actorResultList )
       {
         const auto& effect = result->getCalcResultParam();
-        if( result->getTarget() == m_sourceChara &&
-            result->getCalcResultParam().Type != Common::CalcResultType::TypeSetStatusMe )
+        const bool directHeal = isDirectHpRecovery( effect.Type, effect.Flag );
+        if( !directHeal && result->getTarget() == m_sourceChara &&
+            effect.Type != Common::CalcResultType::TypeSetStatusMe )
           actionResult->addSourceEffect( effect );
         else
           actionResult->addTargetEffect( effect );

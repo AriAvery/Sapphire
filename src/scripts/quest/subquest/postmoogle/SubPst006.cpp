@@ -19,7 +19,7 @@ public:
     step( 6, Trigger::Talk, 1009268, { dialogue( 18, NONE ) } ).withoutProgress();
     step( 6, Trigger::UseItem, 1009268, { dialogue( 19 ) } ).interact( 1 );
     step( 7, Trigger::Talk, 1006273, { dialogue( 22 ) } );
-    step( 8, Trigger::Talk, 2004284, { dialogue( 24, FADE_OUT | CONDITION_CUTSCENE | HIDE_UI ) } ).interact( 12 );
+    step( 8, Trigger::Talk, 2004284, { dialogue( 24, FADE_OUT | CONDITION_CUTSCENE | HIDE_UI ) } ).interact( 10 );
     step( SeqFinish, Trigger::Talk, 1006273, { rewards( 29 ) } );
   }
 };

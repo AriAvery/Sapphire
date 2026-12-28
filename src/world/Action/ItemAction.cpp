@@ -29,7 +29,6 @@ namespace
 {
   constexpr uint32_t HqItemOffset = 1000000;
   constexpr uint16_t HqFoodOffset = 10000;
-  constexpr uint16_t WellFed = 48;
   constexpr uint16_t Medicated = 49;
 
   uint32_t recovery( uint32_t maximum, const uint16_t* args )
@@ -85,6 +84,24 @@ namespace
 
     const auto it = bonuses.find( id );
     return it != bonuses.end() ? &it->second : nullptr;
+  }
+
+  bool applyMealEffect( Entity::Player& player, uint16_t statusId, uint16_t param, uint32_t duration )
+  {
+    auto pSelf = player.getAsPlayer();
+    if( !pSelf )
+      return false;
+
+    auto pExisting = player.getStatusEffectById( statusId );
+    auto pEffect = Sapphire::StatusEffect::make_StatusEffect( statusId, pSelf, pSelf, duration, 3000 );
+    pEffect->setParam( param );
+    const auto flag = statusId == ItemAction::WellFed ? Common::StatusEffectFlag::CanStatusOff : Common::StatusEffectFlag::RemoveOnDeath;
+    pEffect->setFlag( static_cast< uint32_t >( Common::StatusEffectFlag::BuffCategory ) | static_cast< uint32_t >( flag ) );
+    if( pExisting )
+      player.replaceSingleStatusEffect( pExisting->getSlot(), pEffect );
+    else
+      player.addStatusEffect( pEffect );
+    return player.getStatusEffectById( statusId ) == pEffect;
   }
 }
 
@@ -285,15 +302,7 @@ bool ItemAction::handleBonus( Entity::Player& player )
       duration += static_cast< uint32_t >( std::min< uint64_t >( duration, expires - now ) );
   }
 
-  auto pEffect = Sapphire::StatusEffect::make_StatusEffect( statusId, m_pSource, m_pSource, duration, 3000 );
-  pEffect->setParam( param );
-  const auto flag = statusId == WellFed ? Common::StatusEffectFlag::CanStatusOff : Common::StatusEffectFlag::RemoveOnDeath;
-  pEffect->setFlag( static_cast< uint32_t >( Common::StatusEffectFlag::BuffCategory ) | static_cast< uint32_t >( flag ) );
-  if( pExisting )
-    player.replaceSingleStatusEffect( pExisting->getSlot(), pEffect );
-  else
-    player.addStatusEffect( pEffect );
-  if( player.getStatusEffectById( statusId ) != pEffect )
+  if( !applyMealEffect( player, statusId, param, duration ) )
     return false;
 
   auto pPacket = makeEffectPacket1( player.getId(), player.getId(), data.Action );
@@ -308,6 +317,36 @@ bool ItemAction::handleBonus( Entity::Player& player )
   Network::Util::Packet::sendBaseParams( player );
   Network::Util::Packet::sendHudParam( player );
   return true;
+}
+
+ItemAction::SavedMeal ItemAction::saveMeal( const Entity::Player& player )
+{
+  auto pEffect = player.getStatusEffectById( WellFed );
+  if( !pEffect )
+    return {};
+
+  const auto now = Common::Util::getTimeMs();
+  const auto start = pEffect->getStartTimeMs();
+  const auto elapsed = now > start ? now - start : uint64_t{ 0 };
+  const auto duration = pEffect->getDuration();
+  if( elapsed >= duration )
+    return {};
+
+  return { pEffect->getParam(), duration - static_cast< uint32_t >( elapsed ) };
+}
+
+void ItemAction::restoreMeal( Entity::Player& player, SavedMeal meal )
+{
+  if( !meal.remainingMs || !meal.param )
+    return;
+
+  const auto base = meal.param % HqFoodOffset;
+  if( !base || meal.param >= HqFoodOffset * 2 || !foodRow( static_cast< uint16_t >( base ) ) )
+    return;
+
+  // Login sends the initial stats and status list after the character is loaded.
+  if( !player.hasStatusEffect( WellFed ) )
+    applyMealEffect( player, WellFed, meal.param, meal.remainingMs );
 }
 
 void ItemAction::applyBonuses( Entity::Player& player )

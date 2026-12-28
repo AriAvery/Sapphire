@@ -246,7 +246,8 @@ class ManWil005 : public Sapphire::ScriptAPI::QuestScript
   void Scene00006Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
 
-    if( result.getResult( 0 ) == 1 )
+    if( quest.getSeq() == SeqFinish && result.errorCode == Common::EVENT_SCENE_SUCCESS &&
+        result.getResult( 0 ) == 1 )
     {
       player.finishQuest( getId(), result.getResult( 1 ) );
     }

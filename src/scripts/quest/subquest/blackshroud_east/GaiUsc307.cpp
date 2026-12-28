@@ -9,7 +9,7 @@ public:
   GaiUsc307() : QuestRoute( 66510 )
   {
     step( 0, Trigger::Talk, 1006716, { prompt( 0 ), dialogue( 1 ) } );
-    step( 1, Trigger::Talk, 2002193, { dialogue( 3 ) } ).ambush( 1, { 4300660 } ).give( Counter::BL, 1 );
+    step( 1, Trigger::Talk, 2002193, { dialogue( 3 ) } ).interact( 11 ).ambush( 1, { 4300660 } ).give( Counter::BL, 1 );
     step( 2, Trigger::Talk, 2002194, { dialogue( 4 ) } ).withoutProgress();
     step( 2, Trigger::Talk, 1006686, { dialogue( 6 ) } ).withoutProgress();
     step( 2, Trigger::UseItem, 2002194, { dialogue( 5 ) } ).give( Counter::BH, 1 );

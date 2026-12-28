@@ -10,7 +10,7 @@ public:
   {
     step( 0, Trigger::Talk, 1006384, { prompt( 0 ), dialogue( 1 ) } );
     step( 1, Trigger::Talk, 1006434, { dialogue( 2 ) } );
-    step( 2, Trigger::Talk, 2002320, { dialogue( 3 ) } ).give( Counter::BH, 1 );
+    step( 2, Trigger::Talk, 2002320, { dialogue( 3 ) } ).interact( 32 ).give( Counter::BH, 1 );
     step( 2, Trigger::Talk, 1006434, { dialogue( 5 ) } ).withoutProgress();
     step( 3, Trigger::Talk, 1006434, { prompt( 6 ), dialogue( 7 ) } );
     step( 4, Trigger::Talk, 1006384, { dialogue( 8 ) } ).give( Counter::BH, 1 );

@@ -14,11 +14,21 @@ namespace Sapphire::World::Action
   class ItemAction : public Action
   {
   public:
+    static constexpr uint16_t WellFed = 48;
+
+    struct SavedMeal
+    {
+      uint16_t param;
+      uint32_t remainingMs;
+    };
+
     ItemAction( Entity::CharaPtr source, uint32_t itemKey, uint16_t itemSourceSlot,
                 uint16_t itemSourceContainer, uint16_t requestId );
     virtual ~ItemAction() = default;
 
     static void applyBonuses( Entity::Player& player );
+    static SavedMeal saveMeal( const Entity::Player& player );
+    static void restoreMeal( Entity::Player& player, SavedMeal meal );
 
     void start() override;
 
