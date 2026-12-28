@@ -65,6 +65,7 @@ using namespace Sapphire::Network::Packets;
 using namespace Sapphire::Network::Packets::WorldPackets;
 using namespace Sapphire::Network::Packets::WorldPackets::Server;
 using namespace Sapphire::Network::ActorControl;
+using Sapphire::Network::Util::Packet::ActionCostResource;
 using namespace Sapphire::World;
 using namespace Sapphire::World::Manager;
 
@@ -1948,13 +1949,21 @@ bool Action::Action::primaryCostCheck( bool subtractCosts )
   {
     const auto cost = std::max( 1u, m_pSource->getMaxHp() / 5 );
     if( m_pSource->getHp() <= cost ) return false;
-    if( subtractCosts ) m_pSource->setHp( m_pSource->getHp() - cost );
+    if( subtractCosts )
+    {
+      m_pSource->setHp( m_pSource->getHp() - cost );
+      Network::Util::Packet::sendActionCost( *m_pSource, ActionCostResource::Hp, m_pSource->getHp() );
+    }
     return true;
   }
   if( m_pSource->isPlayer() && getId() == 162 )
   {
     if( m_pSource->getMp() < Math::CalcStats::calculateMpCost( *m_pSource, m_primaryCost ) ) return false;
-    if( subtractCosts ) m_pSource->setMp( 0 );
+    if( subtractCosts )
+    {
+      m_pSource->setMp( 0 );
+      Network::Util::Packet::sendActionCost( *m_pSource, ActionCostResource::Mp, m_pSource->getMp() );
+    }
     return true;
   }
   if( m_pSource->isPlayer() && !hasCastTime() && !m_swiftcast && BlackMagic::freeCast( *m_pSource, getId() ) )
@@ -1974,8 +1983,11 @@ bool Action::Action::primaryCostCheck( bool subtractCosts )
       if( curTp < tpCost )
         return false;
 
-      if( subtractCosts )
+      if( subtractCosts && tpCost )
+      {
         m_pSource->setTp( curTp - tpCost );
+        Network::Util::Packet::sendActionCost( *m_pSource, ActionCostResource::Tp, m_pSource->getTp() );
+      }
 
       return true;
     }
@@ -2014,6 +2026,10 @@ bool Action::Action::primaryCostCheck( bool subtractCosts )
         if( getId() == 124 && traitLevel( *m_pSource, ClassJob::Conjurer ) >= 16 && Arcanist::roll( 20 ) )
           cost /= 2;
         m_pSource->setMp( curMp - cost );
+        if( m_pSource->getMp() != curMp )
+        {
+          Network::Util::Packet::sendActionCost( *m_pSource, ActionCostResource::Mp, m_pSource->getMp() );
+        }
         if( freecure || overcure ) m_pSource->removeSingleStatusEffectById( freecure ? 155 : 156 );
       }
 

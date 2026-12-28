@@ -4,6 +4,8 @@
 #include <Action/Action.h>
 #include <Action/ActionResultBuilder.h>
 #include <Actor/Player.h>
+#include <Network/CommonActorControl.h>
+#include <Network/Util/PacketUtil.h>
 #include <StatusEffect/StatusEffect.h>
 #include <Manager/StatusEffectMgr.h>
 #include <Random/RNGMgr.h>
@@ -53,9 +55,15 @@ namespace Sapphire::World::Action::Arcanist
     if( consume )
     {
       if( id == Trail || count == 1 )
+      {
         caster.removeSingleStatusEffectById( id );
+      }
       else
+      {
         effect->setParam( count - 1 );
+        Network::Util::Packet::sendActorControl( caster.getInRangePlayerIds( true ), caster.getId(),
+                                                 Network::ActorControl::SetStatusStack, effect->getSlot(), id, effect->getParam() );
+      }
     }
     return true;
   }

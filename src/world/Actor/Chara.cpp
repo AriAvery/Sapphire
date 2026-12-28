@@ -12,6 +12,7 @@
 
 #include "Network/GameConnection.h"
 #include "Network/PacketWrappers/DefeatPacket.h"
+#include "Network/PacketWrappers/StatusLossPacket.h"
 #include "Network/PacketWrappers/ActorControlTargetPacket.h"
 #include "Network/PacketWrappers/EffectPacket1.h"
 #include "Network/PacketWrappers/HudParamPacket.h"
@@ -751,14 +752,15 @@ void Chara::replaceSingleStatusEffectById( uint32_t id, StatusEffect::StatusEffe
   }
 }
 
-void Chara::removeSingleStatusEffectById( uint32_t id )
+void Chara::removeSingleStatusEffectById( uint32_t id, uint32_t sourceId )
 {
-  for( const auto& effectIt : m_statusEffectMap )
+  const bool byId = sourceId == Common::INVALID_GAME_OBJECT_ID;
+  for( const auto& [ slot, effect ] : m_statusEffectMap )
   {
-    if( effectIt.second->getId() == id )
+    if( effect->getId() == id && ( byId || effect->getSrcActorId() == sourceId ) )
     {
-      removeStatusEffect( effectIt.first );
-      break;
+      removeStatusEffect( slot, byId ? StatusRemoval::ById : StatusRemoval::BySource );
+      return;
     }
   }
 }
@@ -771,7 +773,7 @@ void Chara::removeStatusEffectById( std::vector< uint32_t > ids )
 
     if( foundStatus != ids.end() )
     {
-      effectIt = removeStatusEffect( effectIt->first );
+      effectIt = removeStatusEffect( effectIt->first, StatusRemoval::ById );
       ids.erase( foundStatus );
     }
     else
@@ -805,7 +807,7 @@ void Chara::removeStatusEffectByFlag( Common::StatusEffectFlag flag )
 }
 
 std::map< uint8_t, Sapphire::StatusEffect::StatusEffectPtr >::iterator Chara::removeStatusEffect(
-        uint8_t effectSlotId, bool updateStatus )
+        uint8_t effectSlotId, StatusRemoval removal )
 {
   auto pEffectIt = m_statusEffectMap.find( effectSlotId );
   if( pEffectIt == m_statusEffectMap.end() )
@@ -842,14 +844,25 @@ std::map< uint8_t, Sapphire::StatusEffect::StatusEffectPtr >::iterator Chara::re
   }
 
   // Expiry scripts can remove other effects. Finish compacting the slots first.
+  const auto parameter = pEffect->getParam();
+  // A reset by ID matches any caster. Expiry uses zero and the next HUD update.
+  uint32_t source = 0;
+  if( removal == StatusRemoval::BySource )
+  {
+    source = pEffect->getSrcActorId();
+  }
+  else if( removal == StatusRemoval::ById )
+  {
+    source = Common::INVALID_GAME_OBJECT_ID;
+  }
   pEffect->removeStatus();
 
   Logger::debug( "Slot id being freed: {}", effectSlotId );
 
-  if( updateStatus )
+  if( removal != StatusRemoval::Silent )
   {
-    Network::Util::Packet::sendActorControl( getInRangePlayerIds( isPlayer() ), getId(), StatusEffectLose,
-                                             pEffect->getId() );
+    auto packet = makeStatusLoss( getId(), pEffect->getId(), parameter, source );
+    server().queueForPlayers( getInRangePlayerIds( isPlayer() ), packet );
     Network::Util::Packet::sendHudParam( *this );
   }
 
@@ -958,7 +971,7 @@ void Chara::updateStatusEffects()
     const auto current = m_statusEffectMap.find( pEffect->getSlot() );
     if( current != m_statusEffectMap.end() && current->second == pEffect && expired( pEffect ) )
     {
-      removeStatusEffect( current->first );
+      removeStatusEffect( current->first, StatusRemoval::Expired );
       if( pEffect->getId() == 86 && isPlayer() && isAlive() )
       {
         // Berserk only causes Pacification on natural expiry.

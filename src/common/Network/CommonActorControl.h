@@ -40,7 +40,7 @@ namespace Sapphire::Network::ActorControl
     SetPartState = 0x1E,
     SetBNpcState = 0x1F,
     TargetMark = 0x1F6,
-    HpSetStat = 0x0D,
+    ActionCost = 0x0D,
     DeathAnimation = 0x0E,
     CastInterrupt = 0x0F,
 
@@ -64,6 +64,7 @@ namespace Sapphire::Network::ActorControl
 
     StatusEffectGain = 0x14,
     StatusEffectLose = 0x15,
+    SetStatusStack = 0x16,
 
     HPFloatingText = 0x17,
     UpdateRestedExp = 0x018,

@@ -528,7 +528,7 @@ void Sapphire::Network::GameConnection::commandHandler( const Packets::FFXIVARR_
       if( data.Arg0 == 811 || ( ( data.Arg0 == 839 || data.Arg0 == 840 ) && player.isInCombat() ) )
         break;
       // todo: check if status can be removed by client from exd
-      player.removeSingleStatusEffectById( data.Arg0 );
+      player.removeSingleStatusEffectById( data.Arg0, data.Arg2 );
       break;
     }
     case PacketCommand::CANCEL_CAST:
