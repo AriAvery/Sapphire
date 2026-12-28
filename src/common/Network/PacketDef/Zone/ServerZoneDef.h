@@ -1749,14 +1749,17 @@ struct FFXIVIpcEorzeaTimeOffset : FFXIVIpcBasePacket< TimeOffset >
   uint64_t timestamp;
 };
 
-  /**
-  * Structural representation of the packet sent by the server
-  * to setMount a player
-  */
+  // Mount updates carry the stain and three packed model IDs after the mount ID.
   struct FFXIVIpcMount : FFXIVIpcBasePacket< Mount >
   {
-    uint32_t id;
+    uint8_t id;
+    uint8_t stain;
+    uint8_t padding[ 2 ];
+    uint32_t head;
+    uint32_t body;
+    uint32_t feet;
   };
+  static_assert( sizeof( FFXIVIpcMount ) == 16 && offsetof( FFXIVIpcMount, head ) == 4 );
 
   /**
   * Structural representation of the packet sent by the server

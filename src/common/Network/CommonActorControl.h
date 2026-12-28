@@ -317,6 +317,7 @@ namespace Sapphire::Network::ActorControl
     SetFestival = 0x386, // param1: festival.exd index
 
     SetCycleTimes = 0x38B,
+    ReceiveDismountResult = 0x393,
 
     ToggleOrchestrionUnlock = 0x396,
 
