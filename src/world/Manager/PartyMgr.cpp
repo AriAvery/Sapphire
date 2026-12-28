@@ -6,6 +6,8 @@
 
 #include <Network/PacketDef/Zone/ServerZoneDef.h>
 #include <Network/PacketContainer.h>
+#include <Network/CommonActorControl.h>
+#include <Network/PacketWrappers/ActorControlSelfPacket.h>
 
 #include "Network/GameConnection.h"
 
@@ -399,6 +401,37 @@ void PartyMgr::refreshBuddy( Entity::Player& owner )
   sendPartyUpdate( display );
 }
 
+namespace
+{
+  auto memberOnlineStatus( const Entity::Player& viewer, const Entity::Player& member )
+  {
+    const auto flags = member.getFullOnlineStatusMask();
+    return makeActorControlSelf( viewer.getId(), Network::ActorControl::SetPartyMemberOnlineStatus,
+                                 member.getId(), static_cast< uint32_t >( flags ), static_cast< uint32_t >( flags >> 32 ) );
+  }
+}
+
+void PartyMgr::sendMemberOnlineStatus( const Entity::Player& member )
+{
+  auto party = getParty( member.getPartyId() );
+  if( !party || std::find( party->MemberId.begin(), party->MemberId.end(), member.getId() ) == party->MemberId.end() )
+  {
+    return;
+  }
+
+  auto& players = Common::Service< PlayerMgr >::ref();
+  auto& territories = Common::Service< TerritoryMgr >::ref();
+  auto& server = Common::Service< World::WorldServer >::ref();
+  for( const auto id : party->MemberId )
+  {
+    auto viewer = players.findPlayer( id );
+    if( viewer && viewer->isConnected() && territories.isInstanceContentTerritory( viewer->getTerritoryTypeId() ) )
+    {
+      server.queueForPlayer( viewer->getCharacterId(), memberOnlineStatus( *viewer, member ) );
+    }
+  }
+}
+
 void PartyMgr::sendPartyUpdate( Party& party )
 {
   auto& exdData = Common::Service< Data::ExdData >::ref();
@@ -439,7 +472,7 @@ void PartyMgr::sendPartyUpdate( Party& party )
   {
     size_t idx = 0;
 
-    auto updatePartyPacket = makeZonePacket< FFXIVIpcUpdateParty >( partyMembers[ 0 ]->getId() );
+    auto updatePartyPacket = makeZonePacket< FFXIVIpcUpdateParty >( pMember->getId() );
     auto& data = updatePartyPacket->data();
     data.PartyID = party.PartyID;
     data.LeaderIndex = getPartyLeaderIndex( party );
@@ -492,7 +525,20 @@ void PartyMgr::sendPartyUpdate( Party& party )
       entry.Tp = bird->getTp();
       ++data.PartyCount;
     }
-    server.queueForPlayer( pMember->getCharacterId(), updatePartyPacket );
+    if( partyMembers.size() < 2 ||
+        !Common::Service< TerritoryMgr >::ref().isInstanceContentTerritory( pMember->getTerritoryTypeId() ) )
+    {
+      server.queueForPlayer( pMember->getCharacterId(), updatePartyPacket );
+      continue;
+    }
+
+    // The roster replaces the member rows. Restore their status masks in roster order.
+    std::vector< FFXIVPacketBasePtr > packets{ updatePartyPacket };
+    for( const auto& member : partyMembers )
+    {
+      packets.push_back( memberOnlineStatus( *pMember, *member ) );
+    }
+    server.queueForPlayer( pMember->getCharacterId(), std::move( packets ) );
   }
 }
 

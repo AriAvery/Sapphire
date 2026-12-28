@@ -11,6 +11,7 @@
 #include <Network/PacketContainer.h>
 #include <Network/CommonActorControl.h>
 #include <Network/PacketDef/Zone/ClientZoneDef.h>
+#include <Network/PacketDef/Zone/ServerZoneDef.h>
 
 #include "Manager/HousingMgr.h"
 #include "Manager/WarpMgr.h"
@@ -576,7 +577,18 @@ void Sapphire::Network::GameConnection::commandHandler( const Packets::FFXIVARR_
     }
     case PacketCommand::SET_CUTSCENE:
     {
-      Network::Util::Packet::sendActorControl( player, player.getId(), SetCutsceneFlag, data.Arg0, 1 );
+      // The command carries a cutscene ID. The reply addresses a bit in the player's cutscene history.
+      auto row = Service< Data::ExdData >::ref().getRow< Excel::CutsceneWorkIndex >( data.Arg0 );
+      if( !row )
+      {
+        break;
+      }
+
+      const auto index = row->data().WorkIndex;
+      if( index != 0 && index / 8 < sizeof( FFXIVIpcPlayerStatus::CutScene ) )
+      {
+        Network::Util::Packet::sendActorControlSelf( player, player.getId(), SetCutsceneFlag, index, 1 );
+      }
       break;
     }
     case PacketCommand::EMOTE: // emote
@@ -613,9 +625,9 @@ void Sapphire::Network::GameConnection::commandHandler( const Packets::FFXIVARR_
 
       break;
     }
-    case PacketCommand::EMOTE_CANCEL: // emote
+    case PacketCommand::EMOTE_CANCEL:
     {
-      Network::Util::Packet::sendActorControl( player.getInRangePlayerIds(), player.getId(), EmoteModeInterrupt );
+      Network::Util::Packet::sendActorControl( player.getInRangePlayerIds(), player.getId(), EmoteInterrupt );
       break;
     }
     case PacketCommand::EMOTE_MODE_CANCEL:

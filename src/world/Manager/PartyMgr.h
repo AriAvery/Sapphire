@@ -78,6 +78,8 @@ namespace Sapphire::World::Manager
 
     void refreshBuddy( Entity::Player& owner );
 
+    void sendMemberOnlineStatus( const Entity::Player& member );
+
     void onStartReadyCheck( Entity::Player& startingPlayer, Party& party );
 
     void onReplyReadyCheck( Entity::Player& replyingPlayer, Party& party );
