@@ -37,7 +37,7 @@
         "activation": "initial"
       },
       "layoutId": 3446839,
-      "hp": 7900,
+      "hp": 10948,
       "flags": [
         "NoRoam"
       ],
@@ -55,7 +55,7 @@
         "activation": "timeline"
       },
       "layoutId": 3862492,
-      "hp": 470,
+      "hp": 700,
       "flags": [
         "NoRoam"
       ],
@@ -74,7 +74,7 @@
         "activation": "timeline"
       },
       "layoutId": 3877515,
-      "hp": 775,
+      "hp": 1338,
       "flags": [
         "NoRoam",
         "Immobile",
@@ -97,7 +97,49 @@
         "activation": "timeline"
       },
       "layoutId": 3656506,
-      "hp": 470,
+      "hp": 700,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true,
+      "baseId": 260,
+      "nameId": 443
+    },
+    {
+      "id": 5,
+      "name": "Comesmite3",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 3656508,
+      "hp": 700,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true,
+      "baseId": 260,
+      "nameId": 443
+    },
+    {
+      "id": 6,
+      "name": "Comesmite4",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 3656509,
+      "hp": 700,
       "flags": [
         "NoRoam"
       ],
@@ -125,7 +167,7 @@
   "waves": [
     {
       "source": 3446839,
-      "hpMax": 65,
+      "hpMax": 75,
       "actors": [
         3862492,
         3656506
@@ -134,50 +176,80 @@
     },
     {
       "source": 3446839,
-      "hpMax": 50,
+      "hpMax": 56,
       "actors": [
         3877515
       ],
       "exposePart": true,
+      "spawnAtSource": true
+    },
+    {
+      "source": 3446839,
+      "hpMax": 30,
+      "actors": [
+        3656508,
+        3656509
+      ],
       "spawnAtSource": true
     }
   ],
   "actions": [
     {
       "nameId": 444,
-      "actionId": 698,
-      "initialDelayMs": 5000,
-      "cooldownMs": 16000,
-      "range": 30,
-      "target": "randomPlayer",
-      "fallbackPotency": 55
+      "actionId": 702,
+      "requiresPart": 3877515,
+      "initialDelayMs": 2700,
+      "cooldownMs": 27000,
+      "range": 60,
+      "targetSelf": true
     },
     {
       "nameId": 444,
-      "actionId": 701,
-      "initialDelayMs": 10500,
+      "actionId": 704,
+      "requiresPart": 3877515,
+      "initialDelayMs": 0,
       "cooldownMs": 30000,
-      "range": 15,
+      "range": 60,
       "targetSelf": true,
-      "fallbackPotency": 125
+      "once": true
     },
     {
       "nameId": 444,
       "actionId": 697,
-      "initialDelayMs": 14500,
-      "cooldownMs": 20000,
+      "initialDelayMs": 5000,
+      "cooldownMs": 28000,
       "range": 6,
       "targetSelf": true,
       "fallbackPotency": 95
     },
     {
       "nameId": 444,
-      "actionId": 702,
-      "requiresPart": 3877515,
-      "initialDelayMs": 900,
-      "cooldownMs": 20000,
-      "range": 60,
-      "targetSelf": true
+      "actionId": 701,
+      "initialDelayMs": 12000,
+      "cooldownMs": 32000,
+      "range": 15,
+      "targetSelf": true,
+      "fallbackPotency": 125,
+      "hpMin": 57
+    },
+    {
+      "nameId": 444,
+      "actionId": 701,
+      "initialDelayMs": 0,
+      "cooldownMs": 32000,
+      "range": 15,
+      "targetSelf": true,
+      "fallbackPotency": 125,
+      "hpMax": 24,
+      "once": true
+    },
+    {
+      "nameId": 444,
+      "actionId": 698,
+      "initialDelayMs": 22500,
+      "cooldownMs": 26500,
+      "range": 30,
+      "target": "randomPlayer"
     }
   ],
   "selectors": [],

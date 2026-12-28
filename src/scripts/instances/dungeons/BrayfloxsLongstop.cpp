@@ -2,6 +2,7 @@
 #include <Territory/Dungeon.h>
 #include <Territory/InstanceContent.h>
 #include <Actor/EventObject.h>
+#include <Encounter/Encounter.h>
 
 using namespace Sapphire;
 
@@ -74,6 +75,8 @@ public:
 
     pEObj = instance.addEObj( "unknown_0", 2001694, 0, 4107923, 4, { -36.384769f, 34.915119f, -234.568405f }, 1.000000f, 0.000000f, 0 );
 
+    instance.registerEncounterDefinition( World::Encounter::EncounterDefinition::load( "dungeons/brayflox/Longstop" ),
+                                          instance.getAsInstanceContent() )->init();
     instance.getDungeon().load( "brayflox" );
   }
 

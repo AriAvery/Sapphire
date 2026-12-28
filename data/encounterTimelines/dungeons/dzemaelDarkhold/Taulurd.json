@@ -36,7 +36,7 @@
         "activation": "initial"
       },
       "layoutId": 70001302,
-      "hp": 22500,
+      "hp": 38700,
       "flags": [
         "NoRoam"
       ],
@@ -54,11 +54,13 @@
         "activation": "timeline"
       },
       "layoutId": 70001304,
-      "hp": 1450,
+      "hp": 645000,
       "flags": [
         "NoRoam",
         "Immobile",
-        "AutoAttackDisabled"
+        "AutoAttackDisabled",
+        "Untargetable",
+        "Invincible"
       ],
       "completionRole": "supporting",
       "triggers": [],
@@ -74,11 +76,57 @@
         "activation": "timeline"
       },
       "layoutId": 70001305,
-      "hp": 1450,
+      "hp": 645000,
       "flags": [
         "NoRoam",
         "Immobile",
-        "AutoAttackDisabled"
+        "AutoAttackDisabled",
+        "Untargetable",
+        "Invincible"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "Npc70001306",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70001306,
+      "hp": 645000,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled",
+        "Untargetable",
+        "Invincible"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "Npc70001307",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70001307,
+      "hp": 645000,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled",
+        "Untargetable",
+        "Invincible"
       ],
       "completionRole": "supporting",
       "triggers": [],
@@ -101,29 +149,59 @@
   "actions": [
     {
       "nameId": 1415,
-      "actionId": 618,
-      "initialDelayMs": 3000,
-      "cooldownMs": 8900,
-      "range": 7,
-      "fallbackPotency": 160,
-      "targetSelf": true
+      "actionId": 1131,
+      "initialDelayMs": 0,
+      "cooldownMs": 6000,
+      "range": 50,
+      "targetSelf": true,
+      "hpMax": 30,
+      "once": true
     },
     {
       "nameId": 1415,
-      "actionId": 613,
-      "initialDelayMs": 6900,
-      "cooldownMs": 12300,
-      "range": 6,
+      "actionId": 1122,
+      "initialDelayMs": 28000,
+      "cooldownMs": 18800,
+      "range": 3,
+      "fallbackPotency": 115
+    },
+    {
+      "nameId": 1415,
+      "actionId": 1123,
+      "initialDelayMs": 2500,
+      "cooldownMs": 18800,
+      "range": 3,
       "fallbackPotency": 185,
-      "targetSelf": true
+      "hpMax": 30
+    },
+    {
+      "nameId": 1415,
+      "initialDelayMs": 6400,
+      "cooldownMs": 9500,
+      "range": 6,
+      "fallbackPotency": 155,
+      "targetSelf": true,
+      "rotation": [
+        1125,
+        1124
+      ]
     },
     {
       "nameId": 1499,
-      "actionId": 955,
-      "initialDelayMs": 2400,
-      "cooldownMs": 8300,
-      "range": 45,
+      "actionId": 1115,
+      "initialDelayMs": 100,
+      "cooldownMs": 5000,
+      "range": 100,
       "fallbackPotency": 95,
+      "target": "randomPlayer"
+    },
+    {
+      "nameId": 1499,
+      "actionId": 1121,
+      "initialDelayMs": 9200,
+      "cooldownMs": 8400,
+      "range": 50,
+      "fallbackPotency": 45,
       "target": "randomPlayer"
     }
   ],
@@ -132,17 +210,22 @@
       "source": 70001302,
       "hpMax": 80,
       "actors": [
-        70001304
-      ]
-    },
-    {
-      "source": 70001302,
-      "hpMax": 50,
-      "actors": [
-        70001305
+        70001304,
+        70001305,
+        70001306,
+        70001307
       ]
     }
   ],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "combatProfiles": [
+    {
+      "nameId": 1415,
+      "baseId": 1544,
+      "autoAttackId": 872,
+      "intervalMs": 3000,
+      "range": 3
+    }
+  ]
 }

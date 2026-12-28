@@ -36,11 +36,31 @@
         "activation": "initial"
       },
       "layoutId": 4090098,
-      "hp": 22800,
+      "hp": 49600,
       "flags": [
         "NoRoam"
       ],
       "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "Cacophony",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4272333,
+      "hp": 1550,
+      "flags": [
+        "Untargetable",
+        "PassiveObject",
+        "Invincible"
+      ],
+      "completionRole": "supporting",
       "triggers": [],
       "phases": [],
       "subactors": []
@@ -61,60 +81,65 @@
   "actions": [
     {
       "nameId": 1590,
-      "actionId": 1101,
-      "initialDelayMs": 2500,
-      "cooldownMs": 10200,
-      "range": 7,
-      "fallbackPotency": 120,
-      "targetSelf": true
-    },
-    {
-      "nameId": 1590,
-      "actionId": 1102,
-      "initialDelayMs": 5500,
-      "cooldownMs": 19000,
-      "range": 7,
-      "fallbackPotency": 150,
-      "targetSelf": true
-    },
-    {
-      "nameId": 1590,
-      "actionId": 1103,
-      "initialDelayMs": 15500,
-      "cooldownMs": 19000,
-      "range": 7,
-      "fallbackPotency": 150,
-      "targetSelf": true
-    },
-    {
-      "nameId": 1590,
-      "actionId": 1104,
-      "initialDelayMs": 10000,
-      "cooldownMs": 24000,
-      "range": 9,
-      "fallbackPotency": 260,
-      "targetSelf": true
-    },
-    {
-      "nameId": 1590,
-      "actionId": 1105,
-      "initialDelayMs": 22000,
-      "cooldownMs": 24000,
+      "initialDelayMs": 25000,
+      "cooldownMs": 20000,
       "range": 30,
+      "rotation": [
+        1104,
+        1442
+      ],
       "fallbackPotency": 260,
       "targetSelf": true
     },
     {
       "nameId": 1590,
-      "actionId": 1106,
-      "initialDelayMs": 14500,
-      "cooldownMs": 18000,
+      "initialDelayMs": 0,
+      "cooldownMs": 32500,
       "range": 45,
+      "actionId": 1107,
+      "target": "randomPlayer",
+      "hpMax": 61
+    },
+    {
+      "nameId": 1590,
+      "initialDelayMs": 0,
+      "cooldownMs": 32500,
+      "range": 45,
+      "actionId": 1106,
       "fallbackPotency": 165,
       "target": "randomPlayer",
-      "hpMax": 55
+      "hpMax": 31
+    },
+    {
+      "nameId": 1590,
+      "initialDelayMs": 6000,
+      "cooldownMs": 6000,
+      "range": 7,
+      "actionId": 1103,
+      "fallbackPotency": 150,
+      "targetSelf": true,
+      "once": true
+    },
+    {
+      "nameId": 1590,
+      "initialDelayMs": 15000,
+      "cooldownMs": 20000,
+      "range": 7,
+      "rotation": [
+        1102,
+        1103,
+        1101,
+        1102,
+        1101,
+        1103
+      ],
+      "fallbackPotency": 150,
+      "targetSelf": true
     }
   ],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "combatProfiles": [
+    {"nameId": 1590, "baseId": 1612, "autoAttackId": 870, "intervalMs": 3000}
+  ]
 }

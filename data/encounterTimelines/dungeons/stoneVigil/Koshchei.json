@@ -48,7 +48,7 @@
         "activation": "initial"
       },
       "layoutId": 4240164,
-      "hp": 19400,
+      "hp": 34903,
       "flags": [
         "NoRoam"
       ],
@@ -66,7 +66,7 @@
         "activation": "timeline"
       },
       "layoutId": 4240177,
-      "hp": 800,
+      "hp": 1837,
       "flags": [
         "NoRoam",
         "Immobile",
@@ -88,7 +88,7 @@
         "activation": "timeline"
       },
       "layoutId": 4240179,
-      "hp": 800,
+      "hp": 1837,
       "flags": [
         "NoRoam",
         "Immobile",
@@ -110,7 +110,7 @@
         "activation": "timeline"
       },
       "layoutId": 4240180,
-      "hp": 800,
+      "hp": 1837,
       "flags": [
         "NoRoam",
         "Immobile",
@@ -127,9 +127,12 @@
       "id": 5,
       "name": "Typhoon",
       "type": "bnpc",
-      "binding": { "source": "definition", "activation": "initial" },
+      "binding": {
+        "source": "definition",
+        "activation": "initial"
+      },
       "layoutId": 4257042,
-      "hp": 1,
+      "hp": 1837,
       "flags": [
         "PassiveObject",
         "Immobile",
@@ -169,46 +172,65 @@
   "actions": [
     {
       "nameId": 1678,
-      "actionId": 1017,
-      "initialDelayMs": 2500,
-      "cooldownMs": 9000,
-      "range": 8,
-      "fallbackPotency": 120,
-      "targetSelf": true
-    },
-    {
-      "nameId": 1678,
-      "actionId": 1018,
-      "initialDelayMs": 5000,
-      "cooldownMs": 14500,
+      "initialDelayMs": 18700,
+      "cooldownMs": 25000,
       "range": 6,
-      "fallbackPotency": 155
+      "actionId": 1018,
+      "baseId": 1457,
+      "once": true
     },
     {
       "nameId": 1678,
-      "actionId": 1021,
-      "initialDelayMs": 8500,
-      "cooldownMs": 12500,
-      "range": 15,
-      "fallbackPotency": 180,
-      "targetSelf": true
-    },
-    {
-      "nameId": 1678,
+      "initialDelayMs": 0,
+      "cooldownMs": 20000,
+      "range": 45,
       "actionId": 1019,
-      "initialDelayMs": 41000,
-      "cooldownMs": 24000,
-      "range": 30,
-      "targetSelf": true
+      "targetSelf": true,
+      "hpMax": 60,
+      "baseId": 1457
+    },
+    {
+      "nameId": 1678,
+      "initialDelayMs": 0,
+      "cooldownMs": 20000,
+      "range": 15,
+      "actionId": 1030,
+      "fallbackPotency": 180,
+      "targetSelf": true,
+      "hpMax": 40,
+      "baseId": 1457
+    },
+    {
+      "nameId": 1678,
+      "initialDelayMs": 9300,
+      "cooldownMs": 9600,
+      "range": 8,
+      "actionId": 1017,
+      "fallbackPotency": 120,
+      "targetSelf": true,
+      "hpMin": 61,
+      "baseId": 1457
+    },
+    {
+      "nameId": 1678,
+      "initialDelayMs": 11600,
+      "cooldownMs": 20000,
+      "range": 8,
+      "actionId": 1017,
+      "fallbackPotency": 120,
+      "targetSelf": true,
+      "hpMax": 60,
+      "baseId": 1457
     },
     {
       "nameId": 1680,
-      "actionId": 1028,
-      "initialDelayMs": 12000,
-      "cooldownMs": 7000,
+      "initialDelayMs": 3000,
+      "cooldownMs": 4200,
       "range": 100,
+      "actionId": 1028,
       "fallbackPotency": 66,
-      "target": "randomPlayer"
+      "target": "randomPlayer",
+      "baseId": 1456
     }
   ],
   "waves": [
@@ -221,19 +243,22 @@
     },
     {
       "source": 4240164,
-      "hpMax": 53,
+      "hpMax": 50,
       "actors": [
         4240179
       ]
     },
     {
       "source": 4240164,
-      "hpMax": 26,
+      "hpMax": 25,
       "actors": [
         4240180
       ]
     }
   ],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "combatProfiles": [
+    {"nameId": 1678, "baseId": 1457, "autoAttackId": 870, "intervalMs": 3000, "range": 3}
+  ]
 }

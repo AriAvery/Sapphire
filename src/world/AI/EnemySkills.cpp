@@ -35,6 +35,7 @@ namespace Sapphire::World::AI
     };
     using Catalogue = std::map< Key, std::vector< Profile > >;
     Catalogue catalogue;
+    std::map< uint32_t, Action::ActionEntry > skillEffects;
     std::map< Key, DungeonHazard > hazards;
 
     uint32_t number( const nlohmann::json& j, uint32_t low, uint32_t high )
@@ -173,6 +174,7 @@ namespace Sapphire::World::AI
     std::ifstream input( "data/enemySkills.json" );
     const auto json = nlohmann::json::parse( input );
     Catalogue checked;
+    decltype( skillEffects ) checkedEffects;
     for( const auto& row : json.at( "profiles" ) )
     {
       const auto territory = number( row.at( "territory" ), 1, UINT16_MAX );
@@ -200,7 +202,10 @@ namespace Sapphire::World::AI
         s.maxHp = static_cast< uint8_t >( number( rule.value( "hpMax", 100 ), s.minHp, 100 ) );
         s.range = static_cast< float >( number( rule.at( "range" ), 1, 50 ) );
         s.minRange = static_cast< float >( number( rule.value( "minRange", 0 ), 0, static_cast< uint32_t >( s.range ) - 1 ) );
-        s.effects = effects( json.at( "effects" ).at( std::to_string( s.id ) ) );
+        auto [ effect, inserted ] = checkedEffects.try_emplace( s.id );
+        if( inserted )
+          effect->second = effects( json.at( "effects" ).at( std::to_string( s.id ) ) );
+        s.effects = effect->second;
         s.once = rule.value( "once", false );
         s.self = action.SelectMyself && !action.SelectEnemy && !action.SelectGround;
         if( ( !s.self && !action.SelectEnemy && !action.SelectGround ) ||
@@ -248,7 +253,14 @@ namespace Sapphire::World::AI
     }
     hazards.swap( checkedHazards );
     catalogue.swap( checked );
+    skillEffects.swap( checkedEffects );
     Logger::info( "Loaded {} ordinary enemy skill profiles", catalogue.size() );
+  }
+
+  const Action::ActionEntry* EnemySkills::catalogueEffect( uint32_t actionId )
+  {
+    auto it = skillEffects.find( actionId );
+    return it != skillEffects.end() ? &it->second : nullptr;
   }
 
   void EnemySkills::disengage()

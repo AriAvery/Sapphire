@@ -33,7 +33,7 @@
         "activation": "initial"
       },
       "layoutId": 2790250,
-      "hp": 640,
+      "hp": 184500,
       "flags": [
         "Invincible",
         "NoRoam"
@@ -52,7 +52,7 @@
         "activation": "timeline"
       },
       "layoutId": 4086971,
-      "hp": 180,
+      "hp": 738,
       "flags": [
         "NoRoam",
         "DeviceCharge"
@@ -71,7 +71,7 @@
         "activation": "timeline"
       },
       "layoutId": 4086968,
-      "hp": 320,
+      "hp": 147600,
       "flags": [
         "NoRoam"
       ],
@@ -90,7 +90,7 @@
       },
       "layoutId": 4086973,
       "priorityTarget": true,
-      "hp": 220,
+      "hp": 110,
       "flags": [
         "NoRoam"
       ],
@@ -108,7 +108,7 @@
         "activation": "timeline"
       },
       "layoutId": 4086969,
-      "hp": 160,
+      "hp": 110700,
       "flags": [
         "NoRoam"
       ],
@@ -126,7 +126,7 @@
         "activation": "timeline"
       },
       "layoutId": 4086970,
-      "hp": 80,
+      "hp": 110,
       "flags": [
         "NoRoam"
       ],
@@ -154,7 +154,7 @@
       "device": "Improvedblastingdevice",
       "actors": [ 4086971 ],
       "fragments": { "layout": 4086968, "count": 2 },
-      "fuseMs": 10000,
+      "fuseMs": 12500,
       "detonationAction": 337,
       "detonationPotency": 180,
       "radius": 6
@@ -164,7 +164,7 @@
       "device": "Improvedblastingdevice",
       "actors": [ 4086971, 4086973 ],
       "fragments": { "layout": 4086969, "count": 2 },
-      "fuseMs": 10000,
+      "fuseMs": 12500,
       "detonationAction": 337,
       "detonationPotency": 180,
       "radius": 6
@@ -173,7 +173,7 @@
       "source": 2790250,
       "device": "Improvedblastingdevice",
       "actors": [ 4086971, 4086973 ],
-      "fuseMs": 10000,
+      "fuseMs": 12500,
       "detonationAction": 337,
       "detonationPotency": 180,
       "radius": 6,

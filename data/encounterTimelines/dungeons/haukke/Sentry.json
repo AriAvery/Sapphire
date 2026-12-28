@@ -34,7 +34,7 @@
         "activation": "initial"
       },
       "layoutId": 3633689,
-      "hp": 2450,
+      "hp": 8952,
       "flags": [
         "NoRoam"
       ],
@@ -48,12 +48,27 @@
   "actions": [
     {
       "nameId": 428,
-      "actionId": 856,
-      "initialDelayMs": 2000,
-      "cooldownMs": 15000,
-      "range": 24,
-      "fallbackPotency": 125,
-      "targetSelf": false
+      "actionId": 513,
+      "initialDelayMs": 400,
+      "cooldownMs": 32000,
+      "range": 25,
+      "targetSelf": true
+    },
+    {
+      "nameId": 428,
+      "actionId": 514,
+      "initialDelayMs": 21000,
+      "cooldownMs": 32000,
+      "range": 25,
+      "targetSelf": true
+    },
+    {
+      "nameId": 428,
+      "actionId": 970,
+      "initialDelayMs": 5400,
+      "cooldownMs": 3100,
+      "range": 25,
+      "fallbackPotency": 90
     }
   ],
   "selectors": [],

@@ -1,0 +1,29 @@
+{
+  "version": 31,
+  "key": "Manor",
+  "name": "Haukke Manor",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "combatProfiles": [
+    {"nameId": 422, "autoAttackId": null, "range": 20},
+    {"nameId": 423, "autoAttackId": 870, "intervalMs": 3000},
+    {"nameId": 424, "autoAttackId": 870, "intervalMs": 3000},
+    {"nameId": 425, "autoAttackId": 872, "intervalMs": 3000},
+    {"nameId": 426, "autoAttackId": null, "range": 20},
+    {"nameId": 427, "autoAttackId": 870, "intervalMs": 3000},
+    {"nameId": 428, "autoAttackId": null, "range": 5},
+    {"nameId": 430, "baseId": 1362, "autoAttackId": 872, "intervalMs": 3000, "roamingHp": 2528},
+    {"nameId": 432, "autoAttackId": 872, "intervalMs": 3000, "roamingHp": 2528},
+    {"nameId": 433, "autoAttackId": 872, "intervalMs": 3000, "roamingHp": 2528},
+    {"nameId": 434, "autoAttackId": 870, "intervalMs": 3000, "roamingHp": 2528},
+    {"nameId": 435, "autoAttackId": 872, "intervalMs": 3000, "roamingHp": 2528},
+    {"nameId": 633, "autoAttackId": 870, "intervalMs": 3000, "roamingHp": 1264}
+  ],
+  "actors": [],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {}
+}

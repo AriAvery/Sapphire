@@ -411,6 +411,21 @@ static void recoverHuntCounters( Sapphire::World::Quest& quest )
       quest.setSeq( 255 );
     }
   }
+  else if( handler == 65843 && seq == 1 ) // Out of House and Home
+  {
+    // Old saves spawned three enemies but required four kills, while the 3.3
+    // journal only checks AL >= 3. Leave partial progress intact for a retry.
+    if( quest.getUI8AL() >= 3 )
+      quest = Sapphire::World::Quest( quest.getId(), 255, quest.getFlags() );
+    else
+    {
+      quest.setBitFlag8( 1, false );
+      quest.setUI8BH( 1 );
+      // Older two-kill saves recorded the count but not which of the pair died.
+      if( quest.getUI8AL() == 2 && !quest.getBitFlag16( 1 ) && !quest.getBitFlag16( 2 ) )
+        quest.setBitFlag16( 1, true );
+    }
+  }
 }
 
 // The original routes asked for every alternative, even after the 3.3

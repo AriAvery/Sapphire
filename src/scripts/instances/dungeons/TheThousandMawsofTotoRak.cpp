@@ -298,7 +298,7 @@ public:
         auto wall = instance.getEObjByName( web.wall );
         if( instance.getCustomVar( web.actor ) || Common::Util::distance( pos, wall->getPos() ) > 3.5f )
           continue;
-        auto enemy = instance.createBNpcFromLayoutIdNoPush( web.actor, 180, Common::Enemy );
+        auto enemy = instance.createBNpcFromLayoutIdNoPush( web.actor, 327, Common::Enemy );
         if( !enemy )
           continue;
         instance.setCustomVar( web.actor, 1 );

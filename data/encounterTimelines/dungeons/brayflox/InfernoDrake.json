@@ -26,6 +26,10 @@
   },
   "bgm": {},
   "lifecycle": {},
+  "combatProfiles": [
+    {"nameId": 1284, "autoAttackId": 870, "intervalMs": 3000},
+    {"nameId": 1285, "autoAttackId": 870, "intervalMs": 3000}
+  ],
   "actors": [
     {
       "id": 1,
@@ -36,7 +40,7 @@
         "activation": "initial"
       },
       "layoutId": 4102301,
-      "hp": 7100,
+      "hp": 19558,
       "flags": [
         "NoRoam"
       ],
@@ -54,7 +58,7 @@
         "activation": "timeline"
       },
       "layoutId": 4102303,
-      "hp": 1440,
+      "hp": 6018,
       "flags": [
         "NoRoam"
       ],
@@ -101,30 +105,32 @@
   "actions": [
     {
       "nameId": 1284,
-      "actionId": 517,
-      "initialDelayMs": 3000,
-      "cooldownMs": 9300,
+      "actionId": 984,
+      "initialDelayMs": 0,
+      "cooldownMs": 30300,
       "range": 7,
+      "hpMax": 45,
       "fallbackPotency": 165,
       "targetSelf": true
     },
     {
-      "nameId": 1284,
-      "actionId": 676,
-      "initialDelayMs": 7900,
-      "cooldownMs": 12000,
-      "range": 7,
-      "fallbackPotency": 135,
+      "nameId": 1285,
+      "actionId": 985,
+      "initialDelayMs": 41000,
+      "cooldownMs": 30300,
+      "range": 8,
+      "fallbackPotency": 105,
       "targetSelf": true
     },
     {
       "nameId": 1285,
-      "actionId": 518,
-      "initialDelayMs": 2200,
-      "cooldownMs": 11500,
-      "range": 8,
+      "actionId": 519,
+      "initialDelayMs": 0,
+      "cooldownMs": 12000,
+      "range": 4,
+      "hpMax": 25,
       "fallbackPotency": 105,
-      "targetSelf": true
+      "targetSelf": false
     }
   ],
   "selectors": [],

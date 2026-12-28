@@ -12,6 +12,7 @@
     "type": "allRequiredDefeated"
   },
   "linkParticipants": true,
+  "useEnemySkills": true,
   "lockout": {
     "enabled": false,
     "delayMs": 15000,

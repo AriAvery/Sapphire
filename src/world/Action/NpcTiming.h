@@ -5,9 +5,12 @@
 
 namespace Sapphire::World::Action
 {
-  constexpr bool resistsCastControl( uint32_t action )
+  constexpr bool resistsCastControl( uint32_t action, uint32_t territory )
   {
-    return action == 650; // Landslide
+    // Normal Weight already has two independent ground casts in flight.
+    // Interrupting a scripted Garuda return restarts its cast and delays the next phase.
+    return action == 650 || ( action == 644 && territory == 206 ) ||
+           ( territory == 208 && ( action == 660 || action == 661 || action == 662 || action == 667 ) );
   }
 
   constexpr bool isDirectional( Common::CastType shape )
@@ -63,6 +66,7 @@ namespace Sapphire::World::Action
       case 663: return 167;  // frame 5
       case 664: return 167;  // frame 5
       case 665: return 500;  // frame 15
+      case 667: return 267;  // frame 8, same as 660
       case 720: return 2124;
       case 722: return 808;
       case 739: return 561;

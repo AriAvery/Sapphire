@@ -173,7 +173,7 @@
                   },
                   "description": "Vulcan Burst",
                   "id": 3,
-                  "startTime": 8000,
+                  "startTime": 7800,
                   "type": "castAction"
                 },
                 {
@@ -189,7 +189,7 @@
                   },
                   "description": "Incinerate",
                   "id": 4,
-                  "startTime": 16000,
+                  "startTime": 15700,
                   "type": "castAction"
                 },
                 {
@@ -205,11 +205,11 @@
                   },
                   "description": "Incinerate",
                   "id": 5,
-                  "startTime": 24000,
+                  "startTime": 28600,
                   "type": "castAction"
                 }
               ],
-              "loopIntervalMs": 32000
+              "loopIntervalMs": 37800
             }
           ],
           "triggers": [
@@ -224,7 +224,7 @@
               "enabled": true,
               "id": 2,
               "paramData": {
-                "hpMax": 70,
+                "hpMax": 79,
                 "hpMin": 51,
                 "sourceActor": "Ifrit"
               }
@@ -289,8 +289,8 @@
               "description": "",
               "id": 2,
               "loopCount": 1,
-              "loopType": "infinite",
-              "name": "Schedule 1",
+              "loopType": "none",
+              "name": "First Eruption",
               "timepoints": [
                 {
                   "data": {
@@ -320,7 +320,7 @@
                   },
                   "description": "Eruption self cast",
                   "id": 4,
-                  "startTime": 8000,
+                  "startTime": 5800,
                   "type": "castAction"
                 },
                 {
@@ -330,7 +330,7 @@
                   },
                   "description": "Eruption snapshot",
                   "id": 3,
-                  "startTime": 8000,
+                  "startTime": 5800,
                   "type": "snapshot"
                 },
                 {
@@ -345,15 +345,21 @@
                   },
                   "description": "Vulcan Burst",
                   "id": 5,
-                  "startTime": 12000,
+                  "startTime": 12400,
                   "type": "castAction"
                 },
                 {
-                  "data": {},
+                  "data": {
+                    "enabled": true,
+                    "targetActor": "Ifrit",
+                    "targetPhaseId": 3,
+                    "triggerId": 23,
+                    "triggerStr": "If Ifrit HP is between 51% and 100%, action transitionPhase -> Eruption Loop"
+                  },
                   "description": "",
                   "id": 6,
-                  "startTime": 16000,
-                  "type": "idle"
+                  "startTime": 19200,
+                  "type": "setTrigger"
                 }
               ]
             }
@@ -387,6 +393,22 @@
               "id": 6,
               "paramData": {
                 "combatState": 5,
+                "sourceActor": "Ifrit"
+              }
+            },
+            {
+              "action": {
+                "phaseId": 10,
+                "timepoint": null,
+                "type": "transitionPhase"
+              },
+              "condition": "hpPctBetween",
+              "description": "",
+              "enabled": false,
+              "id": 23,
+              "paramData": {
+                "hpMax": 100,
+                "hpMin": 51,
                 "sourceActor": "Ifrit"
               }
             }
@@ -441,7 +463,7 @@
               "description": "",
               "id": 3,
               "loopCount": 1,
-              "loopType": "infinite",
+              "loopType": "none",
               "name": "Schedule 1",
               "timepoints": [
                 {
@@ -457,7 +479,7 @@
                   },
                   "description": "Incinerate",
                   "id": 2,
-                  "startTime": 0,
+                  "startTime": 4100,
                   "type": "castAction"
                 },
                 {
@@ -472,7 +494,7 @@
                   },
                   "description": "Vulcan Burst",
                   "id": 3,
-                  "startTime": 8000,
+                  "startTime": 11900,
                   "type": "castAction"
                 },
                 {
@@ -488,7 +510,7 @@
                   },
                   "description": "Incinerate",
                   "id": 4,
-                  "startTime": 16000,
+                  "startTime": 19800,
                   "type": "castAction"
                 },
                 {
@@ -504,11 +526,10 @@
                   },
                   "description": "Incinerate",
                   "id": 5,
-                  "startTime": 24000,
+                  "startTime": 32700,
                   "type": "castAction"
                 }
-              ],
-              "loopIntervalMs": 32000
+              ]
             },
             {
               "description": "",
@@ -526,7 +547,7 @@
                   },
                   "description": "",
                   "id": 6,
-                  "startTime": 0,
+                  "startTime": 4000,
                   "type": "bNpcSpawn"
                 },
                 {
@@ -539,7 +560,7 @@
                   },
                   "description": "",
                   "id": 8,
-                  "startTime": 35000,
+                  "startTime": 39000,
                   "type": "setTrigger"
                 }
               ]
@@ -661,7 +682,30 @@
             }
           ],
           "onExit": [],
-          "schedules": [],
+          "schedules": [
+            {
+              "description": "The Nail deadline has passed. Delay the lethal jump without extending the damage window.",
+              "id": 8,
+              "loopCount": 1,
+              "loopType": "none",
+              "name": "Failed Nail",
+              "timepoints": [
+                {
+                  "data": {
+                    "enabled": true,
+                    "targetActor": "Ifrit",
+                    "targetPhaseId": 6,
+                    "triggerId": 18,
+                    "triggerStr": "Begin lethal Hellfire"
+                  },
+                  "description": "",
+                  "id": 2,
+                  "startTime": 1800,
+                  "type": "setTrigger"
+                }
+              ]
+            }
+          ],
           "triggers": [
             {
               "action": {
@@ -671,7 +715,7 @@
               },
               "condition": "combatState",
               "description": "",
-              "enabled": true,
+              "enabled": false,
               "id": 18,
               "paramData": {
                 "combatState": 1,
@@ -757,7 +801,7 @@
                   },
                   "description": "",
                   "id": 3,
-                  "startTime": 2000,
+                  "startTime": 0,
                   "type": "actionTimeline"
                 },
                 {
@@ -777,7 +821,7 @@
                   },
                   "description": "",
                   "id": 4,
-                  "startTime": 2500,
+                  "startTime": 400,
                   "type": "setPos"
                 },
                 {
@@ -787,7 +831,7 @@
                   },
                   "description": "",
                   "id": 5,
-                  "startTime": 6000,
+                  "startTime": 1000,
                   "type": "actionTimeline"
                 },
                 {
@@ -802,7 +846,7 @@
                   },
                   "description": "",
                   "id": 6,
-                  "startTime": 7500,
+                  "startTime": 1800,
                   "type": "castAction"
                 },
                 {
@@ -818,7 +862,7 @@
                   },
                   "description": "",
                   "id": 7,
-                  "startTime": 12000,
+                  "startTime": 6300,
                   "type": "battleTalk"
                 },
                 {
@@ -829,7 +873,7 @@
                   },
                   "description": "",
                   "id": 8,
-                  "startTime": 15000,
+                  "startTime": 9300,
                   "type": "directorVar"
                 }
               ]
@@ -910,7 +954,7 @@
                   },
                   "description": "Eruption self cast",
                   "id": 3,
-                  "startTime": 8000,
+                  "startTime": 6800,
                   "type": "castAction"
                 },
                 {
@@ -920,7 +964,7 @@
                   },
                   "description": "",
                   "id": 2,
-                  "startTime": 8000,
+                  "startTime": 6800,
                   "type": "snapshot"
                 },
                 {
@@ -935,7 +979,7 @@
                   },
                   "description": "Plumes In self cast",
                   "id": 4,
-                  "startTime": 16000,
+                  "startTime": 15500,
                   "type": "castAction"
                 },
                 {
@@ -950,17 +994,11 @@
                   },
                   "description": "Plumes Out self cast",
                   "id": 5,
-                  "startTime": 24000,
+                  "startTime": 23800,
                   "type": "castAction"
-                },
-                {
-                  "data": {},
-                  "description": "",
-                  "id": 6,
-                  "startTime": 28000,
-                  "type": "idle"
                 }
-              ]
+              ],
+              "loopIntervalMs": 32000
             }
           ],
           "triggers": [
@@ -1021,6 +1059,98 @@
               }
             }
           ]
+        },
+        {
+          "id": 10,
+          "name": "Eruption Loop",
+          "onEnter": [],
+          "onExit": [],
+          "schedules": [
+            {
+              "description": "",
+              "id": 7,
+              "loopCount": 1,
+              "loopType": "infinite",
+              "name": "Schedule 1",
+              "timepoints": [
+                {
+                  "data": {
+                    "actionId": 453,
+                    "selectorIndex": 0,
+                    "selectorName": "<unset>",
+                    "snapshot": false,
+                    "snapshotTime": 0,
+                    "sourceActor": "Ifrit",
+                    "targetType": "self",
+                    "faceHighestEnmity": true
+                  },
+                  "description": "Incinerate",
+                  "id": 2,
+                  "startTime": 0,
+                  "type": "castAction"
+                },
+                {
+                  "data": {
+                    "actionId": 455,
+                    "selectorIndex": 0,
+                    "selectorName": "<unset>",
+                    "snapshot": false,
+                    "snapshotTime": 0,
+                    "sourceActor": "Ifrit",
+                    "targetType": "self"
+                  },
+                  "description": "Eruption self cast",
+                  "id": 4,
+                  "startTime": 5800,
+                  "type": "castAction"
+                },
+                {
+                  "data": {
+                    "selectorName": "Eruption",
+                    "sourceActor": "Ifrit"
+                  },
+                  "description": "Eruption snapshot",
+                  "id": 3,
+                  "startTime": 5800,
+                  "type": "snapshot"
+                }
+              ],
+              "loopIntervalMs": 16500
+            }
+          ],
+          "triggers": [
+            {
+              "action": {
+                "phaseId": 4,
+                "timepoint": null,
+                "type": "transitionPhase"
+              },
+              "condition": "hpPctBetween",
+              "description": "",
+              "enabled": true,
+              "id": 24,
+              "paramData": {
+                "hpMax": 50,
+                "hpMin": 0,
+                "sourceActor": "Ifrit"
+              }
+            },
+            {
+              "action": {
+                "phaseId": 9,
+                "timepoint": null,
+                "type": "transitionPhase"
+              },
+              "condition": "combatState",
+              "description": "",
+              "enabled": true,
+              "id": 25,
+              "paramData": {
+                "combatState": 5,
+                "sourceActor": "Ifrit"
+              }
+            }
+          ]
         }
       ],
       "subactors": [],
@@ -1035,7 +1165,7 @@
       "completionRole": "required"
     },
     {
-      "hp": 600,
+      "hp": 1780,
       "id": 2,
       "initialPhaseId": 1,
       "layoutId": 4126281,

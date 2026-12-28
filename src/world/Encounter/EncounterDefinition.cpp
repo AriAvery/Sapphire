@@ -167,7 +167,9 @@ namespace Sapphire::World::Encounter
           rule.roamingHp = positive( profile.at( "roamingHp" ) );
         require( rule.range > 0.f && rule.range <= 50.f, "Invalid combat range" );
         const auto baseId = profile.contains( "baseId" ) ? positive( profile.at( "baseId" ) ) : 0u;
-        require( def.combatProfiles.emplace( std::make_pair( nameId, baseId ), rule ).second, "Duplicate combat profile" );
+        const auto layoutId = profile.contains( "layoutId" ) ? positive( profile.at( "layoutId" ) ) : 0u;
+        require( !layoutId || baseId, "A layout combat profile requires a base ID" );
+        require( def.combatProfiles.emplace( std::make_tuple( nameId, baseId, layoutId ), rule ).second, "Duplicate combat profile" );
       }
     }
 
@@ -178,6 +180,8 @@ namespace Sapphire::World::Encounter
       for( const auto& action : data.at( actionKey ) )
       {
         EncounterAction rule{};
+        if( action.contains( "baseId" ) )
+          rule.baseId = positive( action.at( "baseId" ) );
         rule.cooldownMs = positive( action.at( "cooldownMs" ) );
         rule.range = action.at( "range" ).get< float >();
         rule.hpMax = action.value( "hpMax", 100u );
@@ -523,9 +527,16 @@ namespace Sapphire::World::Encounter
                                 wave.device.empty() && !wave.deadlineMs && !wave.captiveStatus && !entry.contains( "consumeAction" );
           // A clear-triggered wave cannot overlap its predecessors. It can reuse
           // a defeated layout (the sifter and flambeau groups in Copperbell).
-          const bool cleared = !wave.source && entry.value( "reuseDefeated", false );
+          const bool reuse = entry.value( "reuseDefeated", false );
+          const bool cleared = !wave.source && reuse;
+          // A single required add blocks the next HP wave until it dies.
+          // Qarn reuses the same Verge layout for consecutive solo summons.
+          const bool repeat = reuse && wave.source && pending.count( id ) && !def.waves.empty() &&
+                              def.waves.back().source == wave.source && def.waves.back().layouts.size() == 1 &&
+                              def.waves.back().layouts.front() == id && def.waves.back().protectors.empty() &&
+                              def.waves.back().device.empty() && !def.waves.back().consumeAction;
           require( unique.insert( id ).second && ( pending.count( id ) || optional || ( cleared && initial.count( id ) ) ) &&
-                   ( used.insert( id ).second || cleared || !wave.device.empty() || ( tether && tetherLayouts.count( id ) ) ),
+                   ( used.insert( id ).second || cleared || repeat || !wave.device.empty() || ( tether && tetherLayouts.count( id ) ) ),
                    "Invalid wave participant" );
           if( tether )
             tetherLayouts.insert( id );

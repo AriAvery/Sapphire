@@ -16,7 +16,7 @@
       "type": "bnpc",
       "binding": {"source": "definition", "activation": "initial"},
       "layoutId": 4267191,
-      "hp": 59000,
+      "hp": 140279,
       "flags": ["NoRoam"],
       "completionRole": "required",
       "triggers": [],
@@ -29,7 +29,8 @@
       "type": "bnpc",
       "binding": {"source": "definition", "activation": "timeline"},
       "layoutId": 4267197,
-      "hp": 8200,
+      "priorityTarget": true,
+      "hp": 24057,
       "flags": ["NoRoam"],
       "completionRole": "supporting",
       "triggers": [],
@@ -42,7 +43,8 @@
       "type": "bnpc",
       "binding": {"source": "definition", "activation": "timeline"},
       "layoutId": 4267200,
-      "hp": 8200,
+      "priorityTarget": true,
+      "hp": 24057,
       "flags": ["NoRoam"],
       "completionRole": "supporting",
       "triggers": [],
@@ -55,7 +57,7 @@
       "type": "bnpc",
       "binding": {"source": "definition", "activation": "timeline"},
       "layoutId": 4267205,
-      "hp": 1,
+      "hp": 2673,
       "flags": ["NoRoam", "Immobile", "Untargetable", "AutoAttackDisabled", "Invincible"],
       "completionRole": "supporting",
       "triggers": [],
@@ -64,7 +66,16 @@
     }
   ],
   "eobjs": [],
-  "actions": [],
+  "actions": [
+    {"nameId": 2159, "actionId": 717, "range": 3, "initialDelayMs": 3500, "cooldownMs": 7000},
+    {"nameId": 2159, "actionId": 718, "range": 3, "initialDelayMs": 21000, "cooldownMs": 25000},
+    {"nameId": 2159, "actionId": 10, "targetSelf": true, "range": 25, "hpMax": 80, "initialDelayMs": 0, "cooldownMs": 90000},
+    {"nameId": 2159, "actionId": 20, "targetSelf": true, "range": 25, "hpMax": 40, "initialDelayMs": 0, "cooldownMs": 90000}
+  ],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "combatProfiles": [
+    {"nameId": 2160, "baseId": 1439, "autoAttackId": 870, "intervalMs": 3000, "range": 3},
+    {"nameId": 2159, "baseId": 1872, "autoAttackId": 870, "intervalMs": 3000, "range": 3}
+  ]
 }

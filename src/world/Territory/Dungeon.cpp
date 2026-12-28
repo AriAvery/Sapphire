@@ -260,6 +260,8 @@ namespace Sapphire::World
   {
     updateLoot( tickCount );
     updateLifts( tickCount );
+    if( !m_valePods.empty() && m_instance.getState() == InstanceContentState::DutyInProgress )
+      updateValePods();
     if( m_instance.getInstanceContentId() == 11 )
       updateVigilAmbushes( tickCount );
     if( m_instance.getInstanceContentId() == 8 && m_completed.count( "RunstopGutgate" ) )
@@ -287,6 +289,8 @@ namespace Sapphire::World
         auto pEncounter = m_instance.getEncounter( key );
         updateObjectives( key, tickCount );
         pEncounter->update( tickCount );
+        if( m_instance.getInstanceContentId() == 5 )
+          updateVale( key, tickCount );
         if( m_instance.getInstanceContentId() == 20003 && key == "Garuda" )
           updateGaruda( tickCount );
         if( m_instance.getInstanceContentId() == 20007 && key == "Rhitahtyn" )
@@ -462,6 +466,11 @@ namespace Sapphire::World
     }
     if( m_instance.getState() != InstanceContentState::DutyInProgress || m_step == m_steps.size() )
       return;
+    if( m_instance.getInstanceContentId() == 5 && object.getBaseId() == 2000778 )
+    {
+      eatFruit( player, object );
+      return;
+    }
     auto move = [ & ]( const Common::Vector3& target ) {
       Common::Service< Manager::WarpMgr >::ref().requestWarp( player, Common::WARP_TYPE_NORMAL_POS, target, player.getRot() );
     };

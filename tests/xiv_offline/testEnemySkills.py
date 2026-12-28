@@ -27,7 +27,7 @@ class EnemySkillTests(unittest.TestCase):
                   1137: 20, 1138: 20, 1139: 20, 1140: 26, 1141: 31, 1142: 40, 1144: 14,
                   # Garuda normal 3.3 actions.
                   656: 40, 657: 23, 658: 33, 659: 32, 660: 8,
-                  661: 24, 662: 37, 663: 5, 664: 5, 665: 15}
+                  661: 24, 662: 37, 663: 5, 664: 5, 665: 15, 667: 8}
         for action, frame in frames.items():
             self.assertEqual(delays[action], round(frame * 1000 / 30), action)
         for action, delay in delays.items():
@@ -51,12 +51,61 @@ class EnemySkillTests(unittest.TestCase):
         ambient = mapper.ambient()
         enabled, _ = mapper.validate(catalogue, groups, ambient, actions)
         special = mapper.dungeon_behaviors(catalogue, groups, enabled, ambient, actions)
-        self.assertEqual(special[157, 344, 982], ("auto-attack", 872))
-        self.assertEqual(special[172, 1535, 1473], ("auto-attack", 1041))
+        # The shalloweye's low-HP action moves it out of the auto-only category.
+        reef = mapper.read(mapper.DATA / "encounterTimelines/dungeons/sastasha/Reef.json")
+        self.assertEqual(ambient[157, 344], {865})
+        self.assertEqual([p["autoAttackId"] for p in reef["combatProfiles"]
+                          if p["nameId"] == 344 and p.get("baseId") == 982], [872])
+        self.assertEqual(special[161, 629, 1395], ("auto-attack", 870))
+        self.assertEqual(special[161, 984, 1399], ("auto-attack", 872))
+        self.assertEqual(enabled[161, 631, 1396], {401, 402})
+        self.assertEqual(enabled[161, 1342, 1421], {399, 400})
+        self.assertEqual(enabled[161, 986, 1402], {913, 914})
+        self.assertEqual(enabled[161, 987, 1401], {601})
+        self.assertEqual(ambient[161, 117], {968})
+        self.assertEqual(special[172, 1535, 1473], ("auto-attack", 872))
+        self.assertEqual(special[172, 1540, 1475], ("auto-attack", 871))
+        self.assertEqual(enabled[172, 1538, 1472], {604, 606})
+        self.assertEqual(len(groups[172, 1538, 1472]), 3)
+        self.assertEqual(enabled[172, 1541, 1476], {977})
+        self.assertEqual(enabled[172, 1543, 1478], {347, 1006, 976, 1057})
+        self.assertEqual(enabled[172, 1544, 1479], {701})
         self.assertEqual(enabled[168, 114, 1465], {967})
+        self.assertEqual(enabled[168, 1672, 1462], {920})
+        self.assertEqual(enabled[168, 1674, 1464], {504, 507})
+        self.assertEqual(enabled[168, 1675, 1466], {737, 738})
         self.assertEqual(len(groups[168, 114, 1465]), 9)
+        self.assertEqual(enabled[171, 2152, 1550], {970})
+        self.assertEqual(enabled[171, 1654, 1551], {970, 585})
+        self.assertEqual(enabled[171, 1652, 1554], {517})
+        self.assertEqual(enabled[171, 1653, 1556], {347, 1130})
+        self.assertEqual(special[171, 2154, 1547], ("hazard", 1167))
+        self.assertEqual(len(groups[171, 2154, 1547]), 13)
+        self.assertEqual(special[166, 432, 1364], ("auto-attack", 872))
+        self.assertEqual(special[166, 435, 1367], ("auto-attack", 872))
+        self.assertEqual(enabled[166, 633, 276], {488, 705})
+        self.assertEqual(enabled[166, 433, 1365], {977})
+        for name, base in ((1289, 1043), (1291, 1046), (1295, 1049)):
+            self.assertEqual(special[158, name, base], ("auto-attack", 870))
+        self.assertEqual(enabled[158, 1294, 1048], {981, 982})
+        self.assertEqual(enabled[158, 1296, 1050], {507})
+        self.assertEqual(ambient[163, 1573], {928})
+        self.assertEqual(enabled[163, 1577, 1765], {939})
+        self.assertEqual(enabled[163, 1575, 1763], {919})
         self.assertEqual(special[169, 437, 261], ("hazard", 730))
+        self.assertEqual(special[169, 153, 1354], ("auto-attack", 872))
+        self.assertEqual(enabled[169, 438, 1357], {977})
+        self.assertEqual(ambient[169, 154], {344, 346})
+        self.assertEqual(ambient[169, 155], {344, 345})
+        self.assertEqual(ambient[169, 158], {970})
+        maws = mapper.read(mapper.DATA / "encounterTimelines/dungeons/totorak/Maws.json")
+        self.assertEqual([(a.get("baseId"), a["actionId"]) for a in maws["ambientActions"]
+                          if a["nameId"] == 441], [(1355, 364)])
         self.assertEqual(special[170, 1806, 1628], ("hazard", 953))
+        self.assertEqual(special[170, 1596, 1619], ("auto-attack", 872))
+        self.assertEqual(enabled[170, 1591, 1616], {523})
+        self.assertEqual(enabled[170, 1593, 1617], {497})
+        self.assertEqual(enabled[170, 1799, 1618], {337})
         for base, action in [(1493, 720), (1494, 475), (1495, 722)]:
             self.assertEqual(enabled[167, 1681, base], {action})
         gaps = [k for k in groups if k[0] in mapper.DUTIES and k[:2] not in ambient

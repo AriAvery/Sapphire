@@ -33,7 +33,7 @@
         "activation": "initial"
       },
       "layoutId": 4087098,
-      "hp": 96,
+      "hp": 110,
       "flags": [
         "NoRoam"
       ],
@@ -51,7 +51,7 @@
         "activation": "initial"
       },
       "layoutId": 4127514,
-      "hp": 96,
+      "hp": 110,
       "flags": [
         "NoRoam"
       ],
@@ -69,7 +69,7 @@
         "activation": "initial"
       },
       "layoutId": 4127515,
-      "hp": 96,
+      "hp": 110,
       "flags": [
         "NoRoam"
       ],
@@ -88,7 +88,7 @@
         "position": [ 37, -10, -92 ]
       },
       "layoutId": 4086956,
-      "hp": 96,
+      "hp": 110,
       "flags": [
         "NoRoam",
         "NoDeaggro"
@@ -109,7 +109,7 @@
       },
       "layoutId": 4086957,
       "priorityTarget": true,
-      "hp": 320,
+      "hp": 276,
       "flags": [
         "NoRoam",
         "NoDeaggro"
@@ -129,7 +129,7 @@
         "position": [ 43, -10, -89 ]
       },
       "layoutId": 2790179,
-      "hp": 2200,
+      "hp": 2214,
       "flags": [
         "NoRoam",
         "NoDeaggro"
@@ -159,6 +159,14 @@
     },
     {
       "reuseDefeated": true,
+      "actors": [ 4127514, 4127515, 4087098 ]
+    },
+    {
+      "reuseDefeated": true,
+      "actors": [ 4086956, 4127514, 4127515, 4087098 ]
+    },
+    {
+      "reuseDefeated": true,
       "actors": [ 4086957, 4086956, 4127514, 4127515, 4087098 ]
     },
     {
@@ -176,17 +184,28 @@
   "actions": [
     {
       "nameId": 548,
-      "actionId": 422,
-      "initialDelayMs": 3000,
-      "cooldownMs": 8500,
+      "actionId": 694,
+      "once": true,
+      "hpMax": 75,
+      "initialDelayMs": 0,
+      "cooldownMs": 30000,
+      "range": 25,
+      "targetSelf": true
+    },
+    {
+      "nameId": 548,
+      "actionId": 989,
+      "initialDelayMs": 5000,
+      "cooldownMs": 12000,
       "range": 6,
-      "fallbackPotency": 150,
+      "fallbackPotency": 180,
       "targetSelf": true
     },
     {
       "nameId": 983,
       "actionId": 337,
       "selfDestruct": true,
+      "initialDelayMs": 14000,
       "cooldownMs": 12000,
       "range": 6,
       "fallbackPotency": 220,

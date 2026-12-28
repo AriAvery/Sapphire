@@ -496,6 +496,8 @@ namespace Sapphire::World::OfflinePartyDetail
   struct EncounterPlan
   {
     bool onPlatform{ false };
+    bool cleansingDoom{ false };
+    bool cleansingVale{ false };
     using Region = CompanionNavigation::Region;
     std::vector< Region > regions;
     std::vector< Encounter::EncounterPtr > encounters;
@@ -540,10 +542,51 @@ namespace Sapphire::World::OfflinePartyDetail
       };
       if( auto dungeon = pInstance->getActiveDungeon() )
       {
+        if( pInstance->getInstanceContentId() == 5 )
+          for( const auto& member : state.companions )
+            if( member.pActor )
+              if( auto fruit = dungeon->cleansingFruit( *member.pActor ) )
+              {
+                cleansingVale = true;
+                regions.push_back( { Region::Rule::StayInside, fruit->getPos(), 2.4f, 0, {}, member.pActor->getId() } );
+              }
         if( const auto& point = dungeon->partyDestination() )
-          regions.push_back( { Region::Rule::StayInside, *point, pInstance->getInstanceContentId() == 9 ? 2.9f : 1.8f } );
+        {
+          const bool qarn = pInstance->getInstanceContentId() == 9;
+          if( qarn && pInstance->getActiveBNpcByLayoutId( 4002742 ) )
+          {
+            cleansingDoom = true;
+            for( const auto& member : state.companions )
+              if( member.pActor && member.pActor->hasStatusEffect( 210 ) )
+                regions.push_back( { Region::Rule::StayInside, *point, 2.9f, 0, {}, member.pActor->getId() } );
+          }
+          else if( pInstance->getInstanceContentId() == 13 && pInstance->getActiveBNpcByLayoutId( 70001301 ) )
+          {
+            // Lights can be farther apart than the local dodge search. Give
+            // each companion an explicit destination deep enough in the veil
+            // that an Eye stopping at melee range is also inside.
+            for( const auto& member : state.companions )
+              if( member.pActor )
+                regions.push_back( { Region::Rule::StayInside, *point, 3.5f, 0, {}, member.pActor->getId() } );
+          }
+          else
+            regions.push_back( { Region::Rule::StayInside, *point, qarn ? 2.9f : 1.8f } );
+        }
         for( const auto& pool : dungeon->toxicPools() )
           regions.push_back( { Region::Rule::StayOutside, pool.actor->getPos(), 6.5f } );
+        if( !dungeon->toxicPools().empty() )
+        {
+          if( auto pAiatar = pInstance->getActiveBNpcByLayoutId( 3977791 ) )
+          {
+            if( auto pTarget = pAiatar->hateListGetHighest() )
+            {
+              const auto radius = 6.5f + pAiatar->getCombatRange() + pAiatar->getNaviTargetReachedDistance() +
+                                  pTarget->getRadius();
+              for( const auto& pool : dungeon->toxicPools() )
+                regions.push_back( { Region::Rule::StayOutside, pool.actor->getPos(), radius, 0, {}, pTarget->getId() } );
+            }
+          }
+        }
         for( const auto& pool : dungeon->firebombs() )
           regions.push_back( { Region::Rule::StayOutside, pool.actor->getPos(), 4.5f } );
         // The text warning precedes the visible two-second cast. Melee
@@ -1997,7 +2040,13 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
       continue;
     // A boss can expose a smaller target at its own position (Titan's heart).
     // Its inactive hitbox must not keep melee outside the exposed part.
-    if( !pMob->hasFlag( Entity::Untargetable ) && pMob->getInvincibilityType() != Common::InvincibilityIgnoreDamage )
+    // A companion under Doom must be able to run through the pack to the lit tile.
+    const bool onTilePath = plan.cleansingDoom && ( pMob->getBNpcBaseId() == 1753 || pMob->getBNpcBaseId() == 1754 );
+    // A boss can stand directly over the nearest fruit. Allow the same
+    // movement through its hitbox that a player uses to reach the cleanse.
+    const bool onFruitPath = plan.cleansingVale && ( pMob->getLayoutId() == 4021158 || pMob->getLayoutId() == 3748961 ||
+                                                     pMob->getLayoutId() == 4030329 || pMob->getLayoutId() == 4030332 );
+    if( !onTilePath && !onFruitPath && !pMob->hasFlag( Entity::Untargetable ) && pMob->getInvincibilityType() != Common::InvincibilityIgnoreDamage )
       obstacles.push_back( { pMob->getPos(), pMob->getRadius() } );
     if( !waiting && !riding && isCombatActor( state, owner, *pMob ) && owner.canInteractWithFate( *pMob ) )
     {
@@ -2073,6 +2122,9 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
     {
       state.pNavigation->stop( i );
       companion.cancelCast();
+      // This branch skips the normal actor update. Timed control effects
+      // such as Stone Skull must still expire while the companion is stunned.
+      pMember->updateStatusEffects();
       continue;
     }
     // Normal combat positioning can take a member up to 29 yalms from the owner.

@@ -1,0 +1,121 @@
+{
+  "version": 31,
+  "key": "Temple",
+  "name": "The Sunken Temple of Qarn",
+  "arena": {
+    "type": "territory"
+  },
+  "completion": {
+    "type": "ambient"
+  },
+  "lockout": {
+    "enabled": false,
+    "delayMs": 0,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "combatProfiles": [
+    {"nameId": 1574, "baseId": 1762, "autoAttackId": 872, "intervalMs": 3000, "roamingHp": 2732},
+    {"nameId": 1575, "baseId": 1763, "autoAttackId": 871, "intervalMs": 3000, "roamingHp": 2732},
+    {"nameId": 1576, "baseId": 1764, "autoAttackId": 870, "intervalMs": 3000, "roamingHp": 2732},
+    {"nameId": 1577, "baseId": 1765, "autoAttackId": 870, "intervalMs": 3000, "roamingHp": 2732},
+    {"nameId": 1578, "baseId": 1766, "autoAttackId": 870, "intervalMs": 3000, "roamingHp": 2732},
+    {"nameId": 1579, "baseId": 1767, "autoAttackId": 870, "intervalMs": 3000, "roamingHp": 2732},
+    {"nameId": 1580, "baseId": 1768, "autoAttackId": 872, "intervalMs": 3000, "roamingHp": 2732},
+    {"nameId": 1573, "baseId": 1759, "autoAttackId": null, "range": 6}
+  ],
+  "actors": [
+    {
+      "id": 1,
+      "name": "QarnFacer1",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial"
+      },
+      "layoutId": 4002730,
+      "hp": 2732,
+      "flags": [
+        "NoRoam",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "QarnFacer2",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial"
+      },
+      "layoutId": 4002804,
+      "hp": 2732,
+      "flags": [
+        "NoRoam",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 3,
+      "name": "QarnFacer3",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial"
+      },
+      "layoutId": 4002828,
+      "hp": 2732,
+      "flags": [
+        "NoRoam",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "QarnFacer4",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial"
+      },
+      "layoutId": 4064830,
+      "hp": 2732,
+      "flags": [
+        "NoRoam",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "ambientActions": [
+    {
+      "nameId": 1573,
+      "actionId": 928,
+      "initialDelayMs": 8000,
+      "cooldownMs": 12700,
+      "range": 7,
+      "fallbackPotency": 115,
+      "targetSelf": true
+    }
+  ]
+}

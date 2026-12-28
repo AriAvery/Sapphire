@@ -8,7 +8,7 @@
   },
   "completion": {
     "type": "retreatBelowPercent",
-    "percent": 5,
+    "percent": 20,
     "retreatPhase": "Run Away",
     "durationMs": 8000
   },
@@ -70,7 +70,7 @@
               "enabled": true,
               "id": 1,
               "paramData": {
-                "hp": 5,
+                "hp": 20,
                 "sourceActor": "Captain Madison"
               }
             },
@@ -123,7 +123,7 @@
               "enabled": true,
               "id": 1,
               "paramData": {
-                "hp": 5,
+                "hp": 20,
                 "sourceActor": "Captain Madison"
               }
             },
@@ -274,7 +274,7 @@
               "enabled": true,
               "id": 1,
               "paramData": {
-                "hp": 5,
+                "hp": 20,
                 "sourceActor": "Captain Madison"
               }
             }
@@ -560,15 +560,15 @@
     {
       "nameId": 1382,
       "actionId": 1000,
-      "initialDelayMs": 20000,
-      "cooldownMs": 25000,
+      "initialDelayMs": 22000,
+      "cooldownMs": 24000,
       "range": 3
     },
     {
       "nameId": 1382,
       "actionId": 9,
-      "initialDelayMs": 5000,
-      "cooldownMs": 12000,
+      "initialDelayMs": 5500,
+      "cooldownMs": 8000,
       "range": 3
     }
   ]

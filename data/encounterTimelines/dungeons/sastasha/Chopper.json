@@ -69,8 +69,9 @@
               "description": "",
               "id": 1,
               "loopCount": 1,
-              "loopType": "infinite",
-              "name": "Charged Whisker",
+              "loopType": "none",
+              "name": "Charged Whisker below 67%",
+              "startHpPercent": 66,
               "timepoints": [
                 {
                   "data": {
@@ -84,11 +85,60 @@
                   },
                   "description": "",
                   "id": 1,
-                  "startTime": 11000,
+                  "startTime": 0,
                   "type": "castAction"
                 }
-              ],
-              "loopIntervalMs": 12000
+              ]
+            },
+            {
+              "description": "",
+              "id": 2,
+              "loopCount": 1,
+              "loopType": "none",
+              "name": "Charged Whisker below 40%",
+              "startHpPercent": 39,
+              "timepoints": [
+                {
+                  "data": {
+                    "actionId": 351,
+                    "selectorIndex": 0,
+                    "selectorName": "<unset>",
+                    "snapshot": false,
+                    "snapshotTime": 0,
+                    "sourceActor": "Chopper",
+                    "targetType": "self"
+                  },
+                  "description": "",
+                  "id": 1,
+                  "startTime": 0,
+                  "type": "castAction"
+                }
+              ]
+            },
+            {
+              "description": "",
+              "id": 3,
+              "loopCount": 1,
+              "loopType": "none",
+              "name": "Charged Whisker below 18%",
+              "startHpPercent": 17,
+              "timepoints": [
+                {
+                  "data": {
+                    "actionId": 351,
+                    "selectorIndex": 0,
+                    "selectorName": "<unset>",
+                    "snapshot": false,
+                    "snapshotTime": 0,
+                    "sourceActor": "Chopper",
+                    "targetType": "self"
+                  },
+                  "description": "",
+                  "id": 1,
+                  "startTime": 0,
+                  "type": "castAction"
+                }
+              ]
             }
           ],
           "triggers": []

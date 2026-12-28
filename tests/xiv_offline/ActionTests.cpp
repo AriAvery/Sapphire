@@ -1709,9 +1709,15 @@ namespace
     enemy.setRot( 0.f );
     AI::EnemySkills croc;
     croc.begin( 163, 1579, 1767, 0, 35 );
-    croc.ready( 100, 100, 2 );
-    const auto swipe = croc.ready( 10100, 100, 2 );
+    // Qarn's Caudal Swipe opens at 10.9s and repeats at the same interval.
+    // Probe one AI poll before each deadline and again at the deadline.
+    if( croc.ready( 100, 100, 2 ) || croc.ready( 10750, 100, 2 ) )
+      return false;
+    const auto swipe = croc.ready( 11000, 100, 2 );
     if( !swipe || swipe->id != 935 )
+      return false;
+    croc.recordCast( *swipe, 11000 );
+    if( croc.ready( 21650, 100, 2 ) || croc.ready( 21900, 100, 2 ) != swipe )
       return false;
     TestAction tail( enemy.getAsChara(), swipe->id, 0 );
     tail.setTargetId( enemy.getId() );
@@ -1720,8 +1726,16 @@ namespace
         tail.coversPosition( origin + Common::Vector3{ 2.f, 0.f, 0.f } ) )
       return false;
 
+    TestAction voice( enemy.getAsChara(), 1442, 0 );
+    voice.setPos( origin );
+    voice.setTargetId( enemy.getId() );
+    if( !voice.init() || voice.coversPosition( origin ) ||
+        !voice.coversPosition( origin + Common::Vector3{ 10.f, 0.f, 0.f } ) ||
+        voice.coversPosition( origin + Common::Vector3{ 31.f, 0.f, 0.f } ) )
+      return false;
+
     AI::EnemySkills basilisk;
-    basilisk.begin( 170, 1593, 1617, 4270110, 38 );
+    basilisk.begin( 147, 304, 173, 0, 49 );
     basilisk.ready( 100, 100, 2 );
     const auto opener = basilisk.ready( 4100, 100, 2 );
     if( !opener || opener->id != 497 )

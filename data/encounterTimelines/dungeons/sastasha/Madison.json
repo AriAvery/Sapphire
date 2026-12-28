@@ -401,5 +401,14 @@
   ],
   "selectors": [],
   "mechanics": {},
-  "linkParticipants": true
+  "linkParticipants": true,
+  "actions": [
+    {
+      "nameId": 1382,
+      "actionId": 9,
+      "initialDelayMs": 22000,
+      "cooldownMs": 24500,
+      "range": 3
+    }
+  ]
 }

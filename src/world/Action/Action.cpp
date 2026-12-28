@@ -265,6 +265,44 @@ bool Action::Action::init( uint16_t fallbackPotency, const ActionEntry* enemySki
       m_castTimeMs /= 2;
   }
 
+  if( !m_enemySkill && m_pSource->isBattleNpc() && m_pSource->getTerritoryTypeId() == 166 )
+  {
+    // The Manor bosses use the same ailments as the roaming enemies, with their own damage.
+    if( ( getId() == 513 || getId() == 705 ) && m_lutEntry.statuses.target.empty() )
+    {
+      const bool mist = getId() == 705;
+      auto& status = m_lutEntry.statuses.target.emplace_back();
+      status.id = mist ? 66 : 17;
+      status.duration = mist ? 3000 : 9000;
+      status.statusRefreshPolicy = 1;
+      status.flag = static_cast< uint32_t >( StatusEffectFlag::DebuffCategory ) |
+                    static_cast< uint32_t >( StatusEffectFlag::RemoveOnDeath );
+      if( mist )
+      {
+        status.flag |= static_cast< uint32_t >( StatusEffectFlag::LockActions ) |
+                       static_cast< uint32_t >( StatusEffectFlag::LockControl ) |
+                       static_cast< uint32_t >( StatusEffectFlag::LockMovement );
+        m_lutEntry.potency = fallbackPotency;
+      }
+      else
+        status.flag |= static_cast< uint32_t >( StatusEffectFlag::CanDispel );
+    }
+    if( getId() == 860 )
+      m_lutEntry.drain = true;
+  }
+
+  if( m_pSource->isBattleNpc() && m_pSource->getTerritoryTypeId() == 171 &&
+      ( getId() == 512 || getId() == 513 ) && m_lutEntry.statuses.target.empty() )
+  {
+    auto& gaze = m_lutEntry.statuses.target.emplace_back();
+    gaze.id = getId() == 512 ? 5 : 17; // Amnesia and Paralysis
+    gaze.duration = 9000;
+    gaze.statusRefreshPolicy = 1;
+    gaze.flag = static_cast< uint32_t >( StatusEffectFlag::DebuffCategory ) |
+                static_cast< uint32_t >( StatusEffectFlag::RemoveOnDeath ) |
+                static_cast< uint32_t >( StatusEffectFlag::CanDispel );
+  }
+
   // Self-centred area effects can debuff enemies without selecting one or dealing damage.
   if( m_pSource->isBattleNpc() && m_castType != CastType::SingleTarget && !m_canTargetHostile )
   {
@@ -277,10 +315,10 @@ bool Action::Action::init( uint16_t fallbackPotency, const ActionEntry* enemySki
   if( fallbackPotency && !m_lutEntry.isValid() )
     m_lutEntry.potency = fallbackPotency;
 
-  // Slipstream shares an action row with other encounters. Only apply the
-  // normal trial's stun to targets caught in the resolved frontal attack.
-  if( getId() == 659 && m_pSource->isBattleNpc() && m_pSource->getAsBNpc()->getLayoutId() == 4246177 &&
-      m_lutEntry.statuses.target.empty() )
+  // Only apply the stun to actual hits by the observed variants of these shared actions.
+  if( m_pSource->isBattleNpc() && m_lutEntry.statuses.target.empty() &&
+      ( ( getId() == 659 && m_pSource->getAsBNpc()->getLayoutId() == 4246177 ) ||
+        ( getId() == 935 && m_pSource->getTerritoryTypeId() == 163 && m_pSource->getAsBNpc()->getBNpcBaseId() == 1767 ) ) )
   {
     auto& stun = m_lutEntry.statuses.target.emplace_back();
     stun.id = 2;
@@ -727,6 +765,11 @@ static bool isEncounterAnnouncement( const Entity::Chara& source, uint32_t actio
   if( !source.isBattleNpc() )
     return false;
   return ( ( action == 565 || action == 1019 ) && source.getTerritoryTypeId() == 168 ) ||
+         // Graffias creates the pod and pool in the dungeon update. Tail Molt exposes the part.
+         ( source.getTerritoryTypeId() == 169 && ( action == 698 || action == 702 || action == 704 ) ) ||
+         ( source.getTerritoryTypeId() == 172 && ( action == 630 || action == 1040 || action == 1081 ) ) ||
+         ( action == 644 && source.getTerritoryTypeId() == 206 ) ||
+         ( source.getTerritoryTypeId() == 170 && ( action == 1107 || action == 1110 ) ) ||
          action == 645 || action == 653 || action == 654 || action == 655 || action == 1477 ||
          ( source.getTerritoryTypeId() == 441 && ( action == 3805 || action == 3814 || action == 3815 || action == 5013 ) );
 }
@@ -1028,31 +1071,38 @@ namespace
   }
 
   // Only a completed Aerial Blast in normal Howling Eye overrides potency.
-  // Song and Shriek test cover without consuming it.
   unsigned resolveMonoliths( const Action::Action& action )
   {
     const auto id = action.getId();
-    // Friction, Wicked Wheel, Aerial Blast and Featherlance.
-    if( id != 656 && id != 658 && id != 662 && id != 665 )
+    const auto damage = HowlingEye::pillarDamage( id );
+    if( id != 662 && !damage )
       return 0;
     auto source = action.getSourceChara()->getAsBNpc();
     if( !source || source->getTerritoryTypeId() != 208 ||
         ( id == 665 ? source->getBNpcNameId() != 1647 : source->getLayoutId() != 4246177 ) )
       return 0;
-    const auto rocks = getMonoliths( *source );
+    // Snapshot cover before breaking any pillar. A Song that breaks the
+    // front pillar must still spare players and pillars behind it.
+    auto rocks = getMonoliths( *source );
+    for( auto& rock : rocks )
+      if( rock && ( !rock->isAlive() || ( id != 662 && !action.coversPosition( rock->getPos() ) ) ) )
+        rock.reset();
     unsigned remaining = 0;
     for( const auto& rock : rocks )
     {
-      if( !rock || !rock->isAlive() || ( id != 662 && !action.coversPosition( rock->getPos() ) ) )
+      if( !rock )
         continue;
       const auto hp = rock->getHp();
-      remaining += hp;
-      const auto next = id == 662 ? 0u : hp - 1;
-      const auto viewers = rock->getInRangePlayerIds();
-      // m0092 mon_sp001..003 carry the debris and sound. The separate
-      // BNpcState update changes which parts stay visible after the effect.
-      Network::Util::Packet::sendActorControl( viewers, rock->getId(), PlayActionTimeline, 1713 + HowlingEye::modelState( hp ) - 26 );
-      Network::Util::Packet::sendActorControl( viewers, rock->getId(), SetBNpcState, HowlingEye::modelState( next ) );
+      remaining += HowlingEye::sectionsRemaining( hp );
+      const auto next = id == 662 || damage >= hp ? 0u : hp - damage;
+      if( HowlingEye::sectionsRemaining( hp ) != HowlingEye::sectionsRemaining( next ) )
+      {
+        const auto viewers = rock->getInRangePlayerIds();
+        // m0092 mon_sp001..003 carry the debris and sound. The separate
+        // BNpcState update changes which parts stay visible after the effect.
+        Network::Util::Packet::sendActorControl( viewers, rock->getId(), PlayActionTimeline, 1713 + HowlingEye::modelState( hp ) - 26 );
+        Network::Util::Packet::sendActorControl( viewers, rock->getId(), SetBNpcState, HowlingEye::modelState( next ) );
+      }
       rock->takeDamage( hp - next, false );
     }
     return id == 662 ? HowlingEye::blastPotency( remaining ) : 0;
@@ -1558,7 +1608,7 @@ void Action::Action::applyStatusEffect( Entity::CharaPtr& target, const StatusEn
         status.id == 13 || status.id == 14 || status.id == 240 || status.id == 9 ) )
   {
     auto cast = target->getCurrentAction();
-    if( cast && resistsCastControl( cast->getId() ) )
+    if( cast && resistsCastControl( cast->getId(), target->getTerritoryTypeId() ) )
       return;
     // The ranked Void Soulcounter's Enthunder is interruptible.
     if( target->getAsBNpc()->getRank() && ( !m_lutEntry.interruptCast || !cast || cast->getId() != 430 ) )
@@ -1590,7 +1640,7 @@ void Action::Action::applyStatusEffect( Entity::CharaPtr& target, const StatusEn
     }
   }
 
-  if( status.id == 303 && m_pSource->isBattleNpc() )
+  if( ( status.id == 302 || status.id == 303 ) && m_pSource->isBattleNpc() )
   {
     const auto stacks = std::min< uint8_t >( 9, pExisting ? pExisting->getParam() + 1 : 1 );
     m_actionResultBuilder->applyStatusEffect( target, status.id, status.duration, stacks, status.modifiers, status.flag );
@@ -2130,7 +2180,7 @@ namespace
 void Action::Action::addDefaultActorFilters()
 {
   const auto origin = m_castOrigin.value_or( m_pSource->getPos() );
-  if( ( getId() == 660 || getId() == 661 ) && m_pSource->isBattleNpc() &&
+  if( ( getId() == 660 || getId() == 661 || getId() == 667 ) && m_pSource->isBattleNpc() &&
       m_pSource->getAsBNpc()->getBNpcNameId() == 1644 )
     addActorFilter( std::make_shared< MonolithCover >( origin, *m_pSource->getAsBNpc() ) );
   if( auto npc = m_pSource->getAsBNpc(); npc && m_castType != CastType::SingleTarget )
@@ -2215,7 +2265,9 @@ void Action::Action::addDefaultActorFilters()
     case Common::CastType::Unknown2:
     case Common::CastType::PersistentArea:
     {
-      auto filter = std::make_shared< World::Util::ActorFilterInRange >( m_pos, m_effectRange );
+      // Dragon's Voice has the same safe center as its earlier variant.
+      const auto inner = getId() == 1442 ? 8.f : 0.f;
+      auto filter = std::make_shared< World::Util::ActorFilterInRange >( m_pos, m_effectRange, inner );
       addActorFilter( filter );
       break;
     }
@@ -2238,9 +2290,11 @@ bool Action::Action::preFilterActor( Entity::GameObject& actor ) const
 
   auto pChara = actor.getAsChara();
   auto pSrc = m_pSource->getAsChara();
-  // The four monoliths store sections, not combat HP. resolveMonoliths
-  // takes one section after cover is sampled. A regular queued damage
-  // result would destroy the remaining sections on the same hit.
+  // Level 5 Petrify checks the synced level when the cone resolves.
+  if( getId() == 514 && pSrc->isBattleNpc() && pChara->getEffectiveLevel() % 5 != 0 )
+    return false;
+  // resolveMonoliths applies the pillar damage after cover is sampled.
+  // Exclude pillars here to avoid a second hit from ordinary queued damage.
   if( kind == ObjKind::BattleNpc && actor.getTerritoryTypeId() == 208 )
   {
     const auto layout = actor.getAsBNpc()->getLayoutId();

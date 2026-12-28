@@ -2,6 +2,7 @@
 #include <Territory/InstanceContent.h>
 #include <Territory/Dungeon.h>
 #include <Actor/EventObject.h>
+#include <Encounter/Encounter.h>
 
 using namespace Sapphire;
 
@@ -158,6 +159,8 @@ public:
     pEObj = instance.addEObj( "sgbg_w_lvd_w1d3_wall", 2001765, 4334159, 4334160, 4, { -10.000000f, -18.000000f, 0.000000f }, 1.000000f, 0.000000f, 0 ); 
     pEObj->addCollisionBox( { -10.000000, -15.000000, 0.000000 }, -0.000000, 8.500000, 5.000000, 1.000000 );
 
+    instance.registerEncounterDefinition( World::Encounter::EncounterDefinition::load( "dungeons/theSunkenTempleofQarn/Temple" ),
+                                          instance.getAsInstanceContent() )->init();
     instance.getDungeon().load( "theSunkenTempleofQarn" );
   }
 

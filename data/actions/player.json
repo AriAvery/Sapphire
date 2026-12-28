@@ -4773,7 +4773,16 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 7,
+          "duration": 15000,
+          "maxDuration": 15000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": []
+        }
+      ]
     }
   },
   "308": {
@@ -4790,7 +4799,16 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 17,
+          "duration": 9000,
+          "maxDuration": 9000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": []
+        }
+      ]
     }
   },
   "309": {
@@ -5419,7 +5437,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 18,
+          "duration": 21000,
+          "maxDuration": 21000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": [
+            {
+              "modifier": "TickDamage",
+              "value": 20
+            }
+          ]
+        }
+      ]
     }
   },
   "346": {
@@ -5738,7 +5770,7 @@
   },
   "364": {
     "name": "Acid Mist",
-    "potency": 70,
+    "potency": 0,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -5753,8 +5785,8 @@
       "target": [
         {
           "id": 18,
-          "duration": 12000,
-          "maxDuration": 12000,
+          "duration": 15000,
+          "maxDuration": 15000,
           "statusRefreshPolicy": 1,
           "flag": 32802,
           "modifiers": [
@@ -5795,7 +5827,16 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 9,
+          "duration": 12000,
+          "maxDuration": 12000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": []
+        }
+      ]
     }
   },
   "367": {
@@ -6738,7 +6779,21 @@
     "targetFilter": 0,
     "aggroModifier": 1.0,
     "statuses": {
-      "caster": [],
+      "caster": [
+        {
+          "id": 203,
+          "duration": 30000,
+          "maxDuration": 30000,
+          "statusRefreshPolicy": 48,
+          "flag": 0,
+          "modifiers": [
+            {
+              "modifier": "DamageDealtPercent",
+              "value": 30
+            }
+          ]
+        }
+      ],
       "target": []
     }
   },
@@ -7727,7 +7782,16 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 3,
+          "duration": 4000,
+          "maxDuration": 4000,
+          "statusRefreshPolicy": 1,
+          "flag": 33250,
+          "modifiers": []
+        }
+      ]
     }
   },
   "509": {
@@ -7829,7 +7893,15 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 1,
+          "duration": 5000,
+          "statusRefreshPolicy": 1,
+          "flag": 33250,
+          "modifiers": []
+        }
+      ]
     }
   },
   "515": {
@@ -7902,7 +7974,7 @@
   },
   "519": {
     "name": "Levinfang",
-    "potency": 0,
+    "potency": 105,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -7914,7 +7986,16 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 17,
+          "duration": 9000,
+          "maxDuration": 9000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": []
+        }
+      ]
     }
   },
   "520": {
@@ -8573,7 +8654,7 @@
   },
   "558": {
     "name": "Salivous Snap",
-    "potency": 0,
+    "potency": 100,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -8585,7 +8666,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 275,
+          "duration": 15000,
+          "maxDuration": 15000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": [
+            {
+              "modifier": "TickDamage",
+              "value": 30
+            }
+          ]
+        }
+      ]
     }
   },
   "559": {
@@ -8658,7 +8753,7 @@
   },
   "563": {
     "name": "Toxic Vomit",
-    "potency": 0,
+    "potency": 100,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -8670,7 +8765,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 275,
+          "duration": 15000,
+          "maxDuration": 15000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": [
+            {
+              "modifier": "TickDamage",
+              "value": 30
+            }
+          ]
+        }
+      ]
     }
   },
   "564": {
@@ -9663,7 +9772,7 @@
   },
   "629": {
     "name": "Glower",
-    "potency": 0,
+    "potency": 150,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -9675,7 +9784,7 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [{"id": 17, "duration": 9000, "maxDuration": 9000, "statusRefreshPolicy": 1, "flag": 32802, "modifiers": []}]
     }
   },
   "630": {
@@ -9697,7 +9806,7 @@
   },
   "631": {
     "name": "Eye of the Beholder",
-    "potency": 0,
+    "potency": 145,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -9709,7 +9818,7 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [{"id": 271, "duration": 12000, "maxDuration": 12000, "statusRefreshPolicy": 1, "flag": 32802, "modifiers": [{"modifier": "TickDamage", "value": 20}]}]
     }
   },
   "632": {
@@ -10695,7 +10804,21 @@
     "targetFilter": 0,
     "aggroModifier": 1.0,
     "statuses": {
-      "caster": [],
+      "caster": [
+        {
+          "id": 63,
+          "duration": 10000,
+          "maxDuration": 10000,
+          "statusRefreshPolicy": 48,
+          "flag": 0,
+          "modifiers": [
+            {
+              "modifier": "DamageTakenPercent",
+              "value": -20
+            }
+          ]
+        }
+      ],
       "target": []
     }
   },
@@ -11318,7 +11441,16 @@
     "targetFilter": 0,
     "aggroModifier": 1.0,
     "statuses": {
-      "caster": [],
+      "caster": [
+        {
+          "id": 8,
+          "duration": 30000,
+          "maxDuration": 30000,
+          "statusRefreshPolicy": 1,
+          "flag": 1,
+          "modifiers": []
+        }
+      ],
       "target": []
     }
   },
@@ -12712,7 +12844,15 @@
     "targetFilter": 0,
     "aggroModifier": 1.0,
     "statuses": {
-      "caster": [],
+      "caster": [
+        {
+          "id": 198,
+          "duration": 30000,
+          "statusRefreshPolicy": 17,
+          "flag": 32769,
+          "modifiers": []
+        }
+      ],
       "target": []
     }
   },
@@ -14741,7 +14881,16 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 60,
+          "duration": 15000,
+          "maxDuration": 15000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": []
+        }
+      ]
     }
   },
   "983": {
@@ -15164,7 +15313,20 @@
     "targetFilter": 0,
     "aggroModifier": 1.0,
     "statuses": {
-      "caster": [],
+      "caster": [
+        {
+          "id": 151,
+          "duration": 1800000,
+          "statusRefreshPolicy": 17,
+          "flag": 32769,
+          "modifiers": [
+            {
+              "modifier": "DamageBarrier",
+              "value": 10
+            }
+          ]
+        }
+      ],
       "target": []
     }
   },
@@ -15250,7 +15412,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 18,
+          "duration": 15000,
+          "maxDuration": 15000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": [
+            {
+              "modifier": "TickDamage",
+              "value": 20
+            }
+          ]
+        }
+      ]
     }
   },
   "1015": {
@@ -15318,7 +15494,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 18,
+          "duration": 24000,
+          "maxDuration": 24000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": [
+            {
+              "modifier": "TickDamage",
+              "value": 45
+            }
+          ]
+        }
+      ]
     }
   },
   "1019": {
@@ -15393,7 +15583,7 @@
   },
   "1023": {
     "name": "Sheet of Ice",
-    "potency": 0,
+    "potency": 165,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -15405,7 +15595,16 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 17,
+          "duration": 9000,
+          "maxDuration": 9000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": []
+        }
+      ]
     }
   },
   "1024": {
@@ -15570,7 +15769,7 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [{"id": 302, "duration": 60000, "maxDuration": 60000, "statusRefreshPolicy": 17, "flag": 32770, "modifiers": [{"modifier": "TickDamage", "value": 15}]}]
     }
   },
   "1033": {
@@ -15626,7 +15825,7 @@
   },
   "1036": {
     "name": "Bad Breath",
-    "potency": 0,
+    "potency": 65,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -15638,7 +15837,7 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [{"id": 7, "duration": 3000, "maxDuration": 3000, "statusRefreshPolicy": 1, "flag": 32802, "modifiers": []}, {"id": 18, "duration": 9000, "maxDuration": 9000, "statusRefreshPolicy": 1, "flag": 32802, "modifiers": [{"modifier": "TickDamage", "value": 20}]}, {"id": 17, "duration": 9000, "maxDuration": 9000, "statusRefreshPolicy": 1, "flag": 32802, "modifiers": []}, {"id": 9, "duration": 9000, "maxDuration": 9000, "statusRefreshPolicy": 1, "flag": 32802, "modifiers": []}, {"id": 14, "duration": 9000, "maxDuration": 9000, "statusRefreshPolicy": 1, "flag": 32802, "modifiers": []}, {"id": 15, "duration": 9000, "maxDuration": 9000, "statusRefreshPolicy": 1, "flag": 32802, "modifiers": []}, {"id": 22, "duration": 9000, "maxDuration": 9000, "statusRefreshPolicy": 1, "flag": 32802, "modifiers": []}, {"id": 62, "duration": 9000, "maxDuration": 9000, "statusRefreshPolicy": 1, "flag": 32802, "modifiers": []}]
     }
   },
   "1037": {
@@ -15672,12 +15871,12 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [{"id": 303, "duration": 60000, "maxDuration": 60000, "statusRefreshPolicy": 17, "flag": 32770, "modifiers": [{"modifier": "TickDamage", "value": 15}]}]
     }
   },
   "1039": {
     "name": "Hooked Burrs",
-    "potency": 0,
+    "potency": 85,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -15689,7 +15888,7 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [{"id": 303, "duration": 60000, "maxDuration": 60000, "statusRefreshPolicy": 17, "flag": 32770, "modifiers": [{"modifier": "TickDamage", "value": 15}]}]
     }
   },
   "1040": {
@@ -16697,7 +16896,7 @@
   },
   "1104": {
     "name": "the Ram's Voice",
-    "potency": 0,
+    "potency": 260,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -16709,7 +16908,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 268,
+          "duration": 12000,
+          "maxDuration": 12000,
+          "statusRefreshPolicy": 1,
+          "flag": 32770,
+          "modifiers": [
+            {
+              "modifier": "TickDamage",
+              "value": 35
+            }
+          ]
+        }
+      ]
     }
   },
   "1105": {
@@ -16731,7 +16944,7 @@
   },
   "1106": {
     "name": "the Ram's Keeper",
-    "potency": 0,
+    "potency": 165,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -16743,7 +16956,29 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 268,
+          "duration": 12000,
+          "maxDuration": 12000,
+          "statusRefreshPolicy": 1,
+          "flag": 32770,
+          "modifiers": [
+            {
+              "modifier": "TickDamage",
+              "value": 35
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "duration": 12000,
+          "maxDuration": 12000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": []
+        }
+      ]
     }
   },
   "1107": {
@@ -16765,7 +17000,7 @@
   },
   "1108": {
     "name": "Chaotic Chorus",
-    "potency": 0,
+    "potency": 150,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -16777,7 +17012,16 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 17,
+          "duration": 9000,
+          "maxDuration": 9000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": []
+        }
+      ]
     }
   },
   "1109": {
@@ -17197,7 +17441,7 @@
     "targetFilter": 0,
     "aggroModifier": 1.0,
     "statuses": {
-      "caster": [],
+      "caster": [{"id": 290, "duration": 600000, "maxDuration": 600000, "statusRefreshPolicy": 1, "flag": 32769, "modifiers": [{"modifier": "DamageDealtPercent", "value": 20}]}],
       "target": []
     }
   },
@@ -17214,7 +17458,7 @@
     "targetFilter": 0,
     "aggroModifier": 1.0,
     "statuses": {
-      "caster": [],
+      "caster": [{"id": 290, "duration": 600000, "maxDuration": 600000, "statusRefreshPolicy": 1, "flag": 32769, "modifiers": [{"modifier": "DamageDealtPercent", "value": 20}]}],
       "target": []
     }
   },
@@ -20552,7 +20796,7 @@
   },
   "1350": {
     "name": "attack",
-    "potency": 0,
+    "potency": 110,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -21278,7 +21522,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 18,
+          "duration": 15000,
+          "maxDuration": 15000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": [
+            {
+              "modifier": "TickDamage",
+              "value": 20
+            }
+          ]
+        }
+      ]
     }
   },
   "1394": {
@@ -21606,7 +21864,7 @@
   },
   "1413": {
     "name": "Mow",
-    "potency": 0,
+    "potency": 115,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -21618,7 +21876,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 18,
+          "duration": 15000,
+          "maxDuration": 15000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": [
+            {
+              "modifier": "TickDamage",
+              "value": 20
+            }
+          ]
+        }
+      ]
     }
   },
   "1414": {
@@ -21657,7 +21929,7 @@
   },
   "1416": {
     "name": "Stone Skull",
-    "potency": 0,
+    "potency": 170,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -21669,7 +21941,16 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 2,
+          "duration": 3000,
+          "maxDuration": 3000,
+          "statusRefreshPolicy": 1,
+          "flag": 33218,
+          "modifiers": []
+        }
+      ]
     }
   },
   "1417": {
@@ -21691,7 +21972,7 @@
   },
   "1418": {
     "name": "True Grit",
-    "potency": 0,
+    "potency": 115,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -21703,7 +21984,16 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 15,
+          "duration": 9000,
+          "maxDuration": 9000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": []
+        }
+      ]
     }
   },
   "1419": {
@@ -22065,7 +22355,7 @@
   },
   "1442": {
     "name": "the Dragon's Voice",
-    "potency": 0,
+    "potency": 260,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -22077,7 +22367,16 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 17,
+          "duration": 9000,
+          "maxDuration": 9000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": []
+        }
+      ]
     }
   },
   "1443": {

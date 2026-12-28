@@ -26,6 +26,12 @@
   },
   "bgm": {},
   "lifecycle": {},
+  "combatProfiles": [
+    {"nameId": 1280, "autoAttackId": 871, "intervalMs": 3000},
+    {"nameId": 1281, "autoAttackId": 871, "intervalMs": 3000},
+    {"nameId": 1282, "autoAttackId": 871, "intervalMs": 3000},
+    {"nameId": 1283, "autoAttackId": 871, "intervalMs": 3000}
+  ],
   "actors": [
     {
       "id": 1,
@@ -36,7 +42,7 @@
         "activation": "initial"
       },
       "layoutId": 3992765,
-      "hp": 5900,
+      "hp": 18054,
       "flags": [
         "NoRoam"
       ],
@@ -51,11 +57,11 @@
       "type": "bnpc",
       "binding": {
         "source": "definition",
-        "activation": "initial"
+        "activation": "timeline"
       },
       "layoutId": 4102260,
       "priorityTarget": true,
-      "hp": 440,
+      "hp": 702,
       "flags": [
         "NoRoam"
       ],
@@ -74,7 +80,7 @@
       },
       "layoutId": 4102269,
       "priorityTarget": true,
-      "hp": 440,
+      "hp": 702,
       "flags": [
         "NoRoam"
       ],
@@ -89,11 +95,11 @@
       "type": "bnpc",
       "binding": {
         "source": "definition",
-        "activation": "initial"
+        "activation": "timeline"
       },
       "layoutId": 4102276,
       "priorityTarget": true,
-      "hp": 440,
+      "hp": 702,
       "flags": [
         "NoRoam"
       ],
@@ -101,6 +107,48 @@
       "triggers": [],
       "phases": [],
       "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "OpeningVioletBack1",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 3992822,
+      "priorityTarget": true,
+      "hp": 702,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "baseId": 425,
+      "nameId": 1282
+    },
+    {
+      "id": 6,
+      "name": "OpeningVioletBack2",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4127147,
+      "priorityTarget": true,
+      "hp": 702,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "baseId": 425,
+      "nameId": 1282
     }
   ],
   "eobjs": [
@@ -119,53 +167,36 @@
     {
       "nameId": 1280,
       "actionId": 506,
-      "initialDelayMs": 5400,
-      "cooldownMs": 16500,
+      "initialDelayMs": 0,
+      "cooldownMs": 31000,
       "range": 7,
+      "hpMax": 80,
       "fallbackPotency": 130,
       "targetSelf": true
     },
     {
       "nameId": 1280,
       "actionId": 504,
-      "initialDelayMs": 2000,
-      "cooldownMs": 7300,
+      "initialDelayMs": 8000,
+      "cooldownMs": 9000,
       "range": 5,
       "fallbackPotency": 120,
       "targetSelf": false
     },
     {
-      "nameId": 1281,
-      "actionId": 504,
-      "initialDelayMs": 3200,
-      "cooldownMs": 10500,
-      "range": 5,
-      "fallbackPotency": 65,
-      "targetSelf": false
-    },
-    {
       "nameId": 1282,
-      "actionId": 504,
-      "initialDelayMs": 3200,
-      "cooldownMs": 10500,
-      "range": 5,
+      "actionId": 1393,
+      "initialDelayMs": 9500,
+      "cooldownMs": 12300,
+      "range": 7,
       "fallbackPotency": 65,
-      "targetSelf": false
+      "targetSelf": true
     },
     {
       "nameId": 1283,
-      "actionId": 504,
-      "initialDelayMs": 3200,
-      "cooldownMs": 10500,
-      "range": 5,
-      "fallbackPotency": 65,
-      "targetSelf": false
-    },
-    {
-      "nameId": 1282,
-      "actionId": 507,
-      "initialDelayMs": 5200,
-      "cooldownMs": 14000,
+      "actionId": 508,
+      "initialDelayMs": 11000,
+      "cooldownMs": 31000,
       "range": 7,
       "fallbackPotency": 65,
       "targetSelf": true
@@ -173,5 +204,16 @@
   ],
   "selectors": [],
   "mechanics": {},
-  "placeName": 687
+  "placeName": 687,
+  "waves": [
+    {
+      "source": 3992765,
+      "hpMax": 100,
+      "actors": [
+        3992822,
+        4127147
+      ],
+      "spawnAtSource": true
+    }
+  ]
 }

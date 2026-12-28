@@ -54,7 +54,7 @@
         "popInfo": {
           "horizontalPopRange": 0.0,
           "invalidRepop": 1,
-          "nonpop": 1,
+          "nonpop": 0,
           "nonpopInitZone": 0,
           "popEvent": 0,
           "popInterval": 120,
@@ -249,7 +249,7 @@
         "popInfo": {
           "horizontalPopRange": 0.0,
           "invalidRepop": 1,
-          "nonpop": 1,
+          "nonpop": 0,
           "nonpopInitZone": 0,
           "popEvent": 0,
           "popInterval": 120,
@@ -834,7 +834,7 @@
         "popInfo": {
           "horizontalPopRange": 0.0,
           "invalidRepop": 1,
-          "nonpop": 1,
+          "nonpop": 0,
           "nonpopInitZone": 0,
           "popEvent": 0,
           "popInterval": 120,

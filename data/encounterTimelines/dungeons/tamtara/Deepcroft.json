@@ -25,16 +25,16 @@
     {"nameId": 1271, "autoAttackId": 870, "intervalMs": 3000, "roamingHp": 1155}
   ],
   "ambientActions": [
-    {"nameId": 79, "actionId": 966, "initialDelayMs": 0, "cooldownMs": 3000, "range": 25},
-    {"nameId": 109, "actionId": 967, "initialDelayMs": 0, "cooldownMs": 3000, "range": 25, "fallbackPotency": 175},
-    {"nameId": 110, "actionId": 341, "initialDelayMs": 5500, "cooldownMs": 8000, "range": 3, "fallbackPotency": 60},
-    {"nameId": 119, "actionId": 966, "initialDelayMs": 0, "cooldownMs": 3000, "range": 25},
-    {"nameId": 143, "actionId": 722, "initialDelayMs": 5500, "cooldownMs": 8000, "range": 3},
-    {"nameId": 144, "actionId": 968, "initialDelayMs": 0, "cooldownMs": 3000, "range": 25, "fallbackPotency": 235},
-    {"nameId": 145, "actionId": 370, "initialDelayMs": 5500, "cooldownMs": 8000, "range": 3, "fallbackPotency": 200},
-    {"nameId": 147, "actionId": 968, "initialDelayMs": 0, "cooldownMs": 3000, "range": 25, "fallbackPotency": 235},
-    {"nameId": 284, "actionId": 387, "initialDelayMs": 5500, "cooldownMs": 8000, "range": 3, "fallbackPotency": 190},
-    {"nameId": 1271, "actionId": 720, "initialDelayMs": 6500, "cooldownMs": 10500, "range": 6, "targetSelf": true, "fallbackPotency": 210}
+    {"nameId": 79, "actionId": 966, "initialDelayMs": 0, "cooldownMs": 3100, "range": 25},
+    {"nameId": 109, "actionId": 967, "initialDelayMs": 0, "cooldownMs": 3200, "range": 25, "fallbackPotency": 175},
+    {"nameId": 110, "actionId": 341, "initialDelayMs": 2400, "cooldownMs": 7800, "range": 3, "fallbackPotency": 60},
+    {"nameId": 119, "actionId": 966, "initialDelayMs": 0, "cooldownMs": 3100, "range": 25},
+    {"nameId": 143, "actionId": 722, "initialDelayMs": 7700, "cooldownMs": 7400, "range": 3},
+    {"nameId": 144, "actionId": 968, "initialDelayMs": 0, "cooldownMs": 3100, "range": 25, "fallbackPotency": 235},
+    {"nameId": 145, "actionId": 370, "initialDelayMs": 9400, "cooldownMs": 8000, "range": 3, "fallbackPotency": 200},
+    {"nameId": 147, "actionId": 968, "initialDelayMs": 0, "cooldownMs": 3100, "range": 25, "fallbackPotency": 235},
+    {"nameId": 284, "actionId": 387, "initialDelayMs": 7500, "cooldownMs": 7900, "range": 3, "fallbackPotency": 190},
+    {"nameId": 1271, "actionId": 720, "initialDelayMs": 7800, "cooldownMs": 9300, "range": 6, "targetSelf": true, "fallbackPotency": 210}
   ],
   "actors": [],
   "eobjs": [],

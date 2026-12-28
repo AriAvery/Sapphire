@@ -181,6 +181,16 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
                      target.getSpawnIdForActorId( bnpc.getId(), pSubActor ? pSubActor->ordinal : 0 );
       if( pSubActor )
       {
+        // The original Navel helper uses invisible model 480. The parent
+        // Titan must never be cloned on screen for the two Weight warnings.
+        if( territory == 206 && bnpc.getLayoutId() == 4039257 )
+        {
+          m_data.LayoutId = 4145900;
+          m_data.NpcId = 434;
+          m_data.ModelCharaId = 480;
+          m_data.ParentId = 0;
+          m_data.PermissionInvisibility = 0;
+        }
         if( !pSubActor->actorId )
         {
           m_data.ParentId = bnpc.getId();

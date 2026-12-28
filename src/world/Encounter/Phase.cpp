@@ -51,12 +51,13 @@ namespace Sapphire::World::Encounter
   {
     for( const auto& [ id, schedule ] : m_schedules )
     {
-      const bool grouped = schedule.m_finishGroup && !schedule.completed( state );
+      const bool waiting = schedule.m_finishGroup && !state.m_scheduleInfo[ id ].m_startTime;
       schedule.execute( self, pack, state, pEncounter, time );
-      if( !grouped || !schedule.completed( state ) )
+      if( !waiting || !state.m_scheduleInfo[ id ].m_startTime )
         continue;
 
-      // The first deadline ends all running schedules in the group. Future waves may still start.
+      // A new wave replaces the previous deadline. Keep pending objects active
+      // so they get the full response window from the latest threshold.
       for( const auto& [ otherId, other ] : m_schedules )
       {
         if( other.m_finishGroup != schedule.m_finishGroup || otherId == id )

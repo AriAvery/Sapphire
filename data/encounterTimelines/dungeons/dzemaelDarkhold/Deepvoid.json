@@ -35,7 +35,7 @@
         "activation": "initial"
       },
       "layoutId": 4002230,
-      "hp": 1920,
+      "hp": 6815,
       "flags": [
         "NoRoam"
       ],
@@ -53,7 +53,7 @@
         "activation": "initial"
       },
       "layoutId": 4333798,
-      "hp": 1920,
+      "hp": 6815,
       "flags": [
         "NoRoam"
       ],
@@ -71,7 +71,7 @@
         "activation": "initial"
       },
       "layoutId": 4333800,
-      "hp": 1920,
+      "hp": 6815,
       "flags": [
         "NoRoam"
       ],
@@ -89,7 +89,7 @@
         "activation": "initial"
       },
       "layoutId": 4333801,
-      "hp": 1920,
+      "hp": 6815,
       "flags": [
         "NoRoam"
       ],
@@ -107,7 +107,7 @@
         "activation": "initial"
       },
       "layoutId": 4321740,
-      "hp": 1920,
+      "hp": 6815,
       "flags": [
         "NoRoam"
       ],
@@ -125,7 +125,7 @@
         "activation": "initial"
       },
       "layoutId": 4321741,
-      "hp": 1920,
+      "hp": 6815,
       "flags": [
         "NoRoam"
       ],
@@ -138,5 +138,28 @@
   "eobjs": [],
   "actions": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "combatProfiles": [
+    {
+      "nameId": 1657,
+      "baseId": 1549,
+      "autoAttackId": 870,
+      "intervalMs": 3000,
+      "range": 3
+    },
+    {
+      "nameId": 1654,
+      "baseId": 1551,
+      "autoAttackId": null,
+      "intervalMs": 3000,
+      "range": 25
+    },
+    {
+      "nameId": 1652,
+      "baseId": 1554,
+      "autoAttackId": 870,
+      "intervalMs": 4800,
+      "range": 3
+    }
+  ]
 }

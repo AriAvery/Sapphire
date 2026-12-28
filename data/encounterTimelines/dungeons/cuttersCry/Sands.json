@@ -1,0 +1,37 @@
+{
+  "version": 31,
+  "key": "Sands",
+  "name": "Cutter's Cry",
+  "arena": {
+    "type": "territory"
+  },
+  "completion": {
+    "type": "ambient"
+  },
+  "lockout": {
+    "enabled": false,
+    "delayMs": 0,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "combatProfiles": [
+    {"nameId": 1592, "baseId": 1615, "autoAttackId": 872, "intervalMs": 3000, "roamingHp": 5037},
+    {"nameId": 1591, "baseId": 1616, "autoAttackId": 870, "intervalMs": 3000, "roamingHp": 2518},
+    {"nameId": 1593, "baseId": 1617, "autoAttackId": 870, "intervalMs": 3000, "roamingHp": 5037},
+    {"nameId": 1799, "baseId": 1618, "autoAttackId": 872, "intervalMs": 3000, "roamingHp": 5037},
+    {"nameId": 1596, "baseId": 1619, "autoAttackId": 872, "intervalMs": 3000, "roamingHp": 5037},
+    {"nameId": 1597, "baseId": 1620, "autoAttackId": 870, "intervalMs": 3000, "roamingHp": 5037},
+    {"nameId": 1595, "baseId": 1621, "autoAttackId": 870, "intervalMs": 3000, "roamingHp": 5037},
+    {"nameId": 1594, "baseId": 1622, "autoAttackId": 870, "intervalMs": 3000, "roamingHp": 5037},
+    {"nameId": 1599, "baseId": 1623, "autoAttackId": 872, "intervalMs": 3000, "roamingHp": 5037},
+    {"nameId": 1598, "baseId": 1624, "autoAttackId": 870, "intervalMs": 3000, "roamingHp": 5037},
+    {"nameId": 1600, "baseId": 1625, "autoAttackId": 872, "intervalMs": 3000, "roamingHp": 5037},
+    {"nameId": 1601, "baseId": 1626, "autoAttackId": 872, "intervalMs": 3000, "roamingHp": 5037}
+  ],
+  "actors": [],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {}
+}

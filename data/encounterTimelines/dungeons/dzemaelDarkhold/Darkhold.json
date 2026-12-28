@@ -1,0 +1,97 @@
+{
+  "version": 31,
+  "key": "Darkhold",
+  "name": "Dzemael Darkhold",
+  "arena": {
+    "type": "territory"
+  },
+  "completion": {
+    "type": "ambient"
+  },
+  "lockout": {
+    "enabled": false,
+    "delayMs": 0,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "combatProfiles": [
+    {
+      "nameId": 1657,
+      "baseId": 1549,
+      "autoAttackId": 870,
+      "intervalMs": 3000,
+      "range": 3,
+      "roamingHp": 6815
+    },
+    {
+      "nameId": 2152,
+      "baseId": 1550,
+      "autoAttackId": null,
+      "intervalMs": 3000,
+      "range": 25,
+      "roamingHp": 6815
+    },
+    {
+      "nameId": 1654,
+      "baseId": 1551,
+      "autoAttackId": null,
+      "intervalMs": 3000,
+      "range": 25,
+      "roamingHp": 6815
+    },
+    {
+      "nameId": 1655,
+      "baseId": 1552,
+      "autoAttackId": 870,
+      "intervalMs": 3000,
+      "range": 3,
+      "roamingHp": 6815
+    },
+    {
+      "nameId": 1656,
+      "baseId": 1553,
+      "autoAttackId": 872,
+      "intervalMs": 4000,
+      "range": 3,
+      "roamingHp": 6815
+    },
+    {
+      "nameId": 1652,
+      "baseId": 1554,
+      "autoAttackId": 870,
+      "intervalMs": 4800,
+      "range": 3,
+      "roamingHp": 6815
+    },
+    {
+      "nameId": 1449,
+      "baseId": 1555,
+      "autoAttackId": 870,
+      "intervalMs": 3000,
+      "range": 3,
+      "roamingHp": 6815
+    },
+    {
+      "nameId": 1653,
+      "baseId": 1556,
+      "autoAttackId": 872,
+      "intervalMs": 3000,
+      "range": 3,
+      "roamingHp": 6815
+    },
+    {
+      "nameId": 2154,
+      "baseId": 1547,
+      "autoAttackId": null,
+      "intervalMs": 3000,
+      "range": 3,
+      "roamingHp": 4300
+    }
+  ],
+  "actors": [],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {}
+}

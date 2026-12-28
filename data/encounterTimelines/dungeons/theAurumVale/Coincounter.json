@@ -17,14 +17,27 @@
   },
   "linkParticipants": true,
   "lockout": {
-    "enabled": false,
+    "enabled": true,
     "delayMs": 15000,
-    "entrances": [],
+    "entrances": [
+      "EntryWall"
+    ],
     "exits": []
   },
   "bgm": {},
   "lifecycle": {},
-  "eobjs": [],
+  "eobjs": [
+    {
+      "id": 80,
+      "name": "EntryWall",
+      "binding": {
+        "source": "instance",
+        "name": "sgvf_w_lvd_b0118_1"
+      },
+      "triggers": [],
+      "phases": []
+    }
+  ],
   "selectors": [],
   "mechanics": {},
   "actors": [
@@ -37,7 +50,7 @@
         "activation": "initial"
       },
       "layoutId": 3757607,
-      "hp": 15000,
+      "hp": 55538,
       "flags": [
         "NoRoam"
       ],
@@ -47,5 +60,103 @@
       "subactors": []
     }
   ],
-  "actions": []
+  "actions": [
+    {
+      "nameId": 1533,
+      "actionId": 631,
+      "initialDelayMs": 3000,
+      "cooldownMs": 30000,
+      "range": 25,
+      "fallbackPotency": 145,
+      "target": "randomPlayer",
+      "hpMax": 69,
+      "once": true
+    },
+    {
+      "nameId": 1533,
+      "actionId": 630,
+      "initialDelayMs": 0,
+      "cooldownMs": 30000,
+      "range": 25,
+      "targetSelf": true,
+      "hpMax": 69,
+      "once": true
+    },
+    {
+      "nameId": 1533,
+      "actionId": 631,
+      "initialDelayMs": 3000,
+      "cooldownMs": 30000,
+      "range": 25,
+      "fallbackPotency": 145,
+      "target": "randomPlayer",
+      "hpMax": 34,
+      "once": true
+    },
+    {
+      "nameId": 1533,
+      "actionId": 630,
+      "initialDelayMs": 0,
+      "cooldownMs": 30000,
+      "range": 25,
+      "targetSelf": true,
+      "hpMax": 34,
+      "once": true
+    },
+    {
+      "nameId": 1533,
+      "actionId": 1034,
+      "initialDelayMs": 9500,
+      "cooldownMs": 22300,
+      "range": 6,
+      "fallbackPotency": 135,
+      "targetSelf": true,
+      "once": true
+    },
+    {
+      "nameId": 1533,
+      "actionId": 1034,
+      "initialDelayMs": 22000,
+      "cooldownMs": 22300,
+      "range": 6,
+      "fallbackPotency": 135,
+      "targetSelf": true
+    },
+    {
+      "nameId": 1533,
+      "actionId": 1035,
+      "initialDelayMs": 15700,
+      "cooldownMs": 23600,
+      "range": 6,
+      "fallbackPotency": 240,
+      "targetSelf": true
+    },
+    {
+      "nameId": 1533,
+      "actionId": 629,
+      "initialDelayMs": 25400,
+      "cooldownMs": 26400,
+      "range": 17,
+      "fallbackPotency": 150,
+      "target": "randomPlayer"
+    },
+    {
+      "nameId": 1533,
+      "actionId": 628,
+      "initialDelayMs": 48000,
+      "cooldownMs": 46800,
+      "range": 8,
+      "fallbackPotency": 350,
+      "targetSelf": true
+    }
+  ],
+  "combatProfiles": [
+    {
+      "nameId": 1533,
+      "baseId": 1470,
+      "autoAttackId": 872,
+      "intervalMs": 3000,
+      "range": 3
+    }
+  ]
 }

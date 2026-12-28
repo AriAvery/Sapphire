@@ -34,6 +34,7 @@ namespace Sapphire::World
       float radius;
       uint64_t marked{ 0 };
       std::function< bool( const Position& ) > contains{};
+      uint64_t onlyActor{ 0 };
     };
 
     struct Obstacle {

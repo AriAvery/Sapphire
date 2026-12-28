@@ -15,7 +15,7 @@
   "completion": {
     "type": "allRequiredDefeated"
   },
-  "linkParticipants": true,
+  "linkParticipants": false,
   "lockout": {
     "enabled": true,
     "delayMs": 15000,
@@ -36,7 +36,7 @@
         "activation": "initial"
       },
       "layoutId": 3632938,
-      "hp": 9000,
+      "hp": 13204,
       "flags": [
         "NoRoam"
       ],
@@ -54,11 +54,11 @@
         "activation": "timeline"
       },
       "layoutId": 3632940,
-      "hp": 520,
+      "hp": 1135,
       "flags": [
         "NoRoam"
       ],
-      "completionRole": "required",
+      "completionRole": "supporting",
       "triggers": [],
       "phases": [],
       "subactors": [],
@@ -73,11 +73,11 @@
         "activation": "timeline"
       },
       "layoutId": 3632944,
-      "hp": 520,
+      "hp": 1135,
       "flags": [
         "NoRoam"
       ],
-      "completionRole": "required",
+      "completionRole": "supporting",
       "triggers": [],
       "phases": [],
       "subactors": [],
@@ -92,11 +92,11 @@
         "activation": "timeline"
       },
       "layoutId": 3632945,
-      "hp": 520,
+      "hp": 1119,
       "flags": [
         "NoRoam"
       ],
-      "completionRole": "required",
+      "completionRole": "supporting",
       "triggers": [],
       "phases": [],
       "subactors": [],
@@ -111,11 +111,11 @@
         "activation": "timeline"
       },
       "layoutId": 3632946,
-      "hp": 300,
+      "hp": 630,
       "flags": [
         "NoRoam"
       ],
-      "completionRole": "required",
+      "completionRole": "supporting",
       "triggers": [],
       "phases": [],
       "subactors": [],
@@ -130,15 +130,99 @@
         "activation": "timeline"
       },
       "layoutId": 3632947,
-      "hp": 300,
+      "hp": 630,
       "flags": [
         "NoRoam"
       ],
-      "completionRole": "required",
+      "completionRole": "supporting",
       "triggers": [],
       "phases": [],
       "subactors": [],
       "priorityTarget": true
+    },
+    {
+      "id": 7,
+      "name": "VoidLamp1",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 3760036,
+      "hp": 746,
+      "flags": [
+        "PassiveObject",
+        "Immobile",
+        "Untargetable",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 8,
+      "name": "VoidLamp2",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 3759943,
+      "hp": 746,
+      "flags": [
+        "PassiveObject",
+        "Immobile",
+        "Untargetable",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 9,
+      "name": "VoidLamp3",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 3759978,
+      "hp": 746,
+      "flags": [
+        "PassiveObject",
+        "Immobile",
+        "Untargetable",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 10,
+      "name": "VoidLamp4",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 3759975,
+      "hp": 746,
+      "flags": [
+        "PassiveObject",
+        "Immobile",
+        "Untargetable",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
     }
   ],
   "eobjs": [
@@ -156,27 +240,8 @@
   "waves": [
     {
       "source": 3632938,
-      "hpMax": 75,
+      "hpMax": 30,
       "actors": [
-        3632946
-      ]
-    },
-    {
-      "source": 3632938,
-      "hpMax": 50,
-      "actors": [
-        3632947
-      ]
-    },
-    {
-      "source": 3632938,
-      "hpMax": 25,
-      "actors": [
-        3632940,
-        3632944,
-        3632945
-      ],
-      "protectors": [
         3632940,
         3632944,
         3632945
@@ -187,34 +252,41 @@
     {
       "nameId": 422,
       "actionId": 705,
-      "initialDelayMs": 13500,
-      "cooldownMs": 26000,
-      "range": 9,
+      "initialDelayMs": 0,
+      "cooldownMs": 47000,
+      "range": 8,
+      "hpMax": 55,
       "fallbackPotency": 155,
       "targetSelf": true
     },
     {
       "nameId": 422,
-      "actionId": 854,
-      "initialDelayMs": 1800,
-      "cooldownMs": 12000,
+      "actionId": 856,
+      "initialDelayMs": 16300,
+      "cooldownMs": 21500,
       "range": 25,
-      "fallbackPotency": 125,
-      "targetSelf": false
+      "fallbackPotency": 145
     },
     {
       "nameId": 422,
-      "actionId": 856,
-      "initialDelayMs": 7000,
-      "cooldownMs": 16000,
+      "actionId": 854,
+      "initialDelayMs": 7300,
+      "cooldownMs": 32000,
       "range": 25,
-      "fallbackPotency": 145,
-      "targetSelf": false
+      "fallbackPotency": 125
+    },
+    {
+      "nameId": 422,
+      "actionId": 966,
+      "initialDelayMs": 700,
+      "cooldownMs": 3100,
+      "range": 25,
+      "fallbackPotency": 90
     },
     {
       "nameId": 425,
       "actionId": 337,
-      "initialDelayMs": 7500,
+      "initialDelayMs": 17500,
       "cooldownMs": 30000,
       "range": 30,
       "fallbackPotency": 225,
@@ -223,21 +295,43 @@
     },
     {
       "nameId": 424,
-      "actionId": 705,
-      "initialDelayMs": 4500,
-      "cooldownMs": 21000,
-      "range": 9,
-      "fallbackPotency": 95,
+      "actionId": 854,
+      "initialDelayMs": 500,
+      "cooldownMs": 8800,
+      "range": 25,
+      "fallbackPotency": 95
+    },
+    {
+      "nameId": 428,
+      "actionId": 1008,
+      "initialDelayMs": 0,
+      "cooldownMs": 13500,
+      "range": 30,
       "targetSelf": true
     },
     {
       "nameId": 428,
-      "actionId": 856,
-      "initialDelayMs": 3000,
-      "cooldownMs": 15000,
-      "range": 24,
-      "fallbackPotency": 90,
-      "targetSelf": false
+      "actionId": 513,
+      "initialDelayMs": 5300,
+      "cooldownMs": 32000,
+      "range": 25,
+      "targetSelf": true
+    },
+    {
+      "nameId": 428,
+      "actionId": 514,
+      "initialDelayMs": 32500,
+      "cooldownMs": 32000,
+      "range": 25,
+      "targetSelf": true
+    },
+    {
+      "nameId": 428,
+      "actionId": 970,
+      "initialDelayMs": 10500,
+      "cooldownMs": 3100,
+      "range": 25,
+      "fallbackPotency": 90
     }
   ],
   "selectors": [],

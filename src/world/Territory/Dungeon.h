@@ -40,6 +40,7 @@ namespace Sapphire::World
     std::optional< Common::Vector3 > entranceGoal() const;
     const std::optional< Common::Vector3 >& partyDestination() const { return m_partyDestination; }
     void applyDoom( Entity::CharaPtr source, Entity::CharaPtr target );
+    Entity::EventObjectPtr cleansingFruit( Entity::Player& player ) const;
     Entity::EventObjectPtr nearestLamp( const Common::Vector3& from ) const;
     bool extinguishLamp( Entity::Player& player, Entity::EventObject& lamp );
     struct Pool {
@@ -99,6 +100,25 @@ namespace Sapphire::World
 
     void beginStep();
     void finishStep();
+    struct ValeFruit
+    {
+      Entity::EventObjectPtr object;
+      uint64_t readyAt = 0;
+      uint32_t status = 0;
+    };
+    struct Germination
+    {
+      Entity::BNpcPtr fruit;
+      Action::ActionPtr cast;
+    };
+    std::array< ValeFruit, 16 > m_fruit{};
+    std::vector< Germination > m_germinating, m_valePods;
+    void updateValePods();
+    Action::ActionPtr m_sow;
+    uint64_t m_sowAt = 0;
+    uint32_t m_valeStatus = 0;
+    void updateVale( const std::string& key, uint64_t now );
+    void eatFruit( Entity::Player& player, Entity::EventObject& object );
     void updateDarkhold( uint64_t now );
     void movePatrolEye( uint64_t now );
     struct Darkhold {
@@ -116,10 +136,15 @@ namespace Sapphire::World
     void updateGyges( uint64_t now );
     struct Breach {
       uint32_t bossId{ 0 };
-      unsigned hits{ 0 };
+      struct Strike {
+        uint64_t due{ 0 };
+        uint64_t slam{ 0 };
+      };
       unsigned servants{ 0 };
+      bool eastBroken{ false };
+      bool westBroken{ false };
       uint64_t nextServant{ 0 };
-      std::map< uint32_t, uint64_t > nextStrike;
+      std::map< uint32_t, Strike > nextStrike;
     } m_breach;
     void updateBattrap( uint64_t now );
     void updateGraffias( uint64_t now );
@@ -220,6 +245,8 @@ namespace Sapphire::World
     uint64_t m_bangTossEnd{ 0 };
     uint8_t m_lampPhase{ 0 };
     std::array< uint64_t, 4 > m_lampDue{};
+    std::optional< uint64_t > m_amandineStart;
+    uint8_t m_amandineSpawns{ 0 };
     Action::ActionPtr m_vomit;
     std::deque< Pool > m_toxicPools;
     uint64_t m_toxicPulse{ 0 };
@@ -265,6 +292,7 @@ namespace Sapphire::World
     bool m_largeBombThrown{ false };
     std::vector< std::weak_ptr< Entity::Chara > > m_doomed;
     uint64_t m_doomDeadline{ 0 };
+    uint64_t m_nextWespes{ 0 };
     size_t m_tile{ 0 };
     std::optional< Common::Vector3 > m_checkpoint;
     size_t m_step{ 0 };

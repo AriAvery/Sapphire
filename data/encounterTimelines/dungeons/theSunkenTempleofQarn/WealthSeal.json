@@ -42,7 +42,7 @@
         ]
       },
       "layoutId": 4002824,
-      "hp": 1350,
+      "hp": 819,
       "flags": [
         "NoRoam"
       ],
@@ -50,6 +50,20 @@
       "triggers": [],
       "phases": [],
       "subactors": []
+    }
+  ],
+  "combatProfiles": [
+    {"nameId": 1572, "autoAttackId": 872, "intervalMs": 3000}
+  ],
+  "actions": [
+    {
+      "nameId": 1572,
+      "actionId": 928,
+      "initialDelayMs": 9500,
+      "cooldownMs": 15000,
+      "range": 7,
+      "fallbackPotency": 115,
+      "targetSelf": true
     }
   ]
 }

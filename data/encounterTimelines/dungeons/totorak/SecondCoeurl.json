@@ -37,7 +37,7 @@
         "activation": "initial"
       },
       "layoutId": 3642543,
-      "hp": 3900,
+      "hp": 6545,
       "flags": [
         "NoRoam"
       ],
@@ -55,7 +55,7 @@
         "activation": "timeline"
       },
       "layoutId": 3656529,
-      "hp": 510,
+      "hp": 490,
       "flags": [
         "NoRoam"
       ],
@@ -64,6 +64,27 @@
       "phases": [],
       "subactors": [],
       "priorityTarget": true
+    },
+    {
+      "id": 3,
+      "name": "WardensWhip2",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 3656507,
+      "hp": 490,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true,
+      "baseId": 271,
+      "nameId": 441
     }
   ],
   "eobjs": [
@@ -81,9 +102,25 @@
   "actions": [
     {
       "nameId": 442,
+      "actionId": 1014,
+      "initialDelayMs": 1000,
+      "cooldownMs": 13000,
+      "range": 6,
+      "targetSelf": true
+    },
+    {
+      "nameId": 441,
+      "actionId": 366,
+      "initialDelayMs": 500,
+      "cooldownMs": 18000,
+      "range": 6,
+      "targetSelf": true
+    },
+    {
+      "nameId": 441,
       "actionId": 364,
-      "initialDelayMs": 4500,
-      "cooldownMs": 10000,
+      "initialDelayMs": 13000,
+      "cooldownMs": 28500,
       "range": 6,
       "targetSelf": true
     }
@@ -93,10 +130,12 @@
   "waves": [
     {
       "source": 3642543,
-      "hpMax": 50,
+      "hpMax": 45,
       "actors": [
-        3656529
-      ]
+        3656529,
+        3656507
+      ],
+      "spawnAtSource": true
     }
   ]
 }

@@ -2,6 +2,7 @@
 #include <Territory/InstanceContent.h>
 #include <Actor/EventObject.h>
 #include <Territory/Dungeon.h>
+#include <Encounter/Encounter.h>
 
 using namespace Sapphire;
 
@@ -49,6 +50,8 @@ public:
     pEObj->addCollisionBox( { -182.117905, 2.296479, -160.895706 }, -0.000000, 7.500000, 4.000000, 0.750000 );
     pEObj = instance.addEObj( "Exit", 2000139, 0, 4222654, 4, { -180.661194f, -4.240662f, -222.797607f }, 1.000000f, 0.000000f, 0 );
 
+    instance.registerEncounterDefinition( World::Encounter::EncounterDefinition::load( "dungeons/cuttersCry/Sands" ),
+                                          instance.getAsInstanceContent() )->init();
     instance.getDungeon().load( "cuttersCry" );
   }
 

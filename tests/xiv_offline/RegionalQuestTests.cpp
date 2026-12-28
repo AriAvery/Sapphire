@@ -7,6 +7,7 @@
 #include <Logging/Logger.h>
 #include <Manager/EventMgr.h>
 #include <Manager/MapMgr.h>
+#include <Manager/QuestMgr.h>
 #include <Manager/TerritoryMgr.h>
 #include <Quest/QuestRequirements.h>
 #include <Quest/TribalFate.h>
@@ -1000,9 +1001,24 @@ bool Tests::testRegionalQuests()
     return failed( emoteId, __LINE__ );
   for( uint8_t i = 1; i <= 4; ++i )
   {
+    constexpr uint16_t departures[] = { 100, 98, 96, 94 };
+    const auto scene = departures[ i - 1 ];
     events.eventStart( *pPlayer, 1003680 + i, emoteId, Event::EventHandler::Nest, 0, 0 );
     script->onEmote( quest, 1003680 + i, 12, *pPlayer );
-    events.handleReturnEventScene( *pPlayer, emoteId, i, 0, 0, {} );
+    if( !pPlayer->getEvent( emoteId ) || !pPlayer->getEvent( emoteId )->acceptsReturn( scene ) )
+      return failed( emoteId, __LINE__ );
+    if( i == 1 )
+    {
+      // Interrupting the pending scene must leave the worker retryable.
+      events.handleReturnEventScene( *pPlayer, emoteId, scene, Common::EVENT_SCENE_ERROR_USER_CANCEL, 0, {} );
+      if( pPlayer->getEvent( emoteId ) || quest.getUI8AL() || quest.getBitFlag8( i ) )
+        return failed( emoteId, __LINE__ );
+      events.eventStart( *pPlayer, 1003680 + i, emoteId, Event::EventHandler::Nest, 0, 0 );
+      script->onEmote( quest, 1003680 + i, 12, *pPlayer );
+      if( !pPlayer->getEvent( emoteId ) || !pPlayer->getEvent( emoteId )->acceptsReturn( scene ) )
+        return failed( emoteId, __LINE__ );
+    }
+    events.handleReturnEventScene( *pPlayer, emoteId, scene, 0, 0, {} );
     script->onEmote( quest, 1003680 + i, 12, *pPlayer );
     if( i < 4 && ( !quest.getBitFlag8( i ) || quest.getUI8AL() != i || pPlayer->getEvent( emoteId ) ) )
       return failed( emoteId, __LINE__ );
@@ -1149,6 +1165,163 @@ bool Tests::testRegionalQuests()
       return failed( id, __LINE__ );
     area->removeActor( croc );
     pPlayer->setPos( previous, false );
+  }
+
+  // Out of House and Home spawns one coblyn, then two more in either kill order.
+  {
+    constexpr uint32_t id = 65843;
+    auto area = territories.getTerritoryByTypeId( 141 );
+    if( !area )
+      area = territories.createTerritoryInstance( 141 );
+    auto route = scripts.getScript< ScriptAPI::QuestScript >( id );
+    if( !area || !route )
+      return failed( id, __LINE__ );
+    pPlayer->setTerritoryTypeId( 141 );
+    pPlayer->setTerritoryId( area->getGuId() );
+    pPlayer->setHp( 100 );
+    auto personal = [ & ]( uint32_t layout ) {
+      return area->getActiveBNpcByLayoutIdAndTriggerOwner( layout, pPlayer->getId() );
+    };
+    auto lure = [ & ] {
+      if( !speak( id, 2000268, 1, 0 ) )
+        return false;
+      events.eventStart( *pPlayer, 3505674, id, Event::EventHandler::ActionResult, 0, 0 );
+      route->onEventItem( quest, *pPlayer, 2000268 );
+      events.checkEvent( *pPlayer, id );
+      if( !pPlayer->getEvent( id ) || !pPlayer->getEvent( id )->acceptsReturn( 2 ) )
+        return false;
+      events.handleReturnEventScene( *pPlayer, id, 2, 0, 0, {} );
+      return !pPlayer->isOccupiedByEvent();
+    };
+    for( bool reverse : { false, true } )
+    {
+      quest = Quest( static_cast< uint16_t >( id ), 0, 0 );
+      if( !speak( id, 1001447, 0, 1 ) || quest.getSeq() != 1 || quest.getUI8BH() != 1 || !lure() )
+        return failed( id, __LINE__ );
+      auto first = personal( 3785130 );
+      if( !first || quest.getUI8AL() || personal( 3785131 ) || personal( 3785134 ) )
+        return failed( id, __LINE__ );
+      first->setTriggerOwnerId( pPlayer->getId() + 1 );
+      route->onBNpcKill( quest, *first, *pPlayer );
+      if( quest.getUI8AL() || personal( 3785131 ) || personal( 3785134 ) )
+        return failed( id, __LINE__ );
+      first->setTriggerOwnerId( pPlayer->getId() );
+      route->onBNpcKill( quest, *first, *pPlayer );
+      first->hateListClear();
+      area->removeActor( first );
+      if( quest.getUI8AL() != 1 || !personal( 3785131 ) || !personal( 3785134 ) )
+        return failed( id, __LINE__ );
+
+      std::array< uint32_t, 2 > adds = { 3785131, 3785134 };
+      if( reverse )
+        adds = { 3785134, 3785131 };
+      uint8_t killed = 1;
+      for( auto layout : adds )
+      {
+        auto mob = personal( layout );
+        if( !mob )
+          return failed( id, __LINE__ );
+        route->onBNpcKill( quest, *mob, *pPlayer );
+        route->onBNpcKill( quest, *mob, *pPlayer );
+        mob->hateListClear();
+        area->removeActor( mob );
+        if( ++killed < 3 && quest.getUI8AL() != killed )
+          return failed( id, __LINE__ );
+      }
+      if( quest.getSeq() != 255 || quest.getUI8BH() || !speak( id, 1001447, 13, 0 ) ||
+          quest.getSeq() != 255 )
+        return failed( id, __LINE__ );
+    }
+
+    // The old script hid the fissure and waited for an impossible fourth kill.
+    quest = Quest( static_cast< uint16_t >( id ), 1, 0 );
+    quest.setBitFlag8( 1, true );
+    quest.setUI8AL( 3 );
+    Common::Service< Manager::QuestMgr >::ref().sendQuestsInfo( *pPlayer );
+    if( quest.getSeq() != 255 || !speak( id, 1001447, 13, 0 ) )
+      return failed( id, __LINE__ );
+    quest = Quest( static_cast< uint16_t >( id ), 1, 0 );
+    quest.setBitFlag8( 1, true );
+    quest.setUI8AL( 2 );
+    Common::Service< Manager::QuestMgr >::ref().sendQuestsInfo( *pPlayer );
+    if( quest.getSeq() != 1 || quest.getUI8AL() != 2 || quest.getUI8BH() != 1 || quest.getBitFlag8( 1 ) ||
+        !lure() || personal( 3785130 ) || personal( 3785131 ) || !personal( 3785134 ) )
+      return failed( id, __LINE__ );
+    auto last = personal( 3785134 );
+    route->onBNpcKill( quest, *last, *pPlayer );
+    last->hateListClear();
+    area->removeActor( last );
+    if( quest.getSeq() != 255 )
+      return failed( id, __LINE__ );
+  }
+
+  // Getting Your Bearings starts combat on entry. Only searching after the kill earns a bearing.
+  {
+    constexpr uint32_t id = 65764;
+    auto area = territories.getTerritoryByTypeId( 140 );
+    if( !area )
+      area = territories.createTerritoryInstance( 140 );
+    auto route = scripts.getScript< ScriptAPI::QuestScript >( id );
+    if( !area || !route )
+      return failed( id, __LINE__ );
+    pPlayer->setTerritoryTypeId( 140 );
+    pPlayer->setTerritoryId( area->getGuId() );
+    pPlayer->setHp( 100 );
+    quest = Quest( static_cast< uint16_t >( id ), 1, 0 );
+    struct Site
+    {
+      uint32_t range, object, layout;
+      uint16_t scene;
+      uint8_t bit;
+    };
+    const Site sites[] = {
+      { 4084766, 2001357, 3949797, 8, 3 },
+      { 4084925, 2001276, 3923955, 2, 1 },
+      { 4084894, 2001356, 3949791, 5, 2 },
+    };
+    uint8_t count = 0;
+    for( const auto& site : sites )
+    {
+      events.eventStart( *pPlayer, pPlayer->getId(), id, Event::EventHandler::WithinRange, 0, site.range );
+      route->onWithinRange( quest, *pPlayer, id, site.range, 0, 0, 0 );
+      auto mob = area->getActiveBNpcByLayoutIdAndTriggerOwner( site.layout, pPlayer->getId() );
+      if( !mob || mob->getQuestTriggerId() != site.range || !pPlayer->getEvent( id ) ||
+          !pPlayer->getEvent( id )->acceptsReturn( site.scene ) )
+        return failed( id, __LINE__ );
+      events.handleReturnEventScene( *pPlayer, id, site.scene, 0, 0, {} );
+      if( pPlayer->getEvent( id ) || pPlayer->isOccupiedByEvent() )
+        return failed( id, __LINE__ );
+
+      mob->setTriggerOwnerId( pPlayer->getId() + 1 );
+      route->onBNpcKill( quest, *mob, *pPlayer );
+      if( !speak( id, site.object, site.scene + 1, 0 ) || pPlayer->getCurrentAction() )
+        return failed( id, __LINE__ );
+      mob->setTriggerOwnerId( pPlayer->getId() );
+      route->onBNpcKill( quest, *mob, *pPlayer );
+      mob->hateListClear();
+      area->removeActor( mob );
+      if( quest.getUI8AH() != count || quest.getBitFlag8( site.bit ) ||
+          quest.getUI8AL() != ( count >= 1 ) || quest.getUI8BH() != ( count == 2 ) || quest.getUI8BL() != 1 )
+        return failed( id, __LINE__ );
+
+      events.eventStart( *pPlayer, site.object, id, Event::EventHandler::Talk, 0, 0 );
+      route->onTalk( quest, *pPlayer, site.object );
+      auto action = pPlayer->getCurrentAction();
+      if( !action )
+        return failed( id, __LINE__ );
+      action->execute();
+      pPlayer->setCurrentAction( nullptr );
+      route->onWithinRange( quest, *pPlayer, id, site.range, 0, 0, 0 );
+      route->onTalk( quest, *pPlayer, site.object );
+      if( pPlayer->getEvent( id ) || pPlayer->getCurrentAction() ||
+          area->getActiveBNpcByLayoutIdAndTriggerOwner( site.layout, pPlayer->getId() ) )
+        return failed( id, __LINE__ );
+      if( ++count < 3 && ( quest.getSeq() != 1 || quest.getUI8AH() != count ||
+                           quest.getUI8CH() != count || !quest.getBitFlag8( site.bit ) ) )
+        return failed( id, __LINE__ );
+    }
+    if( quest.getSeq() != 255 || quest.getUI8BH() != 3 )
+      return failed( id, __LINE__ );
   }
 
   auto ambushItem = [ & ]( uint32_t id, uint16_t territory, uint8_t sequence, uint32_t object,

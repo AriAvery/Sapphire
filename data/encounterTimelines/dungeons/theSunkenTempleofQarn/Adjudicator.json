@@ -40,6 +40,18 @@
   ],
   "selectors": [],
   "mechanics": {},
+  "combatProfiles": [
+    {
+      "nameId": 1570,
+      "autoAttackId": 872,
+      "intervalMs": 3000
+    },
+    {
+      "nameId": 1571,
+      "autoAttackId": 872,
+      "intervalMs": 3000
+    }
+  ],
   "actors": [
     {
       "id": 1,
@@ -50,7 +62,7 @@
         "activation": "initial"
       },
       "layoutId": 4003478,
-      "hp": 10100,
+      "hp": 28885,
       "flags": [
         "NoRoam"
       ],
@@ -73,7 +85,7 @@
         ]
       },
       "layoutId": 4003480,
-      "hp": 1000,
+      "hp": 574,
       "flags": [
         "NoRoam"
       ],
@@ -92,7 +104,7 @@
         "activation": "timeline"
       },
       "layoutId": 4295752,
-      "hp": 640,
+      "hp": 446,
       "flags": [
         "NoRoam",
         "Immobile",
@@ -113,7 +125,7 @@
         "activation": "timeline"
       },
       "layoutId": 4323645,
-      "hp": 510,
+      "hp": 446,
       "flags": [
         "NoRoam",
         "Immobile",
@@ -134,7 +146,7 @@
         "activation": "timeline"
       },
       "layoutId": 4323648,
-      "hp": 510,
+      "hp": 446,
       "flags": [
         "NoRoam",
         "Immobile",
@@ -155,7 +167,7 @@
         "activation": "timeline"
       },
       "layoutId": 4323653,
-      "hp": 510,
+      "hp": 446,
       "flags": [
         "NoRoam",
         "Immobile",
@@ -176,7 +188,7 @@
         "activation": "timeline"
       },
       "layoutId": 4323654,
-      "hp": 510,
+      "hp": 446,
       "flags": [
         "NoRoam",
         "Immobile",
@@ -192,39 +204,51 @@
   "actions": [
     {
       "nameId": 1570,
-      "actionId": 927,
-      "cooldownMs": 19000,
-      "range": 50,
-      "fallbackPotency": 100,
-      "initialDelayMs": 8000,
-      "targetSelf": true
-    },
-    {
-      "nameId": 1570,
       "actionId": 928,
-      "cooldownMs": 9000,
-      "range": 6,
+      "cooldownMs": 16000,
+      "range": 7,
       "fallbackPotency": 155,
-      "initialDelayMs": 3000,
+      "initialDelayMs": 11000,
       "targetSelf": true
     },
     {
       "nameId": 1570,
-      "actionId": 1118,
-      "cooldownMs": 18000,
+      "actionId": 308,
+      "cooldownMs": 37000,
       "range": 25,
       "fallbackPotency": 75,
-      "initialDelayMs": 12000,
-      "target": "randomPlayer"
+      "initialDelayMs": 0,
+      "target": "randomPlayer",
+      "hpMax": 60
+    },
+    {
+      "nameId": 1570,
+      "actionId": 927,
+      "cooldownMs": 32000,
+      "range": 50,
+      "fallbackPotency": 100,
+      "initialDelayMs": 0,
+      "targetSelf": true,
+      "hpMax": 50
+    },
+    {
+      "nameId": 1571,
+      "actionId": 928,
+      "cooldownMs": 15500,
+      "range": 6,
+      "fallbackPotency": 155,
+      "initialDelayMs": 8500,
+      "targetSelf": true
     },
     {
       "nameId": 1798,
       "actionId": 929,
-      "cooldownMs": 8000,
+      "cooldownMs": 6000,
       "range": 60,
       "fallbackPotency": 145,
-      "initialDelayMs": 2000,
-      "target": "randomPlayer"
+      "initialDelayMs": 1200,
+      "target": "randomPlayer",
+      "untilWave": 3
     },
     {
       "nameId": 1798,
@@ -232,13 +256,26 @@
       "cooldownMs": 22000,
       "range": 60,
       "fallbackPotency": 260,
-      "initialDelayMs": 11000,
-      "targetSelf": true
+      "initialDelayMs": 1100,
+      "targetSelf": true,
+      "once": true,
+      "afterWave": 3,
+      "untilWave": 4
+    },
+    {
+      "nameId": 1798,
+      "actionId": 929,
+      "cooldownMs": 6000,
+      "range": 60,
+      "fallbackPotency": 145,
+      "initialDelayMs": 1200,
+      "target": "randomPlayer",
+      "afterWave": 4
     }
   ],
   "waves": [
     {
-      "hpMax": 95,
+      "hpMax": 85,
       "actors": [
         4003480
       ],
@@ -250,14 +287,30 @@
       "source": 4003478
     },
     {
-      "hpMax": 62,
+      "hpMax": 75,
       "actors": [
         4295752
       ],
       "source": 4003478
     },
     {
-      "hpMax": 32,
+      "hpMax": 62,
+      "actors": [
+        4295752
+      ],
+      "source": 4003478,
+      "reuseDefeated": true
+    },
+    {
+      "hpMax": 50,
+      "actors": [
+        4295752
+      ],
+      "source": 4003478,
+      "reuseDefeated": true
+    },
+    {
+      "hpMax": 30,
       "actors": [
         4323645,
         4323648,

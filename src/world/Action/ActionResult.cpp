@@ -486,8 +486,8 @@ void ActionResult::execute()
         if( !enemy->isAlive() || enemy->hasStatusEffect( m_result.Value ) )
           break;
         const auto cast = enemy->getCurrentAction();
-        // A stun launched before Landslide can arrive during the windup.
-        if( ( cast && resistsCastControl( cast->getId() ) ) ||
+        // A stun launched before the cast can arrive during its windup.
+        if( ( cast && resistsCastControl( cast->getId(), enemy->getTerritoryTypeId() ) ) ||
             ( enemy->getRank() && ( !cast || cast->getId() != 430 ) ) )
           break;
         const auto now = Common::Util::getTimeMs();
@@ -512,11 +512,11 @@ void ActionResult::execute()
       }
       // Several Seedlings can strike before the first integrity task runs.
       // Resolve Burrs against the live stack, including hits from other casters.
-      if( m_result.Value == 303 && m_source->isBattleNpc() )
+      if( ( m_result.Value == 302 || m_result.Value == 303 ) && m_source->isBattleNpc() )
       {
         if( !m_target->isAlive() )
           break;
-        auto old = m_target->getStatusEffectById( 303 );
+        auto old = m_target->getStatusEffectById( m_result.Value );
         const auto stacks = std::min< uint16_t >( 9, old ? old->getParam() + 1 : 1 );
         m_pStatus->setParam( stacks );
         if( old )

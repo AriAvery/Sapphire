@@ -16,6 +16,7 @@
 #include "xiv_offline/OfflineParty.h"
 
 #include "AI/Controller/Controller.h"
+#include "AI/EnemySkills.h"
 
 #include "Logging/Logger.h"
 #include <Exd/ExdData.h>
@@ -89,6 +90,7 @@ namespace Sapphire::World::Encounter
     m_nextWave = 0;
     m_nextSwitch = 0;
     m_staggerUntil.clear();
+    m_partRegenerated = false;
     m_completedWaves = 0;
     m_pendingRadius = 0.f;
     m_arenaRadius = 0.f;
@@ -101,6 +103,7 @@ namespace Sapphire::World::Encounter
     m_consumingLayout = m_consumedName = 0;
     m_consumeCast.reset();
     m_nextActionUpdate = 0;
+    m_ledgeStart = 0;
     m_selfDestructs.clear();
     m_detonationTime = 0;
     m_detonationCast.reset();
@@ -364,7 +367,7 @@ namespace Sapphire::World::Encounter
     pBNpc->createSubActors( names );
     // Concurrent plumes, ice circles and meteors need independent cast IDs
     // so one player's warning cannot replace another's.
-    if( layoutId == 4126284 || layoutId == 4270034 || layoutId == 5778003 )
+    if( layoutId == 4126284 || layoutId == 4270034 || layoutId == 5778003 || layoutId == 4039257 )
       for( const auto& name : names )
         pBNpc->getSubActor( name )->actorId = m_pTeri->getNextActorId();
     addBNpc( pBNpc, isLocked() );
@@ -911,7 +914,12 @@ namespace Sapphire::World::Encounter
         // A regenerating shield is a single repeating wave. Leave the body
         // killable throughout the stagger, even on the first break.
         if( m_definition.waves.front().regeneratePart && boss->isAlive() )
+        {
           m_nextWave = m_completedWaves = 0;
+          // The restored Soulstone starts a fresh rotation after each stagger.
+          m_partRegenerated = true;
+          m_actionStates.clear();
+        }
       }
       it = m_staggerUntil.erase( it );
     }
@@ -978,6 +986,8 @@ namespace Sapphire::World::Encounter
         }
         return;
       }
+      if( previous.source == 70001303 && !previous.protectors.empty() )
+        m_actionStates.clear();
       m_completedWaves = m_nextWave;
       m_nextSwitch = 0;
       m_waveDeadline = 0;
@@ -1106,7 +1116,10 @@ namespace Sapphire::World::Encounter
       splitInBlast( origin, wave.radius );
       return;
     }
-    pSource->setInvincibilityType( Common::InvincibilityStayAlive );
+    // The Eye's immunity is controlled by its position in the active light.
+    const bool crystalVeil = wave.source == 70001301;
+    if( !crystalVeil )
+      pSource->setInvincibilityType( Common::InvincibilityStayAlive );
     if( pSource->getHpPercent() > wave.hpMax || ( wave.holdSource && !pSource->hateListGetHighest() ) )
       return;
     auto pTarget = pSource->hateListGetHighest();
@@ -1146,9 +1159,18 @@ namespace Sapphire::World::Encounter
           pSource->setFlag( m_partFlags );
         }
       }
+      if( wave.source == 70001302 )
+        m_ledgeStart = time;
+      if( wave.source == 70001303 && !wave.protectors.empty() )
+      {
+        // Batraal stops chasing the tank and aims Desolation while tethered.
+        m_partFlags = ( Entity::AutoAttackDisabled | Entity::Immobile ) & ~pSource->getFlags();
+        pSource->setFlag( m_partFlags );
+        m_actionStates.clear();
+      }
       if( !wave.protectors.empty() )
         pSource->setInvincibilityType( Common::InvincibilityIgnoreDamage );
-      else if( !holdAfter( *pSource, m_nextWave + 1 ) )
+      else if( !crystalVeil && !holdAfter( *pSource, m_nextWave + 1 ) )
         pSource->setInvincibilityType( Common::InvincibilityNone );
       ++m_nextWave;
     }
@@ -1254,9 +1276,14 @@ namespace Sapphire::World::Encounter
       if( getBNpc( 4246419 ) )
         return 11.f;
       if( auto boss = getBNpc( 4246177 ) )
-        if( auto cast = boss->getCurrentAction(); cast && cast->getId() == 661 )
+        if( auto cast = boss->getCurrentAction(); cast && ( cast->getId() == 661 || cast->getId() == 667 ) )
           return 20.f;
     }
+
+    // Leave room to dodge the crossing flybys and regroup away from the
+    // perimeter walls. Isgebind lands on the tank after the ice volleys.
+    if( m_definition.key == "Isgebind" && m_pTeri->getTerritoryTypeId() == 168 )
+      return 18.f;
 
     // Plan for an announced collapse before the lethal boundary takes effect.
     if( m_landingAt || m_arenaRadius )
@@ -1459,12 +1486,136 @@ namespace Sapphire::World::Encounter
     }
   }
 
+  // Normal Titan casts 644 once. Two independent 973 circles snapshot different
+  // party members at the same instant and resolve half a second after his cast.
+  static bool castWeight( Entity::BNpc& titan, Entity::Chara& first, const EncounterAction& rule,
+                          Manager::ActionMgr& actions )
+  {
+    auto primary = titan.getSubActor( "Weight1" );
+    auto secondary = titan.getSubActor( "Weight2" );
+    if( !primary || !secondary || !primary->actorId || !secondary->actorId ||
+        primary->actorId == secondary->actorId || primary->pAction || secondary->pAction ||
+        !actions.handleTargetedAction( titan, 644, titan.getId(), 0 ) )
+      return false;
+    auto mark = [&]( Entity::SubActor& circle, const Entity::Chara& target ) {
+      circle.pos = target.getPos();
+      return actions.handleSubActorAction( titan, circle, 973, 0, circle.pos, rule.fallbackPotency );
+    };
+    auto second = randomParticipant( titan, [&]( const auto& player ) {
+      return player->getId() != first.getId() && !player->hasStatusEffect( 292 ) &&
+             Common::Util::distance( titan.getPos(), player->getPos() ) <= rule.range + titan.getRadius() + player->getRadius();
+    } );
+    if( !mark( *primary, first ) || ( second && !mark( *secondary, *second ) ) )
+    {
+      titan.cancelSubActors();
+      if( auto cast = titan.getCurrentAction() )
+        cast->interrupt();
+      return false;
+    }
+    return true;
+  }
+
+  void Encounter::updateCuttersCry( uint64_t time )
+  {
+    if( auto& cast = m_pheromones )
+    {
+      auto marshal = getBNpc( 4272313 );
+      if( !marshal || !marshal->isAlive() || cast->isInterrupted() )
+        cast.reset();
+      else if( marshal->getCurrentAction() != cast )
+      {
+        cast.reset();
+        // Soldiers first reach the party about 24 s after the Marshal appears.
+        m_reinforcementsAt = time + 12000;
+      }
+    }
+    if( m_reinforcementsAt && time >= m_reinforcementsAt )
+    {
+      m_reinforcementsAt = 0;
+      auto princess = getBNpc( 4272307 );
+      if( princess && princess->isAlive() )
+      {
+        auto target = princess->hateListGetHighest();
+        notifyEvent( "FormicPheromones", target );
+        // The layout contains a single Soldier template for the three spawns.
+        TimepointDataBNpcSpawner soldiers;
+        soldiers.m_layoutId = 4272315;
+        soldiers.m_count = soldiers.m_maxCount = 2;
+        soldiers.m_offsets = { { -2.f, 0.f, 0.f }, { 2.f, 0.f, 0.f } };
+        spawnWave( princess, soldiers );
+      }
+    }
+
+    if( !m_chorusAt )
+      return;
+    auto orb = getBNpc( 4272333 );
+    auto chimera = getBNpc( 4090098 );
+    if( orb && chimera && chimera->isAlive() && time < m_chorusAt )
+    {
+      if( auto target = m_chorusTarget.lock(); target && time >= m_orbMoveAt )
+      {
+        m_orbMoveAt = time + 200;
+        if( target->isAlive() && target->getTerritoryId() == m_pTeri->getGuId() && isPositionInside( target->getPos() ) )
+        {
+          const auto distance = Common::Util::distance( orb->getPos(), target->getPos() );
+          if( distance > 0.1f )
+          {
+            orb->setPos( orb->getPos() + ( target->getPos() - orb->getPos() ) * std::min( 1.f, 0.5f / distance ), false );
+            orb->sendPositionUpdate( time );
+          }
+        }
+      }
+      return;
+    }
+    if( orb && chimera && chimera->isAlive() && m_orbMoveAt )
+    {
+      if( !Common::Service< World::Manager::ActionMgr >::ref().handleTargetedAction( *orb, 1108, orb->getId(), 0, 150 ) )
+        Logger::error( "Cacophony failed to cast Chaotic Chorus" );
+      // Keep the source in the zone until the delayed action results arrive.
+      m_orbMoveAt = 0;
+      m_chorusTarget.reset();
+      m_chorusAt = time + 2000;
+      return;
+    }
+    if( orb )
+    {
+      removeBNpc( 4272333 );
+      m_pTeri->removeActor( orb );
+    }
+    m_chorusAt = 0;
+    m_chorusTarget.reset();
+  }
+
   void Encounter::updateActions( uint64_t time )
   {
     if( m_definition.actions.empty() || time < m_nextActionUpdate )
       return;
 
-    m_nextActionUpdate = time + 500;
+    // Resolve Tumult and the 3.2 s Water and Thunder intervals without rounding to half seconds.
+    const bool navel = m_definition.key == "Titan" && m_pTeri->getTerritoryTypeId() == 206;
+    const bool howlingEye = m_definition.key == "Garuda" && m_pTeri->getTerritoryTypeId() == 208;
+    const bool tamTara = m_pTeri->getTerritoryTypeId() == 164;
+    const bool copperbellSprites = m_definition.key == "Mines" && m_pTeri->getTerritoryTypeId() == 161;
+    const bool totoRak = m_pTeri->getTerritoryTypeId() == 169;
+    const bool haukke = m_pTeri->getTerritoryTypeId() == 166;
+    const bool brayflox = m_pTeri->getTerritoryTypeId() == 158;
+    const bool qarn = m_pTeri->getTerritoryTypeId() == 163;
+    const bool darkhold = m_pTeri->getTerritoryTypeId() == 171;
+    const bool stoneVigil = m_pTeri->getTerritoryTypeId() == 168;
+    // The new HP band can become eligible on the same tick as takeoff.
+    // Isgebind's ground timers start after recovery, never during the flyby.
+    if( stoneVigil && m_definition.key == "Isgebind" )
+    {
+      if( auto dragon = getBNpc( 4001014 ); dragon && dragon->hasFlag( Entity::Untargetable ) )
+      {
+        m_actionStates.clear();
+        return;
+      }
+    }
+    const bool cuttersCry = m_pTeri->getTerritoryTypeId() == 170;
+    if( cuttersCry )
+      updateCuttersCry( time );
+    m_nextActionUpdate = time + ( navel || howlingEye || tamTara || copperbellSprites || totoRak || haukke || brayflox || qarn || cuttersCry || stoneVigil || darkhold ? 100 : 500 );
     std::set< uint32_t > processed;
     auto& actionMgr = Common::Service< World::Manager::ActionMgr >::ref();
     for( const auto& [ id, pPlayer ] : m_pTeri->getPlayers() )
@@ -1478,11 +1629,13 @@ namespace Sapphire::World::Encounter
             ( pEnemy->getLayoutId() == 4000969 && pEnemy->hasFlag( Entity::TurningDisabled ) ) ||
             ( pEnemy->getLayoutId() == 4246177 && pEnemy->hasFlag( Entity::TurningDisabled ) ) ||
             pEnemy->hasStatusEffectByFlag( Common::StatusEffectFlag::LockActions ) ||
-            ( !m_definition.ambient && !m_definition.fate.id && getBNpc( pEnemy->getLayoutId() ) != pEnemy ) ||
+            ( !m_definition.ambient && !m_definition.fate.id && getBNpc( pEnemy->getLayoutId() ) != pEnemy &&
+              !( cuttersCry && isSpawnedParticipant( *pEnemy ) ) ) ||
             pEnemy->getFateId() != m_definition.fate.id ||
             // The dragon outside Koshchei's window casts Snowfall but can
             // only be driven away by its matching Bertha.
             ( pEnemy->hasFlag( Entity::Untargetable ) &&
+              !( darkhold && ( pEnemy->getBNpcBaseId() == 1545 || pEnemy->getBNpcBaseId() == 1716 ) ) &&
               !( pEnemy->getTerritoryTypeId() == 168 && pEnemy->getBNpcBaseId() == 1456 ) &&
               !( m_partFlags && m_nextWave > m_completedWaves && m_definition.waves[ m_nextWave - 1 ].source == pEnemy->getLayoutId() ) ) ||
             pEnemy->getCurrentAction() || pEnemy->isFacingLocked() )
@@ -1499,6 +1652,26 @@ namespace Sapphire::World::Encounter
         for( size_t index = 0; index < rules->second.size(); ++index )
         {
           const auto& rule = rules->second[ index ];
+          if( darkhold )
+          {
+            const auto action = rule.rotation.front();
+            if( pEnemy->getLayoutId() == 70001303 && m_completedWaves < 3 &&
+                ( action == 958 ) != ( m_nextWave > m_completedWaves ) )
+              continue;
+            // Each ledge opens with Firewater. Boulderdash replaces it for
+            // about 42 seconds, while Taulurd sticks to Straight Punch.
+            if( m_ledgeStart && time >= m_ledgeStart )
+            {
+              const auto elapsed = time - m_ledgeStart;
+              const auto offset = pEnemy->getBNpcBaseId() == 1545 ? ( pEnemy->getLayoutId() - 70001304 ) * 1200 : 0u;
+              const bool throwing = elapsed >= 9200 && elapsed < 51500 + offset;
+              if( ( throwing && ( action == 1124 || action == 1125 || action == 1115 ) ) ||
+                  ( action == 1121 && elapsed >= 51500 ) )
+                continue;
+            }
+          }
+          if( rule.baseId && rule.baseId != pEnemy->getBNpcBaseId() )
+            continue;
           // A supporting part can outlive its wave. Only its actual parent
           // may use the skill, and its initial delay starts at exposure.
           if( rule.requiresPart )
@@ -1507,14 +1680,20 @@ namespace Sapphire::World::Encounter
             if( !part || !part->isAlive() || part->getPartParentId() != pEnemy->getId() )
               continue;
           }
-          if( rule.afterConsume || m_completedWaves < rule.afterWave || rule.takeoffAction || ( rule.arenaRadius && m_landingAt ) ||
-              ( rule.untilWave && m_completedWaves >= rule.untilWave ) || ( rule.prisonLayout && m_prisonLayout ) )
+          // Regenerating parts replay their spawn wave, but their opener only runs once.
+          const auto actionWave = m_partRegenerated ? 1u : m_completedWaves;
+          if( rule.afterConsume || actionWave < rule.afterWave || rule.takeoffAction || ( rule.arenaRadius && m_landingAt ) ||
+              ( rule.untilWave && actionWave >= rule.untilWave ) || ( rule.prisonLayout && m_prisonLayout ) )
             continue;
           if( pEnemy->getHpPercent() < rule.hpMin || pEnemy->getHpPercent() > rule.hpMax )
             continue;
           auto& state = m_actionStates[ ( static_cast< uint64_t >( pEnemy->getId() ) << 32 ) | index ];
           if( !state.due )
+          {
             state.due = time + rule.initialDelayMs.value_or( rule.once ? 0u : rule.cooldownMs / 2 );
+            if( darkhold && pEnemy->getBNpcBaseId() == 1545 )
+              state.due += ( pEnemy->getLayoutId() - 70001304 ) * 1200;
+          }
           if( time < state.due )
             continue;
           const auto inRange = [ & ]( const auto& pActor ) {
@@ -1544,9 +1723,24 @@ namespace Sapphire::World::Encounter
             }
 
             const auto targetId = rule.targetSelf ? pEnemy->getId() : pTarget->getId();
-            if( !actionMgr.handleTargetedAction( *pEnemy, actionId, targetId, 0, rule.fallbackPotency ) )
+            const bool weight = navel && actionId == 973;
+            // The Optios follow the trial timeline but use the enemy versions of
+            // Rampart, Fight or Flight and Shield Bash, including their statuses.
+            const auto* effects = pEnemy->getTerritoryTypeId() == 332 && pEnemy->getBNpcBaseId() == 1872 ?
+                                  AI::EnemySkills::catalogueEffect( actionId ) : nullptr;
+            const bool castStarted = weight ? castWeight( *pEnemy, *pTarget, rule, actionMgr ) :
+                actionMgr.handleTargetedAction( *pEnemy, actionId, targetId, 0, rule.fallbackPotency, effects );
+            if( !castStarted )
               continue;
 
+            if( cuttersCry && actionId == 1110 )
+              m_pheromones = pEnemy->getCurrentAction();
+            if( cuttersCry && actionId == 1107 && spawnParticipant( 4272333, 0, 0, 0, &pEnemy->getPos() ) )
+            {
+              m_chorusTarget = pTarget;
+              m_orbMoveAt = time + 200;
+              m_chorusAt = time + 12000;
+            }
             if( rule.selfDestruct )
             {
               if( auto cast = pEnemy->getCurrentAction() )
@@ -1554,8 +1748,25 @@ namespace Sapphire::World::Encounter
               else if( !pAction->data().CastTime && pEnemy->isAlive() )
                 pEnemy->takeDamage( pEnemy->getHp(), false );
             }
-            const uint32_t recastMs = pAction->data().RecastTime * 100;
-            state.due = rule.once ? UINT64_MAX : time + std::max( rule.cooldownMs, recastMs );
+            // The handmaidens and final Sentry repeat these spells inside the shared 30s sheet recast.
+            const bool manorAdd = haukke && ( ( pEnemy->getBNpcBaseId() == 256 && actionId == 854 ) ||
+                                               ( pEnemy->getBNpcBaseId() == 258 && actionId == 1008 ) );
+            // Mortal Ray repeats every 17-20 seconds in the middle of Teratotaur's fight.
+            const bool mortalRay = qarn && pEnemy->getBNpcBaseId() == 1753 && actionId == 934;
+            // Chudo-Yudo chains Rake and Lion's Breath every 4.8s despite the 6s sheet recast.
+            const bool chudo = stoneVigil && pEnemy->getLayoutId() == 4000969 && ( actionId == 901 || actionId == 902 );
+            const uint32_t recastMs = manorAdd || mortalRay || chudo ? 0 : pAction->data().RecastTime * 100;
+            if( rule.once )
+              state.due = UINT64_MAX;
+            else if( navel && rule.afterWave && recastMs < rule.cooldownMs )
+            {
+              // Keep the post-Fury rotation on its original beat. Do not replay missed cycles.
+              state.due += ( 1 + ( time - state.due ) / rule.cooldownMs ) * rule.cooldownMs;
+              if( state.due < time + recastMs )
+                state.due += rule.cooldownMs;
+            }
+            else
+              state.due = time + std::max( rule.cooldownMs, recastMs );
             state.index = ( state.index + 1 ) % rule.rotation.size();
             if( rule.arenaRadius )
             {
@@ -1818,6 +2029,10 @@ namespace Sapphire::World::Encounter
           m_pTeri->removeActor( pChild );
         }
     m_spawnSlots.clear();
+    m_pheromones.reset();
+    m_reinforcementsAt = 0;
+    m_chorusTarget.reset();
+    m_chorusAt = m_orbMoveAt = 0;
     m_selfDestructs.clear();
     if( removeBoss )
       m_bossBnpcs.clear();
@@ -1904,15 +2119,18 @@ namespace Sapphire::World::Encounter
       return;
 
     const auto nameId = actor.getBNpcNameId();
-    auto it = m_definition.combatProfiles.find( { nameId, actor.getBNpcBaseId() } );
+    const auto baseId = actor.getBNpcBaseId();
+    auto it = m_definition.combatProfiles.find( { nameId, baseId, actor.getLayoutId() } );
     if( it == m_definition.combatProfiles.end() )
-      it = m_definition.combatProfiles.find( { nameId, 0u } );
+      it = m_definition.combatProfiles.find( { nameId, baseId, 0u } );
+    if( it == m_definition.combatProfiles.end() )
+      it = m_definition.combatProfiles.find( { nameId, 0u, 0u } );
     if( it != m_definition.combatProfiles.end() )
     {
       const auto& profile = it->second;
       actor.setCombatProfile( profile.autoAttackId, profile.range, profile.intervalMs );
       // The same name can be shared by a roaming pack and a weaker boss add.
-      if( profile.roamingHp && !actor.getDirectorId() && actor.getHp() == actor.getMaxHp() )
+      if( profile.roamingHp && !actor.getDirectorId() && !actor.getTriggerOwnerId() && actor.getHp() == actor.getMaxHp() )
         actor.setEncounterHp( profile.roamingHp );
     }
   }

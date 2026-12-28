@@ -1,0 +1,35 @@
+{
+  "version": 31,
+  "key": "Longstop",
+  "name": "Brayflox's Longstop",
+  "arena": {
+    "type": "territory"
+  },
+  "completion": {
+    "type": "ambient"
+  },
+  "lockout": {
+    "enabled": false,
+    "delayMs": 0,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "combatProfiles": [
+    {"nameId": 1287, "baseId": 1041, "autoAttackId": 873, "intervalMs": 3000, "roamingHp": 3360},
+    {"nameId": 1288, "baseId": 1042, "autoAttackId": 872, "intervalMs": 3000, "roamingHp": 3360},
+    {"nameId": 1289, "baseId": 1043, "autoAttackId": 870, "intervalMs": 3000, "roamingHp": 3360},
+    {"nameId": 1290, "baseId": 1044, "autoAttackId": 870, "intervalMs": 3000, "roamingHp": 3360},
+    {"nameId": 1291, "baseId": 1046, "autoAttackId": 870, "intervalMs": 3000, "roamingHp": 3360},
+    {"nameId": 1292, "baseId": 1045, "autoAttackId": 870, "intervalMs": 3000, "roamingHp": 3360},
+    {"nameId": 1293, "baseId": 1047, "autoAttackId": 870, "intervalMs": 3000, "roamingHp": 3360},
+    {"nameId": 1294, "baseId": 1048, "autoAttackId": 872, "intervalMs": 3000, "roamingHp": 3360},
+    {"nameId": 1295, "baseId": 1049, "autoAttackId": 870, "intervalMs": 3000, "roamingHp": 3360},
+    {"nameId": 1296, "baseId": 1050, "autoAttackId": 870, "intervalMs": 3000, "roamingHp": 2347}
+  ],
+  "actors": [],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {}
+}

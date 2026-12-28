@@ -133,15 +133,15 @@
     {
       "nameId": 455,
       "actionId": 430,
-      "initialDelayMs": 2000,
-      "cooldownMs": 32500,
+      "initialDelayMs": 800,
+      "cooldownMs": 33000,
       "range": 25,
       "targetSelf": true
     },
     {
       "nameId": 455,
       "actionId": 912,
-      "initialDelayMs": 23500,
+      "initialDelayMs": 22100,
       "cooldownMs": 24000,
       "range": 6,
       "fallbackPotency": 550,
@@ -150,8 +150,16 @@
     {
       "nameId": 455,
       "actionId": 911,
-      "initialDelayMs": 12000,
-      "cooldownMs": 10000,
+      "initialDelayMs": 10400,
+      "cooldownMs": 33000,
+      "range": 25,
+      "fallbackPotency": 385
+    },
+    {
+      "nameId": 455,
+      "actionId": 911,
+      "initialDelayMs": 19200,
+      "cooldownMs": 33000,
       "range": 25,
       "fallbackPotency": 385
     }

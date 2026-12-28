@@ -4,6 +4,7 @@
 #include <optional>
 #include <set>
 #include <stack>
+#include <tuple>
 
 #include <Actor/BNpc.h>
 #include "ForwardsEncounter.h"
@@ -100,6 +101,7 @@ namespace Sapphire::World::Encounter
   struct EncounterAction
   {
     std::vector< uint32_t > rotation;
+    uint32_t baseId{ 0 };
     uint32_t cooldownMs;
     float range;
     uint32_t hpMax;
@@ -262,8 +264,8 @@ namespace Sapphire::World::Encounter
     bool preserveDefeated{ false };
     bool instanceOwned{ false };
     uint32_t waveSpawnFlags{ 0 };
-    // (BNpcName, BNpcBase). A zero base is the default for this name.
-    std::map< std::pair< uint32_t, uint32_t >, CombatProfile > combatProfiles;
+    // BNpc name, base and layout. Zero base or layout means any.
+    std::map< std::tuple< uint32_t, uint32_t, uint32_t >, CombatProfile > combatProfiles;
     std::map< uint32_t, std::vector< EncounterAction > > actions;
     std::map< Common::Role, DutySupport > dutySupport;
     std::map< std::string, std::string > objectBindings;
@@ -450,7 +452,13 @@ namespace Sapphire::World::Encounter
     uint32_t m_consumingLayout{ 0 };
     uint32_t m_consumedName{ 0 };
     Action::ActionPtr m_consumeCast;
+    Action::ActionPtr m_pheromones;
+    uint64_t m_reinforcementsAt{ 0 };
+    std::weak_ptr< Entity::Chara > m_chorusTarget;
+    uint64_t m_chorusAt{ 0 };
+    uint64_t m_orbMoveAt{ 0 };
     size_t m_completedWaves{ 0 };
+    bool m_partRegenerated{ false };
     float m_arenaRadius{ 0.f };
     float m_pendingRadius{ 0.f };
     uint64_t m_landingAt{ 0 };
@@ -485,6 +493,7 @@ namespace Sapphire::World::Encounter
     void splitInBlast( const Common::Vector3& origin, float radius );
     void updateWaves( uint64_t time );
     bool updateConsumption( const EncounterWave& wave, uint64_t time );
+    void updateCuttersCry( uint64_t time );
     void updateActions( uint64_t time );
     void assistParticipants();
     bool loadEncounterShape( const std::string& path );
@@ -502,6 +511,7 @@ namespace Sapphire::World::Encounter
     uint64_t m_finishTime{ 0 };
     uint64_t m_retreatEnd{ 0 };
     uint64_t m_nextActionUpdate{ 0 };
+    uint64_t m_ledgeStart{ 0 };
     std::unordered_map< uint64_t, EncounterActionState > m_actionStates;
     std::map< std::pair< uint32_t, uint32_t >, std::vector< uint32_t > > m_spawnSlots;
     uint32_t m_placeName{ 0 };

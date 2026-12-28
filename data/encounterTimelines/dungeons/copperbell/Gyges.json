@@ -33,7 +33,7 @@
         "activation": "initial"
       },
       "layoutId": 2790304,
-      "hp": 6200,
+      "hp": 11955,
       "flags": [
         "NoRoam"
       ],
@@ -53,7 +53,7 @@
       },
       "layoutId": 3632936,
       "priorityTarget": true,
-      "hp": 530,
+      "hp": 738,
       "flags": [
         "NoRoam"
       ],
@@ -73,7 +73,7 @@
       },
       "layoutId": 3632937,
       "priorityTarget": true,
-      "hp": 530,
+      "hp": 738,
       "flags": [
         "NoRoam"
       ],
@@ -85,14 +85,14 @@
     {
       "id": 5, "name": "EastBoulder", "type": "bnpc", "layoutId": 3445126,
       "binding": { "source": "definition", "activation": "timeline" },
-      "friendly": true, "hp": 300, "completionRole": "supporting",
+      "friendly": true, "hp": 182, "completionRole": "supporting",
       "flags": [ "NoRoam", "Immobile", "AutoAttackDisabled", "Invincible" ],
       "triggers": [], "phases": [], "subactors": []
     },
     {
       "id": 6, "name": "WestBoulder", "type": "bnpc", "layoutId": 3445130,
       "binding": { "source": "definition", "activation": "timeline" },
-      "friendly": true, "hp": 300, "completionRole": "supporting",
+      "friendly": true, "hp": 840, "completionRole": "supporting",
       "flags": [ "NoRoam", "Immobile", "AutoAttackDisabled", "Invincible" ],
       "triggers": [], "phases": [], "subactors": []
     }
@@ -112,10 +112,19 @@
   "actions": [
     {
       "nameId": 101,
+      "actionId": 421,
+      "hpMax": 40,
+      "initialDelayMs": 0,
+      "cooldownMs": 32000,
+      "range": 25,
+      "targetSelf": true
+    },
+    {
+      "nameId": 101,
       "actionId": 692,
-      "hpMax": 80,
-      "initialDelayMs": 6500,
-      "cooldownMs": 15500,
+      "hpMax": 60,
+      "initialDelayMs": 0,
+      "cooldownMs": 15000,
       "range": 6,
       "fallbackPotency": 190,
       "targetSelf": true
@@ -123,8 +132,18 @@
     {
       "nameId": 101,
       "actionId": 989,
-      "initialDelayMs": 4000,
-      "cooldownMs": 11000,
+      "hpMin": 61,
+      "initialDelayMs": 8500,
+      "cooldownMs": 10500,
+      "range": 6,
+      "fallbackPotency": 150,
+      "targetSelf": true
+    },
+    {
+      "nameId": 988,
+      "actionId": 989,
+      "initialDelayMs": 5500,
+      "cooldownMs": 10500,
       "range": 6,
       "fallbackPotency": 150,
       "targetSelf": true

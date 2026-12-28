@@ -2,6 +2,7 @@
 #include <Territory/InstanceContent.h>
 #include <Actor/EventObject.h>
 #include <Territory/Dungeon.h>
+#include <Encounter/Encounter.h>
 
 using namespace Sapphire;
 
@@ -70,6 +71,8 @@ public:
     pEObj = instance.addEObj( "sgvf_r1r1_b0173_6", 2000276, 4255648, 4255656, 4, { 19.309570f, -10.954800f, 51.356911f }, 1.000000f, 0.000000f, 0 );
     // States -> vfbright_b_on (id: 5) vfbright_b_off (id: 6)
 
+    instance.registerEncounterDefinition( World::Encounter::EncounterDefinition::load( "dungeons/dzemaelDarkhold/Darkhold" ),
+                                          instance.getAsInstanceContent() )->init();
     instance.getDungeon().load( "dzemaelDarkhold" );
   }
 

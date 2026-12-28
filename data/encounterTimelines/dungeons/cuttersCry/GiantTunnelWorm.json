@@ -36,7 +36,7 @@
         "activation": "initial"
       },
       "layoutId": 4090078,
-      "hp": 19000,
+      "hp": 32550,
       "flags": [
         "NoRoam"
       ],
@@ -47,12 +47,19 @@
     },
     {
       "id": 2,
-      "name": "SandPillar",
+      "name": "BottomlessDesert",
       "type": "bnpc",
-      "binding": { "source": "definition", "activation": "initial" },
+      "binding": {
+        "source": "definition",
+        "activation": "initial"
+      },
       "layoutId": 4272319,
-      "hp": 1,
-      "flags": [ "Untargetable", "PassiveObject", "Invincible" ],
+      "hp": 1550,
+      "flags": [
+        "Untargetable",
+        "PassiveObject",
+        "Invincible"
+      ],
       "completionRole": "supporting",
       "triggers": [],
       "phases": [],
@@ -60,12 +67,19 @@
     },
     {
       "id": 3,
-      "name": "BottomlessDesert",
+      "name": "SandPillar",
       "type": "bnpc",
-      "binding": { "source": "definition", "activation": "initial" },
+      "binding": {
+        "source": "definition",
+        "activation": "initial"
+      },
       "layoutId": 4272320,
-      "hp": 1,
-      "flags": [ "Untargetable", "PassiveObject", "Invincible" ],
+      "hp": 1550,
+      "flags": [
+        "Untargetable",
+        "PassiveObject",
+        "Invincible"
+      ],
       "completionRole": "supporting",
       "triggers": [],
       "phases": [],
@@ -87,23 +101,28 @@
   "actions": [
     {
       "nameId": 1589,
-      "actionId": 1111,
-      "initialDelayMs": 10000,
-      "cooldownMs": 17000,
+      "initialDelayMs": 24000,
+      "cooldownMs": 26000,
       "range": 50,
+      "actionId": 1111,
       "fallbackPotency": 190,
-      "target": "randomPlayer"
+      "target": "randomPlayer",
+      "baseId": 1334
     },
     {
       "nameId": 1589,
-      "actionId": 529,
-      "initialDelayMs": 6000,
-      "cooldownMs": 13000,
+      "initialDelayMs": 5000,
+      "cooldownMs": 8000,
       "range": 8,
+      "actionId": 529,
       "fallbackPotency": 145,
-      "targetSelf": true
+      "targetSelf": true,
+      "baseId": 1334
     }
   ],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "combatProfiles": [
+    {"nameId": 1589, "baseId": 1334, "autoAttackId": 870, "intervalMs": 3000}
+  ]
 }

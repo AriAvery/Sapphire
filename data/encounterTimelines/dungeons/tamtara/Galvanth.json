@@ -248,9 +248,9 @@
     {
       "nameId": 73,
       "actionId": 987,
-      "hpMax": 50,
-      "initialDelayMs": 2000,
-      "cooldownMs": 60000,
+      "hpMax": 49,
+      "initialDelayMs": 1000,
+      "cooldownMs": 61500,
       "range": 8,
       "targetSelf": true
     },
@@ -265,8 +265,8 @@
     {
       "nameId": 73,
       "actionId": 971,
-      "initialDelayMs": 0,
-      "cooldownMs": 3000,
+      "initialDelayMs": 900,
+      "cooldownMs": 3200,
       "range": 25,
       "fallbackPotency": 450,
       "targetSelf": false

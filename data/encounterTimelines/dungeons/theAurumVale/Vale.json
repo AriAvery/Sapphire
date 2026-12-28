@@ -2,13 +2,108 @@
   "version": 31,
   "key": "Vale",
   "name": "The Aurum Vale",
-  "arena": {"type": "territory"},
-  "completion": {"type": "ambient"},
-  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "arena": {
+    "type": "territory"
+  },
+  "completion": {
+    "type": "ambient"
+  },
+  "lockout": {
+    "enabled": false,
+    "delayMs": 0,
+    "entrances": [],
+    "exits": []
+  },
   "bgm": {},
   "lifecycle": {},
   "combatProfiles": [
-    {"nameId": 1535, "baseId": 1473, "autoAttackId": 1041}
+    {
+      "nameId": 1538,
+      "baseId": 1472,
+      "autoAttackId": 872,
+      "intervalMs": 3000,
+      "range": 3,
+      "roamingHp": 8094
+    },
+    {
+      "nameId": 1535,
+      "baseId": 1473,
+      "autoAttackId": 872,
+      "intervalMs": 3000,
+      "range": 3,
+      "roamingHp": 1618
+    },
+    {
+      "nameId": 1539,
+      "baseId": 1474,
+      "autoAttackId": 872,
+      "intervalMs": 3000,
+      "range": 3,
+      "roamingHp": 5396
+    },
+    {
+      "nameId": 1540,
+      "baseId": 1475,
+      "autoAttackId": 871,
+      "intervalMs": 3000,
+      "range": 3,
+      "roamingHp": 5396
+    },
+    {
+      "nameId": 1541,
+      "baseId": 1476,
+      "autoAttackId": 872,
+      "intervalMs": 3000,
+      "range": 3,
+      "roamingHp": 5396
+    },
+    {
+      "nameId": 1542,
+      "baseId": 1477,
+      "autoAttackId": 872,
+      "intervalMs": 3000,
+      "range": 3,
+      "roamingHp": 5396
+    },
+    {
+      "nameId": 1543,
+      "baseId": 1478,
+      "autoAttackId": 872,
+      "intervalMs": 3000,
+      "range": 3,
+      "roamingHp": 5396
+    },
+    {
+      "nameId": 1544,
+      "baseId": 1479,
+      "autoAttackId": 870,
+      "intervalMs": 3000,
+      "range": 3,
+      "roamingHp": 5396
+    },
+    {
+      "nameId": 1545,
+      "baseId": 1480,
+      "autoAttackId": 870,
+      "intervalMs": 3000,
+      "range": 3,
+      "roamingHp": 5396
+    },
+    {
+      "nameId": 1546,
+      "baseId": 1481,
+      "autoAttackId": 872,
+      "intervalMs": 3000,
+      "range": 3,
+      "roamingHp": 5396
+    },
+    {
+      "nameId": 1535,
+      "baseId": 1467,
+      "autoAttackId": 1041,
+      "intervalMs": 3000,
+      "range": 3
+    }
   ],
   "ambientActions": [],
   "actors": [],

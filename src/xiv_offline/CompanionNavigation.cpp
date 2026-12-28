@@ -161,6 +161,8 @@ bool CompanionNavigation::unsafe( const Position& position, size_t slot ) const
   {
     if( region.marked && region.marked == m_actorIds[ slot ] )
       continue;
+    if( region.onlyActor && region.onlyActor != m_actorIds[ slot ] )
+      continue;
     if( region.rule == Region::Rule::BreakSight )
     {
       if( hasLineOfSight( region.center, position ) )
@@ -188,6 +190,8 @@ bool CompanionNavigation::entersHazard( const Position& from, const Position& to
   for( const auto& region : m_regions )
   {
     if( region.marked && region.marked == m_actorIds[ slot ] )
+      continue;
+    if( region.onlyActor && region.onlyActor != m_actorIds[ slot ] )
       continue;
     if( region.rule == Region::Rule::BreakSight )
     {
@@ -246,6 +250,25 @@ bool CompanionNavigation::planEscape( size_t slot, const Position& position )
            !unsafe( { floor.x - 0.45f, floor.y, floor.z }, slot ) && !unsafe( { floor.x, floor.y, floor.z + 0.45f }, slot ) &&
            !unsafe( { floor.x, floor.y, floor.z - 0.45f }, slot );
   };
+
+  // A small assigned destination (Qarn's purification tile) can fall between
+  // radial samples or beyond the search radius on the other side of the arena.
+  if( agent.id >= 0 )
+    for( const auto& region : m_regions )
+    {
+      if( !region.onlyActor || region.onlyActor != m_actorIds[ slot ] || region.rule != Region::Rule::StayInside ||
+          Common::Util::distance( position, region.center ) <= region.radius )
+        continue;
+      Position floor{};
+      if( project( region.center, floor ) && clear( floor ) && !blocked( position, floor ) &&
+          !entersHazard( position, floor, slot ) && m_pNaviProvider->isPointReachable( position, floor ) )
+      {
+        agent.escape = floor;
+        agent.evading = true;
+        agent.nextPlan = 0;
+        return true;
+      }
+    }
 
   if( agent.evading )
   {

@@ -21,6 +21,7 @@ namespace Sapphire::World::AI
   {
   public:
     static void load();
+    static const Action::ActionEntry* catalogueEffect( uint32_t actionId );
     static void configureSpawn( Entity::BNpc& actor );
     void disengage();
     void begin( uint32_t territory, uint32_t name, uint32_t base, uint32_t layout, uint8_t level );

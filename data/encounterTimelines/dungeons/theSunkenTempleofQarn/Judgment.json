@@ -37,7 +37,7 @@
         "activation": "initial"
       },
       "layoutId": 4003473,
-      "hp": 1400,
+      "hp": 2732,
       "flags": [
         "NoRoam"
       ],
@@ -55,7 +55,7 @@
         "activation": "initial"
       },
       "layoutId": 4003474,
-      "hp": 1400,
+      "hp": 2732,
       "flags": [
         "NoRoam"
       ],
@@ -73,7 +73,7 @@
         "activation": "initial"
       },
       "layoutId": 4003475,
-      "hp": 1400,
+      "hp": 2732,
       "flags": [
         "NoRoam"
       ],
@@ -82,5 +82,9 @@
       "phases": [],
       "subactors": []
     }
-  ]
+  ],
+  "combatProfiles": [
+    {"nameId": 1580, "autoAttackId": 872, "intervalMs": 3000}
+  ],
+  "useEnemySkills": true
 }

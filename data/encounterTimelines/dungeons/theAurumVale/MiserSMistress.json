@@ -17,14 +17,27 @@
   },
   "linkParticipants": true,
   "lockout": {
-    "enabled": false,
+    "enabled": true,
     "delayMs": 15000,
-    "entrances": [],
+    "entrances": [
+      "EntryWall"
+    ],
     "exits": []
   },
   "bgm": {},
   "lifecycle": {},
-  "eobjs": [],
+  "eobjs": [
+    {
+      "id": 80,
+      "name": "EntryWall",
+      "binding": {
+        "source": "instance",
+        "name": "sgvf_w_lvd_b0118_3"
+      },
+      "triggers": [],
+      "phases": []
+    }
+  ],
   "selectors": [],
   "mechanics": {},
   "actors": [
@@ -37,7 +50,7 @@
         "activation": "initial"
       },
       "layoutId": 3748961,
-      "hp": 17500,
+      "hp": 67513,
       "flags": [
         "NoRoam"
       ],
@@ -45,7 +58,100 @@
       "triggers": [],
       "phases": [],
       "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "Npc4030329",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4030329,
+      "hp": 492,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 3,
+      "name": "Npc4030332",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4030332,
+      "hp": 808,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
     }
   ],
-  "actions": []
+  "actions": [
+    {
+      "nameId": 1532,
+      "actionId": 1037,
+      "initialDelayMs": 8700,
+      "cooldownMs": 26300,
+      "range": 6,
+      "fallbackPotency": 165,
+      "targetSelf": true
+    },
+    {
+      "nameId": 1532,
+      "actionId": 1038,
+      "initialDelayMs": 21000,
+      "cooldownMs": 31500,
+      "range": 60,
+      "targetSelf": true
+    },
+    {
+      "nameId": 1532,
+      "actionId": 1039,
+      "initialDelayMs": 28400,
+      "cooldownMs": 19200,
+      "range": 25,
+      "fallbackPotency": 85,
+      "target": "randomPlayer"
+    },
+    {
+      "nameId": 1532,
+      "actionId": 1036,
+      "initialDelayMs": 24100,
+      "cooldownMs": 30000,
+      "range": 12,
+      "fallbackPotency": 65,
+      "targetSelf": true
+    },
+    {
+      "nameId": 1532,
+      "actionId": 1081,
+      "initialDelayMs": 57000,
+      "cooldownMs": 61500,
+      "range": 50,
+      "targetSelf": true
+    }
+  ],
+  "combatProfiles": [
+    {
+      "nameId": 1532,
+      "baseId": 943,
+      "autoAttackId": 1350,
+      "intervalMs": 3000,
+      "range": 3
+    }
+  ]
 }

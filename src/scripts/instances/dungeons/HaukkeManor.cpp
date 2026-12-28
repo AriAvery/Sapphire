@@ -120,6 +120,8 @@ public:
     pEObj->addCollisionBox( { 75.413490, 1.983421, -2.082597 }, 0.785446, 1.388464, 3.967041, 0.247940 );
     pEObj->addCollisionBox( { 71.247894, 1.983620, 2.082597 }, 0.785446, 1.388464, 3.967041, 0.247940 );
 
+    instance.registerEncounterDefinition( World::Encounter::EncounterDefinition::load( "dungeons/haukke/Manor" ),
+                                          instance.getAsInstanceContent() )->init();
     instance.getDungeon().load( "haukke" );
   }
 

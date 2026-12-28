@@ -222,6 +222,55 @@ namespace Sapphire::World
 
   void Dungeon::initObjectives()
   {
+    if( m_instance.getInstanceContentId() == 5 )
+    {
+      // The corridor packs use different templates and HP from Sow.
+      auto plant = [&]( uint32_t layout, unsigned count, float offset, float radius ) {
+        for( unsigned i = 0; i < count; ++i )
+        {
+          auto pod = m_instance.createBNpcFromLayoutIdNoPush( layout, 369, Common::Enemy );
+          if( !pod )
+            return;
+          auto pos = pod->getPos();
+          const auto angle = 6.2831853f * i / count;
+          pos.x += radius * std::sin( angle );
+          pos.z += offset + radius * std::cos( angle );
+          if( auto nav = m_instance.getNaviProvider(); nav && nav->hasNaviMesh() )
+          {
+            const auto floor = nav->findNearestPosition( pos.x, pos.y, pos.z );
+            if( Common::Util::distance( pos, floor ) < 5.f )
+              pos = floor;
+          }
+          pod->setEncounterHp( 369 );
+          pod->resetFlags( Entity::PassiveObject );
+          pod->setPos( pos, false );
+          m_instance.pushActor( pod );
+          m_valePods.push_back( { pod, {} } );
+        }
+      };
+      plant( 4249496, 4, 0.f, 3.f );
+      plant( 4249497, 6, -13.f, 4.f );
+      plant( 4249497, 3, -6.f, 2.f );
+      plant( 4249497, 6, 1.f, 4.f );
+      // Cleansing fruit are usable objects. Sow produces separate attackable NPCs.
+      for( unsigned i = 0; i < m_fruit.size(); ++i )
+      {
+        const auto center = i < 8 ? Common::Vector3{ 27.51f, -9.26f, 2.82f } :
+                                   Common::Vector3{ -411.46f, -33.3f, -126.85f };
+        const auto angle = 6.2831853f * ( i % 8 ) / 8;
+        Common::Vector3 pos{ center.x + 9.f * std::sin( angle ), center.y, center.z + 9.f * std::cos( angle ) };
+        if( auto nav = m_instance.getNaviProvider(); nav && nav->hasNaviMesh() )
+        {
+          const auto floor = nav->findNearestPosition( pos.x, pos.y, pos.z );
+          if( Common::Util::distance( pos, floor ) < 4.f )
+            pos = floor;
+        }
+        auto& fruit = m_fruit[ i ];
+        fruit.status = i < 8 ? 302 : 303;
+        fruit.object = m_instance.addEObj( "MorbolFruit" + std::to_string( i ), 2000778, 0, 70000501 + i, 4, pos, 1.f, 0.f, 0 );
+        fruit.object->setHidden( true );
+      }
+    }
     if( m_instance.getInstanceContentId() == 13 )
       for( unsigned i = 0; i < std::size( crystalCenters ); ++i )
         setCrystal( m_instance, i, i <= firstRoomLight );
@@ -398,6 +447,26 @@ namespace Sapphire::World
   void Dungeon::updateQarn( const std::string& key, uint64_t now )
   {
     auto fight = m_instance.getEncounter( key );
+    if( key == "Teratotaur" )
+    {
+      // The HP wave supplies the first pair. Later pairs follow a timer.
+      auto boss = fight->getBNpc( 4002742 );
+      if( fight->getStatus() != Encounter::EncounterStatus::ACTIVE || !boss || !boss->isAlive() ||
+          !fight->getBNpc( 4002746 ) )
+        m_nextWespes = 0;
+      else if( !m_nextWespes )
+        m_nextWespes = now + 45000;
+      else if( now >= m_nextWespes )
+      {
+        if( auto target = boss->hateListGetHighest() )
+        {
+          for( auto layout : { 4002746u, 70000901u } )
+            fight->spawnParticipant( layout, 0, 0, 0, nullptr, 0.f, target );
+          m_nextWespes = now + 45000;
+        }
+      }
+      return;
+    }
     for( const auto& plate : Plates )
     {
       if( key != plate.fight )
@@ -639,8 +708,21 @@ namespace Sapphire::World
           setLamp( *m_instance.getEObjByName( name ), false );
       m_lampPhase = 0;
       m_lampDue.fill( 0 );
+      m_amandineStart.reset();
+      m_amandineSpawns = 0;
       return;
     }
+    if( !m_amandineStart )
+      m_amandineStart = now;
+    const auto elapsed = now >= *m_amandineStart ? now - *m_amandineStart : 0;
+    if( m_amandineSpawns == 0 && elapsed >= 40000 &&
+        fight->spawnParticipant( 3632946, 0, 0, 0, nullptr, 0.f, boss->hateListGetHighest() ) )
+      ++m_amandineSpawns;
+    if( m_amandineSpawns == 1 && elapsed >= 60000 &&
+        fight->spawnParticipant( 3632947, 0, 0, 0, nullptr, 0.f, boss->hateListGetHighest() ) )
+      ++m_amandineSpawns;
+    // The four invisible lamp casters share the positions of Voidlamp, _1, _2 and _3.
+    static constexpr uint32_t lampLayouts[] = { 3760036, 3759943, 3759978, 3759975 };
     const auto phase = boss->getHpPercent() <= 50 ? 2 : boss->getHpPercent() <= 75 ? 1 : 0;
     if( phase > m_lampPhase )
     {
@@ -650,6 +732,8 @@ namespace Sapphire::World
         auto lamp = m_instance.getEObjByName( Lamps[ i ] );
         if( lamp->getPermissionInvisibility() )
         {
+          if( !fight->getBNpc( lampLayouts[ i ] ) && !fight->spawnParticipant( lampLayouts[ i ] ) )
+            continue;
           setLamp( *lamp, true );
           m_lampDue[ i ] = now + 3000;
         }
@@ -668,8 +752,12 @@ namespace Sapphire::World
       }
       if( !m_lampDue[ i ] || now < m_lampDue[ i ] )
         continue;
-      ++due;
-      m_lampDue[ i ] = now + 7200;
+      if( auto caster = fight->getBNpc( lampLayouts[ i ] ) )
+      {
+        playScriptedAction( m_instance, caster, 707, caster );
+        ++due;
+      }
+      m_lampDue[ i ] = now + 10000;
     }
     if( due )
       for( const auto& target : dungeonParty( m_instance ) )
@@ -780,16 +868,21 @@ namespace Sapphire::World
 
       auto boss = fight->getBNpc( 3992765 );
       if( !m_nextWhistle )
-        m_nextWhistle = now + 30000;
+        m_nextWhistle = now + 60000;
       if( !boss || !boss->isAlive() || now < m_nextWhistle || boss->getCurrentAction() )
         return;
       auto target = boss->hateListGetHighest();
       if( !target )
         return;
       playScriptedAction( m_instance, boss, 983, boss );
-      m_nextWhistle = now + 35000;
+      m_nextWhistle = now + 60000;
+      // Opening Violet Backs occupy the two slots used by Blue and Sable on later calls.
       for( auto layout : { 4102260u, 4102269u, 4102276u } )
       {
+        const auto opening = layout == 4102260 ? 3992822u : layout == 4102276 ? 4127147u : 0u;
+        auto violet = fight->getBNpc( opening );
+        if( violet && violet->isAlive() )
+          continue;
         auto bird = fight->getBNpc( layout );
         if( !bird || !bird->isAlive() )
           fight->spawnParticipant( layout, 0, 0, 0, nullptr, 0.f, target );
@@ -938,8 +1031,8 @@ namespace Sapphire::World
     using Phase = WormBurrow::Phase;
     auto fight = m_instance.getEncounter( "GiantTunnelWorm" );
     auto boss = fight->getBNpc( 4090078 );
-    auto pillar = fight->getBNpc( 4272319 );
-    auto desert = fight->getBNpc( 4272320 );
+    auto pillar = fight->getBNpc( 4272320 );
+    auto desert = fight->getBNpc( 4272319 );
     auto& worm = m_worm;
     if( !boss || !boss->isAlive() || !pillar || !desert || fight->getStatus() != Encounter::EncounterStatus::ACTIVE )
     {
@@ -950,7 +1043,8 @@ namespace Sapphire::World
     {
       worm = {};
       worm.bossId = boss->getId();
-      worm.due = now + 30000;
+      // The first Earthbreak lands around 39s, 11.8s after the dive starts.
+      worm.due = now + 27200;
     }
     if( now < worm.due )
       return;
@@ -1361,12 +1455,16 @@ namespace Sapphire::World
         {
           if( !layout )
             break;
-          auto actor = m_instance.createBNpcFromLayoutIdNoPush( layout, sprites ? 1250 : 1, Common::Enemy );
+          // The first three Ice Sprites have more HP than the two later trios.
+          const auto hp = !sprites ? 1837 : trap.range == 4240100 ? 5577 : 3820;
+          auto actor = m_instance.createBNpcFromLayoutIdNoPush( layout, hp, Common::Enemy );
           if( !actor )
             continue;
+          actor->setEncounterHp( hp );
           if( sprites )
           {
             actor->resetFlags( Entity::NoRoam );
+            actor->setCombatProfile( 0, 25.f, 3000 );
             m_instance.pushActor( actor );
             actor->aggro( player );
           }
@@ -1377,7 +1475,18 @@ namespace Sapphire::World
             actor->resetFlags( Entity::PassiveObject | Entity::Untargetable | Entity::Invincible );
             actor->setInvincibilityType( Common::InvincibilityIgnoreDamage );
             m_instance.pushActor( actor );
-            Common::Service< Manager::ActionMgr >::ref().handleTargetedAction( *actor, 1030, actor->getId(), 0, 125 );
+            // The hallway variant is 1021. Keep the existing one-second warning
+            // so clients can see the newly spawned wyvern before the hit.
+            auto trail = Action::make_Action( actor, 1021, 0 );
+            trail->setTargetId( actor->getId() );
+            trail->setPos( actor->getPos() );
+            trail->setRot( actor->getRot() );
+            if( trail->init( 125 ) )
+            {
+              trail->setCastTime( 1000 );
+              actor->setCurrentAction( trail );
+              trail->start();
+            }
             m_vigil.departures[ actor->getId() ] = now + 4500;
           }
         }
@@ -1423,7 +1532,8 @@ namespace Sapphire::World
     {
       run = {};
       run.bossId = boss->getId();
-      run.due = now + 18000;
+      // Start moving before the next Rake. Swinge starts at about 24s.
+      run.due = now + 21500;
     }
     if( now < run.due || boss->getCurrentAction() || boss->isFacingLocked() )
       return;
@@ -1461,13 +1571,13 @@ namespace Sapphire::World
           return;
         if( !--run.remaining )
           run.phase = Phase::Recover;
-        run.due = now + 3500;
+        run.due = now + 5100;
         break;
       case Phase::Recover:
         boss->removeFlag( run.addedFlags );
         run.addedFlags = 0;
         run.phase = Phase::Ground;
-        run.due = now + 18000;
+        run.due = now + 26500;
         break;
     }
   }
@@ -1596,7 +1706,8 @@ namespace Sapphire::World
     {
       case Phase::Ground:
       {
-        static constexpr unsigned thresholds[] = { 85, 60, 40, 20 };
+        // One flyby at 85%, then the two ice volleys and crossing lanes at 40%.
+        static constexpr unsigned thresholds[] = { 85, 40 };
         if( flight.flight >= std::size( thresholds ) || boss->getHpPercent() > thresholds[ flight.flight ] ||
             !boss->hateListGetHighest() || boss->isFacingLocked() )
           return;
@@ -1612,7 +1723,7 @@ namespace Sapphire::World
         ++flight.flight;
         flight.pass = flight.volley = 0;
         flight.side = rng.getRandGenerator< int >( 0, 3 ).next();
-        const bool late = flight.flight >= 3;
+        const bool late = flight.flight == 2;
         flight.phase = late ? Phase::Ice : Phase::Approach;
         flight.due = now + ( late ? 4000 : 5000 );
         break;
@@ -1662,7 +1773,7 @@ namespace Sapphire::World
       case Phase::Cauterize:
         if( !actions.handleTargetedAction( *boss, 1026, boss->getId(), 0 ) )
           return;
-        if( ++flight.pass == 1 && flight.flight >= 3 )
+        if( ++flight.pass == 1 && flight.flight == 2 )
         {
           flight.side = ( flight.side + 1 ) % 4;
           flight.phase = Phase::Approach;
@@ -1730,7 +1841,7 @@ namespace Sapphire::World
       for( auto layout : { 3853665, 3853667, 3853673, 3853675, 3853678, 3853684, 3853686,
                            3853694, 3853697, 3853698, 3853699, 3853700, 3925378 } )
       {
-        if( auto pod = m_instance.createBNpcFromLayoutIdNoPush( layout, 90, Common::Enemy ) )
+        if( auto pod = m_instance.createBNpcFromLayoutIdNoPush( layout, 595, Common::Enemy ) )
         {
           pod->resetFlags( Entity::PassiveObject );
           m_instance.pushActor( pod );
@@ -1750,7 +1861,7 @@ namespace Sapphire::World
     if( auto web = resolved( m_stickyWeb, boss, 698 ) )
     {
       auto target = boss->lookupTargetById( web->getTargetId() );
-      auto pod = m_instance.createBNpcFromLayoutIdNoPush( 3656521, 90, Common::Enemy );
+      auto pod = m_instance.createBNpcFromLayoutIdNoPush( 3656521, 595, Common::Enemy );
       if( pod && target && target->isPlayer() )
       {
         pod->resetFlags( Entity::PassiveObject );
@@ -2032,9 +2143,12 @@ namespace Sapphire::World
         if( !wall->isCollisionEnabled() )
           wall->setCollisionEnabled( true );
       }
+      for( auto layout : { 3445126u, 3445130u } )
+        if( auto rock = fight->getBNpc( layout ) )
+          rock->setHp( rock->getMaxHp() );
     }
     if( fight->getStatus() != Encounter::EncounterStatus::ACTIVE ||
-        ( !m_breach.hits && m_breach.nextStrike.empty() && boss->getHpPercent() > 80 ) )
+        ( m_breach.nextStrike.empty() && boss->getHpPercent() > 80 ) )
       return;
 
     // Both rock4 assets have show, three successive impacts, two partial
@@ -2046,7 +2160,7 @@ namespace Sapphire::World
       actor->setCanSwapTarget( true );
     };
     auto strike = [ & ]( const Entity::BNpcPtr& actor, uint32_t layout, const Common::Vector3& approach,
-                         const Entity::EventObjectPtr& wall, uint32_t action ) {
+                         const Entity::EventObjectPtr& wall ) {
       if( !actor || !actor->isAlive() || actor->getCurrentAction() )
         return;
       auto rock = fight->getBNpc( layout );
@@ -2059,7 +2173,7 @@ namespace Sapphire::World
         if( auto controller = actor->getController() )
           controller->pathTo( approach, 1.f, static_cast< PathFlags >( mode | PathFlags::PreserveCombat ) );
       };
-      auto& due = m_breach.nextStrike[ actor->getId() ];
+      auto& [ due, slam ] = m_breach.nextStrike[ actor->getId() ];
       if( !due )
       {
         for( const auto& [ id, player ] : m_instance.getPlayers() )
@@ -2093,29 +2207,55 @@ namespace Sapphire::World
         actor->face( rock->getPos() );
         actor->sendPositionUpdate( now );
         actor->setFlag( Entity::NoRoam | Entity::Immobile | Entity::TurningDisabled );
-        due = now + 1000;
+        // Gyges swings twice before Grand Slam. Servants open with the cone.
+        due = now + ( actor == boss ? 1000 : 4000 );
+        slam = now + ( actor == boss ? 7000 : 1000 );
       }
-      if( now < due )
+      if( now < std::min( due, slam ) )
         return;
-      due = now + 3500;
-      Common::Service< Manager::ActionMgr >::ref().handleTargetedAction( *actor, action, rock->getId(), 0 );
-      const auto hit = m_breach.hits++ % 3 + 1;
-      wall->setAnimation( 1u << hit );
-      if( hit < 3 )
+
+      if( actor->hasStatusEffectByFlag( Common::StatusEffectFlag::LockActions ) ||
+          actor->hasStatusEffectByFlag( Common::StatusEffectFlag::LockControl ) )
+        return;
+      const bool grandSlam = slam <= due;
+      if( grandSlam )
       {
-        rock->setHp( rock->getMaxHp() * ( 3 - hit ) / 3 );
+        // The cone can also hit players standing in front of the attacker.
+        if( !Common::Service< Manager::ActionMgr >::ref().handleTargetedAction( *actor, 989, actor->getId(), 0, 150 ) )
+          return;
+        slam = now + 10500;
+      }
+      else
+      {
+        // The solid wall can block direct targeting of its own boulder.
+        playScriptedAction( m_instance, actor, actor->getAutoAttackId(), rock );
+        due = now + 3000;
+      }
+
+      // The boulders ignore ordinary damage. Use typical archived hits and
+      // share the western boulder's health across successive servants.
+      const unsigned damage = actor == boss ? ( grandSlam ? 70u : 56u ) : ( grandSlam ? 30u : 20u );
+      if( rock->getHp() > damage )
+      {
+        rock->setHp( rock->getHp() - damage );
+        wall->setAnimation( rock->getHp() * 2 > rock->getMaxHp() ? 2 : 4 );
         return;
       }
+      wall->setAnimation( 8 );
       wall->setCollisionEnabled( false );
       fight->removeBNpc( layout );
       m_instance.removeActor( rock );
       release( actor );
+      if( wall == east )
+        m_breach.eastBroken = true;
+      else
+        m_breach.westBroken = true;
     };
 
-    if( m_breach.hits < 3 )
+    if( !m_breach.eastBroken )
     {
-      strike( boss, 3445126, { -78.f, -57.f, 3.f }, east, 693 );
-      if( m_breach.hits < 3 )
+      strike( boss, 3445126, { -78.f, -57.f, 3.f }, east );
+      if( !m_breach.eastBroken )
         return;
     }
     // The two servant layouts are reusable slots. Before the second breach
@@ -2132,11 +2272,11 @@ namespace Sapphire::World
           m_breach.nextStrike.erase( prior->getId() );
         const Common::Vector3 westSpawn{ -119.f, -57.f, 33.f };
         auto add = fight->spawnParticipant( servants[ slot ], 0, 0, 0,
-          m_breach.hits == 6 && slot == 1 ? &westSpawn : nullptr, 0.f, boss->hateListGetHighest() );
+          m_breach.westBroken && slot == 1 ? &westSpawn : nullptr, 0.f, boss->hateListGetHighest() );
         if( add )
         {
           m_breach.servants = static_cast< unsigned >( slot + 1 );
-          m_breach.nextServant = now + ( m_breach.hits == 6 ? 12000 : 24000 );
+          m_breach.nextServant = now + ( m_breach.westBroken ? 12000 : 24000 );
         }
         break;
       }
@@ -2144,12 +2284,12 @@ namespace Sapphire::World
     for( auto layout : servants )
     {
       auto add = fight->getBNpc( layout );
-      if( m_breach.hits < 6 )
-        strike( add, 3445130, { -119.f, -57.f, 33.f }, west, 695 );
-      if( m_breach.hits == 6 )
+      if( !m_breach.westBroken )
+        strike( add, 3445130, { -119.f, -57.f, 33.f }, west );
+      if( m_breach.westBroken )
         break;
     }
-    if( m_breach.hits == 6 )
+    if( m_breach.westBroken )
     {
       m_breach.nextServant = std::min( m_breach.nextServant, now + 12000 );
       for( auto layout : servants )
@@ -2255,9 +2395,10 @@ namespace Sapphire::World
     {
       // The corridor Eye is a separate, non-aggressive layout. Its controller
       // already converted server path 4235920 into world coordinates.
-      eye = m_instance.createBNpcFromLayoutIdNoPush( 4000401, 20400, Common::BNpcType::Enemy );
+      eye = m_instance.createBNpcFromLayoutIdNoPush( 4000401, 645000, Common::BNpcType::Enemy );
       if( !eye )
         return;
+      eye->setEncounterHp( 645000 );
       state.path = eye->getController()->getPath().m_points;
       if( state.path.size() < 2 )
         throw std::runtime_error( "Missing All-seeing Eye patrol path 4235920" );
@@ -2297,6 +2438,184 @@ namespace Sapphire::World
     }
     eye->setPos( pos );
     eye->sendPositionUpdate( now );
+  }
+
+  Entity::EventObjectPtr Dungeon::cleansingFruit( Entity::Player& player ) const
+  {
+    if( !m_valeStatus || !player.isAlive() )
+      return {};
+    auto stacks = player.getStatusEffectById( m_valeStatus );
+    if( !stacks || stacks->getParam() < 2 )
+      return {};
+    Entity::EventObjectPtr nearest;
+    float distance = 45.f;
+    for( const auto& fruit : m_fruit )
+    {
+      if( fruit.status != m_valeStatus || fruit.readyAt )
+        continue;
+      const auto d = Common::Util::distance( player.getPos(), fruit.object->getPos() );
+      if( d < distance )
+      {
+        if( auto nav = m_instance.getNaviProvider(); d > 3.5f && nav && nav->hasNaviMesh() &&
+            !nav->isPointReachable( player.getPos(), fruit.object->getPos() ) )
+          continue;
+        nearest = fruit.object;
+        distance = d;
+      }
+    }
+    return nearest;
+  }
+
+  void Dungeon::eatFruit( Entity::Player& player, Entity::EventObject& object )
+  {
+    if( !m_valeStatus || !player.hasStatusEffect( m_valeStatus ) ||
+        Common::Util::distance( player.getPos(), object.getPos() ) > 3.5f )
+      return;
+    for( auto& fruit : m_fruit )
+      if( fruit.object.get() == &object && fruit.status == m_valeStatus && !fruit.readyAt )
+      {
+        player.removeSingleStatusEffectById( m_valeStatus );
+        fruit.readyAt = m_tickCount + 35000;
+        object.setHidden( true );
+        return;
+      }
+  }
+
+  void Dungeon::updateValePods()
+  {
+    for( auto it = m_valePods.begin(); it != m_valePods.end(); )
+    {
+      auto& pod = it->fruit;
+      if( !pod->isAlive() )
+      {
+        it = m_valePods.erase( it );
+        continue;
+      }
+      Entity::PlayerPtr target;
+      for( const auto& [ id, player ] : m_instance.getPlayers() )
+        if( player->isAlive() && Common::Util::distance( player->getPos(), pod->getPos() ) < 12.f )
+        {
+          target = player;
+          break;
+        }
+      if( !it->cast && target )
+      {
+        auto& actions = Common::Service< Manager::ActionMgr >::ref();
+        if( actions.handleTargetedAction( *pod, 1040, pod->getId(), 0 ) )
+          it->cast = pod->getCurrentAction();
+      }
+      if( !it->cast || pod->getCurrentAction() == it->cast )
+      {
+        ++it;
+        continue;
+      }
+      if( !it->cast->isInterrupted() && !it->cast->getCastTimeRest() )
+      {
+        const auto layout = pod->getLayoutId() == 4249496 ? 4249491 : 4249492;
+        if( auto seed = m_instance.createBNpcFromLayoutIdNoPush( layout, 1618, Common::Enemy ) )
+        {
+          seed->setEncounterHp( 1618 );
+          seed->setPos( pod->getPos(), false );
+          m_instance.removeActor( pod );
+          m_instance.pushActor( seed );
+          if( target )
+            seed->aggro( target );
+        }
+      }
+      it = m_valePods.erase( it );
+    }
+  }
+
+  void Dungeon::updateVale( const std::string& key, uint64_t now )
+  {
+    if( key != "Locksmith" && key != "MiserSMistress" )
+      return;
+    auto fight = m_instance.getEncounter( key );
+    const bool last = key == "MiserSMistress";
+    auto boss = fight->getBNpc( last ? 3748961 : 4021158 );
+    if( fight->getStatus() != Encounter::EncounterStatus::ACTIVE || !boss || !boss->isAlive() )
+    {
+      if( m_valeStatus )
+      {
+        for( const auto& actor : dungeonParty( m_instance ) )
+          if( auto player = actor->getAsPlayer() )
+            player->removeSingleStatusEffectById( m_valeStatus );
+        for( auto& fruit : m_fruit )
+        {
+          fruit.object->setHidden( true );
+          fruit.readyAt = 0;
+        }
+        m_valeStatus = 0;
+        m_sow.reset();
+        m_sowAt = 0;
+        m_germinating.clear();
+      }
+      return;
+    }
+    const uint32_t status = last ? 303 : 302;
+    for( auto& fruit : m_fruit )
+      if( fruit.status == status && ( !m_valeStatus || ( fruit.readyAt && now >= fruit.readyAt ) ) )
+      {
+        fruit.object->setHidden( false );
+        fruit.readyAt = 0;
+      }
+    m_valeStatus = status;
+    for( const auto& actor : dungeonParty( m_instance ) )
+      if( auto player = actor->getAsPlayer(); player && OfflineParty::isCompanion( player->getId() ) )
+        if( auto fruit = cleansingFruit( *player ) )
+          eatFruit( *player, *fruit );
+
+    if( !last )
+      return;
+    auto cast = boss->getCurrentAction();
+    if( cast && cast->getId() == 1081 && cast != m_sow )
+    {
+      m_sow = cast;
+      m_sowAt = now + 9000;
+    }
+    if( m_sow && now >= m_sowAt && cast != m_sow )
+    {
+      if( !m_sow->isInterrupted() && !m_sow->getCastTimeRest() )
+      {
+        Encounter::TimepointDataBNpcSpawner wave{};
+        wave.m_layoutId = 4030329;
+        wave.m_count = wave.m_maxCount = 5;
+        auto pos = boss->getPos();
+        for( unsigned i = 0; i < wave.m_count; ++i )
+        {
+          const auto angle = 6.2831853f * i / wave.m_count;
+          wave.m_positions.push_back( { pos.x + 4.f * std::sin( angle ), pos.y, pos.z + 4.f * std::cos( angle ) } );
+        }
+        std::vector< Entity::BNpcPtr > created;
+        fight->spawnWave( boss, wave, &created );
+        auto& actions = Common::Service< Manager::ActionMgr >::ref();
+        for( auto& fruit : created )
+          if( actions.handleTargetedAction( *fruit, 1040, fruit->getId(), 0 ) && fruit->getCurrentAction() )
+            m_germinating.push_back( { fruit, fruit->getCurrentAction() } );
+      }
+      m_sow.reset();
+    }
+    for( auto it = m_germinating.begin(); it != m_germinating.end(); )
+    {
+      auto& fruit = it->fruit;
+      if( fruit->isAlive() && fruit->getCurrentAction() == it->cast )
+      {
+        ++it;
+        continue;
+      }
+      if( fruit->isAlive() && !it->cast->isInterrupted() && !it->cast->getCastTimeRest() )
+      {
+        const auto pos = fruit->getPos();
+        fruit->takeDamage( fruit->getHp(), false );
+        Encounter::TimepointDataBNpcSpawner wave{};
+        wave.m_layoutId = 4030332;
+        wave.m_count = 1;
+        wave.m_maxCount = 20;
+        wave.m_positions.assign( wave.m_maxCount, { pos.x, pos.y, pos.z } );
+        fight->spawnWave( boss, wave );
+      }
+      it = m_germinating.erase( it );
+    }
   }
 
   void Dungeon::updateDarkhold( uint64_t now )
@@ -2366,7 +2685,9 @@ namespace Sapphire::World
       if( light && !player->hasStatusEffect( 322 ) )
       {
         auto veil = StatusEffect::make_StatusEffect( 322, player, player, 9999000, 3000 );
-        veil->setFlag( veil->getFlag() | static_cast< uint32_t >( Common::StatusEffectFlag::RemoveOnDeath ) );
+        // Crystal Veil grants mitigation without rooting or silencing the party.
+        veil->setFlag( static_cast< uint32_t >( Common::StatusEffectFlag::BuffCategory ) |
+                       static_cast< uint32_t >( Common::StatusEffectFlag::RemoveOnDeath ) );
         veil->setModifier( Common::ParamModifier::DamageTakenPercent, -80 );
         player->addStatusEffect( veil );
       }
@@ -2382,7 +2703,16 @@ namespace Sapphire::World
     const bool lit = lightAt( eye->getPos() ) != nullptr;
     const bool wasLit = eye->getInvincibilityType() != Common::InvincibilityIgnoreDamage;
     if( !lit && !eye->hasStatusEffect( 325 ) )
-      eye->addStatusEffect( StatusEffect::make_StatusEffect( 325, eye, eye, 9999000, 3000 ) );
+    {
+      auto immunity = StatusEffect::make_StatusEffect( 325, eye, eye, 9999000, 3000 );
+      // The room Eye must be able to chase its target into the light.
+      // Status 325 also carries movement and action locks in the 3.3 sheet.
+      if( boss )
+        immunity->setFlag( immunity->getFlag() &
+                           ~( static_cast< uint32_t >( Common::StatusEffectFlag::LockMovement ) |
+                              static_cast< uint32_t >( Common::StatusEffectFlag::LockActions ) ) );
+      eye->addStatusEffect( immunity );
+    }
     else if( lit && eye->hasStatusEffect( 325 ) )
       eye->removeSingleStatusEffectById( 325 );
     // Removing status 325 clears invincibility. Protect the patrol's last
@@ -2467,7 +2797,9 @@ namespace Sapphire::World
         speak( phase == Phase::Shields ? 3601 : 3602 );
       state.phase = phase;
       state.step = 0;
-      state.due = now;
+      // The final phase has a pause before Shrapnel Shell. The gate
+      // reinforcements keep their own timer even on a burst pull.
+      state.due = now + ( phase == Phase::Missiles ? 15000 : 0 );
     }
 
     auto tank = boss->hateListGetHighest();
@@ -2522,33 +2854,25 @@ namespace Sapphire::World
     if( !tank || now < state.due || boss->getCurrentAction() )
       return;
 
-    // Delays are from one action to the next. The gate call has a
-    // one-off lead-in before the regular shield rotation resumes.
+    // Delays run from one action to the next. Both HP transitions at
+    // 80% and 60% restart the Skewer, Shell, Winds, Firebomb sequence.
     struct Step { uint16_t action, delay, potency; };
     static constexpr Step opening[] = {
-      { 1137, 8600, 140 }, { 1137, 8400, 140 }, { 1137, 5400, 140 }, { 1139, 5400, 170 }
+      { 1137, 8400, 140 }, { 1137, 8400, 140 }, { 1137, 5400, 140 }, { 1139, 5400, 170 }
     };
     static constexpr Step shields[] = {
-      { 1137, 4300, 140 }, { 1140, 4500, 150 }, { 1138, 4300, 145 }, { 1142, 4300, 110 },
-      { 1137, 4300, 140 }, { 1141, 4300, 160 }, { 1138, 4300, 145 }, { 1142, 4300, 110 }
+      { 1137, 4400, 140 }, { 1140, 4600, 150 }, { 1138, 4500, 145 }, { 1142, 3700, 110 },
+      { 1137, 4700, 140 }, { 1141, 4300, 160 }, { 1138, 4500, 145 }, { 1142, 3700, 110 }
     };
     static constexpr Step missiles[] = {
-      { 1140, 4500, 150 }, { 1142, 1000, 110 }, { 1143, 3300, 0 }, { 1138, 6300, 145 },
-      { 1141, 4300, 160 }, { 1142, 4300, 110 }, { 1138, 16500, 145 }
+      { 1140, 4900, 150 }, { 1142, 1000, 110 }, { 1143, 3500, 0 }, { 1138, 6400, 145 },
+      { 1141, 4900, 160 }, { 1142, 4400, 110 }, { 1138, 7300, 145 }
     };
     auto next = [&]() -> Step {
       switch( state.phase )
       {
         case Phase::Opening: return opening[ state.step % std::size( opening ) ];
         case Phase::Missiles: return missiles[ state.step % std::size( missiles ) ];
-        case Phase::Reinforcements:
-        {
-          if( state.step == 0 ) return { 1139, 3500, 170 };
-          if( state.step == 1 ) return { 1137, 5200, 140 };
-          auto step = shields[ ( state.step - 2 ) % std::size( shields ) ];
-          step.delay += 200;
-          return step;
-        }
         default: return shields[ state.step % std::size( shields ) ];
       }
     };
@@ -2632,15 +2956,17 @@ namespace Sapphire::World
     // targets. Recast the native ring there, independently of her rotation.
     if( eye.stormAt && now >= eye.stormAt )
     {
-      auto wind = fight->spawnParticipant( 4246419, 0, 0, 0, &center );
-      if( wind )
+      auto wind = fight->getBNpc( 4246419 );
+      if( !wind )
       {
-        announce( 2119 );
-        eye.stormAt = 0;
+        wind = fight->spawnParticipant( 4246419, 0, 0, 0, &center );
+        if( wind )
+          announce( 2119 );
       }
+      if( wind && !wind->getCurrentAction() &&
+          actions.handleTargetedAction( *wind, 664, wind->getId(), 0, 180 ) )
+        eye.stormAt = now + 5200;
     }
-    if( auto wind = fight->getBNpc( 4246419 ); wind && !wind->getCurrentAction() )
-      actions.handleTargetedAction( *wind, 664, wind->getId(), 0, 180 );
 
     // Stop on the near face. Separate feathers sharing a pillar instead of
     // making them cross it to reach a single point on the far side.
@@ -2802,7 +3128,8 @@ namespace Sapphire::World
           return;
         }
         const bool blast = eye.jump == Jump::Blast;
-        const auto action = blast ? 662 : eye.jump == Jump::Song ? 660 : 661;
+        const auto action = blast ? 662 : eye.jump == Jump::Song ? 660 :
+                              eye.jump == Jump::Shriek ? 661 : 667;
         if( !actions.handleTargetedAction( *boss, action, boss->getId(), 0, blast ? 360 : 560 ) )
           return;
         eye.cast = boss->getCurrentAction();
@@ -2836,8 +3163,8 @@ namespace Sapphire::World
             break;
           case Jump::Blast:
             talk( 3703 );
-            eye.stormAt = now + 9000;
-            eye.due = now + 30000;
+            eye.stormAt = now + 11600;
+            eye.due = now + 32500;
             eye.jump = Jump::Song;
             break;
           case Jump::Song:

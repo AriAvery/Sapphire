@@ -30,7 +30,7 @@
         "activation": "initial"
       },
       "layoutId": 2790237,
-      "hp": 320,
+      "hp": 1239,
       "flags": [
         "NoRoam"
       ],
@@ -45,10 +45,12 @@
     {
       "nameId": 1303,
       "actionId": 337,
-      "cooldownMs": 14000,
+      "initialDelayMs": 30000,
+      "cooldownMs": 30000,
       "range": 6,
       "fallbackPotency": 180,
-      "targetSelf": true
+      "targetSelf": true,
+      "selfDestruct": true
     }
   ],
   "selectors": [],

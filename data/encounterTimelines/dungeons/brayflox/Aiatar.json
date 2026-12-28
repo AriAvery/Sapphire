@@ -26,6 +26,9 @@
   },
   "bgm": {},
   "lifecycle": {},
+  "combatProfiles": [
+    {"nameId": 1279, "autoAttackId": 870, "intervalMs": 3000}
+  ],
   "actors": [
     {
       "id": 1,
@@ -36,7 +39,7 @@
         "activation": "initial"
       },
       "layoutId": 3977791,
-      "hp": 11300,
+      "hp": 33099,
       "flags": [
         "NoRoam"
       ],
@@ -62,8 +65,8 @@
     {
       "nameId": 1279,
       "actionId": 559,
-      "initialDelayMs": 3800,
-      "cooldownMs": 15500,
+      "initialDelayMs": 6000,
+      "cooldownMs": 24000,
       "range": 24,
       "fallbackPotency": 210,
       "targetSelf": true
@@ -71,9 +74,10 @@
     {
       "nameId": 1279,
       "actionId": 563,
-      "initialDelayMs": 8900,
-      "cooldownMs": 15000,
+      "initialDelayMs": 0,
+      "cooldownMs": 18000,
       "range": 25,
+      "hpMax": 65,
       "fallbackPotency": 100,
       "targetSelf": false,
       "target": "randomPlayer",
@@ -84,12 +88,22 @@
     },
     {
       "nameId": 1279,
-      "actionId": 557,
-      "initialDelayMs": 1700,
-      "cooldownMs": 8400,
+      "actionId": 558,
+      "initialDelayMs": 15000,
+      "cooldownMs": 21000,
       "range": 4,
       "fallbackPotency": 100,
       "targetSelf": false
+    },
+    {
+      "nameId": 1279,
+      "actionId": 560,
+      "initialDelayMs": 0,
+      "cooldownMs": 32000,
+      "range": 24,
+      "hpMax": 39,
+      "fallbackPotency": 100,
+      "targetSelf": true
     }
   ],
   "selectors": [],

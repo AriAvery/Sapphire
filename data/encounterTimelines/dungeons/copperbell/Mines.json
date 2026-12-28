@@ -8,11 +8,27 @@
   "bgm": {},
   "lifecycle": {},
   "combatProfiles": [
-    {"nameId": 631, "baseId": 1396, "autoAttackId": 7, "roamingHp": 1239},
-    {"nameId": 629, "baseId": 1395, "autoAttackId": 7, "roamingHp": 1239}
+    {"nameId": 631, "baseId": 1396, "autoAttackId": 872, "roamingHp": 1239, "intervalMs": 3000},
+    {"nameId": 629, "baseId": 1395, "autoAttackId": 870, "roamingHp": 1239, "intervalMs": 3000},
+    {"nameId": 117, "baseId": 1397, "autoAttackId": null, "roamingHp": 1239, "range": 20, "intervalMs": 3000},
+    {"nameId": 984, "baseId": 1399, "autoAttackId": 872, "roamingHp": 1239, "intervalMs": 3000},
+    {"nameId": 986, "baseId": 1402, "autoAttackId": 870, "roamingHp": 1239, "intervalMs": 3000},
+    {"nameId": 987, "baseId": 1401, "autoAttackId": 870, "roamingHp": 1239, "intervalMs": 3000},
+    {"nameId": 1342, "baseId": 1421, "autoAttackId": 872, "roamingHp": 1239, "intervalMs": 3000},
+    {"nameId": 548, "autoAttackId": 870, "intervalMs": 3000},
+    {"nameId": 101, "autoAttackId": 870, "intervalMs": 3000},
+    {"nameId": 97, "autoAttackId": 870, "intervalMs": 3000},
+    {"nameId": 1302, "autoAttackId": 870, "intervalMs": 3000},
+    {"nameId": 716, "autoAttackId": 872, "intervalMs": 3000},
+    {"nameId": 983, "autoAttackId": 872, "intervalMs": 3000},
+    {"nameId": 554, "autoAttackId": 872, "intervalMs": 3000},
+    {"nameId": 555, "autoAttackId": 872, "intervalMs": 3000},
+    {"nameId": 985, "autoAttackId": 872, "intervalMs": 3000},
+    {"nameId": 988, "autoAttackId": 872, "intervalMs": 3000},
+    {"nameId": 1303, "autoAttackId": 872, "intervalMs": 3000}
   ],
   "ambientActions": [
-    { "nameId": 117, "actionId": 968, "initialDelayMs": 900, "cooldownMs": 3600, "range": 25, "fallbackPotency": 95 }
+    { "nameId": 117, "actionId": 968, "initialDelayMs": 0, "cooldownMs": 3200, "range": 25, "fallbackPotency": 95 }
   ],
   "actors": [],
   "eobjs": [],

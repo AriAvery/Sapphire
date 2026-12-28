@@ -30,7 +30,7 @@ def audit(territory, duty, zone, rows):
             if actor["type"] == "bnpc":
                 participants[actor["layoutId"]] = actor
         for profile in timeline.get("combatProfiles", []):
-            profiles[profile["nameId"], profile.get("baseId")] = profile
+            profiles[profile["nameId"], profile.get("baseId"), profile.get("layoutId")] = profile
         for key in ("actions", "ambientActions"):
             for action in timeline.get(key, []):
                 actions.add((action["nameId"], action["actionId"]))
@@ -44,7 +44,8 @@ def audit(territory, duty, zone, rows):
         info = layouts[layout]
         if (info["nameId"], info["baseId"], info["level"]) != (name, base, int(row["level"])):
             raise ValueError(f"{duty} layout {layout} identity mismatch")
-        profile = profiles.get((name, base), profiles.get((name, None), {}))
+        profile = (profiles.get((name, base, layout)) or profiles.get((name, base, None))
+                   or profiles.get((name, None, None), {}))
         actor = participants.get(layout, {})
         hp = actor.get("hp") if int(row["director_low16"]) else profile.get("roamingHp")
         if hp != int(row["max_hp"]):

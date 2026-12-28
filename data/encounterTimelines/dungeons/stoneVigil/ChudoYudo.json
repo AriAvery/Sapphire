@@ -48,7 +48,7 @@
         "activation": "initial"
       },
       "layoutId": 4000969,
-      "hp": 17700,
+      "hp": 33433,
       "flags": [
         "NoRoam"
       ],
@@ -83,22 +83,22 @@
   "actions": [
     {
       "nameId": 1677,
-      "actionId": 901,
-      "initialDelayMs": 2200,
-      "cooldownMs": 7900,
-      "range": 5,
+      "initialDelayMs": 2700,
+      "cooldownMs": 4800,
+      "range": 6,
+      "rotation": [
+        901,
+        901,
+        902,
+        901,
+        902
+      ],
       "fallbackPotency": 120
-    },
-    {
-      "nameId": 1677,
-      "actionId": 902,
-      "initialDelayMs": 5900,
-      "cooldownMs": 11000,
-      "range": 8,
-      "fallbackPotency": 145,
-      "targetSelf": true
     }
   ],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "combatProfiles": [
+    {"nameId": 1677, "baseId": 1461, "autoAttackId": 870, "intervalMs": 3000, "range": 3}
+  ]
 }

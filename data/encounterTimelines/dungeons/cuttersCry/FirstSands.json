@@ -34,7 +34,7 @@
         "activation": "initial"
       },
       "layoutId": 4270024,
-      "hp": 1500,
+      "hp": 5037,
       "flags": [
         "NoRoam"
       ],
@@ -52,7 +52,7 @@
         "activation": "initial"
       },
       "layoutId": 4270026,
-      "hp": 1500,
+      "hp": 2518,
       "flags": [
         "NoRoam"
       ],
@@ -70,7 +70,7 @@
         "activation": "initial"
       },
       "layoutId": 4270028,
-      "hp": 1500,
+      "hp": 2518,
       "flags": [
         "NoRoam"
       ],
@@ -88,7 +88,7 @@
         "activation": "initial"
       },
       "layoutId": 4270030,
-      "hp": 1500,
+      "hp": 5037,
       "flags": [
         "NoRoam"
       ],
@@ -101,5 +101,6 @@
   "eobjs": [],
   "actions": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "useEnemySkills": true
 }

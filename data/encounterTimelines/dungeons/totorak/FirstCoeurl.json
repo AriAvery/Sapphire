@@ -37,7 +37,7 @@
         "activation": "initial"
       },
       "layoutId": 3642541,
-      "hp": 3400,
+      "hp": 6545,
       "flags": [
         "NoRoam"
       ],
@@ -62,9 +62,9 @@
   "actions": [
     {
       "nameId": 442,
-      "actionId": 364,
-      "initialDelayMs": 4500,
-      "cooldownMs": 12000,
+      "actionId": 1014,
+      "initialDelayMs": 1000,
+      "cooldownMs": 13000,
       "range": 6,
       "targetSelf": true
     }

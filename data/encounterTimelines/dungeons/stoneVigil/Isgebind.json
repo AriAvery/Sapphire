@@ -36,7 +36,7 @@
         "activation": "initial"
       },
       "layoutId": 4001014,
-      "hp": 25300,
+      "hp": 51436,
       "flags": [
         "NoRoam"
       ],
@@ -49,18 +49,33 @@
       "id": 2,
       "name": "AerialIce",
       "type": "bnpc",
-      "binding": { "source": "definition", "activation": "initial" },
+      "binding": {
+        "source": "definition",
+        "activation": "initial"
+      },
       "layoutId": 4270034,
       "hp": 1,
-      "flags": [ "Untargetable", "PassiveObject", "Invincible" ],
+      "flags": [
+        "Untargetable",
+        "PassiveObject",
+        "Invincible"
+      ],
       "completionRole": "supporting",
       "triggers": [],
       "phases": [],
       "subactors": [
-        { "name": "Sheet1" },
-        { "name": "Sheet2" },
-        { "name": "Sheet3" },
-        { "name": "Sheet4" }
+        {
+          "name": "Sheet1"
+        },
+        {
+          "name": "Sheet2"
+        },
+        {
+          "name": "Sheet3"
+        },
+        {
+          "name": "Sheet4"
+        }
       ]
     }
   ],
@@ -79,32 +94,91 @@
   "actions": [
     {
       "nameId": 1680,
-      "actionId": 1022,
-      "initialDelayMs": 2000,
-      "cooldownMs": 9800,
-      "range": 20,
-      "fallbackPotency": 155,
-      "targetSelf": true
-    },
-    {
-      "nameId": 1680,
-      "actionId": 1023,
-      "initialDelayMs": 5000,
-      "cooldownMs": 13500,
-      "range": 55,
-      "fallbackPotency": 165,
-      "target": "randomPlayer"
-    },
-    {
-      "nameId": 1680,
-      "actionId": 1025,
       "initialDelayMs": 12500,
-      "cooldownMs": 23000,
+      "cooldownMs": 29000,
+      "range": 20,
+      "actionId": 1022,
+      "fallbackPotency": 155,
+      "targetSelf": true,
+      "hpMin": 86,
+      "baseId": 1455
+    },
+    {
+      "nameId": 1680,
+      "initialDelayMs": 8000,
+      "cooldownMs": 29000,
       "range": 100,
+      "actionId": 1025,
       "fallbackPotency": 92,
-      "targetSelf": true
+      "targetSelf": true,
+      "hpMin": 41,
+      "hpMax": 85,
+      "baseId": 1455
+    },
+    {
+      "nameId": 1680,
+      "initialDelayMs": 17200,
+      "cooldownMs": 29000,
+      "range": 20,
+      "actionId": 1022,
+      "fallbackPotency": 155,
+      "targetSelf": true,
+      "hpMin": 41,
+      "hpMax": 85,
+      "baseId": 1455
+    },
+    {
+      "nameId": 1680,
+      "initialDelayMs": 28300,
+      "cooldownMs": 29000,
+      "range": 55,
+      "actionId": 1023,
+      "fallbackPotency": 165,
+      "target": "randomPlayer",
+      "hpMin": 41,
+      "hpMax": 85,
+      "baseId": 1455
+    },
+    {
+      "nameId": 1680,
+      "initialDelayMs": 22500,
+      "cooldownMs": 29000,
+      "range": 100,
+      "actionId": 1025,
+      "fallbackPotency": 92,
+      "targetSelf": true,
+      "hpMin": 0,
+      "hpMax": 40,
+      "baseId": 1455
+    },
+    {
+      "nameId": 1680,
+      "initialDelayMs": 2200,
+      "cooldownMs": 29000,
+      "range": 20,
+      "actionId": 1022,
+      "fallbackPotency": 155,
+      "targetSelf": true,
+      "hpMin": 0,
+      "hpMax": 40,
+      "baseId": 1455
+    },
+    {
+      "nameId": 1680,
+      "initialDelayMs": 13400,
+      "cooldownMs": 29000,
+      "range": 55,
+      "actionId": 1023,
+      "fallbackPotency": 165,
+      "target": "randomPlayer",
+      "hpMin": 0,
+      "hpMax": 40,
+      "baseId": 1455
     }
   ],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "combatProfiles": [
+    {"nameId": 1680, "baseId": 1455, "autoAttackId": 870, "intervalMs": 3000, "range": 3}
+  ]
 }

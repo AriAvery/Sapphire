@@ -79,7 +79,7 @@ namespace Sapphire::World::CompanionCombat
   {
     const auto pCast = enemy.getCurrentAction();
     if( enemy.getRank() || !pCast || pCast->isInterrupted() || !pCast->getCastTimeRest() ||
-        Action::resistsCastControl( pCast->getId() ) )
+        Action::resistsCastControl( pCast->getId(), enemy.getTerritoryTypeId() ) )
       return 0;
 
     using Common::ClassJob;

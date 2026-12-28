@@ -36,7 +36,7 @@
         "activation": "initial"
       },
       "layoutId": 4272307,
-      "hp": 15700,
+      "hp": 21700,
       "flags": [
         "NoRoam"
       ],
@@ -54,7 +54,7 @@
         "activation": "timeline"
       },
       "layoutId": 4272313,
-      "hp": 1500,
+      "hp": 2480,
       "flags": [
         "NoRoam"
       ],
@@ -70,7 +70,9 @@
       "type": "bnpc",
       "binding": {
         "source": "definition",
-        "activation": "timeline"
+        "activation": "timeline",
+        "spawnEvent": "FormicPheromones",
+        "targetInstigator": true
       },
       "layoutId": 4272314,
       "hp": 1500,
@@ -81,7 +83,7 @@
       "triggers": [],
       "phases": [],
       "subactors": [],
-      "priorityTarget": false
+      "priorityTarget": true
     },
     {
       "id": 4,
@@ -89,10 +91,12 @@
       "type": "bnpc",
       "binding": {
         "source": "definition",
-        "activation": "timeline"
+        "activation": "timeline",
+        "spawnEvent": "FormicPheromones",
+        "targetInstigator": true
       },
       "layoutId": 4272315,
-      "hp": 1500,
+      "hp": 232,
       "flags": [
         "NoRoam"
       ],
@@ -100,7 +104,7 @@
       "triggers": [],
       "phases": [],
       "subactors": [],
-      "priorityTarget": false
+      "priorityTarget": true
     }
   ],
   "eobjs": [
@@ -118,34 +122,88 @@
   "actions": [
     {
       "nameId": 1585,
-      "actionId": 1109,
-      "initialDelayMs": 3500,
-      "cooldownMs": 8500,
+      "initialDelayMs": 0,
+      "cooldownMs": 30000,
+      "range": 45,
+      "actionId": 744,
+      "targetSelf": true,
+      "hpMax": 33,
+      "once": true
+    },
+    {
+      "nameId": 1585,
+      "initialDelayMs": 5000,
+      "cooldownMs": 28000,
       "range": 7,
+      "actionId": 1109,
       "fallbackPotency": 160,
       "targetSelf": true
     },
     {
+      "nameId": 1585,
+      "initialDelayMs": 15000,
+      "cooldownMs": 40000,
+      "range": 45,
+      "actionId": 307,
+      "target": "randomPlayer"
+    },
+    {
+      "nameId": 1585,
+      "initialDelayMs": 25000,
+      "cooldownMs": 31000,
+      "range": 3,
+      "actionId": 523,
+      "fallbackPotency": 80
+    },
+    {
       "nameId": 1586,
-      "actionId": 1109,
-      "initialDelayMs": 1600,
-      "cooldownMs": 6500,
+      "initialDelayMs": 7500,
+      "cooldownMs": 30000,
+      "range": 45,
+      "actionId": 1110,
+      "targetSelf": true,
+      "once": true
+    },
+    {
+      "nameId": 1586,
+      "initialDelayMs": 2000,
+      "cooldownMs": 19000,
       "range": 7,
+      "actionId": 1109,
       "fallbackPotency": 115,
       "targetSelf": true
+    },
+    {
+      "nameId": 1586,
+      "initialDelayMs": 5200,
+      "cooldownMs": 12500,
+      "range": 3,
+      "actionId": 523,
+      "fallbackPotency": 80
+    },
+    {
+      "nameId": 1588,
+      "initialDelayMs": 2000,
+      "cooldownMs": 8000,
+      "range": 3,
+      "actionId": 523,
+      "fallbackPotency": 80
     }
   ],
   "waves": [
     {
       "source": 4272307,
-      "hpMax": 55,
+      "hpMax": 33,
       "actors": [
-        4272313,
-        4272314,
-        4272315
+        4272313
       ]
     }
   ],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "combatProfiles": [
+    {"nameId": 1585, "baseId": 1606, "autoAttackId": 870, "intervalMs": 3000},
+    {"nameId": 1586, "baseId": 1607, "autoAttackId": 870, "intervalMs": 3000},
+    {"nameId": 1588, "baseId": 1609, "autoAttackId": 870, "intervalMs": 3000}
+  ]
 }

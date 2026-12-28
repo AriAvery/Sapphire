@@ -18,33 +18,43 @@
   },
   "combatProfiles": [
     {"nameId": 38, "autoAttackId": 872, "intervalMs": 3000, "roamingHp": 1068},
-    {"nameId": 342, "autoAttackId": 870},
-    {"nameId": 342, "baseId": 987, "autoAttackId": 870, "roamingHp": 1068},
-    {"nameId": 344, "autoAttackId": 872},
-    {"nameId": 346, "autoAttackId": 870},
-    {"nameId": 346, "baseId": 985, "autoAttackId": 870, "roamingHp": 1172},
-    {"nameId": 348, "autoAttackId": 873, "range": 20},
+    {"nameId": 342, "autoAttackId": 870, "intervalMs": 3000},
+    {"nameId": 342, "baseId": 983, "autoAttackId": 870, "roamingHp": 905, "intervalMs": 3000},
+    {"nameId": 342, "baseId": 1035, "autoAttackId": 870, "roamingHp": 905, "intervalMs": 3000},
+    {"nameId": 342, "baseId": 987, "autoAttackId": 870, "roamingHp": 1068, "intervalMs": 3000},
+    {"nameId": 344, "autoAttackId": 872, "intervalMs": 3000},
+    {"nameId": 344, "baseId": 982, "autoAttackId": 872, "roamingHp": 905, "intervalMs": 3000},
+    {"nameId": 344, "baseId": 1034, "autoAttackId": 872, "roamingHp": 905, "intervalMs": 3000},
+    {"nameId": 346, "autoAttackId": 870, "intervalMs": 3000},
+    {"nameId": 346, "baseId": 981, "autoAttackId": 870, "roamingHp": 994, "intervalMs": 3000},
+    {"nameId": 346, "baseId": 1033, "autoAttackId": 870, "roamingHp": 994, "intervalMs": 3000},
+    {"nameId": 346, "baseId": 985, "autoAttackId": 870, "roamingHp": 1172, "intervalMs": 3000},
+    {"nameId": 348, "autoAttackId": 873, "range": 20, "intervalMs": 3000},
+    {"nameId": 348, "baseId": 1036, "autoAttackId": 873, "range": 20, "roamingHp": 905, "intervalMs": 3000},
     {"nameId": 1204, "autoAttackId": 870, "intervalMs": 3000},
-    {"nameId": 1205, "autoAttackId": 870},
-    {"nameId": 1205, "baseId": 1065, "autoAttackId": 870, "roamingHp": 319},
-    {"nameId": 1205, "baseId": 1066, "autoAttackId": 870, "roamingHp": 1068},
+    {"nameId": 1205, "autoAttackId": 870, "intervalMs": 3000},
+    {"nameId": 1205, "baseId": 1065, "autoAttackId": 870, "roamingHp": 905, "intervalMs": 3000},
+    {"nameId": 1205, "baseId": 1065, "layoutId": 4125434, "autoAttackId": 870, "roamingHp": 319, "intervalMs": 3000},
+    {"nameId": 1205, "baseId": 1066, "autoAttackId": 870, "roamingHp": 1068, "intervalMs": 3000},
     {"nameId": 1206, "autoAttackId": 871, "intervalMs": 3000},
-    {"nameId": 1209, "autoAttackId": null, "range": 20},
-    {"nameId": 1210, "autoAttackId": 870, "roamingHp": 1068},
-    {"nameId": 1211, "autoAttackId": 870},
-    {"nameId": 1212, "autoAttackId": 870},
-    {"nameId": 1382, "autoAttackId": 870}
+    {"nameId": 1207, "autoAttackId": 870, "intervalMs": 3000},
+    {"nameId": 1209, "autoAttackId": null, "range": 20, "roamingHp": 24},
+    {"nameId": 1210, "autoAttackId": 870, "roamingHp": 1068, "intervalMs": 3000},
+    {"nameId": 1211, "autoAttackId": 870, "roamingHp": 905, "intervalMs": 3000},
+    {"nameId": 1212, "autoAttackId": 870, "roamingHp": 905, "intervalMs": 3000},
+    {"nameId": 1382, "autoAttackId": 870, "intervalMs": 3000}
   ],
   "ambientActions": [
-    {"nameId": 342, "actionId": 31, "cooldownMs": 8000, "range": 3},
-    {"nameId": 346, "actionId": 9, "cooldownMs": 12000, "range": 3},
-    {"nameId": 348, "actionId": 101, "cooldownMs": 180000, "range": 25, "hpMax": 25, "targetSelf": true, "once": true},
-    {"nameId": 348, "actionId": 97, "cooldownMs": 8000, "range": 25},
-    {"nameId": 1209, "actionId": 966, "cooldownMs": 4000, "range": 25},
-    {"nameId": 1210, "actionId": 588, "cooldownMs": 15000, "range": 3, "targetSelf": true},
-    {"nameId": 1211, "actionId": 907, "cooldownMs": 8000, "range": 3},
-    {"nameId": 1212, "actionId": 544, "cooldownMs": 8000, "range": 3, "hpMax": 50, "targetSelf": true},
-    {"nameId": 1212, "actionId": 541, "cooldownMs": 8000, "range": 3}
+    {"nameId": 342, "actionId": 31, "initialDelayMs": 7000, "cooldownMs": 8000, "range": 3},
+    {"nameId": 344, "actionId": 865, "fallbackPotency": 275, "initialDelayMs": 0, "cooldownMs": 20000, "range": 3, "hpMax": 29, "targetSelf": true, "once": true},
+    {"nameId": 346, "actionId": 9, "initialDelayMs": 12000, "cooldownMs": 12500, "range": 3},
+    {"nameId": 348, "actionId": 101, "cooldownMs": 180000, "range": 25, "hpMax": 29, "targetSelf": true, "once": true},
+    {"nameId": 348, "actionId": 97, "initialDelayMs": 8500, "cooldownMs": 8000, "range": 25},
+    {"nameId": 1209, "actionId": 966, "initialDelayMs": 0, "cooldownMs": 3500, "range": 25},
+    {"nameId": 1210, "actionId": 588, "initialDelayMs": 0, "cooldownMs": 15000, "range": 3, "hpMax": 49, "targetSelf": true, "once": true},
+    {"nameId": 1211, "actionId": 907, "initialDelayMs": 7500, "cooldownMs": 8000, "range": 3},
+    {"nameId": 1212, "actionId": 544, "initialDelayMs": 13500, "cooldownMs": 18000, "range": 8, "targetSelf": true},
+    {"nameId": 1212, "actionId": 541, "initialDelayMs": 7000, "cooldownMs": 11000, "range": 3}
   ],
   "actors": [
     {
@@ -632,7 +642,44 @@
       "flags": ["NoRoam"],
       "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "QuartersOpened"},
       "completionRole": "supporting",
-      "phases": [],
+      "initialPhaseId": 1,
+      "phases": [
+        {
+          "id": 1,
+          "name": "Combat Phase",
+          "onEnter": [],
+          "onExit": [],
+          "schedules": [
+            {
+              "id": 1,
+              "name": "Overpower",
+              "description": "",
+              "loopType": "infinite",
+              "loopCount": 1,
+              "startHpPercent": 49,
+              "loopIntervalMs": 19500,
+              "timepoints": [
+                {
+                  "id": 1,
+                  "startTime": 0,
+                  "type": "castAction",
+                  "description": "",
+                  "data": {
+                    "actionId": 1005,
+                    "fallbackPotency": 160,
+                    "sourceActor": "GateKeyGuard",
+                    "targetType": "self",
+                    "selectorName": "",
+                    "selectorIndex": 0,
+                    "faceHighestEnmity": true
+                  }
+                }
+              ]
+            }
+          ],
+          "triggers": []
+        }
+      ],
       "subactors": []
     }
   ],
