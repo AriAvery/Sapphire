@@ -244,6 +244,7 @@ namespace Sapphire::Network::ActorControl
     PlaySharedGroupTimeline = 0x19D,
 
     SetTitle = 0x1F4,
+    TitleGained = 0x1F5,
 
     SetHateLetter = 0x1F7,
     SetStatusIcon = 0x1F8,
