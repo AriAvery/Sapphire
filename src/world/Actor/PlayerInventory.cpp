@@ -281,7 +281,7 @@ void Player::equipItem( Common::GearSetSlot equipSlotId, Item& item, bool sendUp
   if( sendUpdate )
   {
     Network::Util::Packet::sendEquip( *this );
-    Network::Util::Packet::sendActorControl( *this, getId(), SetItemLevel, getItemLevel() );
+    Network::Util::Packet::sendActorControlSelf( *this, getId(), SetItemLevel, getItemLevel() );
     Network::Util::Packet::sendBaseParams( *this );
     Network::Util::Packet::sendHudParam( *this );
   }
@@ -301,7 +301,7 @@ void Player::unequipItem( Common::GearSetSlot equipSlotId, Item& item, bool send
   if( sendUpdate )
   {
     Network::Util::Packet::sendEquip( *this );
-    Network::Util::Packet::sendActorControl( *this, getId(), SetItemLevel, getItemLevel() );
+    Network::Util::Packet::sendActorControlSelf( *this, getId(), SetItemLevel, getItemLevel() );
     Network::Util::Packet::sendBaseParams( *this );
     Network::Util::Packet::sendHudParam( *this );
   }
@@ -1329,7 +1329,7 @@ bool Player::applyGearSet( uint32_t contextId, const uint16_t ( &storage )[ Soul
   calculateStats();
   calculateItemLevel();
   Network::Util::Packet::sendEquip( *this );
-  Network::Util::Packet::sendActorControl( *this, getId(), SetItemLevel, getItemLevel() );
+  Network::Util::Packet::sendActorControlSelf( *this, getId(), SetItemLevel, getItemLevel() );
   Network::Util::Packet::sendBaseParams( *this );
   Network::Util::Packet::sendHudParam( *this );
   sendStatusEffectUpdate();

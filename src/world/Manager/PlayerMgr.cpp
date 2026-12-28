@@ -390,7 +390,7 @@ void PlayerMgr::sendZoneInSetup( Sapphire::Entity::Player& player )
   player.resetEnemyLetters();
   player.expChain() = {};
   Network::Util::Packet::sendBaseParams( player );
-  Network::Util::Packet::sendActorControl( player, player.getId(), SetItemLevel, player.getItemLevel() );
+  Network::Util::Packet::sendActorControlSelf( player, player.getId(), SetItemLevel, player.getItemLevel() );
   if( player.isLogin() )
   {
     Network::Util::Packet::sendChangeClass( player );
