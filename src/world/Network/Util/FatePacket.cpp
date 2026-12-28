@@ -73,8 +73,8 @@ namespace Sapphire::Network::Util::Packet
       {
         sendFateActor( player, pNpc->getId() );
         const bool waiting = fate.status == Common::FateStatus::Preparing;
-        sendActorControlSelf( player, player.getId(), SetFateMotivationNpc, id, waiting ? pNpc->getId() : Common::INVALID_GAME_OBJECT_ID );
-        sendActorControlSelf( player, player.getId(), SetFateObjectiveNpc, id, waiting ? Common::INVALID_GAME_OBJECT_ID : pNpc->getId() );
+        sendActorControl( player, player.getId(), SetFateMotivationNpc, id, waiting ? pNpc->getId() : Common::INVALID_GAME_OBJECT_ID );
+        sendActorControl( player, player.getId(), SetFateObjectiveNpc, id, waiting ? Common::INVALID_GAME_OBJECT_ID : pNpc->getId() );
       }
     }
   }
