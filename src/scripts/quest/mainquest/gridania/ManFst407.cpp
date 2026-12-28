@@ -3,6 +3,7 @@
 // In order for this script to be loaded, move it to the correct folder in <root>/scripts/
 
 #include "Manager/EventMgr.h"
+#include "Manager/WarpMgr.h"
 #include <Actor/Player.h>
 #include <ScriptObject.h>
 #include <Service.h>
@@ -829,7 +830,11 @@ private:
 
   void Scene00040Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
+    if( quest.getSeq() != Seq6 || result.errorCode != Common::EVENT_SCENE_SUCCESS )
+      return;
+
     quest.setSeq( SeqFinish );
+    warpMgr().requestWarp( player, Common::WARP_TYPE_NORMAL, player.getPos(), player.getRot() );
   }
 
   //////////////////////////////////////////////////////////////////////

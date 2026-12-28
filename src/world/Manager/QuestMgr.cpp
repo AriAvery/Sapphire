@@ -346,6 +346,73 @@ void QuestMgr::sendQuestTracker( Entity::Player& player )
   server.queueForPlayer( player.getCharacterId(), trackerPacket );
 }
 
+// Older hunts let surplus kills exceed a journal target. Only repair the
+// active hunt, since other steps reuse the same fields for unrelated goals.
+static void recoverHuntCounters( Sapphire::World::Quest& quest )
+{
+  const auto handler = 65536u + quest.getId();
+  const auto seq = quest.getSeq();
+  if( ( ( handler == 65557 || handler == 65558 ) && seq == 2 ) || // Way of the Archer / Conjurer
+      ( handler == 65755 && seq == 1 ) ) // My First Bow
+  {
+    quest.setUI8AL( std::min< uint8_t >( quest.getUI8AL(), 3 ) );
+    quest.setUI8BH( std::min< uint8_t >( quest.getUI8BH(), 3 ) );
+    quest.setUI8BL( std::min< uint8_t >( quest.getUI8BL(), 3 ) );
+    if( quest.getUI8AL() == 3 && quest.getUI8BH() == 3 && quest.getUI8BL() == 3 )
+    {
+      if( handler == 65558 )
+        quest = Sapphire::World::Quest( quest.getId(), 255, quest.getFlags() );
+      else
+      {
+        if( handler == 65755 )
+        {
+          quest.setUI8AL( 0 );
+          quest.setUI8BH( 0 );
+          quest.setUI8BL( 0 );
+        }
+        quest.setSeq( 255 );
+      }
+    }
+  }
+  else if( ( handler == 65582 && seq == 3 ) || // A Matter of Perspective
+           ( ( handler == 65603 || handler == 65670 ) && seq == 4 ) ) // School of Hard Nocks / Training with Leih
+  {
+    quest.setUI8AL( std::min< uint8_t >( quest.getUI8AL(), 8 ) );
+    quest.setUI8BH( std::min< uint8_t >( quest.getUI8BH(), 8 ) );
+    if( quest.getUI8AL() == 8 && quest.getUI8BH() == 8 )
+    {
+      if( handler == 65603 )
+      {
+        quest.setUI8AL( 0 );
+        quest.setUI8BH( 0 );
+      }
+      quest.setSeq( handler == 65582 ? 255 : 5 );
+    }
+  }
+  else if( handler == 66539 && seq == 1 ) // Dressed for Conquest
+  {
+    quest.setUI8BL( std::min< uint8_t >( quest.getUI8BL(), 3 ) );
+    quest.setUI8CH( std::min< uint8_t >( quest.getUI8CH(), 3 ) );
+    if( quest.getUI8BL() == 3 && quest.getUI8CH() == 3 )
+    {
+      quest.setUI8BH( 3 );
+      quest.setUI8AH( 0 );
+      quest.setSeq( 2 );
+    }
+  }
+  else if( handler == 66582 && seq == 1 ) // Setting the Stage
+  {
+    quest.setUI8BH( std::min< uint8_t >( quest.getUI8BH(), 3 ) );
+    quest.setUI8AL( std::min< uint8_t >( quest.getUI8AL(), 3 ) );
+    if( quest.getUI8BH() == 3 && quest.getUI8AL() == 3 )
+    {
+      quest.setUI8BH( 0 );
+      quest.setUI8AL( 0 );
+      quest.setSeq( 255 );
+    }
+  }
+}
+
 // The original routes asked for every alternative, even after the 3.3
 // client stopped offering them. Advance only when the saved sites prove
 // the corrected stage is complete, exactly as QuestRoute::advance would.
@@ -353,16 +420,7 @@ static void recoverCompletedSearches( Sapphire::World::Quest& quest )
 {
   const auto handler = 65536u + quest.getId();
   const auto sites = quest.getUI8F();
-  if( handler == 65558 && quest.getSeq() == 2 ) // Way of the Conjurer
-  {
-    // Older scripts let extra kills exceed the three required per species.
-    quest.setUI8AL( std::min< uint8_t >( quest.getUI8AL(), 3 ) );
-    quest.setUI8BH( std::min< uint8_t >( quest.getUI8BH(), 3 ) );
-    quest.setUI8BL( std::min< uint8_t >( quest.getUI8BL(), 3 ) );
-    if( quest.getUI8AL() == 3 && quest.getUI8BH() == 3 && quest.getUI8BL() == 3 )
-      quest = Sapphire::World::Quest( quest.getId(), 255, quest.getFlags() );
-  }
-  else if( handler == 65860 && ( quest.getSeq() == 1 || quest.getSeq() == 255 ) ) // Disorderly Conduct
+  if( handler == 65860 && ( quest.getSeq() == 1 || quest.getSeq() == 255 ) ) // Disorderly Conduct
   {
     // Existing saves recorded one order regardless of the actual number collected.
     uint8_t orders = 0;
@@ -397,6 +455,11 @@ static void recoverCompletedSearches( Sapphire::World::Quest& quest )
     else if( quest.getSeq() == 3 && ( sites & 0xe0 ) )
       quest = Sapphire::World::Quest( quest.getId(), 255, quest.getFlags() );
   }
+  else if( handler == 66607 && quest.getSeq() == 1 && quest.getUI8BH() == 0 ) // Fatal Seduction
+  {
+    // The 3.3 client requires the flute (BH 1) on sequence 1, but old saves recorded zero.
+    quest.setUI8BH( 1 );
+  }
 }
 
 void QuestMgr::sendQuestsInfo( Entity::Player &player )
@@ -410,6 +473,7 @@ void QuestMgr::sendQuestsInfo( Entity::Player &player )
     if( quests[ i ].getId() != 0 )
     {
       syncSecondLivesSearches( quests[ i ] );
+      recoverHuntCounters( quests[ i ] );
       recoverCompletedSearches( quests[ i ] );
       activeQuestListPacket->data().activeQuests[ i ] = quests[ i ].getClientQuestData();
     }

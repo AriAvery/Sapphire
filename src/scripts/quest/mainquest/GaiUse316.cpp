@@ -8,7 +8,7 @@ class GaiUse316 : public ScriptAPI::QuestRoute
 public:
   GaiUse316() : QuestRoute( 66993 )
   {
-    step( 0, Trigger::Talk, 1009021, { prompt( 0 ), dialogue( 1 ) } );
+    step( 0, Trigger::Talk, 1009021, { prompt( 0 ), dialogue( 1 ) } ).restoreView();
     step( 1, Trigger::Talk, 1009128, { dialogue( 2 ) } );
     step( 2, Trigger::Talk, 1009133, { dialogue( 3 ) } ).count( Counter::AL, 5, 1 );
     step( 2, Trigger::Talk, 1003282, { dialogue( 4 ) } ).count( Counter::AL, 5, 2 );

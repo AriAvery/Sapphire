@@ -111,6 +111,12 @@ public:
 
   void onBNpcKill( World::Quest& quest, Sapphire::Entity::BNpc& bnpc, Sapphire::Entity::Player& player ) override
   {
+    if( quest.getSeq() != Seq2 )
+      return;
+
+    if( quest.getUI8BL() != 0 )
+      return;
+
     switch( bnpc.getLayoutId() )
     {
       case Enemy0:

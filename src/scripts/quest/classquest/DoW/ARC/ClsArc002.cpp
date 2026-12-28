@@ -2,6 +2,7 @@
 // Content needs to be added by hand to make it function
 // In order for this script to be loaded, move it to the correct folder in <root>/scripts/
 
+#include "ArcherHunt.h"
 #include "Manager/EventMgr.h"
 #include <Actor/Player.h>
 #include <Actor/BNpc.h>
@@ -103,46 +104,16 @@ public:
 
   void onBNpcKill( World::Quest& quest, Sapphire::Entity::BNpc& bnpc, Sapphire::Entity::Player& player ) override
   {
-    if( bnpc.getBNpcNameId() != Enemy0 && bnpc.getBNpcNameId() != Enemy1 )
+    if( quest.getSeq() != Seq4 )
       return;
 
-    auto currentKC39 = quest.getUI8AL() + 1;
-    auto currentKC12 = quest.getUI8BH() + 1;
-    switch( bnpc.getBNpcNameId() )
-    {
-      case Enemy0:
-      {
-        if( currentKC39 >= 8 )
-        {
-          quest.setUI8AL( currentKC39 );
-          checkQuestCompletion( quest, player, 2 );
-          eventMgr().sendEventNotice( player, getId(), 3, 2, currentKC39, 8 );
-        }
-        else if( currentKC39 < 8 )
-        {
-          quest.setUI8AL( currentKC39 );
-          eventMgr().sendEventNotice( player, getId(), 3, 2, currentKC39, 8 );
-        }
+    static constexpr std::array< uint32_t, 2 > enemies{ Enemy0, Enemy1 };
+    const auto kill = creditArcherKill( quest, bnpc.getBNpcNameId(), enemies, 8 );
+    if( !kill.count )
+      return;
 
-        break;
-      }
-      case Enemy1:
-      {
-        if( currentKC12 >= 8 )
-        {
-          quest.setUI8BH( currentKC12 );
-          checkQuestCompletion( quest, player, 2 );
-          eventMgr().sendEventNotice( player, getId(), 4, 2, currentKC12, 8 );
-        }
-        else if( currentKC12 < 8 )
-        {
-          quest.setUI8BH( currentKC12 );
-          eventMgr().sendEventNotice( player, getId(), 4, 2, currentKC12, 8 );
-        }
-
-        break;
-      }
-    }
+    checkQuestCompletion( quest, player, 2 );
+    eventMgr().sendEventNotice( player, getId(), kill.group + 3, 2, kill.count, 8 );
   }
 
   void onEObjHit( World::Quest& quest, Sapphire::Entity::Player& player, uint64_t actorId, uint32_t actionId ) override
@@ -225,7 +196,7 @@ private:
       auto QUEST_ONKILL_39 = quest.getUI8AL();
       auto QUEST_ONKILL_12 = quest.getUI8BH();
 
-      if( QUEST_ONKILL_39 == 8 && QUEST_ONKILL_12 == 8 )
+      if( QUEST_ONKILL_39 >= 8 && QUEST_ONKILL_12 >= 8 )
       {
         quest.setUI8AL( 0 );
         quest.setUI8BH( 0 );

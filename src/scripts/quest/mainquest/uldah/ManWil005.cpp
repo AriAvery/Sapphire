@@ -3,6 +3,7 @@
 // In order for this script to be loaded, move it to the correct folder in <root>/scripts/
 
 #include <Actor/Player.h>
+#include "Manager/WarpMgr.h"
 #include "Manager/EventMgr.h"
 #include <ScriptObject.h>
 #include <Service.h>
@@ -228,7 +229,11 @@ class ManWil005 : public Sapphire::ScriptAPI::QuestScript
 
   void Scene00005Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
+    if( quest.getSeq() != Seq2 || result.errorCode != Common::EVENT_SCENE_SUCCESS )
+      return;
+
     quest.setSeq( SeqFinish );
+    warpMgr().requestWarp( player, Common::WARP_TYPE_NORMAL, player.getPos(), player.getRot() );
   }
 
   //////////////////////////////////////////////////////////////////////

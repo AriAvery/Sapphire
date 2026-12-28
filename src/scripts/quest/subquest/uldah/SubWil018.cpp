@@ -68,27 +68,27 @@ public:
       }
       case Eobject0:
       {
-        Scene00001( quest, player );
+        startSearch( quest, player, 1, &SubWil018::Scene00001 );
         break;
       }
       case Eobject1:
       {
-        Scene00004( quest, player );
+        startSearch( quest, player, 2, &SubWil018::Scene00004 );
         break;
       }
       case Eobject2:
       {
-        Scene00007( quest, player );
+        startSearch( quest, player, 3, &SubWil018::Scene00007 );
         break;
       }
       case Eobject3:
       {
-        Scene00010( quest, player );
+        startSearch( quest, player, 4, &SubWil018::Scene00010 );
         break;
       }
       case Eobject4:
       {
-        Scene00013( quest, player );
+        startSearch( quest, player, 5, &SubWil018::Scene00013 );
         break;
       }
     }
@@ -97,24 +97,39 @@ public:
 
 private:
 
-  void checkQuestCompletion( World::Quest& quest, Entity::Player& player )
+  void startSearch( World::Quest& current, Entity::Player& player, uint8_t bit,
+                    void ( SubWil018::*scene )( World::Quest&, Entity::Player& ) )
   {
-    auto currentCC = quest.getUI8AL();
+    if( player.getCurrentAction() || current.getSeq() != Seq1 || current.getBitFlag8( bit ) )
+      return;
 
-    eventMgr().sendEventNotice( player, getId(), 0, 3, currentCC + 1, 5 );
-
-    if( currentCC + 1 >= 5 )
-    {
-      quest.setSeq( SeqFinish );
-      quest.setUI8BH( currentCC + 1 );
-      quest.setUI8AL( currentCC + 1 );
-    }
-    else
-    {
-      quest.setUI8BH( currentCC + 1 );
-      quest.setUI8AL( currentCC + 1 );
-    }
+    eventMgr().eventActionStart( player, getId(), EventActionSearch,
+      [ this, bit, scene ]( Entity::Player& player, uint32_t, uint64_t )
+      {
+        const auto slot = player.getQuestIndex( getId() );
+        if( slot < 0 )
+          return;
+        auto& quest = player.getQuestByIndex( slot );
+        if( quest.getSeq() != Seq1 || quest.getBitFlag8( bit ) )
+          return;
+        ( this->*scene )( quest, player );
+      }, nullptr, 0 );
   }
+
+  void collectGil( World::Quest& quest, Entity::Player& player, uint8_t bit )
+  {
+    if( quest.getSeq() != Seq1 || quest.getBitFlag8( bit ) )
+      return;
+
+    const auto count = quest.getUI8AL() + 1;
+    quest.setBitFlag8( bit, true );
+    quest.setUI8BH( count );
+    quest.setUI8AL( count );
+    eventMgr().sendEventNotice( player, getId(), 0, 3, count, 5 );
+    if( count >= 5 )
+      quest.setSeq( SeqFinish );
+  }
+
   //////////////////////////////////////////////////////////////////////
   // Available Scenes in this quest, not necessarly all are used
   //////////////////////////////////////////////////////////////////////
@@ -141,7 +156,8 @@ private:
 
   void Scene00001Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
-    Scene00002( quest, player );
+    if( !result.errorCode )
+      Scene00002( quest, player );
   }
 
   //////////////////////////////////////////////////////////////////////
@@ -153,8 +169,8 @@ private:
 
   void Scene00002Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
-    checkQuestCompletion( quest, player );
-    quest.setBitFlag8( 1, true );
+    if( !result.errorCode )
+      collectGil( quest, player, 1 );
   }
 
   //////////////////////////////////////////////////////////////////////
@@ -178,7 +194,8 @@ private:
 
   void Scene00004Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
-    Scene00005( quest, player );
+    if( !result.errorCode )
+      Scene00005( quest, player );
   }
 
   //////////////////////////////////////////////////////////////////////
@@ -190,8 +207,8 @@ private:
 
   void Scene00005Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
-    checkQuestCompletion( quest, player );
-    quest.setBitFlag8( 2, true );
+    if( !result.errorCode )
+      collectGil( quest, player, 2 );
   }
 
   //////////////////////////////////////////////////////////////////////
@@ -215,7 +232,8 @@ private:
 
   void Scene00007Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
-    Scene00008( quest, player );
+    if( !result.errorCode )
+      Scene00008( quest, player );
   }
 
   //////////////////////////////////////////////////////////////////////
@@ -227,8 +245,8 @@ private:
 
   void Scene00008Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
-    checkQuestCompletion( quest, player );
-    quest.setBitFlag8( 3, true );
+    if( !result.errorCode )
+      collectGil( quest, player, 3 );
   }
 
   //////////////////////////////////////////////////////////////////////
@@ -252,7 +270,8 @@ private:
 
   void Scene00010Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
-    Scene00011( quest, player );
+    if( !result.errorCode )
+      Scene00011( quest, player );
   }
 
   //////////////////////////////////////////////////////////////////////
@@ -264,8 +283,8 @@ private:
 
   void Scene00011Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
-    checkQuestCompletion( quest, player );
-    quest.setBitFlag8( 4, true );
+    if( !result.errorCode )
+      collectGil( quest, player, 4 );
   }
 
   //////////////////////////////////////////////////////////////////////
@@ -289,7 +308,8 @@ private:
 
   void Scene00013Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
-    Scene00014( quest, player );
+    if( !result.errorCode )
+      Scene00014( quest, player );
   }
 
   //////////////////////////////////////////////////////////////////////
@@ -301,8 +321,8 @@ private:
 
   void Scene00014Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
-    checkQuestCompletion( quest, player );
-    quest.setBitFlag8( 5, true );
+    if( !result.errorCode )
+      collectGil( quest, player, 5 );
   }
 
   //////////////////////////////////////////////////////////////////////

@@ -67,6 +67,9 @@ class SubSea013 : public Sapphire::ScriptAPI::QuestScript
     if( bnpc.getBNpcNameId() != Enemy0 )
       return;
 
+    if( quest.getSeq() != Seq1 )
+      return;
+
     auto currentKC = quest.getUI8AL();
 
     if( currentKC + 1 >= 5 )

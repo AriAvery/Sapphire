@@ -19,7 +19,7 @@ public:
     step( 5, Trigger::Talk, 1009170, { dialogue( 19 ) } ).count( Counter::BL, 1 ).give( Counter::BH, 1 );
     step( 6, Trigger::Talk, 1009166, { dialogue( 22 ) } ).give( Counter::BH, 1 ).give( Counter::BL, 1 );
     step( 7, Trigger::Talk, 1009170, { prompt( 28 ), dialogue( 29 ), dialogue( 30, FADE_OUT | CONDITION_CUTSCENE | HIDE_UI ) } ).give( Counter::BH, 1 );
-    step( 8, Trigger::Talk, 1009194, { dialogue( 31 ), dialogue( 35, FADE_OUT | CONDITION_CUTSCENE | HIDE_UI ) } ).give( Counter::BH, 1 );
+    step( 8, Trigger::Talk, 1009194, { dialogue( 31 ), dialogue( 35, FADE_OUT | CONDITION_CUTSCENE | HIDE_UI ) } ).give( Counter::BH, 1 ).restoreView();
     step( 9, Trigger::UseItem, 2004283, { dialogue( 49 ), dialogue( 50, FADE_OUT | CONDITION_CUTSCENE | HIDE_UI ) } ).ambush( 1, { 4755028, 4755106 } ).guardedBy( 4755024 );
     step( 10, Trigger::Talk, 1009195, { dialogue( 64 ) } );
     step( SeqFinish, Trigger::Talk, 1009166, { dialogue( 67 ), rewards( 68 ) } );

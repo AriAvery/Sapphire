@@ -9,7 +9,7 @@ public:
   ChrHdb403() : QuestRoute( 65739 )
   {
     step( 0, Trigger::Talk, 1010290, { prompt( 0 ), dialogue( 1, FADE_OUT | CONDITION_CUTSCENE | HIDE_UI ) } );
-    step( 1, Trigger::Talk, 1010169, { dialogue( 5, FADE_OUT | CONDITION_CUTSCENE | HIDE_UI ) } );
+    step( 1, Trigger::Talk, 1010169, { dialogue( 5, FADE_OUT | CONDITION_CUTSCENE | HIDE_UI ) } ).restoreView();
     step( 2, Trigger::Talk, 1010316, { dialogue( 9 ) } );
     step( 3, Trigger::Talk, 2004899 ).count( Counter::AL, 3, 1 ).interact( 1 ).collect( Counter::BH ).give( Counter::BH, 3 );
     step( 3, Trigger::Talk, 2004900 ).count( Counter::AL, 3, 2 ).interact( 1 ).collect( Counter::BH ).give( Counter::BH, 3 );

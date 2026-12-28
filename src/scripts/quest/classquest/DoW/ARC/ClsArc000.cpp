@@ -2,6 +2,7 @@
 // Content needs to be added by hand to make it function
 // In order for this script to be loaded, move it to the correct folder in <root>/scripts/
 
+#include "ArcherHunt.h"
 #include "Manager/EventMgr.h"
 #include <Actor/Player.h>
 #include <Actor/BNpc.h>
@@ -83,85 +84,24 @@ public:
 
   void onBNpcKill( World::Quest& quest, Sapphire::Entity::BNpc& bnpc, Sapphire::Entity::Player& player ) override
   {
-    if( bnpc.getBNpcNameId() != Enemy0 && bnpc.getBNpcNameId() != Enemy1 && bnpc.getBNpcNameId() != Enemy2 )
+    if( quest.getSeq() != Seq2 )
       return;
 
-    switch( bnpc.getBNpcNameId() )
-    {
-      case Enemy0:
-      {
-        auto currentKC37 = quest.getUI8AL();
+    static constexpr std::array< uint32_t, 3 > enemies{ Enemy0, Enemy1, Enemy2 };
+    const auto kill = creditArcherKill( quest, bnpc.getBNpcNameId(), enemies, 3 );
+    if( !kill.count )
+      return;
 
-        if( currentKC37 + 1 >= 3 )
-        {
-          checkQuestCompletion( quest, player, 1 );
-          quest.setUI8AL( currentKC37 + 1 );
-        }
-        else
-        {
-          quest.setUI8AL( currentKC37 + 1 );
-          eventMgr().sendEventNotice( player, getId(), 1, 2, currentKC37 + 1, 3 );
-        }
+    if( kill.count == 3 )
+      eventMgr().sendEventNotice( player, getId(), kill.group + 1, 0, 0, 0 );
+    else
+      eventMgr().sendEventNotice( player, getId(), kill.group + 1, 2, kill.count, 3 );
 
-        break;
-      }
-      case Enemy1:
-      {
-        auto currentKC49 = quest.getUI8BH();
-
-        if( currentKC49 + 1 >= 3 )
-        {
-          checkQuestCompletion( quest, player, 2 );
-          quest.setUI8BH( currentKC49 + 1 );
-        }
-        else
-        {
-          quest.setUI8BH( currentKC49 + 1 );
-          eventMgr().sendEventNotice( player, getId(), 2, 2, currentKC49 + 1, 3 );
-        }
-
-        break;
-      }
-      case Enemy2:
-      {
-        auto currentKC47 = quest.getUI8BL();
-
-        if( currentKC47 + 1 >= 3 )
-        {
-          checkQuestCompletion( quest, player, 3 );
-          quest.setUI8BL( currentKC47 + 1 );
-        }
-        else
-        {
-          quest.setUI8BL( currentKC47 + 1 );
-          eventMgr().sendEventNotice( player, getId(), 3, 2, currentKC47 + 1, 3 );
-        }
-
-        break;
-      }
-    }
+    if( quest.getUI8AL() >= 3 && quest.getUI8BH() >= 3 && quest.getUI8BL() >= 3 )
+      quest.setSeq( SeqFinish );
   }
 
 private:
-  void checkQuestCompletion( World::Quest& quest, Entity::Player& player, uint32_t varIdx )
-  {
-    auto QUEST_ONKILL_37 = quest.getUI8AL();
-    auto QUEST_ONKILL_49 = quest.getUI8BH();
-    auto QUEST_ONKILL_47 = quest.getUI8BL();
-
-    if( varIdx == 1 && QUEST_ONKILL_37 <= 3 )
-      eventMgr().sendEventNotice( player, getId(), 1, 0, 0, 0 );
-    else if( varIdx == 2 && QUEST_ONKILL_49 <= 3 )
-      eventMgr().sendEventNotice( player, getId(), 2, 0, 0, 0 );
-    else if( varIdx == 3 && QUEST_ONKILL_47 <= 3 )
-      eventMgr().sendEventNotice( player, getId(), 3, 0, 0, 0 );
-
-    if( QUEST_ONKILL_37 + 1 >= 3 && QUEST_ONKILL_49 + 1 >= 3 && QUEST_ONKILL_47 + 1 >= 3 )
-    {
-      quest.setSeq( SeqFinish );
-    }
-  }
-
   //////////////////////////////////////////////////////////////////////
   // Available Scenes in this quest, not necessarly all are used
   //////////////////////////////////////////////////////////////////////

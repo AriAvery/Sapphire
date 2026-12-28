@@ -103,14 +103,20 @@ public:
 
   void onBNpcKill( World::Quest& quest, Entity::BNpc& bnpc, Entity::Player& player ) override
   {
+    if( quest.getSeq() != Seq1 )
+      return;
+
     switch( bnpc.getLayoutId() )
     {
       case Enemy0:
       {
-        quest.setUI8BL( 1 );
-        quest.setBitFlag8( 3, true );
-        quest.setUI8AH( quest.getUI8AH() + 1 );
-        checkQuestCompletion( quest, player );
+        if( quest.getUI8BL() < 1 )
+        {
+          quest.setUI8BL( 1 );
+          quest.setBitFlag8( 3, true );
+          quest.setUI8AH( quest.getUI8AH() + 1 );
+          checkQuestCompletion( quest, player );
+        }
         break;
       }
     }

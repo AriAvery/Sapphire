@@ -425,7 +425,10 @@ private:
   void Scene00020Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
     if( quest.getSeq() == Seq3 && result.errorCode == Common::EVENT_SCENE_SUCCESS )
+    {
       quest.setSeq( SeqFinish );
+      warpMgr().requestWarp( player, Common::WARP_TYPE_NORMAL, player.getPos(), player.getRot() );
+    }
   }
 
   //////////////////////////////////////////////////////////////////////

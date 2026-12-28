@@ -131,27 +131,39 @@ public:
 
   void onBNpcKill( World::Quest& quest, Sapphire::Entity::BNpc& bnpc, Sapphire::Entity::Player& player ) override
   {
+    if( quest.getSeq() != Seq1 )
+      return;
+
     switch( bnpc.getLayoutId() )
     {
       case Enemy0:
       {
-        quest.setUI8AH( quest.getUI8AH() + 1 );
-        quest.setUI8AL( 1 );
-        checkQuestCompletion( quest, player );
+        if( quest.getUI8AL() < 1 )
+        {
+          quest.setUI8AH( quest.getUI8AH() + 1 );
+          quest.setUI8AL( 1 );
+          checkQuestCompletion( quest, player );
+        }
         break;
       }
       case Enemy1:
       {
-        quest.setUI8AH( quest.getUI8AH() + 1 );
-        quest.setUI8BL( 1 );
-        checkQuestCompletion( quest, player );
+        if( quest.getUI8BL() < 1 )
+        {
+          quest.setUI8AH( quest.getUI8AH() + 1 );
+          quest.setUI8BL( 1 );
+          checkQuestCompletion( quest, player );
+        }
         break;
       }
       case Enemy2:
       {
-        quest.setUI8AH( quest.getUI8AH() + 1 );
-        quest.setUI8CL( 1 );
-        checkQuestCompletion( quest, player );
+        if( quest.getUI8CL() < 1 )
+        {
+          quest.setUI8AH( quest.getUI8AH() + 1 );
+          quest.setUI8CL( 1 );
+          checkQuestCompletion( quest, player );
+        }
         break;
       }
     }

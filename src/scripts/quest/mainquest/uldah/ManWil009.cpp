@@ -10,7 +10,7 @@ public:
   {
     step( 0, Trigger::Talk, 1001353, { prompt( 0 ), dialogue( 1 ) } );
     step( 1, Trigger::Talk, 1001821, { dialogue( 2 ), dialogue( 3 ), dialogue( 4, FADE_OUT | CONDITION_CUTSCENE | HIDE_UI ) } )
-      .wear( 4196, 5 );
+      .wear( 4196, 5 ).restoreView();
     step( SeqFinish, Trigger::Talk, 1004004, { rewards( 8 ) } );
   }
 };

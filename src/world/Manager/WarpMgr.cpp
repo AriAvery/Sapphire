@@ -346,7 +346,24 @@ bool WarpMgr::tryTeleport( Entity::Player& player, uint16_t aetheryteId, uint8_t
     player.removeCurrency( CurrencyType::Gil, gil );
   }
 
-  if( sameTerritory )
+  if( teleportType == 2 )
+  {
+    constexpr uint32_t warpStart = 140; // ActionTimeline warp/warp_start
+    Network::Util::Packet::sendActorControl( player, player.getId(), PlayActionTimeline, warpStart );
+    if( !player.getGmInvis() )
+      Network::Util::Packet::sendActorControl( player.getInRangePlayerIds(), player.getId(), PlayActionTimeline, warpStart );
+  }
+
+  if( sameTerritory && teleportType == 2 )
+  {
+    discardPending( player.getId() );
+    // Cross-zone transfers already wait one second before WarpStart.
+    player.clearTeleportQuery();
+    auto task = makeWarpTask( player, warpType, pos, rot, 1000, true );
+    m_pending[ player.getId() ] = { player.getAsPlayer(), task, warpType, player.getTerritoryId(), 0 };
+    Common::Service< TaskMgr >::ref().queueTask( task );
+  }
+  else if( sameTerritory )
     requestWarp( player, warpType, pos, rot );
   else
     requestMoveTerritory( player, warpType, destination->getGuId(), pos, rot );

@@ -10,9 +10,9 @@ public:
   {
     step( 0, Trigger::Talk, 1010858, { prompt( 0 ), dialogue( 1 ) } );
     step( 1, Trigger::Talk, 1010890, { dialogue( 2 ) } );
-    step( 2, Trigger::Talk, 1010860, { dialogue( 9, HIDE_HOTBAR | CONDITION_CUTSCENE ) } );
+    step( 2, Trigger::Talk, 1010860, { dialogue( 9, HIDE_HOTBAR | CONDITION_CUTSCENE ) } ).restoreView();
     step( 3, Trigger::Talk, 1010858, { dialogue( 16 ) } );
-    step( 4, Trigger::Talk, 1010861, { dialogue( 24 ) } );
+    step( 4, Trigger::Talk, 1010861, { dialogue( 24 ) } ).restoreView();
     step( 5, Trigger::Talk, 2004584 ).interact( 1 ).count( Counter::AL, 4, 1 );
     step( 5, Trigger::Talk, 2004585 ).interact( 1 ).count( Counter::AL, 4, 2 );
     step( 5, Trigger::Talk, 2004586 ).interact( 1 ).count( Counter::AL, 4, 3 );

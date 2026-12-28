@@ -1,4 +1,5 @@
 #include "../../DutyEntryQuest.h"
+#include "Manager/WarpMgr.h"
 
 // Quest Script: GaiUsa906_00801
 // Quest Name: Skeletons in Her Closet
@@ -157,6 +158,7 @@ private:
 
     eventMgr().sendEventNotice( player, getId(), 2, 0 );
     quest.setSeq( Seq4 );
+    warpMgr().requestWarp( player, Common::WARP_TYPE_NORMAL, player.getPos(), player.getRot() );
   }
 
   //////////////////////////////////////////////////////////////////////

@@ -100,12 +100,17 @@ public:
 
   void onBNpcKill( World::Quest& quest, Entity::BNpc& bnpc, Entity::Player& player ) override
   {
+    if( quest.getSeq() != Seq1 )
+      return;
+
     switch( bnpc.getBNpcBaseId() )
     {
       case Enemy0:
       case Enemy1:
       case Enemy2:
       {
+        if( quest.getUI8BL() >= 3 )
+          break;
         quest.setUI8BL( quest.getUI8BL() + 1 );
         eventMgr().sendEventNotice( player, getId(), 0, 2, quest.getUI8BL(), 3 );
         checkQuestCompletion( quest, player );
@@ -114,6 +119,8 @@ public:
       case Enemy3:
       case Enemy4:
       {
+        if( quest.getUI8CH() >= 3 )
+          break;
         quest.setUI8CH( quest.getUI8CH() + 1 );
         eventMgr().sendEventNotice( player, getId(), 1, 2, quest.getUI8CH(), 3 );
         checkQuestCompletion( quest, player );

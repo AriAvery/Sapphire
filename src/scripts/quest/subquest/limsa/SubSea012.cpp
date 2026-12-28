@@ -74,22 +74,16 @@ public:
 
   void onBNpcKill( World::Quest& quest, Sapphire::Entity::BNpc& bnpc, Sapphire::Entity::Player& player ) override
   {
-    if( bnpc.getBNpcNameId() != Enemy0 )
+    if( quest.getSeq() != Seq2 || bnpc.getBNpcNameId() != Enemy0 )
       return;
 
     auto currentKC = quest.getUI8AL() + 1;
     quest.setUI8BH( currentKC );
     quest.setUI8AL( currentKC );
 
+    eventMgr().sendEventNotice( player, getId(), 1, 2, currentKC, 4 );
     if( currentKC >= 4 )
-    {
-      eventMgr().sendEventNotice( player, getId(), 1, 2, currentKC + 1, 4 );
       quest.setSeq( SeqFinish );
-    }
-    else
-    {
-      eventMgr().sendEventNotice( player, getId(), 1, 2, currentKC, 4 );
-    }
   }
 
 private:

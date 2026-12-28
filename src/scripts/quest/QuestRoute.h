@@ -67,7 +67,7 @@ namespace Sapphire::ScriptAPI
       uint32_t target;
       std::vector< Scene > scenes;
       uint32_t condition{ 0 };
-      uint32_t action{ 0 };
+      std::optional< uint32_t > action;
       uint16_t battle{ 0 };
       uint8_t bit{ 0 };
       Counter counter{ Counter::AL };
@@ -101,12 +101,20 @@ namespace Sapphire::ScriptAPI
       uint16_t zone{ 0 };
       uint32_t range{ 0 };
       bool transit{ false };
+      bool restoreAfterScene{ false };
       uint32_t equipment{ 0 };
       uint32_t alternateEquipment{ 0 };
       std::vector< uint32_t > outfit;
       uint16_t refusal{ 0 };
       Quantities items;
       std::string rewardItemName;
+
+      // The final scene sets SKIP_FINALIZE_AUTO_FADEIN and expects a local return.
+      Objective& restoreView()
+      {
+        restoreAfterScene = true;
+        return *this;
+      }
 
       Objective& rewardItem( const std::string& name )
       {
@@ -538,9 +546,15 @@ namespace Sapphire::ScriptAPI
           }
         }
 
-        if( objective.action )
+        // Use the one-second Interacting action for unspecified object work.
+        // Leave item prompts, travel and duty prompts instant. Explicit actions
+        // take precedence, including .interact( 0 ) for instant interaction.
+        const bool objectWork = trigger == Trigger::Talk && target >= 2000000 && target < 3000000 &&
+                                objective.sequence && objective.sequence != SeqFinish &&
+                                !objective.wait && !objective.zone && !objective.battle;
+        if( const auto action = objective.action.value_or( objectWork ? 20u : 0u ) )
         {
-          eventMgr().eventActionStart( player, getId(), objective.action,
+          eventMgr().eventActionStart( player, getId(), action,
             [ this, &objective ]( Entity::Player& player, uint32_t eventId, uint64_t additional )
             {
               const auto slot = player.getQuestIndex( getId() );
@@ -644,6 +658,10 @@ namespace Sapphire::ScriptAPI
               return;
 
             play( quest, player, objective, index + 1, current.reward ? result.getResult( 1 ) : choice );
+            // Apply sequence changes and rewards before reloading the current story layer.
+            if( objective.restoreAfterScene && index + 1 == objective.scenes.size() &&
+                !objective.zone && !objective.battle )
+              warpMgr().requestWarp( player, Common::WARP_TYPE_NORMAL, player.getPos(), player.getRot() );
           } );
         return;
       }

@@ -9,7 +9,7 @@ public:
   GaiUse602() : QuestRoute( 65907 )
   {
     step( 0, Trigger::Talk, 1010930, { prompt( 0 ), dialogue( 1 ) } );
-    step( 1, Trigger::Talk, 1010931, { dialogue( 2, HIDE_HOTBAR | CONDITION_CUTSCENE ) } );
+    step( 1, Trigger::Talk, 1010931, { dialogue( 2, HIDE_HOTBAR | CONDITION_CUTSCENE ) } ).restoreView();
     step( 2, Trigger::Talk, 1010939, { dialogue( 5 ) } ).count( Counter::AL, 4, 1 );
     step( 2, Trigger::Talk, 1010940, { dialogue( 6 ) } ).count( Counter::AL, 4, 2 );
     step( 2, Trigger::Talk, 1010941, { dialogue( 7 ) } ).count( Counter::AL, 4, 3 );

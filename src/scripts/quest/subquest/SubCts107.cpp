@@ -13,7 +13,7 @@ public:
     step( 2, Trigger::Talk, 1005064, { dialogue( 4 ) } );
     awaitDuty( 3 );
     step( 4, Trigger::Talk, 1005064, { dialogue( 18 ) } );
-    step( SeqFinish, Trigger::Talk, 1010359, { rewards( 25, FADE_OUT | CONDITION_CUTSCENE | HIDE_UI ) } );
+    step( SeqFinish, Trigger::Talk, 1010359, { rewards( 25, FADE_OUT | CONDITION_CUTSCENE | HIDE_UI ) } ).restoreView();
   }
 };
 

@@ -141,10 +141,8 @@ namespace Sapphire::World::Palace
     return pos;
   }
 
-  inline std::string objective( uint32_t route, uint32_t kills, float x, float z, uint32_t number = 1 )
+  inline std::string directionTo( const Room& room, float x, float z, int nearby )
   {
-    const auto count = objectiveCount( number );
-    const auto& room = target( route, kills );
     float dx = room.x - x, dz = room.z - z;
     const auto distance = std::lround( std::hypot( dx, dz ) );
     std::string direction;
@@ -152,7 +150,13 @@ namespace Sapphire::World::Palace
       direction = dz > 0 ? "south" : "north";
     if( std::abs( dx ) > std::abs( dz ) * 0.4f )
       direction += dx > 0 ? "east" : "west";
-    auto where = distance <= 4 ? std::string( "nearby" ) : std::to_string( distance ) + "m " + direction;
+    return distance <= nearby ? std::string( "nearby" ) : std::to_string( distance ) + "m " + direction;
+  }
+
+  inline std::string objective( uint32_t route, uint32_t kills, float x, float z, uint32_t number = 1 )
+  {
+    const auto count = objectiveCount( number );
+    const auto where = directionTo( target( route, kills ), x, z, 4 );
     if( kills == count )
       return "The passage is open. Approach the exit " + where + " to clear Floor " + std::to_string( number ) + ".";
     if( deathgazeFloor( number ) )

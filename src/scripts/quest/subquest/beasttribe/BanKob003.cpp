@@ -12,7 +12,7 @@ public:
     step( 1, Trigger::Talk, 1007936, { dialogue( 2 ) } );
     step( 2, Trigger::Talk, 1005927, { dialogue( 13 ) } );
     step( 3, Trigger::Talk, 1005932, { dialogue( 24 ) } );
-    step( 4, Trigger::Talk, 1005960, { dialogue( 26 ) } );
+    step( 4, Trigger::Talk, 1005960, { dialogue( 26 ) } ).restoreView();
     step( 5, Trigger::Talk, 1007937, { dialogue( 29 ) } );
     step( 6, Trigger::Talk, 2003719, { dialogue( 34 ) } ).interact( 28 ).ambush( 1, { 4676671, 4676672 } );
     step( 7, Trigger::Talk, 1007937, { dialogue( 43 ) } ).give( Counter::BH, 1 );

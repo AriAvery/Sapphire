@@ -10,7 +10,7 @@ public:
   {
     step( 0, Trigger::Talk, 1011000, { prompt( 0 ), dialogue( 1 ) } );
     step( 1, Trigger::Talk, 2005045, { dialogue( 7, HIDE_HOTBAR | CONDITION_CUTSCENE ) } ).interact( 1 );
-    step( SeqFinish, Trigger::Talk, 1010897, { rewards( 13 ) } );
+    step( SeqFinish, Trigger::Talk, 1010897, { rewards( 13 ) } ).restoreView();
   }
 };
 

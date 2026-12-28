@@ -76,6 +76,9 @@ class SubWil062 : public Sapphire::ScriptAPI::QuestScript
     if( bnpc.getBNpcNameId() != Enemy0 )
       return;
 
+    if( quest.getSeq() != Seq1 )
+      return;
+
     unsigned currentKC = quest.getUI8AL() + 1;
     quest.setUI8BH( currentKC );
     quest.setUI8AL( currentKC );

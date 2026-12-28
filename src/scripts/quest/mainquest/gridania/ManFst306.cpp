@@ -13,7 +13,7 @@ public:
     // Only the dungeon clear in dutyQuests.json advances this sequence.
     awaitDuty( 2 );
     step( 2, Trigger::Talk, 1000393, { dialogue( 3 ) } ).withoutProgress();
-    step( 3, Trigger::Territory, 153, { dialogue( 4, FADE_OUT | CONDITION_CUTSCENE | HIDE_UI ) } );
+    step( 3, Trigger::Territory, 153, { dialogue( 4, FADE_OUT | CONDITION_CUTSCENE | HIDE_UI ) } ).restoreView();
     step( SeqFinish, Trigger::Talk, 1000590, { rewards( 5 ) } );
   }
 

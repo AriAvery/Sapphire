@@ -32,6 +32,7 @@
 #include "xiv_offline/OfflineMode.h"
 #include "xiv_offline/Palace.h"
 #include "xiv_offline/PalaceItems.h"
+#include "xiv_offline/PalaceNative.h"
 #include "Network/PacketWrappers/UpdateContentPacket.h"
 #include "Network/PacketWrappers/EventLogMessagePacket.h"
 #include "Action/Resurrection.h"
@@ -51,6 +52,94 @@ using namespace Sapphire::Network::Packets;
 using namespace Sapphire::Network::Packets::WorldPackets::Server;
 using namespace Sapphire::Network::ActorControl;
 using namespace Sapphire::World::Manager;
+
+namespace Sapphire::World::Palace
+{
+  // 3.35 Deep Dungeon payloads. The client binds them to its active director.
+  struct FloorMap : Network::Packets::FFXIVIpcBasePacket< 0x359 >
+  {
+    uint8_t layout, effects[3], special;
+    std::array< uint8_t, 25 > rooms;
+    uint8_t padding[2];
+  };
+  struct FloorInfo : Network::Packets::FFXIVIpcBasePacket< 0x35b >
+  {
+    uint8_t mode, floor, arm, armor, returnProgress, passageProgress;
+    uint8_t items[4];
+    uint8_t padding[6];
+  };
+  struct FloorParty : Network::Packets::FFXIVIpcBasePacket< 0x35c >
+  {
+    uint32_t ids[4];
+    uint8_t rooms[4], padding[4];
+  };
+  static_assert( sizeof( FloorMap ) == 32 && sizeof( FloorInfo ) == 16 && sizeof( FloorParty ) == 24 );
+
+  // Palace is solo. These caches belong to the bound player's director
+  // and are invalidated on initialization, including a retry or re-entry.
+  constexpr uint32_t MapSent = 6000190, InfoSent = 6000191, PartySent = 6000192;
+
+  void syncNative( InstanceContent& instance, Entity::Player& player )
+  {
+    if( !player.isDirectorInitialized() || instance.getState() != DutyInProgress ) return;
+    const auto number = instance.getCustomVar( FloorNumber );
+    const auto route = instance.getCustomVar( Route );
+    if( !number || number > LastFloor || route >= RouteCount ) return;
+    auto& server = Common::Service< WorldServer >::ref();
+    const auto seen = instance.getCustomVar( SeenRooms );
+    const auto kills = instance.getCustomVar( Kills );
+    if( kills > objectiveCount( number ) ) return;
+    const auto mapState = number | ( route << 8 ) | ( seen << 16 );
+    if( mapState != instance.getCustomVar( MapSent ) )
+    {
+      auto map = makeZonePacket< FloorMap >( player.getId() );
+      auto& data = map->data();
+      data = {};
+      data.special = 0xff;
+      data.rooms = nativeRooms( route, seen, number );
+      server.queueForPlayer( player.getCharacterId(), map );
+      instance.setCustomVar( MapSent, mapState );
+    }
+    const auto room = instance.getCustomVar( CurrentRoom );
+    const auto partyState = number | ( room << 8 );
+    if( room < std::size( MapCell ) && partyState != instance.getCustomVar( PartySent ) )
+    {
+      auto party = makeZonePacket< FloorParty >( player.getId() );
+      auto& data = party->data();
+      data = {};
+      data.ids[0] = player.getId();
+      data.rooms[0] = MapCell[ room ];
+      for( size_t i = 1; i < std::size( data.ids ); ++i )
+      {
+        data.ids[i] = 0xe0000000;
+        data.rooms[i] = 0xff;
+      }
+      server.queueForPlayer( player.getCharacterId(), party );
+      instance.setCustomVar( PartySent, partyState );
+    }
+    const auto items = packedPomanders( instance );
+    const auto arm = instance.getCustomVar( Arm );
+    const auto armor = instance.getCustomVar( Armor );
+    const auto progress = passageProgress( number, kills );
+    const auto infoState = number | ( arm << 8 ) | ( armor << 16 ) | ( uint64_t( items ) << 24 ) |
+                           ( uint64_t( progress ) << 56 );
+    if( infoState != instance.getCustomVar( InfoSent ) )
+    {
+      auto info = makeZonePacket< FloorInfo >( player.getId() );
+      auto& data = info->data();
+      data = {};
+      data.floor = static_cast< uint8_t >( number );
+      data.arm = static_cast< uint8_t >( arm );
+      data.armor = static_cast< uint8_t >( armor );
+      // The solo duty has no resurrection cairn.
+      data.passageProgress = progress;
+      for( uint32_t i = 0; i < 4; ++i )
+        data.items[i] = static_cast< uint8_t >( items >> ( i * 8 ) );
+      server.queueForPlayer( player.getCharacterId(), info );
+      instance.setCustomVar( InfoSent, infoState );
+    }
+  }
+}
 
 // The instance script resolves hits against the positions locked at cast start.
 void Sapphire::World::Palace::showBossAction( Entity::Player& player, uint32_t source, uint16_t action, bool casting,
@@ -171,17 +260,21 @@ void Sapphire::InstanceContent::onPlayerZoneIn( Entity::Player& player )
   }
 
   // The 3.3 Duty Finder keeps both flags set inside party duties, including solo entry.
-  player.setConditions( { PlayerCondition::BoundByDuty, PlayerCondition::BoundByDuty48 } );
+  const bool palace = Common::isOfflineSession() && m_instanceContentId == 60001 && isPlayerBound( player.getId() );
+  if( palace )
+    player.setConditions( { PlayerCondition::BoundByDuty, PlayerCondition::BoundByDuty48, PlayerCondition::DeepDungeon } );
+  else
+    player.setConditions( { PlayerCondition::BoundByDuty, PlayerCondition::BoundByDuty48 } );
   // The offline course uses server scoring. A native Frontline director waits
-  // for alliance setup for 45s. Palace floor 1 likewise starts from its bound
-  // session without waiting for an entry scene. Keep the usual loading gates.
-  if( Common::isOfflineSession() &&
-      ( m_instanceContentId == 50001 || m_instanceContentId == 60001 ) &&
-      isPlayerBound( player.getId() ) )
+  // for alliance setup for 45s. Palace needs the native director for its UI.
+  if( palace || ( Common::isOfflineSession() && m_instanceContentId == 50001 && isPlayerBound( player.getId() ) ) )
   {
     m_spawnedPlayers.insert( player.getId() );
-    player.setDirectorInitialized( true );
-    return;
+    if( m_instanceContentId == 50001 )
+    {
+      player.setDirectorInitialized( true );
+      return;
+    }
   }
   player.setDirectorInitialized( false );
   sendDirectorInit( player );
@@ -623,6 +716,11 @@ void Sapphire::InstanceContent::onUpdate( uint64_t tickCount )
   updateState( tickCount );
   if( m_state != InstanceContentState::Terminate && m_state != InstanceContentState::DutyReset )
     scriptMgr.onInstanceUpdate( *this, tickCount );
+  if( m_instanceContentId == 60001 && Common::isOfflineSession() && m_state == DutyInProgress )
+    for( const auto& [ id, player ] : m_playerMap )
+      if( player && isPlayerBound( id ) && player->isConnected() && player->isLoadingComplete() &&
+          !player->hasCondition( PlayerCondition::BetweenAreas ) )
+        World::Palace::syncNative( *this, *player );
   if( m_pDungeon && ( m_state == InstanceContentState::DutyInProgress || m_state == InstanceContentState::DutyFinished ) )
     m_pDungeon->update( tickCount );
   else if( m_pDungeon && m_state != InstanceContentState::Terminate )
@@ -643,6 +741,25 @@ void Sapphire::InstanceContent::onEventHandlerOrder( Entity::Player& player, uin
 {
   if( arg0 == getDirectorId() )
   {
+    // The Deep Dungeon item grid sends the zero-based slot as an event order.
+    if( arg1 == 0x10000001 && m_instanceContentId == 60001 && Common::isOfflineSession() )
+    {
+      namespace P = World::Palace;
+      if( !isPlayerBound( player.getId() ) || player.getTerritoryId() != getGuId() ||
+          !player.isDirectorInitialized() || getState() != DutyInProgress || !player.isConnected() ||
+          !player.isLoadingComplete() || player.hasCondition( PlayerCondition::BetweenAreas ) )
+        return;
+      if( const auto name = P::pomanderCommand( arg2 ) )
+      {
+        const auto result = !player.isAlive() || player.isOccupiedByEvent() || player.getCurrentAction() ?
+          std::string( "Wait until you are alive and finished casting." ) :
+          P::usePomander( *this, name, Common::Util::getTimeMs() );
+        Network::Util::Packet::sendChat( player, Common::ChatType::SystemMessage, result );
+        setCustomVar( P::InfoSent, 0 );
+        P::syncNative( *this, player );
+      }
+      return;
+    }
     // Pulling Poison Posies and both level 25 guildhests send order zero after DutyComplete.
     // Leave is a separate AbortContent order. Do not replay credit or force an exit.
     if( !arg1 && !arg2 && !arg3 && !arg4 && m_completionSent && m_state == InstanceContentState::DutyFinished &&
@@ -700,6 +817,12 @@ void Sapphire::InstanceContent::onEventHandlerOrder( Entity::Player& player, uin
 
 void Sapphire::InstanceContent::onInitDirector( Entity::Player& player )
 {
+  if( m_instanceContentId == 60001 && Common::isOfflineSession() )
+  {
+    setCustomVar( World::Palace::MapSent, 0 );
+    setCustomVar( World::Palace::InfoSent, 0 );
+    setCustomVar( World::Palace::PartySent, 0 );
+  }
   sendDirectorVars( player );
   player.setDirectorInitialized( true );
 }
@@ -1354,6 +1477,8 @@ void Sapphire::InstanceContent::clearDirector( Entity::Player& player )
   player.setDirectorInitialized( false );
   player.removeCondition( PlayerCondition::BoundByDuty );
   player.removeCondition( PlayerCondition::BoundByDuty48 );
+  if( m_instanceContentId == 60001 && Common::isOfflineSession() )
+    player.removeCondition( PlayerCondition::DeepDungeon );
 }
 
 uint32_t Sapphire::InstanceContent::getExpireValue()

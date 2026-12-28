@@ -13,7 +13,7 @@ public:
     step( 2, Trigger::Talk, 1009610, { dialogue( 4 ) } );
     step( 3, Trigger::Talk, 1002804, { dialogue( 7 ) } );
     step( 4, Trigger::Talk, 2004543, { dialogue( 14 ) } ).interact( 32 ).give( Counter::BH, 1 );
-    step( SeqFinish, Trigger::Talk, 1009199, { prompt( 23 ), rewards( 24 ) } );
+    step( SeqFinish, Trigger::Talk, 1009199, { prompt( 23 ), rewards( 24 ) } ).restoreView();
   }
 };
 

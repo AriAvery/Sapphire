@@ -4,6 +4,7 @@
 
 #include "Manager/EventMgr.h"
 #include "Manager/TerritoryMgr.h"
+#include "Manager/WarpMgr.h"
 #include <Actor/Player.h>
 #include <ScriptObject.h>
 #include <Service.h>
@@ -190,7 +191,10 @@ private:
   void Scene00005Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
     if( quest.getSeq() == Seq2 && result.errorCode == Common::EVENT_SCENE_SUCCESS )
+    {
       quest.setSeq( Seq3 );
+      warpMgr().requestWarp( player, Common::WARP_TYPE_NORMAL, player.getPos(), player.getRot() );
+    }
   }
 
   //////////////////////////////////////////////////////////////////////

@@ -74,7 +74,9 @@ public:
 
   void onBNpcKill( World::Quest& quest, Entity::BNpc& bnpc, Entity::Player& player ) override
   {
-    playerMgr().sendUrgent( player, std::to_string( bnpc.getBNpcBaseId() ) );
+    if( quest.getSeq() != Seq1 )
+      return;
+
     switch( bnpc.getBNpcBaseId() )
     {
       case Enemy0:
@@ -83,6 +85,8 @@ public:
       case Enemy3:
       case Enemy4:
       {
+        if( quest.getUI8BH() >= 3 )
+          break;
         quest.setUI8BH( quest.getUI8BH() + 1 );
         eventMgr().sendEventNotice( player, getId(), 0, 2, quest.getUI8BH(), 3 );
         checkQuestCompletion( quest, player );
@@ -90,6 +94,8 @@ public:
       }
       case Enemy5:
       {
+        if( quest.getUI8AL() >= 3 )
+          break;
         quest.setUI8AL( quest.getUI8AL() + 1 );
         eventMgr().sendEventNotice( player, getId(), 1, 2, quest.getUI8AL(), 3 );
         checkQuestCompletion( quest, player );

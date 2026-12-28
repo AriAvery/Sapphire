@@ -14,7 +14,7 @@ class WarpTask : public Task
 {
 public:
   WarpTask( Entity::Player& player, Common::WarpType warpType,
-            Common::Vector3 targetPos, float targetRot, uint64_t delayTime );
+            Common::Vector3 targetPos, float targetRot, uint64_t delayTime, bool startFade = false );
 
   void onQueue() override;
   void execute() override;
@@ -23,6 +23,7 @@ public:
 private:
   Manager::WarpInfo m_warpInfo;
   uint32_t m_playerId;
+  bool m_startFade;
 
 };
 

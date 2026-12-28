@@ -9,7 +9,7 @@
 #include <Network/Util/PacketUtil.h>
 #include "../../../xiv_offline/OfflineMode.h"
 #include "../../../xiv_offline/Palace.h"
-#include "../../../xiv_offline/PalaceChannel.h"
+#include "../../../xiv_offline/PalaceHud.h"
 #endif
 #include "../../../xiv_offline/PalaceProgress.h"
 
@@ -28,75 +28,17 @@ class ThePalaceoftheDeadFloors110 : public Sapphire::ScriptAPI::InstanceContentS
     return rng;
   }
 
-#if defined( _WIN32 ) && !defined( PALACE_TEST )
-  static World::Palace::HudChannel& channel()
-  {
-    static World::Palace::HudChannel hud;
-    return hud;
-  }
-#endif
-
-  static void clearHud( InstanceContent& instance )
-  {
-#if defined( _WIN32 ) && !defined( PALACE_TEST )
-    channel().clear( instance.getGuId() );
-#endif
-  }
-
-  static void updateHud( InstanceContent& instance, Entity::Player& player, uint32_t route, uint32_t kills )
+  static void discoverRooms( InstanceContent& instance, Entity::Player& player, uint32_t route )
   {
     namespace P = World::Palace;
     const auto pos = player.getPos();
     const auto seen = instance.getCustomVar( P::SeenRooms );
-    const auto rooms = P::discover( route, seen, pos.x, pos.z, instance.getCustomVar( P::FloorNumber ) );
+    auto current = static_cast< uint32_t >( instance.getCustomVar( P::CurrentRoom ) );
+    const auto rooms = P::discover( route, seen, pos.x, pos.z, instance.getCustomVar( P::FloorNumber ), &current );
+    if( current != instance.getCustomVar( P::CurrentRoom ) )
+      instance.setCustomVar( P::CurrentRoom, current );
     if( rooms != seen )
       instance.setCustomVar( P::SeenRooms, rooms );
-#if defined( _WIN32 ) && !defined( PALACE_TEST )
-    P::HudState hud;
-    hud.stamp = GetTickCount64();
-    hud.instance = instance.getGuId();
-    hud.route = route;
-    hud.floorNumber = instance.getCustomVar( P::FloorNumber );
-    hud.inSet = instance.getCustomVar( P::SetStart ) != 0;
-    hud.seen = rooms;
-    hud.kills = kills;
-    hud.seconds = instance.getExpireValue();
-    hud.cleared = instance.getState() == InstanceContentState::DutyFinished;
-    hud.level = player.getLevel();
-    hud.job = static_cast< uint32_t >( player.getClass() );
-    hud.hp = player.getHp();
-    hud.maxHp = player.getMaxHp();
-    const auto now = Common::Util::getTimeMs();
-    hud.arm = instance.getCustomVar( P::Arm );
-    hud.armor = instance.getCustomVar( P::Armor );
-    hud.sight = instance.getCustomVar( P::Sight );
-    hud.strength = instance.getCustomVar( P::Strength );
-    hud.steel = instance.getCustomVar( P::Steel );
-    hud.strengthSeconds = P::secondsLeft( instance.getCustomVar( P::StrengthUntil ), now );
-    hud.steelSeconds = P::secondsLeft( instance.getCustomVar( P::SteelUntil ), now );
-    hud.sightActive = instance.getCustomVar( P::SightActive );
-    if( !hud.cleared )
-    {
-      hud.traps = P::visibleTraps( instance );
-      hud.lureSeconds = P::secondsLeft( instance.getCustomVar( P::LureAt ), now );
-      for( uint32_t i = 0; i < P::LureCount; ++i )
-        if( instance.getCustomVar( P::Lure0 + i ) ) ++hud.lures;
-      for( auto id : { 6u, 7u } )
-        if( auto effect = player.getStatusEffectById( id ); effect && ownedEffect( player, effect ) )
-          hud.impedeSeconds = P::secondsLeft( effect->getStartTimeMs() + effect->getDuration(), now );
-      hud.weakSeconds = P::secondsLeft( instance.getCustomVar( P::WeakUntil ), now );
-      hud.poxSeconds = P::secondsLeft( instance.getCustomVar( P::PoxUntil ), now );
-      hud.castSeconds = P::secondsLeft( instance.getCustomVar( P::CastEnd ), now );
-      hud.purity = instance.getCustomVar( P::Purity );
-      if( now < instance.getCustomVar( P::AlertUntil ) )
-        hud.alert = static_cast< P::HazardEvent >( instance.getCustomVar( P::Alert ) );
-    }
-    hud.nearby = hud.cleared ? 0 : P::nearbyCoffers( instance, pos ).count;
-    hud.x = pos.x;
-    hud.z = pos.z;
-    hud.facing = player.getRot();
-    channel().publish( hud );
-#endif
   }
 
   // Bind each native lock or wall at most once. Reset the old path before
@@ -346,10 +288,19 @@ class ThePalaceoftheDeadFloors110 : public Sapphire::ScriptAPI::InstanceContentS
     }
   }
 
+  // f1c1 trap objects in TrapKind order. Rolls use two distinct kinds.
+  static constexpr uint32_t TrapObjects[] = { 2007182, 2007184, 2007185, 2007183 };
+  static constexpr uint32_t NearTraps = 6000193;
+  static_assert( std::size( TrapObjects ) == static_cast< uint32_t >( World::Palace::TrapKind::Count ) );
+
   static void removeHazards( InstanceContent& floor )
   {
     namespace P = World::Palace;
     clearBoss( floor );
+    floor.setCustomVar( NearTraps, 0 );
+    for( uint32_t i = 0; i < std::size( TrapObjects ); ++i )
+      if( auto marker = floor.getEObjByName( "PalaceTrap_" + std::to_string( i ) ) )
+        marker->setHidden( true );
     removeEnemy( floor, P::Mimic );
     for( uint32_t i = 0; i < P::LureCount; ++i )
       removeEnemy( floor, P::Lure0 + i );
@@ -386,8 +337,14 @@ class ThePalaceoftheDeadFloors110 : public Sapphire::ScriptAPI::InstanceContentS
       else
       {
         player->heal( player->getMaxHp() / 2 );
-        floor.setCustomVar( P::Purity, 1 );
-        notify( Event::Potion, "A potion restores HP. You obtain a pomander of Purity." );
+        const auto count = floor.getCustomVar( P::Purity );
+        if( count < P::MaxPomanders )
+        {
+          floor.setCustomVar( P::Purity, count + 1 );
+          notify( Event::Potion, "A potion restores HP. You obtain a pomander of Purity." );
+        }
+        else
+          notify( Event::Potion, "A potion restores HP. You already have three pomanders of Purity." );
       }
     }
 
@@ -414,13 +371,38 @@ class ThePalaceoftheDeadFloors110 : public Sapphire::ScriptAPI::InstanceContentS
       const auto site = floor.getCustomVar( P::TrapSite0 + i );
       if( site >= P::TrapSiteCount ) continue;
       const auto trap = P::trapPosition( route, static_cast< uint32_t >( site ) );
+      const auto type = floor.getCustomVar( P::TrapKind0 + i );
       auto within = [&]( const auto& pos, float radius ) {
         const float dx = pos.x - trap.x, dz = pos.z - trap.z;
         return std::abs( pos.y - trap.y ) <= 1.5f && dx * dx + dz * dz <= radius * radius;
       };
-      if( !within( player->getPos(), 1.5f ) ) continue;
+      const auto pos = player->getPos();
+      const bool fired = within( pos, 1.5f );
+      if( !fired && !floor.getCustomVar( P::SightActive ) ) continue;
+      auto marker = floor.getEObjByName( "PalaceTrap_" + std::to_string( type ) );
+      if( !fired )
+      {
+        if( marker && marker->getPermissionInvisibility() )
+        {
+          marker->setPos( { trap.x, trap.y, trap.z }, true );
+          marker->setHidden( false );
+          marker->setAnimation( 1u << 1 );
+        }
+        // Give the old HUD's distance cue once on approach, including
+        // when the trap is behind the camera or effects are disabled.
+        const auto nearMask = floor.getCustomVar( NearTraps );
+        if( !( nearMask & bit ) && within( pos, 15.f ) )
+        {
+          floor.setCustomVar( NearTraps, nearMask | bit );
+          announce( floor, "Sight reveals an armed trap " + P::directionTo( trap, pos.x, pos.z, 1 ) + "." );
+        }
+        else if( ( nearMask & bit ) && !within( pos, 18.f ) )
+          floor.setCustomVar( NearTraps, nearMask & ~uint64_t( bit ) );
+        continue;
+      }
       floor.setCustomVar( P::Triggered, triggered | bit );
-      const auto kind = static_cast< P::TrapKind >( floor.getCustomVar( P::TrapKind0 + i ) );
+      if( marker ) marker->setHidden( true );
+      const auto kind = static_cast< P::TrapKind >( type );
       if( kind == P::TrapKind::Luring )
       {
         // The three checked walkable sites in this room form a line around the trap.
@@ -530,6 +512,12 @@ public:
     instance.setCustomVar( P::Route, route );
     instance.setCustomVar( P::RouteBag, P::RouteMask & ~( 1u << route ) );
     openRoute( instance, route, 1 );
+    for( uint32_t i = 0; i < std::size( TrapObjects ); ++i )
+    {
+      const auto& start = P::Rooms[ 0 ];
+      instance.addEObj( "PalaceTrap_" + std::to_string( i ), TrapObjects[ i ], 0,
+                         6000310 + i, 4, { start.x, start.y, start.z }, 1.f, 0.f, 1 );
+    }
     for( uint32_t i = 0; i < P::CofferCount; ++i )
     {
       const auto pos = P::cofferPosition( route, i );
@@ -578,6 +566,7 @@ public:
   {
     namespace P = World::Palace;
     instance.setCustomVar( P::FloorNumber, number );
+    instance.setCustomVar( P::CurrentRoom, 0 );
     if( !P::deathgazeFloor( number ) ) P::rollRewards( instance, randomEngine() );
     P::rollTraps( instance, randomEngine() );
     spawnGuard( instance );
@@ -587,7 +576,7 @@ public:
     announce( instance, prefix + P::objective( route, 0, start.x, start.z, number ) +
                         ( P::deathgazeFloor( number ) ? " Avoid the marked attacks. Defeat the boss to unlock the checkpoint."
                           : P::checkpointFloor( number ) ? " Checkpoint floor! Defeat the elite final guard."
-                          : " Open nearby coffers with !palace open. Use !palace for directions or !palace leave to exit." ) );
+                          : " Target coffers to open them. Use Special Items for pomanders or !palace for directions." ) );
   }
 
   void onStateChange( InstanceContent& instance, InstanceContentState previous, InstanceContentState state ) override
@@ -606,7 +595,6 @@ public:
       P::resetItems( instance );
       if( state == InstanceContentState::DutyReset && !instance.getCustomVar( P::SetStart ) )
         restoreCoffers( instance );
-      clearHud( instance );
     }
     else if( state == InstanceContentState::DutyInProgress )
     {
@@ -684,7 +672,7 @@ public:
         clearBoss( instance );
         return;
       }
-      updateHud( instance, *player, route, kills );
+      discoverRooms( instance, *player, route );
       if( state == InstanceContentState::DutyFinished )
         return;
       if( kills < count )
@@ -746,7 +734,6 @@ public:
   {
     if( instance.getEObjByName( Passage ) )
     {
-      clearHud( instance );
       removeEnemy( instance, World::Palace::Guard );
       removeImpeding( player );
       removeHazards( instance );

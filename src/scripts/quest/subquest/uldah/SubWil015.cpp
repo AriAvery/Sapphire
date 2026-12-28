@@ -79,7 +79,10 @@ public:
       return;
     else
     {
-      if( quest.getUI8BH() <= 5 )
+      if( quest.getSeq() != Seq1 )
+        return;
+
+      if( quest.getUI8BH() < 5 )
       {
         quest.setUI8BH( quest.getUI8BH() + 1 );//adds to key items
         onEventItem( quest, player, 0 );

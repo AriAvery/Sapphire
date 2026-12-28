@@ -82,6 +82,8 @@ class ClsAcn020 : public Sapphire::ScriptAPI::QuestScript
     if( bnpc.getBNpcBaseId() != Enemy0 && bnpc.getBNpcBaseId() != Enemy1 && bnpc.getBNpcBaseId() != Enemy2 )
       return;
 
+    if( quest.getSeq() != Seq2 )
+      return;
 
     auto currentKC347 = quest.getUI8AL() + 1;
     auto currentKC324 = quest.getUI8BH() + 1;

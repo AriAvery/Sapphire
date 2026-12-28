@@ -131,6 +131,23 @@ namespace
     move();
     if( !warps.acknowledgeWarp( *player ) || !warps.finishWarp( *player ) )
       return false;
+    // Aethernet starts the departure timeline, then the fade, then the move.
+    const auto balance = wallet->getStackSize();
+    warps.requestPlayerTeleport( *player, 8, 2 );
+    move();
+    if( warps.acknowledgeWarp( *player ) )
+      return false;
+    move();
+    if( !warps.acknowledgeWarp( *player ) || !warps.finishWarp( *player ) || wallet->getStackSize() != balance )
+      return false;
+    player->Chara::setPos( { 1.f, 2.f, 3.f }, false );
+    warps.requestPlayerTeleport( *player, 8, 2 );
+    warps.cancelWarp( *player );
+    move();
+    move();
+    if( warps.acknowledgeWarp( *player ) || player->getPos().x != 1.f )
+      return false;
+    Logger::info( "Aethernet departure, free travel and cancellation passed" );
     Logger::info( "Teleport replacement, missing ticket, changed balance and single payment passed" );
     return true;
   }

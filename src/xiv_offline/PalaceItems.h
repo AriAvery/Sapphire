@@ -292,9 +292,10 @@ namespace Sapphire::World::Palace
     {
       if( floor.getCustomVar( PoxUntil ) <= now )
         return "You are not afflicted with Accursed Pox.";
-      if( !floor.getCustomVar( Purity ) )
+      const auto count = floor.getCustomVar( Purity );
+      if( !count )
         return "No pomanders of Purity left.";
-      floor.setCustomVar( Purity, 0 );
+      floor.setCustomVar( Purity, count - 1 );
       floor.setCustomVar( PoxUntil, 0 );
       floor.setCustomVar( PoxTick, 0 );
       floor.setCustomVar( AlertUntil, 0 );
@@ -320,7 +321,7 @@ namespace Sapphire::World::Palace
         rooms |= 1u << room;
       floor.setCustomVar( SeenRooms, rooms );
       floor.setCustomVar( SightActive, 1 );
-      return "Sight reveals the map and marks armed traps in red.";
+      return "Sight reveals the map and marks armed traps on the ground.";
     }
     floor.setCustomVar( effect, now + EffectMs );
     return key == Strength ? "Strength increases damage and healing by 30% for 8 minutes."

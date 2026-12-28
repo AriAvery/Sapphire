@@ -71,6 +71,8 @@ class ClsThm021 : public Sapphire::ScriptAPI::QuestScript
     if( bnpc.getBNpcBaseId() != Enemy0 && bnpc.getBNpcBaseId() != Enemy1 && bnpc.getBNpcBaseId() != Enemy2 )
       return;
 
+    if( quest.getSeq() != Seq1 )
+      return;
 
     auto currentKC351 = quest.getUI8AL() + 1;
     auto currentKC385 = quest.getUI8BH() + 1;

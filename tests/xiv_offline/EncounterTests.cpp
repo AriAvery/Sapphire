@@ -4887,7 +4887,8 @@ namespace Sapphire::World::Tests
     }
     auto zone = mgr.getTerritoryByGuId( player->getTerritoryId() );
     auto floor = zone ? zone->getAsInstanceContent() : nullptr;
-    if( !floor || floor->getInstanceContentId() != 60001 || floor->getTerritoryTypeId() != 561 )
+    if( !floor || floor->getInstanceContentId() != 60001 || floor->getTerritoryTypeId() != 561 ||
+        !player->hasCondition( Common::PlayerCondition::DeepDungeon ) )
       return false;
     auto passage = floor->getEObjByName( "PalaceFloorOne_Passage" );
     if( !passage || !passage->getPermissionInvisibility() )
@@ -4902,6 +4903,10 @@ namespace Sapphire::World::Tests
     };
     const auto xp = player->getCurrentExp();
     const auto route = floor->getCustomVar( Palace::Route );
+    if( player->isDirectorInitialized() ) return fail( __LINE__ );
+    update();
+    if( guard() ) return fail( __LINE__ );
+    floor->onInitDirector( *player );
     update();
     now += 1500;
     update();
@@ -4929,8 +4934,15 @@ namespace Sapphire::World::Tests
       return true;
     };
     if( !prepareCoffers() || open( 2 ) || !open( 0 ) || !open( 0 ) || floor->getCustomVar( Palace::Sight ) != 1 ||
-        !Palace::handleCommand( *player, "!palace open" ) || floor->getCustomVar( Palace::Arm ) != 1 ||
-        !Palace::handleCommand( *player, "!palace use sight" ) || floor->getCustomVar( Palace::Sight ) ||
+        !Palace::handleCommand( *player, "!palace open" ) || floor->getCustomVar( Palace::Arm ) != 1 )
+      return fail( __LINE__ );
+    const auto director = floor->getDirectorId();
+    floor->onEventHandlerOrder( *player, director + 1, 0x10000001, 1, 0, 0 );
+    floor->onEventHandlerOrder( *player, director, 0x10000001, 257, 0, 0 );
+    if( floor->getCustomVar( Palace::Sight ) != 1 || floor->getCustomVar( Palace::SightActive ) )
+      return fail( __LINE__ );
+    floor->onEventHandlerOrder( *player, director, 0x10000001, 1, 0, 0 );
+    if( floor->getCustomVar( Palace::Sight ) ||
         !floor->getCustomVar( Palace::SightActive ) || !floor->getDungeon().getLootRights( *player ).empty() )
       return fail( __LINE__ );
     for( auto room : Palace::Routes[ route ] )
@@ -4994,7 +5006,8 @@ namespace Sapphire::World::Tests
       return fail( __LINE__ );
     floor->setExpireValue( 0 );
     update();
-    if( !transfer() || floor->isPlayerBound( player->getId() ) || player->getTerritoryId() != origin->getGuId() ||
+    if( !transfer() || floor->isPlayerBound( player->getId() ) || player->hasCondition( Common::PlayerCondition::DeepDungeon ) ||
+        player->getTerritoryId() != origin->getGuId() ||
         Common::Util::distance( player->getPos(), home ) > 0.1f )
       return fail( __LINE__ );
     mgr.removeTerritoryInstance( floor->getGuId() );
@@ -5005,6 +5018,7 @@ namespace Sapphire::World::Tests
       floor = destination ? destination->getAsInstanceContent() : nullptr;
       if( !floor || floor->getCustomVar( Palace::Kills ) )
         return false;
+      floor->onInitDirector( *player );
       update();
       now += 1500;
       update();

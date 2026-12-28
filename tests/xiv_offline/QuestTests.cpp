@@ -1526,6 +1526,10 @@ namespace Sapphire::World::Tests
         events.eventStart( *player, layout, row.id, Event::EventHandler::Talk, 0, 0 );
         if( !scripts.onTalk( *player, layout, row.id ) || !player->getCurrentAction() )
           return false;
+        if( ( layout == 4305255 || layout == 4307733 ) &&
+            ( player->getCurrentAction()->getId() != 20 ||
+              player->getCurrentAction()->getCastTime() != 1000 ) )
+          return false;
         player->getCurrentAction()->execute();
         player->setCurrentAction( nullptr );
         events.checkEvent( *player, row.id );
@@ -1580,11 +1584,12 @@ namespace Sapphire::World::Tests
               !speak( 4307839, 11 ) || !enter( *player, 4307733 ) )
             return failed( __LINE__ );
           scripts.onWithinRange( *player, row.id, 4307737, 0, 0, 0 );
-          if( !defeat( { 4307738, 4307739 } ) || quest.getSeq() != 5 || !speak( 4307733, 16 ) )
+          if( !defeat( { 4307738, 4307739 } ) || quest.getSeq() != 5 || !interact( 4307733 ) || !answer( *player, row.id, 16, 0 ) )
             return failed( __LINE__ );
           break;
         case 66621:
-          if( !speak( row.recipient, 2 ) || !speak( 4305235, 3 ) || !speak( 4305255, 4 ) || !speak( 4305235, 7, 1 ) )
+          if( !speak( row.recipient, 2 ) || !speak( 4305235, 3 ) || !interact( 4305255 ) ||
+              !answer( *player, row.id, 4, 0 ) || !speak( 4305235, 7, 1 ) )
             return failed( __LINE__ );
           break;
         case 66615:
@@ -1846,6 +1851,41 @@ namespace Sapphire::World::Tests
             if( player->getQuestByIndex( slot ).getSeq() != 255 || !enter( *player, row.giver ) || !start() ||
                 !answer( *player, row.id, 18, 1 ) || !answer( *player, row.id, 19, 0 ) ||
                 !player->isQuestCompleted( row.id ) || !player->hasReward( static_cast< Common::UnlockEntry >( 42 ) ) )
+              return __LINE__;
+            recordCoverage( row.id, Coverage::Interaction );
+          }
+          else if( row.id == 66607 )
+          {
+            auto& state = player->getQuestByIndex( slot );
+            if( state.getUI8BH() != 1 )
+              return __LINE__;
+            state.setUI8BH( 0 );
+            Common::Service< Manager::QuestMgr >::ref().sendQuestsInfo( *player );
+            if( state.getSeq() != 1 || state.getUI8BH() != 1 )
+              return __LINE__;
+            if( !enter( *player, 4307783 ) || player->getTerritoryTypeId() != 155 ||
+                events.getActorBaseId( 4307783 ) != 2002425 ||
+                !talk( *player, 4307783, row.id ) || !player->getCurrentAction() ||
+                player->getCurrentAction()->getId() != 37 )
+              return __LINE__;
+            player->getCurrentAction()->execute();
+            player->setCurrentAction( nullptr );
+            events.checkEvent( *player, row.id );
+            if( !answer( *player, row.id, 3, 0 ) )
+              return __LINE__;
+            auto zone = territories.getTerritoryByGuId( player->getTerritoryId() );
+            auto enemy = zone->getActiveBNpcByLayoutIdAndTriggerOwner( 4307786, player->getId() );
+            if( !enemy || !enemy->isAlive() )
+              return __LINE__;
+            scripts.onBNpcKill( { *player, *enemy } );
+            enemy->hateListClear();
+            zone->removeActor( enemy );
+            if( state.getSeq() != 255 || state.getUI8BH() != 1 ||
+                !enter( *player, row.giver ) || !start() ||
+                !answer( *player, row.id, 4, 1 ) || !answer( *player, row.id, 5, 0 ) ||
+                state.getSeq() != 255 || state.getUI8BH() != 1 || !start() ||
+                !answer( *player, row.id, 4, 1 ) || !answer( *player, row.id, 5, 1 ) ||
+                !player->isQuestCompleted( row.id ) || player->isOccupiedByEvent() )
               return __LINE__;
             recordCoverage( row.id, Coverage::Interaction );
           }
@@ -2571,8 +2611,79 @@ namespace Sapphire::World::Tests
     return true;
   }
 
+  static bool testQuestFadeReturns()
+  {
+    auto& events = Common::Service< Manager::EventMgr >::ref();
+    auto& scripts = Common::Service< Scripting::ScriptMgr >::ref();
+    auto& tasks = Common::Service< Manager::TaskMgr >::ref();
+    auto& warps = Common::Service< Manager::WarpMgr >::ref();
+    const Common::Vector3 position{ 7.f, 1.f, -3.f };
+    struct Return
+    {
+      uint32_t id;
+      uint16_t territory;
+      uint8_t sequence, next;
+      uint32_t actor; // Zero denotes an automatic territory scene.
+      uint16_t scene;
+      bool restore;
+    };
+    for( const auto& row : {
+      Return{ 65981, 148, 2, 3, 0, 5, true },          // Chasing Shadows
+      Return{ 65983, 148, 3, 255, 0, 20, true },       // To Guard a Guardian
+      Return{ 66055, 130, 3, 255, 0, 7, true },        // Lady of the Vortex
+      Return{ 66055, 130, 3, 255, 1006730, 7, true },  // Alternate talk trigger
+      Return{ 66055, 331, 1, 2, 1007690, 3, false },   // Ordinary dialogue
+      Return{ 66572, 140, 5, 255, 0, 13, true },       // Operation Archon
+      Return{ 66060, 212, 3, 255, 0, 12, true },       // The Ultimate Weapon
+      Return{ 66858, 180, 4, 5, 1005960, 26, true }    // No-good Zo Ga's Ambition
+    } )
+    {
+      auto player = Entity::make_Player();
+      player->setId( 0x1000000b );
+      player->setTerritoryTypeId( row.territory );
+      player->setTerritoryId( 10001 );
+      player->setConnected( true );
+      player->setPos( position, false );
+      player->setRot( 0.75f );
+      auto& quest = player->getQuestByIndex( 0 );
+      quest = Quest( row.id - 65536, row.sequence, 0 );
+      auto script = scripts.getNativeScriptHandler().getScript< ScriptAPI::QuestScript >( row.id );
+      if( !script )
+        return false;
+      for( auto result : { Common::EVENT_SCENE_ERROR_USER_CANCEL, Common::EVENT_SCENE_SUCCESS } )
+      {
+        events.eventStart( *player, row.actor, row.id, row.actor ? Event::EventHandler::Talk :
+                           Event::EventHandler::EnterTerritory, 0, 0 );
+        if( row.actor )
+          script->onTalk( quest, *player, row.actor );
+        else
+          script->onEnterTerritory( quest, *player, 0, 0 );
+        if( !player->getEvent( row.id ) || !player->getEvent( row.id )->acceptsReturn( row.scene ) )
+          return false;
+        events.handleReturnEventScene( *player, row.id, row.scene, result, 0, {} );
+        tasks.update( Common::Util::getTimeMs() );
+        tasks.update( Common::Util::getTimeMs() + 1100 );
+        const bool success = result == Common::EVENT_SCENE_SUCCESS;
+        const bool expected = success && row.restore;
+        if( player->getEventCount() || player->isOccupiedByEvent() ||
+            quest.getSeq() != ( success ? row.next : row.sequence ) ||
+            warps.acknowledgeWarp( *player ) != expected || ( expected && !warps.finishWarp( *player ) ) ||
+            player->getTerritoryTypeId() != row.territory || player->getRot() != 0.75f ||
+            Common::Util::distance( player->getPos(), position ) > 0.01f )
+        {
+          Logger::error( "Quest {} scene {} fade return failed, result {}", row.id, row.scene, static_cast< int >( result ) );
+          return false;
+        }
+      }
+    }
+    Logger::info( "ARR quest fade returns, cancellation, ordinary dialogue and alternate triggers passed" );
+    return true;
+  }
+
   bool testStoryLayerSets()
   {
+    if( !testQuestFadeReturns() )
+      return false;
     using namespace Network::Packets::WorldPackets::Server;
     static_assert( offsetof( FFXIVIpcInitZone, LayerSetId ) == 0x08 );
     static_assert( offsetof( FFXIVIpcWarp, LayerSet ) == 0x04 );
@@ -3634,6 +3745,49 @@ namespace Sapphire::World::Tests
         events.checkEvent( *pPlayer, eventId );
       return played;
     };
+    // No Lady Is an Island. An interrupted search must leave the gil available.
+    constexpr uint32_t gilQuest = 65932;
+    auto gilScript = scripts.getNativeScriptHandler().getScript< ScriptAPI::QuestScript >( gilQuest );
+    if( !gilScript )
+      return false;
+    quest = World::Quest( 396, 1, 0 );
+    uint8_t collected = 0;
+    for( auto object : { 2000695u, 2000696u, 2000697u, 2001089u, 2001090u } )
+    {
+      auto search = [ & ] {
+        events.eventStart( *pPlayer, object, gilQuest, Event::EventHandler::Talk, 0, 0 );
+        gilScript->onTalk( quest, *pPlayer, object );
+        events.checkEvent( *pPlayer, gilQuest );
+        return pPlayer->getCurrentAction();
+      };
+      auto action = search();
+      if( !action || action->getId() != 1 || action->getCastTime() != 2000 ||
+          !pPlayer->getEvent( gilQuest ) || !pPlayer->getEvent( gilQuest )->isEventAction() )
+        return false;
+      action->interrupt();
+      pPlayer->setCurrentAction( nullptr );
+      if( pPlayer->getEventCount() || quest.getUI8AL() != collected )
+        return false;
+      action = search();
+      if( !action )
+        return false;
+      action->execute();
+      pPlayer->setCurrentAction( nullptr );
+      const uint16_t scene = 1 + 3 * collected;
+      for( auto id : { scene, static_cast< uint16_t >( scene + 1 ) } )
+      {
+        if( !pPlayer->getEvent( gilQuest ) || !pPlayer->getEvent( gilQuest )->acceptsReturn( id ) )
+          return false;
+        events.handleReturnEventScene( *pPlayer, gilQuest, id, 0, 0, {} );
+      }
+      ++collected;
+      if( quest.getUI8AL() != collected || !quest.getBitFlag8( collected ) || search() || pPlayer->getEventCount() )
+        return false;
+    }
+    if( quest.getSeq() != 255 || quest.getUI8BH() != 5 )
+      return false;
+    Logger::info( "Coliseum gil search, interruption, duplicate and all five pickups passed" );
+
     // Disorderly Conduct. Roger's scene 5 trades four event items from BH,
     // independently of the journal count in AL. No reload between orders.
     quest = World::Quest( 65860 - 65536, 1, 0 );
@@ -3783,8 +3937,9 @@ namespace Sapphire::World::Tests
       }
     }
     Logger::info( "Duty entrance cancellation, retry, clear and replay checks passed" );
-    auto kill = [ & ]( uint32_t base, uint32_t name, uint8_t count ) {
+    auto kill = [ & ]( uint32_t base, uint32_t name, uint8_t count, uint32_t layout = 0 ) {
       auto pInfo = std::make_shared< Common::BNpcCacheEntry >();
+      pInfo->instanceId = layout;
       pInfo->BaseId = base;
       pInfo->NameId = name;
       pInfo->Level = 10;
@@ -3822,6 +3977,144 @@ namespace Sapphire::World::Tests
     Common::Service< Manager::QuestMgr >::ref().sendQuestsInfo( *pPlayer );
     if( quest.getSeq() != 255 ) return false;
     Logger::info( "Conjurer starter kill orders, surplus kills and save recovery passed" );
+
+    // Each Archer objective must reach its own quota. Check every kill order,
+    // a full four-bit rollover worth of extras, and replay after transition.
+    for( const uint16_t id : { 21, 219 } )
+    {
+      const uint8_t stage = id == 21 ? 2 : 1;
+      do
+      {
+        quest = World::Quest( id, stage, 1 );
+        for( auto name : monsters )
+          kill( 1, name, 2 );
+        kill( 1, monsters[ 0 ], 17 );
+        kill( 1, monsters[ 1 ], 2 );
+        if( quest.getSeq() != stage || quest.getUI8AL() + quest.getUI8BH() + quest.getUI8BL() != 8 )
+        {
+          Logger::error( "Archer quest {} advanced early or overcounted a group", id );
+          return false;
+        }
+        kill( 1, monsters[ 2 ], 1 );
+        const auto done = quest;
+        kill( 1, monsters[ 2 ], 1 );
+        if( quest != done || quest.getSeq() != 255 ) return false;
+
+        quest = World::Quest( id, stage, 1 );
+        quest.setUI8AL( 4 );
+        quest.setUI8BH( 3 );
+        quest.setUI8BL( 5 );
+        Common::Service< Manager::QuestMgr >::ref().sendQuestsInfo( *pPlayer );
+        if( quest != done ) return false;
+      } while( std::next_permutation( monsters.begin(), monsters.end() ) );
+    }
+
+    struct ArcherHunt { uint16_t id; uint8_t stage, next; uint32_t first, second; };
+    for( auto hunt : { ArcherHunt{ 46, 3, 255, 5, 32 }, ArcherHunt{ 67, 4, 5, 39, 12 },
+                       ArcherHunt{ 134, 4, 5, 39, 12 } } )
+    {
+      for( int order = 0; order < 2; ++order )
+      {
+        std::swap( hunt.first, hunt.second );
+        quest = World::Quest( hunt.id, hunt.stage - 1, 1 );
+        kill( 1, hunt.first, 1 );
+        if( quest.getUI8AL() || quest.getUI8BH() ) return false;
+        quest.setSeq( hunt.stage );
+        kill( 1, hunt.first, 9 );
+        kill( 1, hunt.second, 7 );
+        if( quest.getSeq() != hunt.stage || quest.getUI8AL() + quest.getUI8BH() != 15 )
+          return false;
+        kill( 1, hunt.second, 1 );
+        const auto done = quest;
+        kill( 1, hunt.first, 2 );
+        if( quest != done || quest.getSeq() != hunt.next ) return false;
+
+        quest = World::Quest( hunt.id, hunt.stage, 1 );
+        quest.setUI8AL( 9 );
+        quest.setUI8BH( 7 );
+        Common::Service< Manager::QuestMgr >::ref().sendQuestsInfo( *pPlayer );
+        if( quest.getUI8AL() != 8 || quest.getUI8BH() != 7 || quest.getSeq() != hunt.stage ) return false;
+        quest.setUI8BH( 10 );
+        Common::Service< Manager::QuestMgr >::ref().sendQuestsInfo( *pPlayer );
+        if( quest != done ) return false;
+      }
+    }
+
+    for( const uint16_t id : { 1003, 1046 } )
+    {
+      const bool dressed = id == 1003;
+      quest = World::Quest( id, 1, 1 );
+      kill( 62, 1, 16 );
+      const auto other = dressed ? 55 : 200;
+      kill( other, 1, 2 );
+      if( quest.getSeq() != 1 || ( dressed ? quest.getUI8BL() : quest.getUI8BH() ) != 3 ) return false;
+      kill( other, 1, 1 );
+      const auto done = quest;
+      if( quest.getSeq() != ( dressed ? 2 : 255 ) ) return false;
+      if( dressed ) quest.setSeq( 3 );
+      const auto later = quest;
+      kill( 64, 1, 1 );
+      if( quest != later ) return false;
+
+      quest = World::Quest( id, 1, 1 );
+      if( dressed )
+      {
+        quest.setUI8BL( 4 );
+        quest.setUI8CH( 3 );
+      }
+      else
+      {
+        quest.setUI8BH( 4 );
+        quest.setUI8AL( 3 );
+      }
+      Common::Service< Manager::QuestMgr >::ref().sendQuestsInfo( *pPlayer );
+      if( quest != done ) return false;
+    }
+    Logger::info( "Multi-target hunt quotas, stage transitions and login recovery passed" );
+
+    // A kill before or after a hunt must not change its item or scene counters.
+    struct HuntStage
+    {
+      uint16_t id;
+      uint8_t stage;
+      uint32_t enemy;
+      uint32_t layout = 0;
+    };
+    constexpr HuntStage hunts[] = {
+      { 453, 2, 347 }, { 454, 1, 347 }, { 346, 1, 351 }, { 253, 2, 351 }, { 286, 1, 351 }, { 104, 1, 338 },
+      { 711, 2, 38 }, { 714, 1, 16 }, { 973, 1, 115 }, { 1010, 1, 15 }, { 1039, 1, 173 }, { 1045, 1, 182 },
+      { 122, 2, 563 }, { 661, 1, 417 }, { 305, 1, 294 }, { 571, 1, 49 }, { 572, 1, 351 }, { 163, 1, 205 },
+      { 708, 3, 1, 4269923 }, { 986, 1, 1, 4301976 }, { 713, 1, 1, 4277274 }, { 766, 1, 1, 4278211 },
+      { 803, 2, 1, 4287003 }, { 982, 2, 1, 4301775 }, { 381, 1, 1, 3838969 }, { 127, 1, 1, 2114368 },
+      { 1038, 1, 1, 4301884 }, { 1001, 1, 1, 4300120 }
+    };
+    for( const auto& hunt : hunts )
+    {
+      for( const auto stage : { hunt.stage - 1, static_cast< int >( hunt.stage ), 255 } )
+      {
+        quest = World::Quest( hunt.id, stage, 0 );
+        const auto before = quest;
+        kill( hunt.enemy, hunt.enemy, 1, hunt.layout );
+        if( ( quest != before ) != ( stage == hunt.stage ) )
+        {
+          Logger::error( "Unexpected kill credit for quest {} at stage {}", hunt.id, stage );
+          return false;
+        }
+      }
+    }
+
+    // One completed encounter must not count for the remaining sites.
+    quest = World::Quest( 1001, 1, 0 );
+    for( auto layout : { 4300120, 4300124, 4300125, 4300125, 4300128, 4300128 } )
+      kill( 1, 1, 1, layout );
+    if( quest.getUI8AH() != 2 || quest.getUI8CH() != 3 || quest.getUI8CL() != 1 ) return false;
+    quest = World::Quest( 127, 1, 0 );
+    kill( 1, 1, 3, 2114368 );
+    if( quest.getUI8AH() != 1 || quest.getSeq() != 1 ) return false;
+    kill( 1, 1, 1, 2114369 );
+    kill( 1, 1, 1, 2114370 );
+    if( quest.getSeq() != 255 ) return false;
+    Logger::info( "Hunt stage isolation and duplicate encounter credit passed" );
 
     // Soil Despoilers. A lethal Thunder tick removes pending debuffs and shifts later slots.
     quest = World::Quest( 130, 1, 0 );

@@ -2,6 +2,7 @@
 // Content needs to be added by hand to make it function
 // In order for this script to be loaded, move it to the correct folder in <root>/scripts/
 
+#include "ArcherHunt.h"
 #include "Manager/EventMgr.h"
 #include <Actor/Player.h>
 #include <Actor/BNpc.h>
@@ -69,65 +70,16 @@ public:
 
   void onBNpcKill( World::Quest& quest, Sapphire::Entity::BNpc& bnpc, Sapphire::Entity::Player& player ) override
   {
-    if( bnpc.getBNpcNameId() != Enemy0 && bnpc.getBNpcNameId() != Enemy1 && bnpc.getBNpcNameId() != Enemy2 )
+    if( quest.getSeq() != Seq1 )
       return;
 
+    static constexpr std::array< uint32_t, 3 > enemies{ Enemy0, Enemy1, Enemy2 };
+    const auto kill = creditArcherKill( quest, bnpc.getBNpcNameId(), enemies, 3 );
+    if( !kill.count )
+      return;
 
-    auto currentKC37 = quest.getUI8AL() + 1;
-    auto currentKC49 = quest.getUI8BH() + 1;
-    auto currentKC47 = quest.getUI8BL() + 1;
-
-    switch( bnpc.getBNpcNameId() )
-    {
-      case Enemy0:
-      {
-        if( currentKC37 >= 3 )
-        {
-          quest.setUI8AL( currentKC37 );
-          checkQuestCompletion( quest, player );
-          eventMgr().sendEventNotice( player, getId(), 0, 2, currentKC37, 3 );
-        }
-        else if( currentKC37 < 3 )
-        {
-          quest.setUI8AL( currentKC37 );
-          eventMgr().sendEventNotice( player, getId(), 0, 2, currentKC37, 3 );
-        }
-
-        break;
-      }
-      case Enemy1:
-      {
-        if( currentKC49 >= 3 )
-        {
-          quest.setUI8BH( currentKC49 );
-          checkQuestCompletion( quest, player );
-          eventMgr().sendEventNotice( player, getId(), 1, 2, currentKC49, 3 );
-        }
-        else if( currentKC49 < 3 )
-        {
-          quest.setUI8BH( currentKC49 );
-          eventMgr().sendEventNotice( player, getId(), 1, 2, currentKC49, 3 );
-        }
-
-        break;
-      }
-      case Enemy2:
-      {
-        if( currentKC47 >= 3 )
-        {
-          quest.setUI8BL( currentKC47 );
-          checkQuestCompletion( quest, player );
-          eventMgr().sendEventNotice( player, getId(), 2, 2, currentKC47, 3 );
-        }
-        else if( currentKC47 < 3 )
-        {
-          quest.setUI8BL( currentKC47 );
-          eventMgr().sendEventNotice( player, getId(), 2, 2, currentKC47, 3 );
-        }
-
-        break;
-      }
-    }
+    checkQuestCompletion( quest, player );
+    eventMgr().sendEventNotice( player, getId(), kill.group, 2, kill.count, 3 );
   }
 
 private:
@@ -137,7 +89,7 @@ private:
     auto currentKC49 = quest.getUI8BH();
     auto currentKC47 = quest.getUI8BL();
 
-    if( currentKC37 == 3 && currentKC49 == 3 && currentKC47 == 3 )
+    if( currentKC37 >= 3 && currentKC49 >= 3 && currentKC47 >= 3 )
     {
       quest.setUI8AL( 0 );
       quest.setUI8BH( 0 );

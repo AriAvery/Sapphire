@@ -15,7 +15,8 @@ using namespace Sapphire::Network::Packets;
 using namespace Sapphire::Network::Packets::WorldPackets::Server;
 
 WarpTask::WarpTask( Entity::Player& player, Common::WarpType warpType,
-                    Common::Vector3 targetPos, float targetRot, uint64_t delayTime ) : Task( delayTime )
+                    Common::Vector3 targetPos, float targetRot, uint64_t delayTime, bool startFade ) :
+  Task( delayTime ), m_startFade( startFade )
 {
   m_playerId = player.getId();
   m_warpInfo = { 0, warpType, targetPos, targetRot };
@@ -32,6 +33,13 @@ void WarpTask::execute()
   auto pPlayer = Common::Service< WarpMgr >::ref().beginTransfer( m_playerId, *this );
   if( !pPlayer )
     return;
+
+  if( m_startFade )
+  {
+    Common::Service< WarpMgr >::ref().requestWarp( *pPlayer, m_warpInfo.m_warpType,
+                                                  m_warpInfo.m_targetPos, m_warpInfo.m_targetRot );
+    return;
+  }
 
   // A local warp retains the territory and actor IDs. End the old impact lifetime
   // only when the winning task actually moves the player.

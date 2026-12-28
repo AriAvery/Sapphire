@@ -64,6 +64,9 @@ public:
     if( bnpc.getBNpcBaseId() != Enemy0 )
       return;
 
+    if( quest.getSeq() != Seq1 )
+      return;
+
     auto currentKC49 = quest.getUI8AL() + 1;
 
     if( currentKC49 <= 4 )
