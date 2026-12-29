@@ -1502,6 +1502,10 @@ uint8_t Player::getConfigFlags() const
 
 void Player::setMount( uint32_t mountId )
 {
+  if( isAlive() && ( mountId || getStatus() == ActorStatus::Mounted ) )
+  {
+    setStatus( mountId ? ActorStatus::Mounted : ActorStatus::Idle );
+  }
   m_mount = mountId;
   Network::Util::Packet::sendMount( *this );
 }

@@ -25,6 +25,7 @@
 #include "Actor/Player.h"
 #include "StatusEffect/StatusEffect.h"
 
+#include <Network/CommonActorControl.h>
 #include "Network/Util/PacketUtil.h"
 
 #include "Script/ScriptMgr.h"
@@ -605,6 +606,9 @@ void ActionResult::execute()
     case CalcResultType::TypeMount:
     {
       auto pPlayer = m_target->getAsPlayer();
+      // A completed mount action sheathes the weapon before changing mode.
+      pPlayer->setStance( Stance::Passive );
+      Network::Util::Packet::sendActorControl( *pPlayer, pPlayer->getId(), Network::ActorControl::ToggleWeapon, Stance::Passive, 1 );
       pPlayer->setMount( m_result.Value );
       break;
     }

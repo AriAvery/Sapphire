@@ -6,6 +6,7 @@
 #include <Manager/MgrUtil.h>
 #include <Manager/TerritoryMgr.h>
 
+#include <Actor/BNpc.h>
 #include <Territory/Territory.h>
 
 #include <Network/CommonActorControl.h>
@@ -275,6 +276,33 @@ void Util::Packet::sendMount( Entity::Player& player )
       Network::Util::Packet::sendActorControl( inRangePlayerIds, player.getId(), SetStatus, static_cast< uint8_t >( Common::ActorStatus::Idle ) );
     Network::Util::Packet::sendActorControlSelf( player, player.getId(), Dismount, 1 );
   }
+
+  if( player.isAlive() )
+  {
+    // The rider receives the mode bit alongside the existing server conditions.
+    auto conditions = std::make_shared< ConditionPacket >( player );
+    const auto mode = mountId ? Common::ActorStatus::Mounted : Common::ActorStatus::Idle;
+    conditions->data().flags[ 0 ] = 1u << static_cast< uint8_t >( mode );
+    server().queueForPlayer( player.getCharacterId(), conditions );
+  }
+
+  if( mountId && player.battleBuddy().active() )
+  {
+    auto zone = Common::Service< TerritoryMgr >::ref().getTerritoryByGuId( player.getTerritoryId() );
+    auto buddy = zone ? zone->getActiveBNpcByEntityId( player.battleBuddy().actorId() ) : nullptr;
+    if( buddy && buddy->isAlive() && buddy->getBuddyOwner().get() == &player )
+    {
+      // Only observers of both actors see the battle chocobo fade before the mount appears.
+      for( auto viewer : buddy->getInRangePlayerIds() )
+      {
+        if( viewer != player.getCharacterId() && inRangePlayerIds.count( viewer ) )
+        {
+          server().queueForPlayer( viewer, makeActorControl( buddy->getId(), ActorFateOut1 ) );
+        }
+      }
+    }
+  }
+
   auto mountPacket = makeZonePacket< FFXIVIpcMount >( player.getId() );
   mountPacket->data().id = mountId;
   server().queueForPlayers( inRangePlayerIds, mountPacket );
