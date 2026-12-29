@@ -13,18 +13,34 @@
 namespace Sapphire::World::Action
 {
 
+  enum class RequestFailure : uint32_t
+  {
+    Obstructed = 562,
+    InvalidTarget = 563,
+    InsufficientHp = 567,
+    InsufficientMp = 568,
+    InsufficientTp = 569,
+    Unavailable = 572,
+    ConditionDenied = 579,
+    StatusDenied = 581
+  };
+
   class Action
   {
 
   public:
 
     Action() = default;
-    Action( Entity::CharaPtr caster, uint32_t actionId, uint16_t requestId );
-    Action( Entity::CharaPtr caster, uint32_t actionId, uint16_t requestId, std::shared_ptr< Excel::ExcelStruct< Excel::Action > > actionData );
+    Action( Entity::CharaPtr caster, uint32_t actionId, uint32_t requestId );
+    Action( Entity::CharaPtr caster, uint32_t actionId, uint32_t requestId, std::shared_ptr< Excel::ExcelStruct< Excel::Action > > actionData );
 
     virtual ~Action() = default;
 
     uint32_t getId() const;
+    uint32_t getRequestId() const
+    {
+      return m_requestId;
+    }
 
     uint32_t getResultId() const;
 
@@ -124,7 +140,7 @@ namespace Sapphire::World::Action
      * @brief Tests if an action is castable by the current source chara
      * @return true if castable, false if the caster doesn't meet the requirements
      */
-    virtual bool preCheck();
+    virtual bool preCheck( RequestFailure* failure = nullptr );
 
     /*!
      * @brief Snapshots characters affected by a cast.
@@ -197,11 +213,9 @@ namespace Sapphire::World::Action
     bool primaryCostCheck( bool subtractCosts );
     bool secondaryCostCheck( bool subtractCosts );
 
-    bool playerPreCheck( Entity::Player& player );
-
     bool preFilterActor( Entity::GameObject& actor ) const;
 
-    bool checkCast() const;
+    bool checkCast( RequestFailure* failure = nullptr ) const;
     bool canLimitBreak() const;
     bool beginLimitBreak();
     bool endLimitBreak( bool spend );
@@ -211,7 +225,7 @@ namespace Sapphire::World::Action
     uint32_t m_id{};
     uint8_t m_actionKind{};
 
-    uint16_t m_requestId{};
+    uint32_t m_requestId{};
     uint32_t m_resultId{};
 
     Common::ActionPrimaryCostType m_primaryCostType;

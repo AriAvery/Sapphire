@@ -11,7 +11,7 @@ namespace Sapphire::World::Action
   class ActionResultBuilder
   {
   public:
-    ActionResultBuilder( Entity::CharaPtr source, uint32_t actionId, float aggroModifier, uint32_t resultId, uint16_t requestId );
+    ActionResultBuilder( Entity::CharaPtr source, uint32_t actionId, float aggroModifier, uint32_t resultId, uint32_t requestId );
     void setItemKey( uint32_t key ) { m_itemKey = key; }
     void setMainTarget( uint32_t target ) { m_mainTarget = target; }
     void setCastActorId( uint32_t actorId ) { m_castActorId = actorId; }
@@ -65,7 +65,7 @@ namespace Sapphire::World::Action
     uint32_t m_actionId;
     uint32_t m_itemKey{};
     float m_aggroModifier;
-    uint16_t m_requestId;
+    uint32_t m_requestId;
     uint32_t m_resultId;
 
     bool m_applyHealAggro { true };

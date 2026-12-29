@@ -8,11 +8,11 @@ namespace Sapphire::World::Action
   class MountAction : public Action
   {
   public:
-    MountAction( Entity::CharaPtr source, uint16_t mountId, uint16_t sequence,
+    MountAction( Entity::CharaPtr source, uint16_t mountId, uint32_t sequence,
                  std::shared_ptr< Excel::ExcelStruct< Excel::Action > > actionData );
     virtual ~MountAction() = default;
 
-    bool preCheck() override;
+    bool preCheck( RequestFailure* failure = nullptr ) override;
 
     void start() override;
 

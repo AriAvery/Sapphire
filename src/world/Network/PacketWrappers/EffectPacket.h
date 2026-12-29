@@ -76,9 +76,9 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
       m_data.DirTarget = rotation;
     }
 
-    void setRequestId( uint16_t requestId )
+    void setRequestId( uint32_t requestId )
     {
-      m_data.RequestId = static_cast< uint32_t >( requestId );
+      m_data.RequestId = requestId;
     }
 
     void setResultId( uint32_t resultId )

@@ -307,6 +307,7 @@ namespace Sapphire::Network::ActorControl
     SetConfigFlags = 0x260,
     ToggleWireframeRendering = 0x261,
 
+    ActionError = 0x2BC,
     ExamineError = 0x2BF,
 
     SetMaxGearSets = 0x320,
