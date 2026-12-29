@@ -64,39 +64,22 @@ void Lobby::GameConnection::onDisconnect()
 void Lobby::GameConnection::onRecv( std::vector< uint8_t >& buffer )
 {
   m_packets.insert( std::end( m_packets ), std::begin( buffer ), std::end( buffer ) );
-  // This is assumed packet always start with valid FFXIVARR_PACKET_HEADER for now.
-  FFXIVARR_PACKET_HEADER packetHeader{};
-  const auto headerResult = getHeader( m_packets, 0, packetHeader );
 
-  if( headerResult == Incomplete )
-    return;
+  const auto result = consumeFrames(
+    m_packets,
+    [ this ]( const FFXIVARR_PACKET_HEADER& header, const std::vector< FFXIVARR_PACKET_RAW >& packets )
+    {
+      if( getSocket().is_open() )
+      {
+        handlePackets( header, packets );
+      }
+    } );
 
-  if( headerResult == Malformed )
-  {
-    Logger::info( "Dropping connection due to malformed packet header." );
-    disconnect();
-    return;
-  }
-
-  // Dissect packet list
-  std::vector< FFXIVARR_PACKET_RAW > packetList;
-  const auto packetResult = getPackets( m_packets, sizeof( struct FFXIVARR_PACKET_HEADER ),
-                                        packetHeader, packetList );
-
-  if( packetResult == Incomplete )
-    return;
-
-  if( packetResult == Malformed )
+  if( result == Malformed && getSocket().is_open() )
   {
     Logger::info( "Dropping connection due to malformed packets." );
     disconnect();
-    return;
   }
-
-  // Handle it
-  handlePackets( packetHeader, packetList );
-  m_packets.clear();
-
 }
 
 void Lobby::GameConnection::onError( const asio::error_code& error )
@@ -291,6 +274,8 @@ bool Lobby::GameConnection::login( FFXIVARR_PACKET_RAW& packet, uint32_t tmpId )
     m_pSession = pSession;
 
     auto serviceIdInfoPacket = makeLobbyPacket< FFXIVIpcLoginReply >( tmpId );
+    serviceIdInfoPacket->data().requestNumber = loginPacket.data().requestNumber;
+    serviceIdInfoPacket->data().clientTimeValue = loginPacket.data().clientTimeValue;
     serviceIdInfoPacket->data().activeAccountCount = 1;
     serviceIdInfoPacket->data().regionCode = 3;
     serviceIdInfoPacket->data().optionParam = 0x99;
