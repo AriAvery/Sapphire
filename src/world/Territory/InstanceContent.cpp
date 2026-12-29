@@ -276,6 +276,7 @@ void Sapphire::InstanceContent::onPlayerZoneIn( Entity::Player& player )
       return;
     }
   }
+  player.setDirectorId( getDirectorId() );
   player.setDirectorInitialized( false );
   sendDirectorInit( player );
 }
@@ -824,6 +825,10 @@ void Sapphire::InstanceContent::onInitDirector( Entity::Player& player )
     setCustomVar( World::Palace::PartySent, 0 );
   }
   sendDirectorVars( player );
+  if( !player.isDirectorInitialized() && player.getDirectorId() == getDirectorId() )
+  {
+    Network::Util::Packet::sendActorControl( player.getInRangePlayerIds(), player.getId(), Network::ActorControl::SetContentId, getDirectorId() );
+  }
   player.setDirectorInitialized( true );
 }
 
@@ -1474,6 +1479,11 @@ void Sapphire::InstanceContent::clearDirector( Entity::Player& player )
 {
   sendDirectorClear( player );
 
+  if( player.getDirectorId() == getDirectorId() )
+  {
+    Network::Util::Packet::sendActorControl( player.getInRangePlayerIds(), player.getId(), Network::ActorControl::SetContentId, 0 );
+    player.setDirectorId( 0 );
+  }
   player.setDirectorInitialized( false );
   player.removeCondition( PlayerCondition::BoundByDuty );
   player.removeCondition( PlayerCondition::BoundByDuty48 );

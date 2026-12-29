@@ -285,6 +285,50 @@ namespace Sapphire::World::BattleLeve
         director.sendDirectorVars( player );
     }
 
+    void showLeveStart( Entity::Player& player, const Trial& trial )
+    {
+      using Network::Util::Packet::sendActorControl;
+      const auto viewers = player.getInRangePlayerIds();
+      if( viewers.empty() )
+      {
+        return;
+      }
+
+      sendActorControl( viewers, player.getId(), Network::ActorControl::SetContentId, player.getDirectorId() );
+
+      auto& exd = Common::Service< Data::ExdData >::ref();
+      const auto leve = exd.getRow< Excel::Leve >( trial.id );
+      if( !leve )
+      {
+        return;
+      }
+
+      // The packed plate fields point at unrelated columns. Use the sheet offsets.
+      enum PlateColumn : size_t
+      {
+        Card = 24,
+        Frame = 25
+      };
+      const auto& columns = exd.getExdData()->get_category( "Leve" ).get_header().get_exh_members();
+      const auto plateId = [ & ]( PlateColumn column ) -> uint8_t
+      {
+        if( column >= columns.size() || columns[ column ].type != xiv::exd::DataType::uint8 ||
+            columns[ column ].offset >= sizeof( Excel::Leve ) )
+        {
+          return 0;
+        }
+        return leve->ptr()[ columns[ column ].offset ];
+      };
+
+      // The participant plays the plate locally. Observers receive the frame first.
+      const auto frame = plateId( Frame );
+      const auto card = plateId( Card );
+      if( frame && card && exd.getRow< Excel::LeveVfx >( frame ) && exd.getRow< Excel::LeveVfx >( card ) )
+      {
+        sendActorControl( viewers, player.getId(), Network::ActorControl::LeveStartAnim, frame, card );
+      }
+    }
+
     // The timer is anchored to the original UTC start on every sync. A
     // repeated ready signal must never extend the timer or respawn actors.
     void sync( Entity::Player& player, Attempt& attempt )
@@ -300,6 +344,7 @@ namespace Sapphire::World::BattleLeve
       player.setDirectorInitialized( true );
       if( first )
       {
+        showLeveStart( player, trial );
         if( !trial.route.empty() )
           sendActorControlSelf( player, player.getId(), 0x6B, trial.route.front() );
         Common::Service< Manager::EventMgr >::ref().sendNotice( player, DirectorId, GameStart,
@@ -1251,9 +1296,15 @@ namespace Sapphire::World::BattleLeve
     // A cancelled attempt may still be waiting for the client's init reply.
     if( player.getDirectorId() == attempt.director.getDirectorId() )
     {
-      if( player.isDirectorInitialized() && !attempt.trial->route.empty() )
-        Network::Util::Packet::sendActorControlSelf( player, player.getId(), 0x6C,
-          attempt.guide.markedDestination ? attempt.trial->route.back() : attempt.trial->route.front() );
+      if( player.isDirectorInitialized() )
+      {
+        Network::Util::Packet::sendActorControl( player.getInRangePlayerIds(), player.getId(), Network::ActorControl::SetContentId, 0 );
+        if( !attempt.trial->route.empty() )
+        {
+          Network::Util::Packet::sendActorControlSelf( player, player.getId(), 0x6C,
+            attempt.guide.markedDestination ? attempt.trial->route.back() : attempt.trial->route.front() );
+        }
+      }
       attempt.director.sendDirectorClear( player );
       player.setDirectorId( 0 );
       player.setDirectorInitialized( false );
