@@ -102,7 +102,6 @@ namespace Sapphire::World::AI::Fsm
         return true;
 
       const auto& path = pController->getPath();
-      // todo: this doesnt seem to work when using Controller::followServerPath with 
       if( ( path.m_type == Controller::Controller::PathType::PointList || path.m_type == Controller::Controller::PathType::ServerPath ) &&
         path.m_currPointIndex >= path.m_points.size() )
       {

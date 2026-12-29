@@ -21,6 +21,20 @@
   "lifecycle": {},
   "actors": [
     {
+      "id": 2,
+      "name": "BrassBlade",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 4103559,
+      "hp": 2000,
+      "flags": ["NoRoam"],
+      "completionRole": "supporting",
+      "friendly": true,
+      "combatAlly": true,
+      "phases": [],
+      "subactors": []
+    },
+    {
       "id": 1,
       "name": "DesertPeiste",
       "type": "bnpc",
@@ -28,7 +42,7 @@
       "layoutId": 3927890,
       "onDefeat": [{"type": "advanceFate", "data": {"amount": 1}}],
       "hp": 200,
-      "flags": ["NoRoam"],
+      "flags": [],
       "completionRole": "supporting",
       "phases": [],
       "subactors": [],
@@ -62,7 +76,7 @@
                   "spawnActor": "DesertPeiste",
                   "count": 3,
                   "maxCount": 3,
-                  "positions": [[99.9, 53.698, 21.845], [122.968, 56.939, -36.773], [154.66, 55.357, -41.33]]
+                  "positions": [[152.0, 57.187, 21.0], [176.0, 53.949, 21.0], [176.0, 52.540, 36.0]]
                 }
               }
             ],

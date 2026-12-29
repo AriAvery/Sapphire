@@ -28,8 +28,10 @@ void AI::Fsm::StateResumePath::onUpdate( Entity::GameObjectPtr& pEntity, uint64_
       return;
     }
 
-    if( pNaviProvider && !pNaviProvider->hasTargetState( bnpc.getAgentId() ) )
-      pNaviProvider->setMoveTarget( bnpc.getAgentId(), bnpc.getRoamTargetPos() );
+    const auto agentId = bnpc.getAgentId();
+    if( pNaviProvider && agentId != -1 &&
+        !pNaviProvider->hasTargetState( agentId ) )
+      pNaviProvider->setMoveTarget( agentId, bnpc.getRoamTargetPos() );
 
     if( bnpc.moveTo( bnpc.getRoamTargetPos() ) ||
         m_returnProgress.recover( bnpc, pNaviProvider.get(), bnpc.getRoamTargetPos(), tickCount ) )
@@ -56,35 +58,15 @@ void AI::Fsm::StateResumePath::onEnter( Entity::GameObjectPtr& pEntity )
     auto pController = pBNpc->getController();
     auto& path = pController->getPath();
 
-    auto currentPos = pBNpc->getPos();
-
-    auto closestPointIndex = path.m_currPointIndex;
-    float closestDistance = std::numeric_limits< float >::max();
-
-    for( auto i = closestPointIndex; i < path.m_points.size(); ++i )
-    {
-      const auto& pointPos = path.m_points[ i ];
-      float distance = std::sqrt(
-              std::pow( currentPos.x - pointPos.x, 2 ) +
-              std::pow( currentPos.y - pointPos.y, 2 ) +
-              std::pow( currentPos.z - pointPos.z, 2 ) );
-
-      if( distance < closestDistance )
-      {
-        closestDistance = distance;
-        closestPointIndex = i;
-      }
-    }
-
-    path.m_currPointIndex = closestPointIndex;
-
+    // Rejoin the interrupted leg even if the chase ended near a later point.
     if( path.m_points.size() > path.m_currPointIndex )
       bnpc.setRoamTargetPos( path.m_points[ path.m_currPointIndex ] );
     else
       bnpc.setRoamTargetPos( bnpc.getSpawnPos() );
 
-    if( pNaviProvider )
-      pNaviProvider->setMoveTarget( bnpc.getAgentId(), bnpc.getRoamTargetPos() );
+    const auto agentId = bnpc.getAgentId();
+    if( pNaviProvider && agentId != -1 )
+      pNaviProvider->setMoveTarget( agentId, bnpc.getRoamTargetPos() );
   }
 }
 

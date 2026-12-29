@@ -784,11 +784,13 @@ void Player::updateDbAllQuests() const
 
 void Player::deleteDbQuest( uint16_t questId ) const
 {
+  // Finish deleting the old row before the next accepted quest reuses
+  // its slot. Separate database workers can otherwise reverse the writes.
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
   auto stmt = db.getPreparedStatement( Db::CHARA_QUEST_DEL );
   stmt->setUInt64( 1, m_characterId );
   stmt->setInt( 2, questId );
-  db.execute( stmt );
+  db.directExecute( stmt );
 }
 
 void Player::insertDbQuest( uint16_t questId, uint8_t index, uint8_t seq ) const
@@ -807,7 +809,7 @@ void Player::insertDbQuest( uint16_t questId, uint8_t index, uint8_t seq ) const
   stmt->setInt( 10, 0 );
   stmt->setInt( 11, 0 );
   stmt->setInt( 12, 0 );
-  db.execute( stmt );
+  db.directExecute( stmt );
 }
 
 void Player::insertDbQuest( const World::Quest& quest, uint8_t index ) const
@@ -826,7 +828,7 @@ void Player::insertDbQuest( const World::Quest& quest, uint8_t index ) const
   stmt->setInt( 10, quest.getUI8E() );
   stmt->setInt( 11, quest.getUI8F() );
   stmt->setInt( 12, 0 );
-  db.execute( stmt );
+  db.directExecute( stmt );
 }
 
 ItemPtr Player::createItem( uint32_t catalogId, uint32_t quantity, bool isHq )

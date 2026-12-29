@@ -3,7 +3,7 @@
   "key": "TrippedupbytheFruitofAnother354",
   "name": "Tripped up by the Fruit of Another",
   "arena": {"type": "cylinder", "center": [-353.825, 15.7003, -626.398], "radius": 50.0, "height": 20.0},
-  "completion": {"type": "defeatCount", "count": 4, "escortDestination": [-374.884, 15.701, -618.459]},
+  "completion": {"type": "defeatCount", "count": 4, "escortPathId": 4176117},
   "fate": {
     "start": "proximity",
     "id": 354,

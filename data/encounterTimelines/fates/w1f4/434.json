@@ -3,7 +3,7 @@
   "key": "RunLikeaFlame434",
   "name": "Run Like a Flame",
   "arena": {"type": "cylinder", "center": [-187.633, 3.82814, -181.774], "radius": 50.0774, "height": 20.0087},
-  "completion": {"type": "defeatCount", "count": 4, "escortDestination": [-207.633, 3.828, -189.774]},
+  "completion": {"type": "defeatCount", "count": 4, "escortPathId": 4101798},
   "fate": {
     "start": "proximity",
     "id": 434,

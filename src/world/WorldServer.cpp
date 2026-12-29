@@ -1,3 +1,4 @@
+#include <chrono>
 #include <Network/Connection.h>
 #include <Network/Hive.h>
 #include <Network/PacketContainer.h>
@@ -571,34 +572,40 @@ void WorldServer::update( uint64_t tickCount )
   auto& contentFinder = Common::Service< ContentFinder >::ref();
   auto& taskMgr = Common::Service< World::Manager::TaskMgr >::ref();
 
+  using Clock = std::chrono::steady_clock;
+  const auto start = Clock::now();
   auto currTime = Common::Util::getTimeSeconds();
   taskMgr.update( tickCount );
   updateSessions( currTime );
+  const auto sessionsDone = Clock::now();
 
   m_lastServerTick = tickCount;
 
   terriMgr.updateTerritoryInstances( tickCount );
+  const auto territoriesDone = Clock::now();
   Common::Service< Manager::PartyMgr >::ref().updatePositions( tickCount );
   scriptMgr.update();
   contentFinder.update();
 
   JumboCactpot::pollWeekly( currTime );
   DbKeepAlive( currTime );
+
+  // Distinguish a slow simulation tick from a network backlog without logging packet contents.
+  const auto end = Clock::now();
+  static thread_local Clock::time_point nextWarning{};
+  if( end - start >= std::chrono::milliseconds( 200 ) && end >= nextWarning )
+  {
+    auto ms = []( auto duration ) { return std::chrono::duration_cast< std::chrono::milliseconds >( duration ).count(); };
+    Logger::info( "Slow world tick {}ms (tasks and sessions {}ms, territories {}ms, remaining work {}ms)",
+                  ms( end - start ), ms( sessionsDone - start ), ms( territoriesDone - sessionsDone ), ms( end - territoriesDone ) );
+    nextWarning = end + std::chrono::seconds( 5 );
+  }
 }
 
 void WorldServer::shutdown()
 {
   // Mark server as no longer running so external loops can exit promptly
   m_bRunning = false;
-
-  // Ask ScriptMgr to unload scripts so a subsequent init() can reload cleanly
-  {
-    auto w = Common::Service< Scripting::ScriptMgr >::get();
-    if( auto sm = w.lock() )
-    {
-      sm->shutdown();
-    }
-  }
 
   // Stop network hive to end IO service loop
   if( m_hive )
@@ -628,6 +635,13 @@ void WorldServer::shutdown()
   }
 
   m_threadList.clear();
+
+  // Session saves can enqueue operations whose virtual methods and
+  // destructors live in the quest DLL. Drain them before unloading it.
+  if( auto db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::get().lock() )
+    db->waitForWrites();
+  if( auto scripts = Common::Service< Scripting::ScriptMgr >::get().lock() )
+    scripts->shutdown();
 }
 
 void WorldServer::DbKeepAlive( uint32_t currTime )

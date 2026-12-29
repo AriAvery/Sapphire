@@ -156,6 +156,7 @@ namespace Sapphire::World::AI
         }
       }
     }
+    const bool followup = armed;
     if( !ready( now, nearby ) )
       return;
     auto& actions = Common::Service< Manager::ActionMgr >::ref();
@@ -164,6 +165,12 @@ namespace Sapphire::World::AI
       deadline = now + 1000;
       armed = singleUse();
       return;
+    }
+    // Pharos crystals detonate twice at the same spot, then give the party time to pass.
+    if( actionId == 1669 && actor.getTerritoryTypeId() == 160 && !followup )
+    {
+      armed = true;
+      deadline = now + 1100;
     }
     if( singleUse() )
       actor.takeDamage( actor.getHp(), false );

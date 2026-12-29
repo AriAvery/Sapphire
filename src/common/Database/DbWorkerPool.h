@@ -74,6 +74,12 @@ namespace Sapphire::Db
 
     void keepAlive();
 
+    void waitForWrites()
+    {
+      if( !m_connections[ IDX_ASYNC ].empty() )
+        m_queue->waitUntilIdle();
+    }
+
   private:
     uint32_t openConnections( InternalIndex type, uint8_t numConnections );
 

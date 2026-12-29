@@ -1,3 +1,4 @@
+#include <Logging/Logger.h>
 #include "Dungeon.h"
 #include "InstanceContent.h"
 #include "InstanceObjectCache.h"
@@ -181,6 +182,8 @@ namespace Sapphire::World
   void Dungeon::openGate( const std::string& name )
   {
     auto gate = m_instance.getEObjByName( name );
+    if( m_instance.getInstanceContentId() == 13 && ( name == "CellGate" || name == "Grandhallgate" ) )
+      gate->setState( eDoorState::Open );
     gate->setBarrier( false );
     m_completed.insert( name );
   }
@@ -1077,7 +1080,7 @@ namespace Sapphire::World
     {
       worm = {};
       worm.bossId = boss->getId();
-      // The first Earthbreak lands around 39s, 11.8s after the dive starts.
+      // The first Earthbreak lands around 39s, 11.5s after the dive starts.
       worm.due = now + 27200;
     }
     if( now < worm.due )
@@ -1131,7 +1134,9 @@ namespace Sapphire::World
         if( worm.vortex )
           move( desert, center );
         worm.phase = worm.vortex ? Phase::Vortex : Phase::Charge;
-        worm.due = now + 5500;
+        worm.due = now + ( worm.vortex ? 5500 : 8000 );
+        if( !m_instance.getPlayers().empty() )
+          m_instance.sendEventLogMessage( *m_instance.getPlayers().begin()->second, m_instance, 2095 );
         break;
 
       case Phase::Charge:
@@ -1144,7 +1149,7 @@ namespace Sapphire::World
           const float angle = std::hypot( offset.x, offset.z ) > 0.1f ? std::atan2( offset.x, offset.z ) : boss->getRot();
           worm.direction = { std::sin( angle ), 0.f, std::cos( angle ) };
         }
-        const auto pos = floorPoint( center + worm.direction * ( 4.f * worm.step - 20.f ) );
+        const auto pos = floorPoint( center + worm.direction * ( 6.f * worm.step - 18.f ) );
         move( boss, pos );
         move( pillar, pos );
         worm.pillar = pos;
@@ -1163,13 +1168,21 @@ namespace Sapphire::World
           for( const auto& hit : pulse->getHitCharas() )
             worm.struck.insert( hit->getId() );
         }
-        if( ++worm.step == 11 )
+        // The seven impacts end just 0.5 s before Earthbreak. Signal the
+        // landing with the idle helper while the pillar finishes its pass.
+        if( ++worm.step == 4 )
         {
-          worm.phase = Phase::Return;
-          worm.due = now + 1000;
+          auto offset = partyPoint() - center;
+          const float distance = std::hypot( offset.x, offset.z );
+          if( distance > 18.f )
+            offset = offset * ( 18.f / distance );
+          worm.breach = floorPoint( center + offset );
+          move( desert, *worm.breach );
+          play( desert, 2317 );
         }
-        else
-          worm.due += 300;
+        if( worm.step == 7 )
+          worm.phase = Phase::Breach;
+        worm.due = now + 500;
         break;
       }
       case Phase::Vortex:
@@ -1183,21 +1196,11 @@ namespace Sapphire::World
         actions.handleTargetedAction( *desert, 1112, desert->getId(), 0 );
         worm.breach = center;
         worm.phase = Phase::Return;
-        worm.due = now + 2500;
+        worm.due = now + 1700;
         break;
 
       case Phase::Return:
       {
-        worm.pillar.reset();
-        if( !worm.breach )
-        {
-          auto offset = partyPoint() - center;
-          const float distance = std::hypot( offset.x, offset.z );
-          if( distance > 18.f )
-            offset = offset * ( 18.f / distance );
-          worm.breach = floorPoint( center + offset );
-        }
-        move( boss, *worm.breach );
         move( pillar, *worm.breach );
         play( pillar, 2317 );
         worm.phase = Phase::Breach;
@@ -1205,6 +1208,8 @@ namespace Sapphire::World
         break;
       }
       case Phase::Breach:
+        worm.pillar.reset();
+        move( boss, *worm.breach );
         if( !actions.handleTargetedAction( *boss, 531, boss->getId(), 0, 550 ) )
           play( boss, 1267 );
         worm.breach.reset();
@@ -1217,7 +1222,7 @@ namespace Sapphire::World
         boss->setInvincibilityType( Common::InvincibilityNone );
         worm.vortex = !worm.vortex;
         worm.phase = Phase::Ground;
-        worm.due = now + 30000;
+        worm.due = now + ( worm.vortex ? 32000 : 30000 );
         break;
     }
   }
@@ -1581,9 +1586,10 @@ namespace Sapphire::World
           return;
         // Alternate sides of the snow-covered floor. Rake and Lion's Breath
         // resume only once the entire Swinge sequence has finished.
-        run.destination = center;
-        run.destination.x += boss->getPos().x > center.x ? -15.f : 15.f;
-        run.destination.y = boss->getPos().y;
+        const auto sides = m_instance.getServerPathPoints( 85011001 );
+        if( sides.size() < 2 )
+          return;
+        run.destination = boss->getPos().x > center.x ? sides.front() : sides.back();
         run.addedFlags = ( Entity::Immobile | Entity::TurningDisabled | Entity::AutoAttackDisabled ) & ~boss->getFlags();
         boss->setFlag( run.addedFlags );
         run.remaining = boss->getHpPercent() <= 50 ? 2 : 1;
@@ -1788,12 +1794,16 @@ namespace Sapphire::World
         // The 3.3 mon_sp019 animation carries the dragon across the lane.
         // Set the origin before RequestCast so the client omen, animation
         // and damage all use the same heading. Never chase the victim.
-        static const Common::Vector3 inward[] = { { 0, 0, 1 }, { -1, 0, 0 }, { 0, 0, -1 }, { 1, 0, 0 } };
-        const auto dir = inward[ flight.side ];
-        const float lane = 16.f * rng.getRandGenerator< int >( -1, 1 ).next();
-        auto origin = fight->getPos() - dir * 24.f;
-        origin.x += dir.z * lane;
-        origin.z -= dir.x * lane;
+        // Each side has three directed flight lanes, ordered left to right.
+        const auto lane = rng.getRandGenerator< int >( 0, 2 ).next();
+        const auto route = m_instance.getServerPathPoints( 85011010 + 3 * flight.side + lane );
+        if( route.size() < 2 )
+        {
+          flight.phase = Phase::Return;
+          return;
+        }
+        const auto& origin = route.front();
+        const auto dir = route.back() - origin;
         // Takeoff and each flyby leave Isgebind hidden on 3.3. Play warp_end
         // at the new heading before each cast or the lane and flyby stay hidden.
         boss->setRot( std::atan2( dir.x, dir.z ) );
@@ -2193,7 +2203,7 @@ namespace Sapphire::World
       actor->setFlag( Entity::NoRoam );
       actor->setCanSwapTarget( true );
     };
-    auto strike = [ & ]( const Entity::BNpcPtr& actor, uint32_t layout, const Common::Vector3& approach,
+    auto strike = [ & ]( const Entity::BNpcPtr& actor, uint32_t layout, uint32_t pathId,
                          const Entity::EventObjectPtr& wall ) {
       if( !actor || !actor->isAlive() || actor->getCurrentAction() )
         return;
@@ -2205,7 +2215,7 @@ namespace Sapphire::World
       using PathFlags = AI::Controller::Controller::PathFlags;
       auto approachWall = [ & ]( PathFlags mode ) {
         if( auto controller = actor->getController() )
-          controller->pathTo( approach, 1.f, static_cast< PathFlags >( mode | PathFlags::PreserveCombat ) );
+          controller->followServerPath( pathId, static_cast< PathFlags >( mode | PathFlags::PreserveCombat ) );
       };
       auto& [ due, slam ] = m_breach.nextStrike[ actor->getId() ];
       if( !due )
@@ -2232,12 +2242,18 @@ namespace Sapphire::World
         {
           if( !controller->getPath().m_active || now >= due )
           {
-            approachWall( PathFlags::IgnoreNavmesh );
+            auto& path = controller->getPath();
+            if( path.m_active && path.m_serverPathId == pathId )
+              path.m_flags = static_cast< PathFlags >( PathFlags::IgnoreNavmesh | PathFlags::PreserveCombat );
+            else
+              approachWall( PathFlags::IgnoreNavmesh );
             due = now + 18000;
           }
           return;
         }
-        controller->getPath().m_active = false;
+        auto& path = controller->getPath();
+        path.m_active = false;
+        path.m_currPointIndex = static_cast< uint32_t >( path.m_points.size() );
         actor->face( rock->getPos() );
         actor->sendPositionUpdate( now );
         actor->setFlag( Entity::NoRoam | Entity::Immobile | Entity::TurningDisabled );
@@ -2288,7 +2304,7 @@ namespace Sapphire::World
 
     if( !m_breach.eastBroken )
     {
-      strike( boss, 3445126, { -78.f, -57.f, 3.f }, east );
+      strike( boss, 3445126, 85001001, east );
       if( !m_breach.eastBroken )
         return;
     }
@@ -2304,7 +2320,10 @@ namespace Sapphire::World
           continue;
         if( prior )
           m_breach.nextStrike.erase( prior->getId() );
-        const Common::Vector3 westSpawn{ -119.f, -57.f, 33.f };
+        const auto crossing = m_instance.getServerPathPoints( 85001002 );
+        if( crossing.empty() )
+          return;
+        const auto& westSpawn = crossing.back();
         auto add = fight->spawnParticipant( servants[ slot ], 0, 0, 0,
           m_breach.westBroken && slot == 1 ? &westSpawn : nullptr, 0.f, boss->hateListGetHighest() );
         if( add )
@@ -2319,7 +2338,7 @@ namespace Sapphire::World
     {
       auto add = fight->getBNpc( layout );
       if( !m_breach.westBroken )
-        strike( add, 3445130, { -119.f, -57.f, 33.f }, west );
+        strike( add, 3445130, 85001002, west );
       if( m_breach.westBroken )
         break;
     }
@@ -2433,14 +2452,21 @@ namespace Sapphire::World
       if( !eye )
         return;
       eye->setEncounterHp( 645000 );
-      state.path = eye->getController()->getPath().m_points;
-      if( state.path.size() < 2 )
-        throw std::runtime_error( "Missing All-seeing Eye patrol path 4235920" );
+      auto controller = eye->getController();
+      if( !controller || controller->getPath().m_serverPathId != 4235920 ||
+          controller->getPath().m_points.size() < 2 )
+      {
+        Logger::error( "Missing All-seeing Eye patrol path 4235920" );
+        eye.reset();
+        return;
+      }
+      auto& path = controller->getPath();
       eye->setFlag( Entity::PassiveObject | Entity::StayAlive );
       eye->setInvincibilityType( Common::InvincibilityIgnoreDamage );
-      eye->setPos( state.path.back(), false );
-      state.returning = true;
-      state.waypoint = state.path.size() - 2;
+      eye->setPos( path.m_points.back(), false );
+      path.m_currPointIndex = static_cast< uint32_t >( path.m_points.size() - 1 );
+      path.m_isReversePath = true;
+      path.advancePoint();
       state.movedAt = now;
       state.pulseAt = now + 8000;
       m_instance.pushActor( eye );
@@ -2448,12 +2474,14 @@ namespace Sapphire::World
 
     // Follow the authored 3D path in both directions. The normal roaming
     // controller would break off to chase the tank after a hit in the light.
+    auto& path = eye->getController()->getPath();
     auto pos = eye->getPos();
     float remaining = now > state.movedAt ? eye->getWalkSpeed() * ( now - state.movedAt ) / 1000.f : 0.f;
     state.movedAt = now;
-    while( remaining > 0.f )
+    size_t stationary = 0;
+    while( remaining > 0.f && path.m_active )
     {
-      const auto target = state.path[ state.waypoint ];
+      const auto target = path.m_targetPos;
       const auto delta = target - pos;
       const float distance = Common::Util::distance( pos, target );
       eye->setRot( std::atan2( delta.x, delta.z ) );
@@ -2464,11 +2492,12 @@ namespace Sapphire::World
       }
       pos = target;
       remaining -= distance;
-      if( !state.waypoint )
-        state.returning = false;
-      if( state.waypoint + 1 == state.path.size() )
-        state.returning = true;
-      state.waypoint = state.returning ? state.waypoint - 1 : state.waypoint + 1;
+      // Bound repeated points even if a custom patrol has zero length.
+      if( distance > 0.f )
+        stationary = 0;
+      else if( ++stationary >= path.m_points.size() )
+        break;
+      path.advancePoint();
     }
     eye->setPos( pos );
     eye->sendPositionUpdate( now );
@@ -2739,12 +2768,11 @@ namespace Sapphire::World
     if( !lit && !eye->hasStatusEffect( 325 ) )
     {
       auto immunity = StatusEffect::make_StatusEffect( 325, eye, eye, 9999000, 3000 );
-      // The room Eye must be able to chase its target into the light.
-      // Status 325 also carries movement and action locks in the 3.3 sheet.
+      // Both Eyes cast while invulnerable. Only the room boss needs to chase.
+      auto locks = static_cast< uint32_t >( Common::StatusEffectFlag::LockActions );
       if( boss )
-        immunity->setFlag( immunity->getFlag() &
-                           ~( static_cast< uint32_t >( Common::StatusEffectFlag::LockMovement ) |
-                              static_cast< uint32_t >( Common::StatusEffectFlag::LockActions ) ) );
+        locks |= static_cast< uint32_t >( Common::StatusEffectFlag::LockMovement );
+      immunity->setFlag( immunity->getFlag() & ~locks );
       eye->addStatusEffect( immunity );
     }
     else if( lit && eye->hasStatusEffect( 325 ) )

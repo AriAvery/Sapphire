@@ -244,9 +244,15 @@ bool Sapphire::Scripting::ScriptMgr::onTalk( Entity::Player& player, uint64_t ac
       std::string reason;
       auto& maps = Common::Service< World::Manager::MapMgr >::ref();
       const auto offer = maps.questOfferState( player, eventId, actor, row, &reason );
-      if( ( World::QuestRequirements::isTribalQuest( eventId, row.BeastTribe ) || World::Relic::isQuest( eventId ) ) &&
-          offer == Event::EventHandler::QuestAvailability::Invisible )
-        return false;
+      if( offer == Event::EventHandler::QuestAvailability::Invisible )
+      {
+        // A stale marker must not bypass a branch prerequisite or reopen
+        // a completed post-ARR quest. Both 3.3 replacement hunts use GaiUsx.
+        const std::string name = pQuest->getString( row.Script );
+        if( name.rfind( "GaiUse", 0 ) == 0 || name.rfind( "GaiUsx", 0 ) == 0 || eventId == 67116 ||
+            World::QuestRequirements::isTribalQuest( eventId, row.BeastTribe ) || World::Relic::isQuest( eventId ) )
+          return false;
+      }
       if( offer == Event::EventHandler::QuestAvailability::Locked )
       {
         PlayerMgr::sendServerNotice( player, "{}: {}", pQuest->getString( row.Text.Name ),

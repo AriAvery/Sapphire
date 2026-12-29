@@ -1421,25 +1421,24 @@ bool Player::updateContainer( uint16_t storageId, uint16_t slotId, ItemPtr pItem
 
 void Player::splitItem( uint16_t fromInventoryId, uint16_t fromSlotId, uint16_t toInventoryId, uint16_t toSlot, uint16_t itemCount )
 {
-  if( itemCount == 0 )
+  if( !itemCount || !isValidInventoryContainer( fromInventoryId ) || !isValidInventoryContainer( toInventoryId ) ||
+      fromInventoryId == Currency || toInventoryId == Currency || toInventoryId == Crystal ||
+      toInventoryId == GearSet0 || toInventoryId == GearSet1 || ItemMgr::isArmory( toInventoryId ) ||
+      fromSlotId >= m_storageMap[ fromInventoryId ]->getMaxSize() || toSlot >= m_storageMap[ toInventoryId ]->getMaxSize() ||
+      m_storageMap[ toInventoryId ]->getItem( toSlot ) )
     return;
 
-  auto fromItem = m_storageMap[ fromInventoryId ]->getItem( fromSlotId );
-  if( !fromItem )
+  auto fromItem = getItemAt( fromInventoryId, fromSlotId );
+  if( !fromItem || fromItem->getStackSize() < itemCount || Inventory::isCrystal( fromItem->getId() ) )
     return;
-
-  // check we have enough items in the origin slot
-  // nb: don't let the client 'split' a whole stack into another slot
-  if( fromItem->getStackSize() < itemCount )
-    // todo: correct the invalid item split? does retail do this or does it just ignore it?
+  if( fromItem->getStackSize() == itemCount )
+  {
+    moveItem( fromInventoryId, fromSlotId, toInventoryId, toSlot );
     return;
+  }
 
-  // make sure toInventoryId & toSlot are actually free so we don't orphan an item
-  if( m_storageMap[ toInventoryId ]->getItem( toSlot ) )
-    // todo: correct invalid move? again, not sure what retail does here
-    return;
-
-  auto newItem = addItem( fromItem->getId(), itemCount, fromItem->isHq(), true, false );
+  // addItem would also store the split stack in the first free bag slot.
+  auto newItem = createItem( fromItem->getId(), itemCount, fromItem->isHq() );
   if( !newItem )
     return;
 
@@ -1669,12 +1668,9 @@ bool Player::collectHandInItems( std::vector< uint32_t > itemIds )
   if( foundItems.size() != itemIds.size() )
     return false;
 
-  // HandIn is temporary, so removing its slot alone leaves the traded item live in the database.
+  // Retire each traded item in the database and notify the client of the cleared slot.
   for( auto slot : foundItems )
-  {
-    deleteItemDb( container->getItem( slot ) );
-    container->removeItem( slot, false );
-  }
+    discardItem( HandIn, slot );
 
   return true;
 }

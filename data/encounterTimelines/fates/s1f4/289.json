@@ -3,7 +3,7 @@
   "key": "AbsolutelyPositively289",
   "name": "Absolutely, Positively",
   "arena": {"type": "cylinder", "center": [223.883, -24.6558, 211.399], "radius": 50.0, "height": 20.0},
-  "completion": {"type": "defeatCount", "count": 4, "escortDestination": [203.878, -24.661, 198.591]},
+  "completion": {"type": "defeatCount", "count": 4, "escortPathId": 4176053},
   "fate": {
     "start": "proximity",
     "id": 289,

@@ -279,8 +279,15 @@ namespace Sapphire::World::Action
 
     ActionResultBuilderPtr m_actionResultBuilder;
 
+    struct FrozenTarget
+    {
+      Entity::CharaPtr actor;
+      uint32_t deathCount{};
+    };
+
     std::vector< World::Util::ActorFilterPtr > m_actorFilters;
     std::vector< Entity::CharaPtr > m_hitActors;
+    std::optional< std::vector< FrozenTarget > > m_frozenTargets;
 
     ActionEntry m_lutEntry{};
   };

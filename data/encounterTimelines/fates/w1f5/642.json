@@ -3,7 +3,7 @@
   "key": "TheCeruleumRoad642",
   "name": "The Ceruleum Road",
   "arena": {"type": "cylinder", "center": [17.7327, 4.08952, 397.767], "radius": 50.3018, "height": 25.817},
-  "completion": {"type": "defeatCount", "count": 4, "escortDestination": [28.571, 4.091, 379.798]},
+  "completion": {"type": "defeatCount", "count": 4, "escortPathId": 4322757},
   "fate": {
     "start": "proximity",
     "id": 642,

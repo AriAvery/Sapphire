@@ -27,6 +27,7 @@ namespace Sapphire::World
     static void rideLift( Entity::Player& owner, const Common::Vector3& destination );
     static Entity::PlayerPtr find( uint32_t id );
     static bool isCompanion( uint32_t id );
+    static void syncBoundEncounterId( Entity::Player& owner );
     static void addActionTargets( Entity::Chara& source, std::set< Entity::GameObjectPtr >& targets, bool includeSelf, bool includeDead );
     static bool canResolveAction( Entity::Chara& source, Entity::Chara& target, bool includeDead = false );
     static std::vector< Entity::PlayerPtr > getLootCandidates( Entity::Player& owner, uint32_t itemId );

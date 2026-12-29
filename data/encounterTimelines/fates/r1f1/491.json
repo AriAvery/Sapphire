@@ -3,7 +3,7 @@
   "key": "WishUponaStar491",
   "name": "Wish Upon a Star",
   "arena": {"type": "cylinder", "center": [230.734, 222.096, 301.411], "radius": 50.4974, "height": 30.0599},
-  "completion": {"type": "defeatCount", "count": 4, "escortDestination": [219.292, 222.175, 281.645]},
+  "completion": {"type": "defeatCount", "count": 4, "escortPathId": 4317651},
   "fate": {
     "start": "proximity",
     "id": 491,

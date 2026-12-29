@@ -30,6 +30,8 @@
     {"nameId": 2255, "baseId": 2317, "autoAttackId": 870, "intervalMs": 3000, "range": 3, "roamingHp": 10332},
     {"nameId": 2253, "baseId": 2318, "autoAttackId": null, "intervalMs": 3000, "range": 20, "roamingHp": 10332},
     {"nameId": 2254, "baseId": 2327, "autoAttackId": null, "intervalMs": 3000, "range": 20, "roamingHp": 3444},
+    {"nameId": 2154, "baseId": 434, "autoAttackId": null, "intervalMs": 3000, "range": 3, "roamingHp": 2778},
+    {"nameId": 2261, "baseId": 2297, "autoAttackId": null, "intervalMs": 3000, "range": 9, "roamingHp": 277800},
     {"nameId": 2258, "baseId": 2329, "autoAttackId": null, "intervalMs": 3000, "range": 20, "roamingHp": 27780}
   ],
   "ambientActions": [
@@ -52,8 +54,7 @@
     {"nameId": 2255, "baseId": 2317, "actionId": 965, "initialDelayMs": 7800, "cooldownMs": 6500, "range": 3, "fallbackPotency": 95},
     {"nameId": 2253, "baseId": 2318, "actionId": 1666, "initialDelayMs": 17800, "cooldownMs": 6400, "range": 30, "targetSelf": true},
     {"nameId": 2253, "baseId": 2318, "actionId": 1665, "initialDelayMs": 0, "cooldownMs": 4900, "range": 25, "fallbackPotency": 75},
-    {"nameId": 2254, "baseId": 2327, "actionId": 1665, "initialDelayMs": 1300, "cooldownMs": 3900, "range": 25, "fallbackPotency": 70},
-    {"nameId": 2258, "baseId": 2329, "actionId": 1668, "initialDelayMs": 0, "cooldownMs": 60000, "range": 8, "once": true, "selfDestruct": true, "fallbackPotency": 105, "targetSelf": true}
+    {"nameId": 2254, "baseId": 2327, "actionId": 1665, "initialDelayMs": 1300, "cooldownMs": 3900, "range": 25, "fallbackPotency": 70}
   ],
   "actors": [],
   "eobjs": [],

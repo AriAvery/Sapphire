@@ -126,6 +126,7 @@ namespace Sapphire
     uint64_t getLastActivityTime() const;
 
     std::shared_ptr< Common::CachedServerPath > getServerPath( uint32_t instanceId );
+    std::vector< Common::Vector3 > getServerPathPoints( uint32_t instanceId ) const;
 
     virtual bool init();
 

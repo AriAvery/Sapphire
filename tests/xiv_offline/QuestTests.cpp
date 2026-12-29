@@ -3016,13 +3016,43 @@ namespace Sapphire::World::Tests
     player->setClassJob( Common::ClassJob::Gladiator );
     player->setLevel( 10 );
     player->initInventory();
+    player->setLookAt( Common::CharaLook::Race, 1 );
+    player->setLookAt( Common::CharaLook::Tribe, 1 );
+    player->setConfigFlags( Common::StoreNewItemsInArmouryChest );
     player->setConnected( true );
     auto zone = Common::Service< Manager::TerritoryMgr >::ref().getTerritoryByTypeId( 141 );
     if( !zone )
       return false;
     player->setTerritoryTypeId( 141 );
     player->setTerritoryId( zone->getGuId() );
+    auto& exd = Common::Service< Data::ExdData >::ref();
+    auto pRace = exd.getRow< Excel::Race >( 1 );
+    auto pJob = exd.getRow< Excel::ClassJob >( static_cast< uint8_t >( Common::ClassJob::Gladiator ) );
+    if( !pRace || !pJob )
+      return false;
+    // Use the same race and class rows as character creation.
+    const std::pair< Common::GearSetSlot, uint32_t > kit[] = {
+      { Common::MainHand, pJob->data().InitWeapon[ 0 ] },
+      { Common::Body, pRace->data().Body[ 0 ] }, { Common::Hands, pRace->data().Hand[ 0 ] },
+      { Common::Legs, pRace->data().Leg[ 0 ] }, { Common::Feet, pRace->data().Foot[ 0 ] }
+    };
+    std::map< Common::GearSetSlot, ItemPtr > starter;
+    for( const auto& [ slot, catalog ] : kit )
+    {
+      auto item = player->createItem( catalog );
+      if( !item || !player->updateContainer( Common::GearSet0, slot, item ) )
+        return false;
+      starter.emplace( slot, item );
+    }
+    auto intact = [&]() {
+      for( const auto& [ slot, item ] : starter )
+        if( player->getItemAt( Common::GearSet0, slot ) != item )
+          return false;
+      return player->getFreeSlotsInBags() == 100 && !player->getItemAt( Common::ArmoryLegs, 0 );
+    };
     player->getQuestByIndex( 0 ) = World::Quest( id - 65536, 255, 0 );
+    const auto expectedXp = OfflineRules::scale( 455, OfflineRules::get().questExp );
+    const auto expectedGil = OfflineRules::scale( 122, OfflineRules::get().questGil );
     auto prompt = [&]() {
       events.eventStart( *player, giver, id, Event::EventHandler::Talk, 0, 0 );
       if( !scripts.onTalk( *player, giver, id ) )
@@ -3033,21 +3063,143 @@ namespace Sapphire::World::Tests
     if( !prompt() )
       return false;
     events.handleReturnEventScene( *player, id, 2, Common::EVENT_SCENE_ERROR_USER_CANCEL, 0, {} );
-    if( !player->hasQuest( id ) || player->getItemAt( Common::Bag0, 0 ) || player->getItemAt( Common::ArmoryLegs, 0 ) || !prompt() )
+    if( !player->hasQuest( id ) || !intact() || !prompt() )
       return false;
     const auto xp = player->getCurrentExp();
     const auto gil = player->getCurrency( Common::CurrencyType::Gil );
-    for( int i = 0; i < 2; ++i )
-      events.handleReturnEventScene( *player, id, 2, 0, 2, { 1, 0 } );
-    auto legs = player->getItemAt( Common::ArmoryLegs, 0 );
-    if( !legs )
-      legs = player->getItemAt( Common::Bag0, 0 );
-    const bool passed = legs && legs->getId() == 3311 && player->isQuestCompleted( id ) &&
-        !player->hasQuest( id ) && !player->getEventCount() && player->getCurrentExp() > xp &&
-        player->getCurrency( Common::CurrencyType::Gil ) == gil + OfflineRules::scale( 122, OfflineRules::get().questGil );
+    events.handleReturnEventScene( *player, id, 2, 0, 2, { 1, 0 } );
+    const auto xpAfter = player->getCurrentExp();
+    const auto gilAfter = player->getCurrency( Common::CurrencyType::Gil );
+    const bool afterCompletion = intact();
+    events.handleReturnEventScene( *player, id, 2, 0, 2, { 1, 0 } );
+    const bool noReward = afterCompletion && intact();
+    // Independently acquired equipment must still pass the normal equip checks.
+    auto sword = player->addItem( 1602, 1 );
+    auto legs = player->addItem( 3311, 1 );
+    if( !sword || !legs )
+      return false;
+    player->swapItem( Common::ArmoryMain, 0, Common::GearSet0, Common::MainHand );
+    player->swapItem( Common::ArmoryLegs, 0, Common::GearSet0, Common::Legs );
+    const bool replaced = player->getEquippedWeapon() == sword &&
+        player->getItemAt( Common::GearSet0, Common::Legs ) == legs &&
+        player->getItemAt( Common::ArmoryMain, 0 ) == starter.at( Common::MainHand ) &&
+        player->getItemAt( Common::ArmoryLegs, 0 ) == starter.at( Common::Legs ) &&
+        player->getItemAt( Common::GearSet0, Common::Body ) == starter.at( Common::Body ) &&
+        player->getItemAt( Common::GearSet0, Common::Hands ) == starter.at( Common::Hands ) &&
+        player->getItemAt( Common::GearSet0, Common::Feet ) == starter.at( Common::Feet );
+    const bool passed = noReward && replaced && player->isQuestCompleted( id ) && !player->hasQuest( id ) &&
+        !player->getEventCount() && xpAfter == xp + expectedXp &&
+        gilAfter == gil + expectedGil && player->getCurrentExp() == xpAfter &&
+        player->getCurrency( Common::CurrencyType::Gil ) == gilAfter;
     // Keep the unassigned test inventory empty for subsequent shop fixtures.
     auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-    for( auto item : { legs, player->getItemAt( Common::Currency, 0 ) } )
+    std::vector< ItemPtr > created{ sword, legs, player->getItemAt( Common::Currency, 0 ) };
+    for( const auto& [ slot, item ] : starter )
+      created.push_back( item );
+    bool stored = true;
+    auto& items = Common::Service< Manager::ItemMgr >::ref();
+    for( const auto& item : created )
+    {
+      if( !item )
+        return false;
+      auto saved = items.loadItem( item->getUId() );
+      stored &= saved && saved->getId() == item->getId();
+      db.directExecute( "DELETE FROM charaglobalitem WHERE CharacterId = 0 AND catalogId = " +
+                        std::to_string( item->getId() ) + " AND itemId = " + std::to_string( item->getUId() ) );
+    }
+    return passed && stored;
+  }
+
+  static bool testBloodiedAndBowed()
+  {
+    constexpr uint32_t id = 65924, recipient = 2464316, itemId = 4552;
+    auto& events = Common::Service< Manager::EventMgr >::ref();
+    auto& scripts = Common::Service< Scripting::ScriptMgr >::ref();
+    auto player = Entity::make_Player();
+    player->setId( 0x1000000a );
+    player->setClassJob( Common::ClassJob::Gladiator );
+    player->setLevel( 10 );
+    player->initInventory();
+    player->setConnected( true );
+    player->getQuestByIndex( 0 ) = World::Quest( id - 65536, 255, 0 );
+    auto zone = Common::Service< Manager::TerritoryMgr >::ref().getTerritoryByTypeId( 141 );
+    if( !zone )
+      return false;
+    player->setTerritoryTypeId( 141 );
+    player->setTerritoryId( zone->getGuId() );
+    auto bagItem = player->addItem( itemId, 2 );
+    Inventory::InventoryContainerPair location;
+    if( !bagItem || bagItem->getStackSize() != 2 || !player->findFirstItemWithId( itemId, location ) )
+      return false;
+    const auto bagUid = bagItem->getUId();
+    player->splitItem( location.first, location.second, Common::HandIn, 0, 1 );
+    auto handItem = player->getItemAt( Common::HandIn, 0 );
+    auto bagAfter = player->getItemAt( location.first, location.second );
+    if( !handItem || handItem->getId() != itemId || handItem->getStackSize() != 1 ||
+        !bagAfter || bagAfter->getId() != itemId || bagAfter->getStackSize() != 1 || handItem == bagAfter )
+      return false;
+    const auto handUid = handItem->getUId();
+    auto bagStacks = [ & ]() {
+      uint32_t stacks = 0;
+      for( auto bag : { Common::Bag0, Common::Bag1, Common::Bag2, Common::Bag3 } )
+        for( uint16_t slot = 0; slot < 25; ++slot )
+          if( auto pItem = player->getItemAt( bag, slot ); pItem && pItem->getId() == itemId )
+          {
+            if( pItem->getStackSize() != 1 )
+              return 0u;
+            ++stacks;
+          }
+      return stacks;
+    };
+    if( bagStacks() != 1 )
+      return false;
+    auto open = [ & ]() {
+      events.eventStart( *player, recipient, id, Event::EventHandler::Talk, 0, 0 );
+      if( !scripts.onTalk( *player, recipient, id ) )
+        return false;
+      auto event = player->getEvent( id );
+      return event && event->acceptsReturn( 2 );
+    };
+    if( !open() )
+      return false;
+    events.handleReturnEventScene( *player, id, 2, 0, 1, { 1 } );
+    if( !player->getEvent( id ) || !player->getEvent( id )->acceptsReturn( 3 ) )
+      return false;
+    events.handleReturnEventScene( *player, id, 3, Common::EVENT_SCENE_ERROR_USER_CANCEL, 0, {} );
+    handItem = player->getItemAt( Common::HandIn, 0 );
+    if( !player->hasQuest( id ) || player->isQuestCompleted( id ) || !handItem ||
+        handItem->getId() != itemId || handItem->getStackSize() != 1 || handItem->getUId() != handUid ||
+        bagStacks() != 1 )
+      return false;
+    if( !open() )
+      return false;
+    events.handleReturnEventScene( *player, id, 2, 0, 1, { 1 } );
+    if( !player->getEvent( id ) || !player->getEvent( id )->acceptsReturn( 3 ) )
+      return false;
+    const auto xp = player->getCurrentExp();
+    const auto gil = player->getCurrency( Common::CurrencyType::Gil );
+    events.handleReturnEventScene( *player, id, 3, 0, 2, { 1, 5824 } );
+    const auto xpAfter = player->getCurrentExp();
+    const auto shards = player->getItemAt( Common::Crystal, 0 );
+    Inventory::InventoryContainerPair rewardSlot;
+    auto reward = player->findFirstItemWithId( 5824, rewardSlot ) ?
+                  player->getItemAt( rewardSlot.first, rewardSlot.second ) : nullptr;
+    const bool consumed = !player->getItemAt( Common::HandIn, 0 ) && bagStacks() == 1 &&
+        bagAfter->getUId() == bagUid && bagAfter->getStackSize() == 1;
+    events.handleReturnEventScene( *player, id, 3, 0, 2, { 1, 5824 } );
+    auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
+    // Sapphire retires consumed items with a soft delete.
+    auto traded = db.query( "SELECT deleted FROM charaglobalitem WHERE CharacterId = 0 AND catalogId = 4552 AND itemId = " +
+                            std::to_string( handUid ) );
+    const bool passed = consumed && player->isQuestCompleted( id ) && !player->hasQuest( id ) &&
+        !player->getEventCount() && !player->getItemAt( Common::HandIn, 0 ) && bagStacks() == 1 &&
+        bagAfter->getUId() == bagUid && bagAfter->getStackSize() == 1 &&
+        player->getCurrentExp() == xpAfter && xpAfter == xp + OfflineRules::scale( 892, OfflineRules::get().questExp ) &&
+        player->getCurrency( Common::CurrencyType::Gil ) == gil && reward &&
+        shards && shards->getId() == 2 && shards->getStackSize() == 19 &&
+        traded && traded->next() && traded->getUInt( 1 ) == 1;
+    traded.reset();
+    for( auto item : { bagAfter, handItem, shards, reward } )
       if( item )
         db.directExecute( "DELETE FROM charaglobalitem WHERE CharacterId = 0 AND catalogId = " +
                           std::to_string( item->getId() ) + " AND itemId = " + std::to_string( item->getUId() ) );
@@ -3628,7 +3780,13 @@ namespace Sapphire::World::Tests
       Logger::error( "Fantastic Voyage turn-in failed" );
       return false;
     }
-    Logger::info( "Fantastic Voyage cancellation, default trousers, EXP, gil and duplicate reply passed" );
+    Logger::info( "Fantastic Voyage cancellation, no items, EXP, gil, duplicate reply, starter gear and equipment swaps passed" );
+    if( !testBloodiedAndBowed() )
+    {
+      Logger::error( "Bloodied and Bowed hand-in failed" );
+      return false;
+    }
+    Logger::info( "Bloodied and Bowed hand-in split, cancellation, consumption and duplicate reply passed" );
     if( !testPugilistHuntDialogue() )
     {
       Logger::error( "Way of the Pugilist hunt dialogue failed" );

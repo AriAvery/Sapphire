@@ -1,6 +1,7 @@
 #include <ScriptObject.h>
 #include <Territory/InstanceContent.h>
 #include <Actor/EventObject.h>
+#include <DatCategories/InstanceObject.h>
 #include <Territory/Dungeon.h>
 #include <Encounter/Encounter.h>
 
@@ -16,6 +17,16 @@ public:
   {
     Entity::EventObjectPtr pEObj;
 
+    // These two native doors have no terminal and must stream in open.
+    auto openGate = [ & ]( const char* name, uint32_t baseId, uint32_t boundId, uint32_t layout,
+                           const Common::Vector3& pos )
+    {
+      auto pGate = instance.addEObj( name, baseId, boundId, layout, eDoorState::Open, pos, 1.000000f, 0.000000f, 0 );
+      pGate->toggleNameHidden( true );
+      pGate->setHideMask( 7 );
+      pGate->setBarrier( false );
+    };
+
     pEObj = instance.addEObj( "Entrance", 2000182, 4229601, 4229612, 5, { -48.620270f, 19.892130f, 221.013596f }, 1.000000f, 0.000000f, 0 );
     // States -> vf_lock_on (id: 11) vf_lock_of (id: 12)
     pEObj->addCollisionBox( { -48.620270, 21.892130, 218.013596 }, -0.000000, 1.300000, 4.000000, 0.250000 );
@@ -27,9 +38,10 @@ public:
     pEObj->addCollisionBox( { -46.520271, 21.892130, 218.913589 }, 0.785398, 1.400000, 4.000000, 0.250000 );
     pEObj->addCollisionBox( { -50.720268, 21.892130, 223.113602 }, 0.785398, 1.400000, 4.000000, 0.250000 );
     pEObj = instance.addEObj( "Shortcut", 2000700, 0, 4229630, 4, { -44.993790f, 14.002300f, 204.521896f }, 1.000000f, 0.000000f, 0 );
-    pEObj = instance.addEObj( "CellGate", 2000033, 3328371, 4229633, 4, { 79.909241f, 1.268266f, 161.509598f }, 1.000000f, 0.000000f, 0 );
+    pEObj = instance.addEObj( "CellGate", 2000033, 3328371, 4229633, eDoorState::Closed, { 79.909241f, 1.268266f, 161.509598f }, 1.000000f, 0.000000f, 0 );
     pEObj->addCollisionBox( { 79.909241, 1.268266, 161.509598 }, -0.000000, 3.932497, 3.932499, 0.250000 );
-    pEObj = instance.addEObj( "Grandhallgate", 2000438, 3328665, 4229635, 4, { 98.210373f, -6.834594f, 111.974403f }, 1.000000f, 0.000000f, 0 );
+    openGate( "GulletGate", 2000066, 3328664, 4229634, { 144.020004f, -6.834667f, 162.001907f } );
+    pEObj = instance.addEObj( "Grandhallgate", 2000438, 3328665, 4229635, eDoorState::Closed, { 98.210373f, -6.834594f, 111.974403f }, 1.000000f, 0.000000f, 0 );
     pEObj->addCollisionBox( { 98.210373, -6.834594, 111.974403 }, -0.000000, 3.932497, 3.932499, 0.250000 );
     pEObj = instance.addEObj( "sgvf_w_lvd_b0118", 2000452, 4229638, 4229637, 4, { 76.745064f, -11.090400f, 105.321198f }, 1.000000f, 0.000000f, 0 );
     // States -> vf_bextwall_on (id: 3) vf_bextwall_of (id: 4)
@@ -45,6 +57,8 @@ public:
     pEObj = instance.addEObj( "sgvf_w_lvd_b0118_1", 2000454, 4233746, 4233744, 4, { -107.679703f, -26.639919f, -15.815070f }, 1.000000f, 0.000000f, 0 );
     // States -> vf_bextwall_on (id: 3) vf_bextwall_of (id: 4)
     pEObj->addCollisionBox( { -107.679703, -24.139919, -15.815070 }, -0.000000, 7.500000, 4.000000, 0.750000 );
+    // No trigger: the client defaults this door to closed and blocks the Taulurd approach after the first transporter.
+    openGate( "TaulurdGate", 2000487, 4184823, 4233750, { -111.157799f, -22.833250f, 2.271249f } );
     pEObj = instance.addEObj( "HoldGate", 2000488, 4233760, 4233762, 4, { 13.842580f, -15.160090f, -143.072693f }, 1.000000f, 0.000000f, 0 );
     // States -> vf_baria_on (id: 1) vf_baria_off (id: 2)
     pEObj->addCollisionBox( { 13.842580, -15.160090, -143.072693 }, -0.000000, 6.000000, 6.000000, 1.000000 );

@@ -7,6 +7,7 @@
 #include <Quest/Relic.h>
 #include <AI/Controller/Controller.h>
 #include <Territory/Territory.h>
+#include <Navi/NaviProvider.h>
 #include <Manager/MgrUtil.h>
 #include <Manager/PlayerMgr.h>
 #include <Network/Util/FatePacket.h>
@@ -79,10 +80,10 @@ namespace Sapphire::World
     if( deliveryDeadline )
       return;
     pEncounter->update( time );
-    if( const auto& dest = config().escortDestination; dest && status == Common::FateStatus::Active && isOpen( time ) )
+    if( config().escortPathId && status == Common::FateStatus::Active && isOpen( time ) )
     {
-      // The first kill opens a path. Reserve the last point for a live arrival,
-      // even when the party clears the entire ambush before the escort moves.
+      // The first kill opens the server path. Reserve the final point for a live
+      // arrival, whether the kills happen before or after the escort arrives.
       auto escort = pEncounter->getBNpc( config().startLayout );
       if( !escort || !escort->isAlive() )
       {
@@ -90,12 +91,8 @@ namespace Sapphire::World
         return;
       }
       if( !completed )
-        return;
-      if( Common::Util::distance( escort->getPos(), *dest ) <= 4.f )
       {
         escort->setFlag( Entity::NoRoam );
-        if( completed == config().goal - 1 )
-          advance( 1, time );
         return;
       }
       auto controller = escort->getController();
@@ -107,19 +104,58 @@ namespace Sapphire::World
       using Controller = AI::Controller::Controller;
       auto& path = controller->getPath();
       if( !escortDeadline )
-        escortDeadline = time + 20000;
-      if( !path.m_active )
       {
         escort->removeFlag( Entity::NoRoam );
-        const bool nav = time < escortDeadline && pEncounter->getTeriPtr()->getNaviProvider() && escort->getAgentId() != -1;
-        controller->pathTo( *dest, 1.f, nav ? Controller::IgnoreActorCollision : Controller::IgnoreNavmesh );
-        if( !path.m_active )
+        auto nav = pEncounter->getTeriPtr()->getNaviProvider();
+        controller->followServerPath( config().escortPathId, nav ? Controller::IgnoreActorCollision : Controller::IgnoreNavmesh );
+        if( !path.m_active || path.m_serverPathId != config().escortPathId )
+        {
           failed = true;
+          return;
+        }
+        escortWaypoint = 0;
+        escortDeadline = time + 20000;
+        // A server path can continue into a later leg beyond this FATE.
+        // Keep only the contiguous part inside the objective's bounds.
+        auto end = std::find_if( path.m_points.begin(), path.m_points.end(), [ & ]( const auto& point ) {
+          const auto& center = definition.position;
+          const auto& bounds = definition.position2;
+          return std::abs( point.y - center.y ) > bounds.y ||
+                 std::hypot( point.x - center.x, point.z - center.z ) > bounds.x;
+        } );
+        path.m_points.erase( end, path.m_points.end() );
       }
-      else if( time >= escortDeadline && path.m_flags == Controller::IgnoreActorCollision )
+      if( path.m_type != Controller::PathType::ServerPath || path.m_serverPathId != config().escortPathId ||
+          path.m_points.empty() )
+      {
+        failed = true;
+        return;
+      }
+      if( !path.m_active )
+      {
+        if( path.m_currPointIndex != path.m_points.size() ||
+            Common::Util::distance( escort->getPos(), path.m_points.back() ) > 4.f )
+        {
+          failed = true;
+          return;
+        }
+        escort->setFlag( Entity::NoRoam );
+        if( completed == config().goal - 1 )
+          advance( 1, time );
+        return;
+      }
+      // A long route can be progressing normally after twenty seconds.
+      if( path.m_currPointIndex != escortWaypoint )
+      {
+        escortWaypoint = path.m_currPointIndex;
+        escortDeadline = time + 20000;
+      }
+      if( time >= escortDeadline && path.m_flags == Controller::IgnoreActorCollision )
       {
         // A missing connection in the mesh must not strand the escort.
-        // Finish the short approach using the same direct path as meshless zones.
+        // Finish the remaining points using the same direct path as meshless zones.
+        if( auto nav = pEncounter->getTeriPtr()->getNaviProvider(); nav && escort->getAgentId() != -1 )
+          nav->resetMoveTarget( escort->getAgentId() );
         path.m_flags = Controller::IgnoreNavmesh;
       }
       return;
@@ -182,7 +218,7 @@ namespace Sapphire::World
 
     if( effect.type == Outcome::Advance )
     {
-      const auto remaining = config().goal - completed - ( config().escortDestination ? 1u : 0u );
+      const auto remaining = config().goal - completed - ( config().escortPathId ? 1u : 0u );
       advance( std::min( effect.amount, remaining ), time );
     }
 

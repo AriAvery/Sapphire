@@ -3,7 +3,7 @@
   "key": "FromPointA432",
   "name": "From Point A",
   "arena": {"type": "cylinder", "center": [-104.155, -10.8135, 706.366], "radius": 50.0, "height": 20.0},
-  "completion": {"type": "defeatCount", "count": 4, "escortDestination": [-126.092, -10.814, 702.106]},
+  "completion": {"type": "defeatCount", "count": 4, "escortPathId": 4172489},
   "fate": {
     "start": "proximity",
     "id": 432,

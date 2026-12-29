@@ -3,7 +3,7 @@
   "key": "WhatHaveYouDoneforMeadLately217",
   "name": "What Have You Done for Mead Lately",
   "arena": {"type": "cylinder", "center": [-183.049, 0.921265, 274.361], "radius": 50.2524, "height": 12.2489},
-  "completion": {"type": "defeatCount", "count": 4, "escortDestination": [-171.834, 0.896, 254.166]},
+  "completion": {"type": "defeatCount", "count": 4, "escortPathId": 4164925},
   "fate": {
     "start": "proximity",
     "id": 217,

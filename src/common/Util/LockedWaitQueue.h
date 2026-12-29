@@ -18,6 +18,8 @@ namespace Sapphire::Common::Util
     std::mutex m_queueLock;
     std::queue< T > m_queue;
     std::condition_variable m_condition;
+    std::condition_variable m_idle;
+    size_t m_inFlight{ 0 };
     std::atomic< bool > m_shutdown;
 
   public:
@@ -56,7 +58,9 @@ namespace Sapphire::Common::Util
       return true;
     }
 
-    void waitAndPop( T& value )
+    // A worker must release the popped task and call taskDone before
+    // waiting again. An empty queue alone does not mean all writes finished.
+    bool waitAndPop( T& value )
     {
       std::unique_lock< std::mutex > lock( m_queueLock );
 
@@ -64,11 +68,26 @@ namespace Sapphire::Common::Util
         m_condition.wait( lock );
 
       if( m_queue.empty() || m_shutdown )
-        return;
+        return false;
 
       value = m_queue.front();
 
       m_queue.pop();
+      ++m_inFlight;
+      return true;
+    }
+
+    void taskDone()
+    {
+      std::lock_guard< std::mutex > lock( m_queueLock );
+      if( --m_inFlight == 0 && m_queue.empty() )
+        m_idle.notify_all();
+    }
+
+    void waitUntilIdle()
+    {
+      std::unique_lock< std::mutex > lock( m_queueLock );
+      m_idle.wait( lock, [this] { return m_queue.empty() && !m_inFlight; } );
     }
 
     void cancel()
@@ -87,6 +106,7 @@ namespace Sapphire::Common::Util
       m_shutdown = true;
 
       m_condition.notify_all();
+      m_idle.notify_all();
     }
 
   private:

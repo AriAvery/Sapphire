@@ -108,6 +108,50 @@ PacketParseResult Network::Packets::getPacket( const std::vector< uint8_t >& buf
   return Success;
 }
 
+PacketParseResult Network::Packets::consumeFrames(
+  std::vector< uint8_t >& buffer,
+  const std::function< void( const FFXIVARR_PACKET_HEADER&,
+                             const std::vector< FFXIVARR_PACKET_RAW >& ) >& callback )
+{
+  size_t offset = 0;
+  auto result = Success;
+
+  while( offset < buffer.size() )
+  {
+    FFXIVARR_PACKET_HEADER header{};
+    result = getHeader( buffer, static_cast< uint32_t >( offset ), header );
+    if( result != Success )
+      break;
+    if( header.size < sizeof( header ) )
+    {
+      result = Malformed;
+      break;
+    }
+
+    if( header.size > buffer.size() - offset )
+    {
+      result = Incomplete;
+      break;
+    }
+
+    // This frame is complete. A short segment is invalid, even if another frame follows.
+    std::vector< FFXIVARR_PACKET_RAW > packets;
+    if( getPackets( buffer, static_cast< uint32_t >( offset + sizeof( header ) ), header, packets ) != Success )
+    {
+      result = Malformed;
+      break;
+    }
+
+    callback( header, packets );
+    offset += header.size;
+  }
+
+  if( offset > 0 )
+    buffer.erase( buffer.begin(), buffer.begin() + static_cast< std::vector< uint8_t >::difference_type >( offset ) );
+
+  return result;
+}
+
 bool Network::Packets::checkHeader( const FFXIVARR_PACKET_HEADER& header )
 {
   // Max size of the packet is capped at 1MB for now.

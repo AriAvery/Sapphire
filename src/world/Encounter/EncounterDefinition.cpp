@@ -378,6 +378,9 @@ namespace Sapphire::World::Encounter
                "Only an initial supporting actor can follow a retreating boss" );
       require( !npc.remainOnSuccess || ( !def.retreatPhase.empty() && actor.at( "completionRole" ) == "supporting" ),
                "Only supporting actors can remain after a retreat" );
+      npc.combatAlly = actor.value( "combatAlly", false );
+      require( !npc.combatAlly || ( def.fate.id && npc.type == Common::BNpcType::Friendly && !npc.timelineOnly ),
+               "A FATE combat ally must be an initial friendly actor" );
       npc.priorityTarget = actor.value( "priorityTarget", false );
       require( !npc.priorityTarget || npc.type == Common::BNpcType::Enemy,
                "A priority target must be an enemy" );
@@ -595,7 +598,8 @@ namespace Sapphire::World::Encounter
           return npc.layoutId == config.startLayout && !npc.timelineOnly && npc.type == Common::BNpcType::Friendly;
         } ), "FATE starter must be an initial friendly actor" );
       }
-      if( completion.contains( "escortDestination" ) )
+      require( !completion.contains( "escortDestination" ), "Escort requires escortPathId" );
+      if( completion.contains( "escortPathId" ) )
       {
         require( completion.at( "type" ) == "defeatCount" && !completion.contains( "trackHpLayout" ) &&
                  config.start == FateStart::Proximity && config.goal > 1, "Invalid escort objective" );
@@ -603,13 +607,8 @@ namespace Sapphire::World::Encounter
           return npc.layoutId == config.startLayout && npc.onDefeat.type == FateDefeat::Type::Fail &&
                  !( npc.flags & Entity::Immobile );
         } ), "Escort starter must be mobile and fail on defeat" );
-        const auto dest = point( completion.at( "escortDestination" ) );
-        require( std::hypot( dest.x - def.position.x, dest.z - def.position.z ) <= def.position2.x &&
-                 std::abs( dest.y - def.position.y ) <= def.position2.y, "Escort destination outside FATE" );
-        auto origin = def.spawnPositions.find( config.startLayout );
-        require( origin != def.spawnPositions.end() && ( dest - origin->second ).length() > 4.f,
-                 "Escort must start outside its arrival radius" );
-        config.escortDestination = dest;
+        require( def.spawnPositions.count( config.startLayout ), "Missing escort start" );
+        config.escortPathId = positive( completion.at( "escortPathId" ) );
       }
       if( completion.at( "type" ) == "deliverItems" )
       {

@@ -6,6 +6,7 @@
 #include <fstream>
 
 #include <Actor/EventObject.h>
+#include <Navi/NaviProvider.h>
 #include <AI/Controller/Controller.h>
 #include <Actor/Player.h>
 #include <Event/EventDefs.h>
@@ -144,7 +145,7 @@ namespace Sapphire::World::Manager
             if( !fate.inRange( *pPlayer ) )
               return false;
           }
-        if( fate.config().escortDestination )
+        if( fate.config().escortPathId )
         {
           if( !defender || fate.status != Common::FateStatus::Preparing )
             return false;
@@ -214,6 +215,49 @@ namespace Sapphire::World::Manager
                 enemies.push_back( npc );
             if( enemies.empty() )
               return false;
+            if( id == 349 )
+            {
+              auto ally = fate.pEncounter->getBNpc( 4103559 );
+              auto nav = pZone->getNaviProvider();
+              if( !ally || !ally->isAlive() || ally->getBNpcType() != Common::BNpcType::Friendly ||
+                  fate.config().goal != 9 || enemies.size() != 3 || !nav )
+                return false;
+              for( const auto& npc : enemies )
+              {
+                if( !npc->hateListHasActor( ally ) || !ally->hateListHasActor( npc ) ||
+                    !nav->isAgentNavigable( npc->getAgentId() ) ||
+                    !nav->isPointReachable( npc->getPos(), ally->getPos() ) )
+                {
+                  Logger::error( "Copied Peistes wave {} cannot engage the Brass Blade at {}, {}, {}",
+                                 wave, npc->getPos().x, npc->getPos().y, npc->getPos().z );
+                  return false;
+                }
+              }
+              if( !wave )
+              {
+                // Step the actual combat controller and the zone crowd before simulating kills.
+                for( uint64_t elapsed = 100; elapsed <= 2000; elapsed += 100 )
+                {
+                  nav->update( 0.1f );
+                  for( const auto& npc : enemies )
+                    npc->update( now + elapsed );
+                }
+                for( const auto& npc : enemies )
+                  if( Common::Util::distance( npc->getPos(), npc->getSpawnPos() ) < 1.f )
+                  {
+                    Logger::error( "Copied Peistes enemy {} never left its spawn", npc->getId() );
+                    return false;
+                  }
+              }
+              if( wave == 2 )
+              {
+                const auto before = fate.progress;
+                pRotation->onDeath( *ally );
+                if( fate.progress != before || fate.completed != 6 || fate.failed )
+                  return false;
+              }
+              Logger::info( "Copied Peistes wave {} has three reachable enemies fighting the Brass Blade", wave );
+            }
             for( const auto& npc : enemies )
             {
               if( defender && !npc->hateListHasActor( defender ) )
@@ -223,18 +267,20 @@ namespace Sapphire::World::Manager
                 return false;
               pRotation->onDeath( *npc );
               pZone->removeActor( npc );
-              if( fate.config().escortDestination && fate.completed == 1 )
+              if( fate.config().escortPathId && fate.completed == 1 )
               {
                 fate.updateObjective( now + 250 );
                 auto controller = defender->getController();
-                if( !controller || !controller->getPath().m_active || fate.failed )
+                if( !controller || !controller->getPath().m_active || fate.failed ||
+                    controller->getPath().m_serverPathId != fate.config().escortPathId ||
+                    controller->getPath().m_points.empty() )
                 {
                   Logger::error( "Escort {} did not start moving after the first kill", id );
                   return false;
                 }
               }
             }
-            if( auto dest = fate.config().escortDestination )
+            if( fate.config().escortPathId )
             {
               if( fate.completed != fate.config().goal - 1 || fate.progress == 100 )
                 return false;
@@ -244,18 +290,25 @@ namespace Sapphire::World::Manager
               // Tick the controller without moving the zone's navigation crowd.
               // This also exercises direct movement on maps without a mesh.
               auto controller = defender->getController();
-              for( uint64_t elapsed = 1100; elapsed <= 45000 && fate.progress != 100; elapsed += 100 )
+              for( uint64_t elapsed = 1100; elapsed <= 110000 && fate.progress != 100; elapsed += 100 )
               {
+                const auto before = controller->getPath().m_currPointIndex;
                 controller->update( now + elapsed );
+                if( controller->getPath().m_currPointIndex > before + 1 )
+                  return false;
                 fate.updateObjective( now + elapsed );
                 if( fate.failed || ( elapsed == 1100 && fate.progress == 100 ) )
                   return false;
               }
-              if( fate.progress != 100 )
+              const auto& path = controller->getPath();
+              if( fate.progress != 100 || path.m_active || path.m_points.empty() ||
+                  path.m_currPointIndex != path.m_points.size() ||
+                  Common::Util::distance( defender->getPos(), path.m_points.back() ) > 4.f )
               {
                 Logger::error( "Escort {} failed to reach its destination", id );
                 return false;
               }
+              Logger::info( "Escort {} reached server path {} point {}", id, path.m_serverPathId, path.m_currPointIndex );
             }
             else if( fate.progress < 100 )
               fate.pEncounter->update( now + ( wave + 1 ) * 30000 );

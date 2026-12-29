@@ -40,6 +40,7 @@ namespace Sapphire::World
     uint64_t finished{ 0 };
     uint64_t deliveryDeadline{ 0 };
     uint64_t escortDeadline{ 0 };
+    uint32_t escortWaypoint{ 0 };
     uint32_t completed{ 0 };
     uint8_t progress{ 0 };
     bool failed{ false };

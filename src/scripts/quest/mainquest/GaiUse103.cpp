@@ -14,7 +14,7 @@ public:
     step( 2, Trigger::Talk, 1006306, { dialogue( 4 ) } ).count( Counter::AL, 2, 2 );
     step( 3, Trigger::Talk, 1006305, { dialogue( 5 ) } );
     step( 4, Trigger::Range, 4500971 ).ambush( 1, { 4500980 } );
-    step( 5, Trigger::Talk, 1007738, { dialogue( 7 ) } );
+    step( 5, Trigger::Talk, 1007738, { dialogue( 10, HIDE_HOTBAR | CONDITION_CUTSCENE ) } );
     step( SeqFinish, Trigger::Talk, 1007752, { rewards( 11 ) } );
   }
 };

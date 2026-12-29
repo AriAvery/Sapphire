@@ -4776,8 +4776,8 @@
       "target": [
         {
           "id": 7,
-          "duration": 15000,
-          "maxDuration": 15000,
+          "duration": 5000,
+          "maxDuration": 5000,
           "statusRefreshPolicy": 1,
           "flag": 32802,
           "modifiers": []
@@ -11165,7 +11165,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 18,
+          "duration": 21000,
+          "maxDuration": 21000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": [
+            {
+              "modifier": "TickDamage",
+              "value": 20
+            }
+          ]
+        }
+      ]
     }
   },
   "726": {
@@ -11182,7 +11196,16 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 17,
+          "duration": 9000,
+          "maxDuration": 9000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": []
+        }
+      ]
     }
   },
   "727": {
@@ -11199,7 +11222,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 181,
+          "duration": 15000,
+          "maxDuration": 15000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": [
+            {
+              "modifier": "HealingMagicRecoveryPercent",
+              "value": -20
+            }
+          ]
+        }
+      ]
     }
   },
   "728": {
@@ -17024,8 +17061,8 @@
       "target": [
         {
           "id": 268,
-          "duration": 12000,
-          "maxDuration": 12000,
+          "duration": 15000,
+          "maxDuration": 15000,
           "statusRefreshPolicy": 1,
           "flag": 32770,
           "modifiers": [
@@ -17072,8 +17109,8 @@
       "target": [
         {
           "id": 268,
-          "duration": 12000,
-          "maxDuration": 12000,
+          "duration": 15000,
+          "maxDuration": 15000,
           "statusRefreshPolicy": 1,
           "flag": 32770,
           "modifiers": [
@@ -17085,8 +17122,8 @@
         },
         {
           "id": 14,
-          "duration": 12000,
-          "maxDuration": 12000,
+          "duration": 15000,
+          "maxDuration": 15000,
           "statusRefreshPolicy": 1,
           "flag": 32802,
           "modifiers": []
@@ -17128,8 +17165,8 @@
       "target": [
         {
           "id": 17,
-          "duration": 9000,
-          "maxDuration": 9000,
+          "duration": 30000,
+          "maxDuration": 30000,
           "statusRefreshPolicy": 1,
           "flag": 32802,
           "modifiers": []
@@ -22515,8 +22552,8 @@
       "target": [
         {
           "id": 17,
-          "duration": 9000,
-          "maxDuration": 9000,
+          "duration": 10000,
+          "maxDuration": 10000,
           "statusRefreshPolicy": 1,
           "flag": 32802,
           "modifiers": []
@@ -24070,16 +24107,7 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": [
-        {
-          "id": 378,
-          "duration": 10000,
-          "maxDuration": 10000,
-          "statusRefreshPolicy": 1,
-          "flag": 32802,
-          "modifiers": []
-        }
-      ]
+      "target": []
     }
   },
   "1542": {
@@ -26193,7 +26221,7 @@
   },
   "1679": {
     "name": "Dark Fire III",
-    "potency": 0,
+    "potency": 115,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -26205,7 +26233,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 267,
+          "duration": 9000,
+          "maxDuration": 9000,
+          "statusRefreshPolicy": 17,
+          "flag": 32802,
+          "modifiers": [
+            {
+              "modifier": "TickDamage",
+              "value": 25
+            }
+          ]
+        }
+      ]
     }
   },
   "1680": {
@@ -26295,7 +26337,7 @@
   },
   "1685": {
     "name": "Dark Fire III",
-    "potency": 0,
+    "potency": 80,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -26307,7 +26349,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 267,
+          "duration": 9000,
+          "maxDuration": 9000,
+          "statusRefreshPolicy": 17,
+          "flag": 32802,
+          "modifiers": [
+            {
+              "modifier": "TickDamage",
+              "value": 25
+            }
+          ]
+        }
+      ]
     }
   },
   "1686": {
@@ -26329,7 +26385,7 @@
   },
   "1687": {
     "name": "Power Attack",
-    "potency": 0,
+    "potency": 155,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -26341,7 +26397,15 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 14,
+          "duration": 12000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": []
+        }
+      ]
     }
   },
   "1688": {
@@ -30086,7 +30150,7 @@
   },
   "1930": {
     "name": "attack",
-    "potency": 0,
+    "potency": 110,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,

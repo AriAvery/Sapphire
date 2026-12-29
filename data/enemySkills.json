@@ -1,10 +1,10 @@
 {
   "hazards": [
     {"territory": 169, "nameId": 437, "baseId": 261, "enemy": "fleshy pod", "actionId": 730, "potency": 75, "triggerRange": 3, "fuseMs": 2500, "cooldownMs": 0},
-    {"territory": 170, "nameId": 1805, "baseId": 1565, "enemy": "tunnel worm", "actionId": 956, "potency": 95, "triggerRange": 6, "cooldownMs": 8000},
-    {"territory": 170, "nameId": 1805, "baseId": 1629, "enemy": "tunnel worm", "actionId": 957, "potency": 70, "triggerRange": 2, "cooldownMs": 7000},
-    {"territory": 170, "nameId": 1805, "baseId": 1630, "enemy": "tunnel worm", "actionId": 959, "potency": 85, "triggerRange": 4, "cooldownMs": 9000},
-    {"territory": 170, "nameId": 1806, "baseId": 1628, "enemy": "ceruleum spring", "actionId": 953, "potency": 125, "triggerRange": 3, "cooldownMs": 8000},
+    {"territory": 170, "nameId": 1805, "baseId": 1565, "enemy": "tunnel worm", "actionId": 959, "potency": 85, "triggerRange": 4, "cooldownMs": 9000},
+    {"territory": 170, "nameId": 1805, "baseId": 1629, "enemy": "tunnel worm", "actionId": 956, "potency": 95, "triggerRange": 6, "cooldownMs": 5600},
+    {"territory": 170, "nameId": 1805, "baseId": 1630, "enemy": "tunnel worm", "actionId": 957, "potency": 70, "triggerRange": 2, "cooldownMs": 1600},
+    {"territory": 170, "nameId": 1806, "baseId": 1628, "enemy": "ceruleum spring", "actionId": 953, "potency": 125, "triggerRange": 3, "cooldownMs": 6600},
     {"territory": 171, "nameId": 2154, "baseId": 1547, "enemy": "corrupted crystal", "actionId": 1167, "potency": 170, "triggerRange": 8, "cooldownMs": 15000}
   ],
   "effects": {

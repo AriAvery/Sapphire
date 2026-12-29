@@ -34,6 +34,7 @@
 #include <Network/GameConnection.h>
 #include <Network/Hive.h>
 #include <Network/PacketContainer.h>
+#include <Network/GamePacketParser.h>
 #include <Network/PacketDef/Zone/ServerZoneDef.h>
 #include "OfflineRoster.h"
 #include "OfflineGear.h"
@@ -320,6 +321,38 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
     }
     return pack->getStatus() == Encounter::EncounterStatus::SUCCESS;
   };
+  // Move only the leader across the threshold, inside the 30-yalm regroup distance.
+  auto crossDoor = [&]( Common::Vector3 center, bool alongX = false ) {
+    // The test skips travel between rooms. Assemble the party on the approach side first.
+    const auto approach = center + ( alongX ? Common::Vector3{ 4, 0, 0 } : Common::Vector3{ 0, 0, 4 } );
+    owner->setPos( approach, false );
+    rideLift( *owner, approach );
+    for( float side : { 4.f, -4.f, 4.f, -4.f } )
+    {
+      owner->setPos( center + ( alongX ? Common::Vector3{ side, 0, 0 } : Common::Vector3{ 0, 0, side } ), false );
+      for( int i = 0; i < 10; ++i )
+      {
+        clock.advance( 100 );
+        OfflineParty::update( *owner, Common::Util::getTimeMs() );
+      }
+      for( unsigned slot = 0; slot < 3; ++slot )
+      {
+        auto member = OfflineParty::find( FIRST_COMPANION_ID + slot );
+        if( !member )
+          return false;
+        auto offset = member->getPos() - center;
+        if( ( alongX ? offset.x : offset.z ) * side <= 0.f ||
+            Common::Util::distance( member->getPos(), owner->getPos() ) > 8.f )
+        {
+          Logger::error( "Darkhold door {},{} side {} companion {} offset {},{},{}", center.x, center.z,
+                         side, slot, offset.x, offset.y, offset.z );
+          return false;
+        }
+      }
+    }
+    Logger::info( "Darkhold party crossed door at {},{} in both directions", center.x, center.z );
+    return true;
+  };
   struct Pull { const char* key; uint32_t layout; };
   const auto content = area.getInstanceContentId();
   std::vector< Pull > pulls;
@@ -359,11 +392,56 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
   else if( content == 13 )
   {
     if( !clearPack( "DeepCells", { 4000416, 4000417, 4000420, 4000422, 4000446, 4000475 } ) ||
-        !terminal( "MagitekterminalI" ) || dungeon.isCurrentObjective( "MagitekterminalI" ) ||
-        !clearPack( "GrandHall", { 4000470, 4000472, 4000635, 4000636, 4333771, 4333773 } ) ||
+        !terminal( "MagitekterminalI" ) || dungeon.isCurrentObjective( "MagitekterminalI" ) )
+      return false;
+
+    // Approach the optional door and the Gullet after terminal I.
+    if( !crossDoor( { 80.f, 0.6f, 160.f } ) || !crossDoor( { 144.f, -7.45f, 160.f } ) )
+      return false;
+    // The corridor Eye pulses without acquiring a target or binding an encounter.
+    auto patrol = area.getActiveBNpcByLayoutId( 4000401 );
+    auto insideMember = OfflineParty::find( FIRST_COMPANION_ID + 1 );
+    auto outsideMember = OfflineParty::find( FIRST_COMPANION_ID + 2 );
+    if( !patrol || !patrol->hasStatusEffect( 325 ) || !insideMember || !outsideMember || patrol->hateListGetHighest() )
+      return false;
+    const auto saved = patrol->getPos();
+    const auto origin = owner->getPos();
+    patrol->setPos( origin, false );
+    const bool addRange = !owner->isInRangeSet( patrol );
+    if( addRange )
+    {
+      owner->addInRangeActor( patrol );
+      patrol->addInRangeActor( owner );
+    }
+    tank->Chara::setPos( origin + Common::Vector3{ 2.f, 0.f, 0.f }, false );
+    insideMember->Chara::setPos( origin + Common::Vector3{ -3.f, 0.f, 0.f }, false );
+    outsideMember->Chara::setPos( origin + Common::Vector3{ 38.f, 0.f, 0.f }, false );
+    for( const auto& member : { owner, tank, insideMember, outsideMember } )
+      member->resetHp();
+    if( !actions.handleTargetedAction( *patrol, 1114, patrol->getId(), 0, 1001 ) )
+      return false;
+    tasks.update( Common::Util::getTimeMs() );
+    clock.advance( 2000 );
+    tasks.update( Common::Util::getTimeMs() );
+    auto lost = []( const auto& member ) { return member->getMaxHp() - member->getHp(); };
+    Logger::info( "Corridor Eye HP losses leader {}, tank {}, nearby {}, outside {}", lost( owner ), lost( tank ), lost( insideMember ), lost( outsideMember ) );
+    if( lost( owner ) != 1001 || lost( tank ) != 1001 || lost( insideMember ) != 1001 || lost( outsideMember ) ||
+        !patrol->hasStatusEffect( 325 ) || patrol->hateListGetHighest() )
+      return false;
+    if( addRange )
+    {
+      patrol->removeInRangeActor( *owner );
+      owner->removeInRangeActor( *patrol );
+    }
+    patrol->setPos( saved, false );
+    for( const auto& member : { owner, tank, insideMember, outsideMember } )
+      member->resetHp();
+    rideLift( *owner, origin );
+    if( !clearPack( "GrandHall", { 4000470, 4000472, 4000635, 4000636, 4333771, 4333773 } ) ||
         !terminal( "MagitekterminalIII" ) || !terminal( "MagitekterminalIV" ) ||
         dungeon.isCurrentObjective( "MagitekterminalIII" ) || dungeon.isCurrentObjective( "MagitekterminalIV" ) ||
-        !dungeon.getCheckpoint() || Common::Util::distance( *dungeon.getCheckpoint(), { 83.f, -10.f, 106.f } ) > 0.1f )
+        !dungeon.getCheckpoint() || Common::Util::distance( *dungeon.getCheckpoint(), { 83.f, -10.f, 106.f } ) > 0.1f ||
+        !crossDoor( { 96.f, -7.5f, 112.75f }, true ) )
       return false;
     pulls = { { "AllSeeingEye", 70001301 }, { "Taulurd", 70001302 }, { "Batraal", 70001303 } };
   }
@@ -406,6 +484,24 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
     if( !shift( "Shortcut", { 42.f, 30.f, -55.f } ) )
       return false;
     pulls = { { "SymondTheUnsinkable", 4378133 }, { "Zu", 4378134 }, { "Tyrant", 4390603 }, { "Siren", 4378135 } };
+  }
+  else if( content == 20 )
+  {
+    if( !shift( "Shortcut", { 111.f, -2.5f, -30.f } ) )
+      return false;
+    pulls = { { "IlluminatiCommander", 4598120 }, { "MagitekVangobGIii", 4598126 }, { "GobmachineGVi", 4599073 } };
+  }
+  else if( content == 19 )
+  {
+    if( !shift( "Shortcut", { 22.f, 17.f, 0.f } ) )
+      return false;
+    pulls = { { "ManorJester", 4498540 }, { "Ash", 4505862 }, { "Halicarnassus", 4509150 } };
+  }
+  else if( content == 18 )
+  {
+    if( !shift( "Shortcut", { 77.f, -12.f, -81.f } ) )
+      return false;
+    pulls = { { "HecatoncheirMastermind", 4497410 }, { "Gogmagolem", 4498668 }, { "Ouranos", 4507086 } };
   }
   else
     pulls = { { "FirstCoeurl", 3642541 }, { "SecondCoeurl", 3642543 }, { "Graffias", 3446839 } };
@@ -459,10 +555,21 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
         return true;
       return mob->getMaxHp() == expected && ( !mob->isAlive() || mob->getHp() == expected );
     };
+    unsigned copperStart = 0, waymakerHits = 0;
+    auto previousHp = boss->getHp();
+    std::map< uint32_t, unsigned > copperOpener;
+    if( content == 20 && !checkSpawnHp( boss, pull.layout == 4598120 ? 56976 : pull.layout == 4598126 ? 58893 : 52948 ) )
+      return false;
+    if( content == 19 && !checkSpawnHp( boss, pull.layout == 4498540 ? 61116 : pull.layout == 4505862 ? 66672 : 88896 ) )
+      return false;
+    if( content == 18 && !checkSpawnHp( boss, pull.layout == 4497410 ? 50059 : pull.layout == 4498668 ? 209989 : 107175 ) )
+      return false;
     unsigned pharosStart = 0;
     std::map< uint32_t, unsigned > pharosOpener;
     std::vector< unsigned > stormStarts;
     Action::ActionPtr previousStorm;
+    bool sirenUntargetable = false, sirenCadenza = false, sirenLunge = false;
+    bool broodRage = false, hatchling = false;
     if( content == 17 && !checkSpawnHp( boss, pull.layout == 4378133 ? 58032 : pull.layout == 4378134 ? 53559 :
                                                pull.layout == 4390603 ? 25502 : 76533 ) )
       return false;
@@ -512,12 +619,20 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
     std::map< uint32_t, Entity::BNpcPtr > adds;
     const auto firstBird = fight->getBNpc( 4102269 );
     bool whistled = false, bangToss = false;
+    Action::ActionPtr previousVoice;
+    unsigned lastVoice = 0, voices = 0;
+    std::map< uint32_t, unsigned > manorHardOpener;
+    unsigned crosses = 0, firstCannon = 0, firstToss = 0, carpets = 0;
+    bool surge = false, immune = false;
+    std::set< uint32_t > bombs, detonating;
+    unsigned lanceCount = 0, blades = 0, rains = 0;
+    Action::ActionPtr previousRain;
     unsigned elapsed = 0;
     // Soulstone recovery and Aiatar's healing can extend these minimum-level pulls.
     const bool qarnBoss = pull.layout == 4002742 || pull.layout == 4002814 || pull.layout == 4003478;
     const bool cutterBoss = pull.layout == 4272307 || pull.layout == 4090078 || pull.layout == 4090098;
     const unsigned limit = ( content == 15 || content == 16 ) ? 1200000 :
-                           ( content == 10 || content == 14 || content == 17 || content == 13 || content == 5 || content == 20007 ) ? 720000 :
+                           ( content == 10 || content == 14 || content == 17 || content == 18 || content == 19 || content == 20 || content == 13 || content == 5 || content == 20007 ) ? 720000 :
                            ( content == 20002 || content == 20003 || content == 11 || pull.layout == 3977791 || qarnBoss || cutterBoss ) ? 480000 : 240000;
     unsigned firstPair = 0, soloVerges = 0;
     bool secondPair = false, clap = false, grit = false, rockslide = false, pulse = false, vergeLine = false;
@@ -617,7 +732,7 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
         // Long-duty bosses and respawning wave adds can move or cast beyond
         // the simulated player's 40-yalm update radius. Keep ticking them.
         if( mob->isAlive() && ( Common::Util::distance( mob->getPos(), owner->getPos() ) < 40.f ||
-            ( ( content == 11 || content == 13 || content == 20007 ) && fight->getBNpc( mob->getLayoutId() ) == mob ) ||
+            ( ( content == 11 || content == 13 || content == 18 || content == 19 || content == 20 || content == 20007 ) && fight->getBNpc( mob->getLayoutId() ) == mob ) ||
             ( ( content == 15 || content == 16 ) &&
               ( fight->getBNpc( mob->getLayoutId() ) == mob || fight->isSpawnedParticipant( *mob ) ) ) ) )
           mobs.push_back( mob );
@@ -645,9 +760,27 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
             return false;
           adds[ mob->getId() ] = mob;
         }
-        if( ( content == 10 || content == 14 || content == 15 || content == 16 || content == 17 ) && mob != boss &&
+        if( ( content == 10 || content == 14 || content == 15 || content == 16 || content == 17 || content == 18 || content == 19 || content == 20 ) && mob != boss &&
             ( fight->isSpawnedParticipant( *mob ) || fight->getBNpc( mob->getLayoutId() ) == mob ) )
+        {
+          if( content == 20 )
+          {
+            const auto layout = mob->getLayoutId();
+            const auto hp = pull.layout == 4598120 ? 4528u : layout == 4621514 ? 1u :
+                            pull.layout == 4598126 ? 2166u : layout == 4621581 ? 1805u : layout == 4621582 ? 5556u : 7195u;
+            if( !checkSpawnHp( mob, hp ) )
+              return false;
+          }
+          if( content == 19 )
+          {
+            const auto layout = mob->getLayoutId();
+            const auto hp = pull.layout == 4498540 ? 688u : layout == 4505866 ? 4305u :
+                            ( layout == 4505872 || layout == 4509154 ) ? 8611u : layout == 4509151 ? 22388u : 10332u;
+            if( !checkSpawnHp( mob, hp ) )
+              return false;
+          }
           adds[ mob->getLayoutId() ] = mob;
+        }
         if( !owner->isInRangeSet( mob ) )
         {
           owner->addInRangeActor( mob );
@@ -731,13 +864,15 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
       const auto here = owner->getPos();
       auto target = boss;
       if( content == 20002 || content == 20003 || content == 9 || content == 12 || content == 13 || content == 5 ||
-          content == 10 || content == 14 || content == 15 || content == 16 || content == 17 )
+          content == 10 || content == 14 || content == 15 || content == 16 || content == 17 || content == 18 || content == 19 || content == 20 )
       {
         for( const auto& [ layout, enemy ] : adds )
           if( ( ( content != 10 && content != 13 && content != 5 && content != 14 && content != 15 && content != 16 &&
-                content != 17 ) ||
+                content != 17 && content != 18 && content != 19 && content != 20 ) ||
                 ( enemy->isAlive() && !enemy->hasFlag( Entity::Untargetable ) ) ) &&
               ( fight->isPriorityTarget( *enemy ) ||
+                // Break the first egg pair deliberately and let later clutches hatch.
+                ( content == 17 && ( layout == 4391499 || layout == 4391501 ) ) ||
                 ( !target->isAlive() && enemy->isAlive() ) ) )
           {
             // Intercept the closest plume instead of chasing the last spawn across the arena.
@@ -843,6 +978,89 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
       // Simulate the client's steps out of Landslide. Standing still in a
       // server-only test would let the leader ignore client-side knockback.
       auto line = boss->getCurrentAction();
+      if( content == 12 && pull.layout == 4090098 && line &&
+          ( line->getId() == 1104 || line->getId() == 1442 ) && line != previousVoice )
+      {
+        // Consecutive voices can share an action ID. Count distinct casts.
+        if( elapsed - lastVoice < ( voices ? 20000u : 23000u ) || elapsed - lastVoice > 26000 )
+          return false;
+        previousVoice = line;
+        lastVoice = elapsed;
+        ++voices;
+      }
+      if( content == 20 )
+      {
+        if( line && line->getId() == 2182 && !firstToss )
+          firstToss = elapsed;
+        if( line && line->getId() == 1940 && !firstCannon )
+          firstCannon = elapsed;
+        surge |= line && line->getId() == 2177;
+        unsigned active = 0;
+        for( const auto& emitter : boss->getSubActors() )
+          if( emitter.pAction && emitter.pAction->getId() == 1923 )
+            ++active;
+        crosses = std::max( crosses, active );
+        if( pull.layout == 4599073 )
+        {
+          if( !immune && boss->hasStatusEffect( 481 ) )
+            ++carpets;
+          immune = boss->hasStatusEffect( 481 );
+          for( const auto& mob : mobs )
+            if( mob->getLayoutId() == 4621582 )
+            {
+              if( mob->getMaxHp() != 5556 )
+                return false;
+              bombs.insert( mob->getId() );
+              if( auto cast = mob->getCurrentAction(); cast && cast->getId() == 1935 )
+                detonating.insert( mob->getId() );
+            }
+        }
+      }
+      if( content == 19 )
+      {
+        if( line )
+        {
+          manorHardOpener.emplace( line->getId(), elapsed );
+          if( line != previousRain && line->getId() >= 1720 && line->getId() <= 1722 )
+          {
+            ++rains;
+            previousRain = line;
+          }
+        }
+        if( pull.layout == 4505862 )
+        {
+          unsigned active = 0, cutting = 0;
+          for( const auto& emitter : boss->getSubActors() )
+          {
+            if( emitter.pAction && emitter.pAction->getId() == 1706 )
+              ++active;
+            if( emitter.pAction && emitter.pAction->getId() == 1708 )
+              ++cutting;
+          }
+          lanceCount = std::max( lanceCount, active );
+          blades = std::max( blades, cutting );
+        }
+      }
+      if( content == 18 )
+      {
+        // A 30,000 HP drop in a single simulation step distinguishes Burst from normal party damage.
+        if( pull.layout == 4498668 && previousHp >= boss->getHp() + 30000 )
+          ++waymakerHits;
+        previousHp = boss->getHp();
+        if( !copperStart && boss->getState() == Entity::BNpcState::Combat && boss->hateListGetHighest() )
+          copperStart = elapsed + 1;
+        if( line && copperStart )
+          copperOpener.emplace( line->getId(), elapsed + 1 - copperStart );
+        for( const auto& [ layout, add ] : adds )
+        {
+          if( layout == 4507199 && ( boss->isAlive() || add->getMaxHp() != 6194 ) )
+            return false;
+          if( layout == 4498690 && add->getMaxHp() != 2778 )
+            return false;
+          if( layout == 4577644 && add->getMaxHp() != 3139 )
+            return false;
+        }
+      }
       if( content == 17 )
       {
         // Start the clock at engagement. A passive boss can wait for the first player hit.
@@ -859,12 +1077,26 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
             case 2300: if( member->getMaxHp() != 1916 ) return false; break;
             case 2295:
             case 2296: if( member->getMaxHp() != 138 ) return false; break;
-            case 2293: if( member->getMaxHp() != 3500 ) return false; break;
-            case 2294: if( member->getMaxHp() != 2778 ) return false; break;
+            case 2293:
+              if( member->getMaxHp() != 3500 || member->getChannelingTarget() == Common::INVALID_GAME_OBJECT_ID )
+                return false;
+              hatchling = true;
+              break;
+            case 2294:
+              if( member->getMaxHp() != 2778 )
+                return false;
+              hatchling = true;
+              break;
             case 2330: if( member->getMaxHp() != 2222 ) return false; break;
             case 2288: if( member->getMaxHp() != 1722 ) return false; break;
             case 2289: if( member->getMaxHp() != 1444 ) return false; break;
           }
+        }
+        if( auto rage = boss->getStatusEffectById( 372 ) )
+        {
+          if( rage->getParam() > 16 )
+            return false;
+          broodRage |= rage->getParam() == 8;
         }
         if( line && line->getId() == 1494 && line != previousStorm )
         {
@@ -872,6 +1104,23 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
             return false;
           stormStarts.push_back( elapsed );
           previousStorm = line;
+        }
+        if( pull.layout == 4378135 )
+        {
+          sirenUntargetable |= boss->hasFlag( Entity::Untargetable );
+          if( line && line->getId() == 1487 && !sirenCadenza )
+          {
+            if( !sirenUntargetable || Common::Util::distance( boss->getPos(), fight->getPos() ) > 0.6f )
+              return false;
+            sirenCadenza = true;
+          }
+          if( line && line->getId() == 1484 && !sirenLunge )
+          {
+            const float offset = Common::Util::distance( boss->getPos(), fight->getPos() );
+            if( offset < 11.f || offset > 18.f )
+              return false;
+            sirenLunge = true;
+          }
         }
       }
       if( content == 14 )
@@ -1224,6 +1473,12 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
         break;
     }
     const bool clear = fight->getStatus() == Encounter::EncounterStatus::SUCCESS;
+    if( content == 17 && pull.layout == 4378135 && clear && ( !sirenCadenza || !sirenLunge ) )
+    {
+      Logger::error( "Siren regression failed: clear={} cadenza={} lunge={} untargetable={}", clear, sirenCadenza,
+                     sirenLunge, sirenUntargetable );
+      return false;
+    }
     if( !clear )
     {
       Logger::error( "Boss position {} {} {}, player {} {} {}", boss->getPos().x, boss->getPos().y, boss->getPos().z,
@@ -1242,7 +1497,7 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
     Logger::info( "{} party {} {}ms clear={} tanked={} sealed={} poison={} web={} adds={}/{} boss HP={} owner={} tank={}",
                   ( content == 20007 || content == 15 || content == 16 ) ? "Full" : "Light", pull.key, elapsed, clear,
                   tanked, sealed, poison, web, killed.size(), adds.size(), boss->getHp(), owner->getHp(), tank->getHp() );
-    const bool lockout = pull.layout != 3633689 && content != 10 && content != 14 && content != 17 && content != 20002 && content != 20003 && content != 20007 &&
+    const bool lockout = pull.layout != 3633689 && content != 10 && content != 14 && content != 17 && content != 18 && content != 19 && content != 20 && content != 20002 && content != 20003 && content != 20007 &&
                          content != 15 && content != 16 &&
                          ( content != 9 || pull.layout == 4002742 || pull.layout == 4002814 || pull.layout == 4003478 );
     if( !clear || ( ( lockout || content != 9 ) && elapsed > 9000 && !tanked ) ||
@@ -1350,15 +1605,64 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
           ( pull.layout == 3995506 && ( !checkpoint || Common::Util::distance( *checkpoint, { 0.f, 48.f, 11.f } ) > 0.1f ) ) )
         return false;
     }
+    else if( content == 20 )
+    {
+      if( pull.layout == 4598120 && ( crosses != 4 || firstToss < 18000 || firstToss > 21000 || !adds.count( 4598123 ) ) )
+        return false;
+      if( pull.layout == 4598126 && ( firstCannon < 12000 || firstCannon > 15000 || !surge ||
+                                    !adds.count( 4621512 ) || !adds.count( 4621514 ) ) )
+        return false;
+      if( pull.layout == 4599073 )
+      {
+        Logger::info( "Gobmachine immunity phases {}, bombs {}, bursts {}", carpets, bombs.size(), detonating.size() );
+        if( carpets != 3 || bombs.size() != 54 || detonating.empty() || !adds.count( 4621581 ) || !adds.count( 4621583 ) )
+          return false;
+      }
+    }
+    else if( content == 19 )
+    {
+      auto opened = [ & ]( uint32_t id, unsigned earliest, unsigned latest ) {
+        auto cast = manorHardOpener.find( id );
+        return cast != manorHardOpener.end() && cast->second >= earliest && cast->second <= latest;
+      };
+      if( pull.layout == 4498540 && ( !opened( 967, 1200, 1600 ) || !opened( 1696, 11500, 13500 ) ||
+                                    !opened( 1697, 23000, 25000 ) || adds.size() != 4 ) )
+        return false;
+      if( pull.layout == 4505862 && ( !opened( 1705, 11000, 12000 ) || !opened( 1704, 17000, 19000 ) ||
+                                    !opened( 1703, 44000, 46000 ) || blades != 4 || lanceCount != 7 || !adds.count( 4505866 ) || !adds.count( 4505872 ) ) )
+        return false;
+      if( pull.layout == 4509150 && ( !manorHardOpener.count( 1762 ) || !opened( 1714, 8000, 9000 ) || rains != 4 ||
+                                    fight->getBNpc( 4509154 ) || fight->getBNpc( 4509152 ) ||
+                                    fight->getBNpc( 4509519 ) || fight->getBNpc( 4509151 ) ||
+                                    !adds.count( 4509154 ) || !adds.count( 4509152 ) || !adds.count( 4509519 ) ||
+                                    !adds.count( 4509151 ) ) )
+        return false;
+    }
+    else if( content == 18 )
+    {
+      const auto opened = [ & ]( uint32_t id, unsigned ms ) {
+        auto it = copperOpener.find( id );
+        return it != copperOpener.end() && it->second >= ms - 1200 && it->second <= ms + 1800;
+      };
+      if( pull.layout == 4497410 && ( !opened( 1679, 6500 ) || !copperOpener.count( 967 ) ||
+                                     !adds.count( 4497412 ) || !adds.count( 4497437 ) ) )
+        return false;
+      if( pull.layout == 4498668 && ( waymakerHits < 2 || !opened( 1682, 42100 ) || !copperOpener.count( 1683 ) ||
+                                     !adds.count( 4498690 ) || !adds.count( 4507199 ) || adds.at( 4507199 )->isAlive() ) )
+        return false;
+      if( pull.layout == 4507086 && ( !opened( 1686, 19500 ) || !copperOpener.count( 1687 ) ||
+                                     !copperOpener.count( 1688 ) || !adds.count( 4577644 ) || !adds.count( 4508145 ) ) )
+        return false;
+    }
     else if( content == 17 )
     {
       auto opened = [&]( uint32_t id, unsigned expected ) {
         auto it = pharosOpener.find( id );
         return it != pharosOpener.end() && it->second >= expected - 500 && it->second <= expected + 600;
       };
-      if( pull.layout == 4378133 && ( !opened( 1498, 13800 ) || !opened( 1501, 19900 ) || !pharosOpener.count( 1502 ) ) )
+      if( pull.layout == 4378133 && ( !opened( 1542, 19900 ) || !opened( 1498, 13800 ) || !opened( 1501, 19900 ) || !pharosOpener.count( 1502 ) ) )
         return false;
-      if( pull.layout == 4378134 && ( !opened( 1491, 9000 ) || !pharosOpener.count( 1545 ) || stormStarts.size() < 3 ||
+      if( pull.layout == 4378134 && ( !broodRage || !hatchling || !opened( 1491, 9000 ) || !pharosOpener.count( 1545 ) || stormStarts.size() < 3 ||
           stormStarts[ 1 ] - stormStarts[ 0 ] != 2400 || stormStarts[ 2 ] - stormStarts[ 1 ] != 2400 ) )
         return false;
       if( pull.layout == 4390603 && !opened( 1672, 11000 ) )
@@ -1397,6 +1701,8 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
     }
     else if( content == 12 )
     {
+      if( pull.layout == 4090098 && voices < 2 )
+        return false;
       if( pull.layout == 4272307 )
       {
         if( !killed.count( 4272313 ) ||
@@ -1467,7 +1773,8 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
       {
         if( !eyeLight || !cursedGaze || !dreadGaze || eyeAdds.size() != 8 ||
             !shift( "Magitektransporter", { -216.f, -17.f, 16.f } ) ||
-            !clearPack( "Deepvoid", { 4002230, 4333798, 4333800, 4333801, 4321740, 4321741 } ) )
+            !clearPack( "Deepvoid", { 4002230, 4333798, 4333800, 4333801, 4321740, 4321741 } ) ||
+            !crossDoor( { -111.f, -23.4f, 0.f } ) )
           return false;
       }
       else if( pull.layout == 70001302 )
@@ -1759,7 +2066,7 @@ bool OfflinePartyTest::testLightParty( uint32_t content, bool testFall, bool tes
   owner->setLookAt( Common::CharaLook::Tribe, 1 );
   owner->setClassJob( Common::ClassJob::Lancer );
   const bool full = content == 20007 || content == 15 || content == 16;
-  owner->setLevel( content == 10 || content == 14 || content == 17 || content == 15 || content == 16 ? 50 : full ? 49 : content == 1 ? 24 : content == 6 ? 28 : content == 8 ? 32 :
+  owner->setLevel( content == 10 || content == 14 || content == 17 || content == 18 || content == 19 || content == 20 || content == 15 || content == 16 ? 50 : full ? 49 : content == 1 ? 24 : content == 6 ? 28 : content == 8 ? 32 :
                    content == 20002 ? 34 : content == 20003 ? 44 : content == 20005 ? 50 : content == 9 ? 35 :
                    content == 12 ? 38 : content == 11 ? 41 : content == 13 ? 44 : content == 5 ? 47 : 20 );
   owner->setTp( 1000 );
@@ -2333,8 +2640,74 @@ static bool testEnemySkills( const Entity::BNpcPtr& pHostile, const Entity::Play
   return true;
 }
 
+static bool testGameFrameStream()
+{
+  using namespace Sapphire::Network::Packets;
+  auto frame = []( uint8_t tag ) {
+    FFXIVARR_PACKET_HEADER header{};
+    FFXIVARR_PACKET_SEGMENT_HEADER part{};
+    part.size = sizeof( part ) + 1;
+    header.size = sizeof( header ) + part.size;
+    header.count = 1;
+    std::vector< uint8_t > bytes( header.size );
+    std::memcpy( bytes.data(), &header, sizeof( header ) );
+    std::memcpy( bytes.data() + sizeof( header ), &part, sizeof( part ) );
+    bytes.back() = tag;
+    return bytes;
+  };
+  auto first = frame( 1 ), second = frame( 2 ), third = frame( 3 );
+  std::vector< uint8_t > stream, seen;
+  auto receive = [ & ]( const auto&, const auto& packets ) {
+    for( const auto& packet : packets )
+      seen.push_back( packet.data.at( 0 ) );
+  };
+  for( size_t split = 0; split < third.size(); ++split )
+  {
+    seen.clear();
+    stream = first;
+    stream.insert( stream.end(), second.begin(), second.end() );
+    stream.insert( stream.end(), third.begin(), third.begin() + split );
+    if( consumeFrames( stream, receive ) != ( split ? Incomplete : Success ) ||
+        seen != std::vector< uint8_t >{ 1, 2 } || stream.size() != split )
+      return false;
+    stream.insert( stream.end(), third.begin() + split, third.end() );
+    if( consumeFrames( stream, receive ) != Success || !stream.empty() || seen != std::vector< uint8_t >{ 1, 2, 3 } )
+      return false;
+  }
+  seen.clear();
+  for( unsigned i = 0; i < 128; ++i )
+  {
+    auto bytes = frame( static_cast< uint8_t >( i ) );
+    stream.insert( stream.end(), bytes.begin(), bytes.end() );
+  }
+  if( consumeFrames( stream, receive ) != Success || seen.size() != 128 || !stream.empty() )
+    return false;
+  for( size_t i = 0; i < seen.size(); ++i )
+    if( seen[ i ] != i )
+      return false;
+  stream.resize( sizeof( FFXIVARR_PACKET_HEADER ) );
+  if( consumeFrames( stream, receive ) != Malformed || seen.size() != 128 )
+    return false;
+  // A segment cannot borrow its last byte from the next frame.
+  stream = first;
+  stream.pop_back();
+  FFXIVARR_PACKET_HEADER shortFrame{};
+  shortFrame.size = static_cast< uint32_t >( stream.size() );
+  shortFrame.count = 1;
+  std::memcpy( stream.data(), &shortFrame, sizeof( shortFrame ) );
+  if( consumeFrames( stream, receive ) != Malformed || seen.size() != 128 )
+    return false;
+  stream.insert( stream.end(), second.begin(), second.end() );
+  if( consumeFrames( stream, receive ) != Malformed || seen.size() != 128 )
+    return false;
+  Logger::info( "World receive drained 128 frames in order and preserved all partial frame splits" );
+  return true;
+}
+
 bool OfflinePartyTest::run( const Common::Vector3& start )
 {
+  if( !testGameFrameStream() )
+    return false;
   auto& exd = Common::Service< Data::ExdData >::ref();
   auto& partyMgr = Common::Service< Manager::PartyMgr >::ref();
   if( !testCompanionMovement() )
@@ -2454,6 +2827,12 @@ bool OfflinePartyTest::run( const Common::Vector3& start )
     if( !testLightParty( 17 ) )
     {
       Logger::error( "Pharos Sirius party run failed" );
+      return false;
+    }
+    Common::Service< Common::Random::RNGMgr >::ref().getRNGEngine()->seed( 18001 );
+    if( !testLightParty( 18 ) || !testLightParty( 19 ) || !testLightParty( 20 ) )
+    {
+      Logger::error( "Copperbell Mines (Hard) party run failed" );
       return false;
     }
   }
@@ -4307,6 +4686,21 @@ bool OfflinePartyTest::run( const Common::Vector3& start )
   pDefender->setLevel( 20 );
   if( pack[ 0 ]->getHp() >= 10000 || pack[ 1 ]->getHp() >= 10000 || pack[ 2 ]->getHp() != 10000 )
     return false;
+  // The neutral enemy was spared by Circle of Scorn. It can still be a
+  // scripted hostile emitter when bound to the same encounter.
+  auto emitter = pack[ 2 ];
+  emitter->setBoundEncounterId( 712 );
+  pOwner->setBoundEncounterId( 712 );
+  if( !emitter->getActionTargets( true, false ).count( pMedic ) || !emitter->canResolveAction( *pMedic ) )
+    return false;
+  pOwner->setBoundEncounterId( 0 );
+  emitter->setBoundEncounterId( 0 );
+  if( pMedic->getBoundEncounterId() || emitter->canResolveAction( *pMedic ) )
+    return false;
+  emitter->hateListAdd( pDefender, 1 );
+  if( !emitter->getActionTargets( true, false ).count( pMedic ) || !emitter->canResolveAction( *pMedic ) )
+    return false;
+  Logger::info( "Encounter helper and companion-only enemy hate passed" );
   for( const auto& pAdd : pack )
   {
     pAdd->hateListClear();
@@ -4343,6 +4737,76 @@ bool OfflinePartyTest::run( const Common::Vector3& start )
   // Regroup after the knockback so the Medica fixture is within its actual radius.
   displace( *pDefender, tankPosition );
   displace( *pMedic, medicPosition );
+  // An enemy can hit immediately after lockout, before the next party tick.
+  // The healer is outside Wheel of Suffering's eight-yalm radius.
+  {
+    const auto ownerHp = pOwner->getHp();
+    const auto defenderHp = pDefender->getHp();
+    const auto healerHp = pMedic->getHp();
+    const auto origin = pHostile->getPos();
+    pDefender->setPos( origin + Common::Vector3{ 2.f, 0.f, 0.f }, false );
+    pMedic->setPos( origin + Common::Vector3{ 14.f, 0.f, 0.f }, false );
+    pHostile->setBoundEncounterId( 711 );
+    pOwner->setBoundEncounterId( 711 );
+    if( !actionMgr.handleTargetedAction( *pHostile, 1154, enemyId, 0, 60 ) )
+      return false;
+    resolveHits();
+    if( pOwner->getHp() >= ownerHp || pDefender->getHp() >= defenderHp || pMedic->getHp() != healerHp )
+    {
+      Logger::error( "Immediate enemy circle damage owner {}, tank {}, distant healer {}", ownerHp - pOwner->getHp(),
+                     defenderHp - pDefender->getHp(), healerHp - pMedic->getHp() );
+      return false;
+    }
+    // Give the same circle a cast bar. Swap two companions during the
+    // animation gap, once with a victim and once with everyone outside.
+    {
+      SimulationClock::Scope clock( Common::Util::getTimeMs() );
+      const auto original = pHostile->getPos();
+      const auto center = original + Common::Vector3{ 24.f, 0.f, 0.f };
+      pHostile->setPos( center, false );
+      for( const bool inside : { true, false } )
+      {
+        pDefender->Chara::setPos( inside ? center : original, false );
+        pMedic->Chara::setPos( original, false );
+        auto cast = Action::make_Action( pHostile, 1154, 0 );
+        cast->setTargetId( enemyId );
+        cast->setPos( center );
+        if( !cast->init( 60 ) )
+          return false;
+        cast->setCastTime( 2000 );
+        pHostile->setCurrentAction( cast );
+        cast->start();
+        clock.advance( cast->getDisplayedCastTime() );
+        pHostile->processActions();
+        if( !pHostile->hasAction() || !cast->getHitCharas().empty() )
+          return false;
+        pDefender->Chara::setPos( original, false );
+        pMedic->Chara::setPos( center, false );
+        clock.advance( 301 );
+        pHostile->processActions();
+        resolveHits();
+        const auto& hits = cast->getHitCharas();
+        if( cast->isInterrupted() || pHostile->hasAction() || hits.size() != ( inside ? 1u : 0u ) ||
+            ( inside && hits.front() != pDefender ) || pMedic->getHp() != healerHp )
+        {
+          Logger::error( "Telegraph expected {} targets, got {}", inside ? 1 : 0, hits.size() );
+          return false;
+        }
+      }
+      pHostile->setPos( original, false );
+      Logger::info( "Telegraph end fixed companion hits, late entries and empty circles passed" );
+    }
+    pHostile->setBoundEncounterId( 712 );
+    if( pHostile->getActionTargets( true, false ).count( pDefender ) || pHostile->canResolveAction( *pDefender ) )
+      return false;
+    pHostile->setBoundEncounterId( 0 );
+    pOwner->setBoundEncounterId( 0 );
+    pDefender->setPos( tankPosition, false );
+    pMedic->setPos( medicPosition, false );
+    pOwner->setHp( ownerHp );
+    pDefender->setHp( defenderHp );
+    Logger::info( "Immediate enemy circle, outside radius and unrelated encounter passed" );
+  }
   if( !testFieldProfiles( *pZone ) || !testEnemySkills( pHostile, pOwner, pDefender ) )
     return false;
   pOwner->resetHp();

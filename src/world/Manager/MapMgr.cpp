@@ -314,18 +314,15 @@ MapMgr::EventSet MapMgr::getMarkers( Entity::Player& player, UpdateMode mode )
 
 namespace
 {
-  // Every 35-50 ARR story row and the job chains set HideOfferIcon.
-  // Limit the exception to the prerequisite trees of the ARR finales.
+  // The client also sets HideOfferIcon throughout the post-ARR story.
+  // Follow the prerequisite tree through the first Ishgard offer.
   // The usual registration, visibility and acceptance checks still apply.
   bool onProgressionRoute( uint32_t questId )
   {
     static const auto route = [] {
       auto& exd = Sapphire::Common::Service< Sapphire::Data::ExdData >::ref();
       std::unordered_set< uint32_t > ids;
-      // Strangers in a Strange Land also depends on the later Before the
-      // Dawn story. Include just the job epilogue, not the entire patch arc.
-      ids.insert( 65771 );
-      std::vector< uint32_t > pending{ 66060, 65770, 66590, 66596, 66602, 66608, 66614, 66620, 66626, 66632, 66638 };
+      std::vector< uint32_t > pending{ 67116, 65771, 66590, 66596, 66602, 66608, 66614, 66620, 66626, 66632, 66638 };
       while( !pending.empty() )
       {
         const auto id = pending.back();

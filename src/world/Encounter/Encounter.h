@@ -162,7 +162,7 @@ namespace Sapphire::World::Encounter
     FateStart start{ FateStart::Immediate };
     uint32_t startLayout{ 0 };
     uint32_t trackHpLayout{ 0 };
-    std::optional< Common::Vector3 > escortDestination;
+    uint32_t escortPathId{ 0 };
     uint32_t goal{ 0 };
     uint32_t duration{ 0 };
     uint32_t cooldown{ 0 };
@@ -204,6 +204,7 @@ namespace Sapphire::World::Encounter
     uint8_t level{ 0 };
     bool reserveLayout{ false };
     FateDefeat onDefeat;
+    bool combatAlly{ false };
     bool priorityTarget{ false };
     uint32_t initialHp{ 0 };
   };
@@ -454,7 +455,34 @@ namespace Sapphire::World::Encounter
     Action::ActionPtr m_consumeCast;
     Action::ActionPtr m_pheromones;
     Action::ActionPtr m_amdaporCast;
+    struct AshSequence
+    {
+      uint64_t guillotine{}, charge{};
+      Action::ActionPtr guillotineCast, chargeCast;
+      unsigned volley{};
+    } m_ash;
+    struct BrayfloxHardState
+    {
+      std::vector< Common::Vector3 > pools;
+      Action::ActionPtr surge;
+      uint64_t start{}, resume{};
+      unsigned phase{};
+      std::vector< Entity::BNpcPtr > bombs;
+    } m_bray;
     void updateAmdapor();
+
+    struct
+    {
+      uint64_t decayAt{ 0 };
+      unsigned rage{ 0 };
+      uint32_t special{ 0 };
+      Action::ActionPtr cast;
+      Common::Vector3 landing{};
+      std::map< uint32_t, std::weak_ptr< Entity::Chara > > grips;
+    } m_pharos;
+    void updatePharos( uint64_t time );
+    void setBroodRage( Entity::BNpcPtr zu, unsigned stacks );
+    void releaseSergeants( bool all );
     uint64_t m_reinforcementsAt{ 0 };
     std::weak_ptr< Entity::Chara > m_chorusTarget;
     uint64_t m_chorusAt{ 0 };
@@ -496,6 +524,8 @@ namespace Sapphire::World::Encounter
     void updateWaves( uint64_t time );
     bool updateConsumption( const EncounterWave& wave, uint64_t time );
     void updateCuttersCry( uint64_t time );
+    void updateAsh( uint64_t time );
+    void updateBrayfloxHard( uint64_t time );
     void updateActions( uint64_t time );
     void assistParticipants();
     bool loadEncounterShape( const std::string& path );

@@ -42,6 +42,7 @@
 #include "CompanionNavigation.h"
 #include "CompanionReactions.h"
 #include "CompanionWarp.h"
+#include <DatCategories/InstanceObject.h>
 #include "Inventory/Item.h"
 #include "Inventory/ItemContainer.h"
 #include "Manager/ActionMgr.h"
@@ -471,9 +472,11 @@ namespace Sapphire::World::OfflinePartyDetail
       if( companion.visible && pAlly.get() != &owner &&
           Common::Util::distance( owner.getPos(), pAlly->getPos() ) > 30.f )
         return;
-      if( hp < result.hp )
+      // Even a small deficit can turn Siren Song into a charm. Keep critical allies first.
+      const auto urgency = owner.getTerritoryTypeId() == 160 && pAlly->hasStatusEffect( 370 ) && hp > 35 ? 35 : hp;
+      if( urgency < result.hp )
       {
-        result.hp = hp;
+        result.hp = urgency;
         result.pAlly = pAlly;
       }
       if( radius && hp < 70 && Common::Util::distance( pMember->getPos(), pAlly->getPos() ) <= radius )
@@ -521,6 +524,17 @@ namespace Sapphire::World::OfflinePartyDetail
           return;
 
         encounters.push_back( pEncounter );
+        // The Waymaker's fixed splash is not a cast bar. Stay beyond its
+        // six-yalm radius while the fuse burns without leaving the arena.
+        if( pInstance->getInstanceContentId() == 18 )
+          if( auto bomb = pEncounter->getBNpc( 4498690 ); bomb && bomb->isAlive() )
+            regions.push_back( { Region::Rule::StayOutside, bomb->getPos(), 6.5f } );
+        if( pInstance->getInstanceContentId() == 17 )
+          if( auto siren = pEncounter->getBNpc( 4378135 ); siren && siren->hasFlag( Entity::Invisible ) )
+            regions.push_back( { Region::Rule::StayInside, pEncounter->getPos(), 4.f } );
+        if( pInstance->getInstanceContentId() == 12 )
+          if( auto orb = pEncounter->getBNpc( 4272333 ); orb && orb->isAlive() )
+            regions.push_back( { Region::Rule::StayOutside, orb->getPos(), 7.5f } );
         onPlatform |= pEncounter->hasPlatform();
         if( const auto radius = pEncounter->getSafeRadius(); radius > 0.f )
         {
@@ -650,6 +664,12 @@ namespace Sapphire::World::OfflinePartyDetail
           return;
         }
       }
+      // Only the center is safe during Cadenza. Lunge still uses its line telegraph.
+      if( source.getTerritoryTypeId() == 160 && pAction->getId() == 1487 )
+      {
+        regions.push_back( { Region::Rule::StayInside, source.getPos(), 4.f } );
+        return;
+      }
       // Geocrush covers the entire platform. Its centre is dangerous, but
       // treating the whole cast as forbidden leaves no path off the rim.
       if( pAction->getId() == 651 )
@@ -681,12 +701,12 @@ namespace Sapphire::World::OfflinePartyDetail
     return false;
   }
 
-  bool engagedWithParty( const Roster& state, Entity::Player& owner, Entity::BNpc& actor )
+  bool engagedWithParty( const Roster& state, Entity::Player& owner, Entity::BNpc& actor, bool incoming = false )
   {
     if( actor.hateListHasActor( owner.getAsChara() ) )
       return true;
 
-    return state.inDuty && std::any_of( state.companions.begin(), state.companions.end(), [ & ]( const auto& ally ) {
+    return ( state.inDuty || incoming ) && std::any_of( state.companions.begin(), state.companions.end(), [ & ]( const auto& ally ) {
       return ally.visible && ally.pActor && actor.hateListHasActor( ally.pActor );
     } );
   }
@@ -778,7 +798,8 @@ namespace Sapphire::World::OfflinePartyDetail
     }
   }
 
-  bool isCombatActor( const Roster& state, Entity::Player& owner, Entity::Chara& actor, bool includeDead = false )
+  bool isCombatActor( const Roster& state, Entity::Player& owner, Entity::Chara& actor,
+                      bool includeDead = false, bool incoming = false )
   {
     if( state.travel != TravelMode::Follow || !state.party || state.party != owner.getPartyId() ||
         ( !includeDead && !actor.isAlive() ) || actor.getTerritoryId() != owner.getTerritoryId() ||
@@ -790,8 +811,11 @@ namespace Sapphire::World::OfflinePartyDetail
         return actor.getAsBNpc()->getBuddyOwner().get() == &owner;
       if( auto master = actor.getAsBNpc()->getBuddyOwner(); master && OfflineParty::isCompanion( master->getId() ) )
         return isCombatActor( state, owner, *master ) && master->summon().actor( *master ).get() == &actor;
+      // Patrols and encounter helpers can cast without acquiring hate.
+      // Only include them as incoming sources so party AoEs cannot pull them.
       return owner.isInRangeSet( actor.getAsBNpc() ) &&
-             ( actor.getAsBNpc()->isDungeonHazard() || engagedWithParty( state, owner, *actor.getAsBNpc() ) ||
+             ( ( incoming && ( state.inDuty || owner.getBoundEncounterId() ) && actor.isHostile( owner ) ) ||
+               actor.getAsBNpc()->isDungeonHazard() || engagedWithParty( state, owner, *actor.getAsBNpc(), incoming ) ||
                isDutyObjective( state, *actor.getAsBNpc() ) ||
                ( owner.getBoundEncounterId() && actor.getAsBNpc()->getSubActorCount() ) );
     }
@@ -1018,6 +1042,28 @@ bool OfflineParty::isCompanion( uint32_t id )
   return enabled && id >= FIRST_COMPANION_ID && id < FIRST_COMPANION_ID + OfflineRoster::suggestions.size();
 }
 
+void OfflineParty::syncBoundEncounterId( Entity::Player& owner )
+{
+  if( !enabled || isCompanion( owner.getId() ) )
+    return;
+  auto it = rosters.find( owner.getCharacterId() );
+  if( it == rosters.end() )
+    return;
+  auto& state = it->second;
+  auto pOwner = state.pOwner.lock();
+  if( !pOwner || pOwner.get() != &owner || state.travel != TravelMode::Follow ||
+      !state.party || state.party != owner.getPartyId() )
+    return;
+  for( auto& companion : state.companions )
+  {
+    auto pMember = companion.pActor;
+    if( !pMember || !companion.visible || pMember->getPartyId() != state.party ||
+        pMember->getTerritoryId() != owner.getTerritoryId() )
+      continue;
+    pMember->setBoundEncounterId( owner.getBoundEncounterId() );
+  }
+}
+
 void OfflineParty::rideLift( Entity::Player& owner, const Common::Vector3& destination )
 {
   auto it = rosters.find( owner.getCharacterId() );
@@ -1132,7 +1178,7 @@ void OfflineParty::addActionTargets( Entity::Chara& source, std::set< Entity::Ga
   for( const auto& [ id, state ] : rosters )
   {
     auto pOwner = state.pOwner.lock();
-    if( !pOwner || !isCombatActor( state, *pOwner, source ) )
+    if( !pOwner || !isCombatActor( state, *pOwner, source, false, true ) )
       continue;
 
     if( isCompanion( source.getId() ) )
@@ -1172,7 +1218,7 @@ bool OfflineParty::canResolveAction( Entity::Chara& source, Entity::Chara& targe
   for( const auto& [ id, state ] : rosters )
   {
     auto pOwner = state.pOwner.lock();
-    if( pOwner && isCombatActor( state, *pOwner, source ) && isCombatActor( state, *pOwner, target, includeDead ) )
+    if( pOwner && isCombatActor( state, *pOwner, source, false, true ) && isCombatActor( state, *pOwner, target, includeDead ) )
       return true;
   }
   return false;
@@ -2005,12 +2051,15 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
   }
 
   std::optional< InstanceContent::StartCircle > start;
+  InstanceContentPtr darkhold;
   bool assembling = false;
   if( state.inDuty )
   {
     auto zone = Common::Service< Manager::TerritoryMgr >::ref().getTerritoryByGuId( state.territory );
     if( auto duty = zone ? zone->getAsInstanceContent() : nullptr )
     {
+      if( duty->getInstanceContentId() == 13 )
+        darkhold = duty;
       // The first visible update can arrive just after the intro ends.
       if( duty->getState() == InstanceContentState::Created ||
           std::any_of( state.companions.begin(), state.companions.end(),
@@ -2055,7 +2104,11 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
       // StayAlive prevents a killing blow so a boss can retreat or change phase.
       // The party still needs to attack and hold enmity during that phase.
       const auto invincibility = pMob->getInvincibilityType();
-      const bool attackable = !pMob->hasFlag( Entity::Untargetable | Entity::DeviceCharge ) &&
+      // Eggs have a threat list for Hatch, but breaking the whole clutch enrages Zu.
+      // Let the player select an egg explicitly. Companions can kill the hatchlings.
+      const bool egg = owner.getTerritoryTypeId() == 160 &&
+                       ( pMob->getBNpcBaseId() == 2295 || pMob->getBNpcBaseId() == 2296 );
+      const bool attackable = !egg && !pMob->hasFlag( Entity::Untargetable | Entity::DeviceCharge ) &&
                               ( invincibility == Common::InvincibilityNone || invincibility == Common::InvincibilityStayAlive );
       if( attackable && engagedWithParty( state, owner, *pMob ) )
       {
@@ -2154,8 +2207,30 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
       }
       return false;
     };
+    // Old r1r1 meshes have a break at each stone door, even when open.
+    // Use the shared group plane, offset from the event object on the stairs.
+    const auto separatedAtDoor = [&] {
+      if( !darkhold )
+        return false;
+      const auto across = [&]( const char* name, Common::Vector3 center, bool alongX = false ) {
+        const auto leader = anchor - center;
+        const auto member = pMember->getPos() - center;
+        const float side = alongX ? leader.x : leader.z;
+        if( std::abs( side ) < 3.f || std::abs( side ) > 12.f || std::abs( leader.y ) > 3.f ||
+            std::abs( alongX ? leader.z : leader.x ) > 6.f || std::abs( member.y ) > 6.f ||
+            std::abs( alongX ? member.z : member.x ) > 16.f ||
+            std::abs( alongX ? member.x : member.z ) > 20.f || side * ( alongX ? member.x : member.z ) >= 0.f )
+          return false;
+        auto door = darkhold->getEObjByName( name );
+        return door && door->getState() == eDoorState::Open && !door->isCollisionEnabled() &&
+               !state.pNavigation->hasClearPath( pMember->getPos(), anchor );
+      };
+      return across( "CellGate", { 80.f, 1.f, 160.f } ) || across( "GulletGate", { 144.f, -7.f, 160.f } ) ||
+             across( "Grandhallgate", { 96.f, -7.f, 112.f }, true ) || across( "TaulurdGate", { -111.f, -23.f, 0.f } );
+    };
     if( !runningLamp && !plan.onPlatform && state.travel == TravelMode::Follow && companion.visible && owner.isAlive() &&
-        ( Common::Util::distance( pMember->getPos(), anchor ) > regroupDistance || separatedAtSeal() ) )
+        ( Common::Util::distance( pMember->getPos(), anchor ) > regroupDistance || separatedAtSeal() ||
+          separatedAtDoor() ) )
     {
       Common::Vector3 landing{};
       if( state.pNavigation->regroup( i, anchor, landing ) )

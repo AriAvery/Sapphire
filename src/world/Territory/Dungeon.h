@@ -123,9 +123,7 @@ namespace Sapphire::World
     void movePatrolEye( uint64_t now );
     struct Darkhold {
       Entity::BNpcPtr patrol;
-      std::vector< Common::Vector3 > path;
-      size_t waypoint{ 0 };
-      bool returning{ false }, warned{ false };
+      bool warned{ false };
       bool cellHint{ false }, hallHint{ false }, holdHint{ false };
       uint64_t movedAt{ 0 }, pulseAt{ 0 }, changeAt{ 0 };
       unsigned light{ 3 };

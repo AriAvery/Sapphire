@@ -1,5 +1,6 @@
 #include "Encounter.h"
 #include <Navi/NavPolicy.h>
+#include <Navi/NaviProvider.h>
 
 #include "TimelinePack.h"
 #include "Timepoint.h"
@@ -34,6 +35,7 @@
 
 #include <string>
 #include <fstream>
+#include <cmath>
 #include <filesystem>
 #include <limits>
 
@@ -105,7 +107,10 @@ namespace Sapphire::World::Encounter
     m_consumeCast.reset();
     m_nextActionUpdate = 0;
     m_ledgeStart = 0;
+    m_ash = {};
+    m_bray = {};
     m_amdaporCast.reset();
+    m_pharos = {};
     m_selfDestructs.clear();
     m_detonationTime = 0;
     m_detonationCast.reset();
@@ -369,7 +374,8 @@ namespace Sapphire::World::Encounter
     pBNpc->createSubActors( names );
     // Concurrent plumes, ice circles and meteors need independent cast IDs
     // so one player's warning cannot replace another's.
-    if( layoutId == 4126284 || layoutId == 4270034 || layoutId == 5778003 || layoutId == 4039257 )
+    if( layoutId == 4126284 || layoutId == 4270034 || layoutId == 5778003 || layoutId == 4039257 ||
+        layoutId == 4505862 || layoutId == 4598120 || layoutId == 4598126 )
       for( const auto& name : names )
         pBNpc->getSubActor( name )->actorId = m_pTeri->getNextActorId();
     addBNpc( pBNpc, isLocked() );
@@ -489,6 +495,8 @@ namespace Sapphire::World::Encounter
     // sending hate letters or battle controls referencing its entity ID.
     if( publish )
     {
+      if( target && add.getTerritoryTypeId() == 160 && add.getBNpcBaseId() == 2293 )
+        add.setChannelingTarget( target->getId() );
       if( target )
         add.setTargetId( target->getId() );
       m_pTeri->pushActor( add.getAsBNpc() );
@@ -611,17 +619,19 @@ namespace Sapphire::World::Encounter
       else
       {
         m_pTeri->pushActor( pChild );
-        // Each replacement in a defense wave attacks the surviving objective.
-        // Supply crates and other noncombatants should not retaliate.
+        // Defense objectives draw attacks. Only combat allies fight back.
         if( !pOwner && m_definition.fate.id && it->type == Common::BNpcType::Enemy )
         {
           for( const auto& defender : m_definition.participants )
           {
-            if( defender.type != Common::BNpcType::Friendly || defender.onDefeat.type != FateDefeat::Type::Fail )
+            if( defender.type != Common::BNpcType::Friendly ||
+                ( !defender.combatAlly && defender.onDefeat.type != FateDefeat::Type::Fail ) )
               continue;
             if( auto guard = getBNpc( defender.layoutId ); guard && guard->isAlive() )
             {
               pChild->aggro( guard );
+              if( defender.combatAlly )
+                guard->aggro( pChild );
               break;
             }
           }
@@ -841,11 +851,23 @@ namespace Sapphire::World::Encounter
       pTarget->removeSingleStatusEffectById( pEffect->getId() );
   }
 
+  // These casts telegraph mechanics handled by the encounter. An explicit
+  // empty effect lets them cast without adding damage or a player job script.
+  static const Action::ActionEntry encounterSignal{};
+
   bool Encounter::updateConsumption( const EncounterWave& wave, uint64_t time )
   {
     auto boss = getBNpc( wave.source );
     if( !boss || !boss->isAlive() )
       return false;
+    const bool bloodSword = wave.source == 4509150;
+    if( bloodSword )
+    {
+      // The sacrifices survive lethal damage at 1 HP until Blood Sword.
+      for( auto layout : wave.layouts )
+        if( auto add = getBNpc( layout ); add && add->getHp() == 1 )
+          add->setFlag( Entity::AutoAttackDisabled | Entity::Immobile );
+    }
     if( boss->getCurrentAction() || time < m_nextConsume )
       return m_consumingLayout || m_consumedName;
 
@@ -857,10 +879,16 @@ namespace Sapphire::World::Encounter
         auto add = getBNpc( layout );
         if( !add || !add->isAlive() )
           continue;
-        if( !actions.handleTargetedAction( *boss, wave.consumeAction, add->getId(), 0 ) )
+        if( !actions.handleTargetedAction( *boss, wave.consumeAction, add->getId(), 0, 0,
+                                           bloodSword ? &encounterSignal : nullptr ) )
           return false;
         m_consumingLayout = layout;
         m_consumeCast = boss->getCurrentAction();
+        if( bloodSword )
+        {
+          m_nextConsume = time + 4000;
+          return true;
+        }
         if( m_consumeCast )
           return true;
         break;
@@ -874,7 +902,50 @@ namespace Sapphire::World::Encounter
       const bool interrupted = m_consumeCast && m_consumeCast->isInterrupted();
       m_consumeCast.reset();
       if( interrupted || !add || !add->isAlive() )
+      {
+        if( bloodSword )
+          m_consumedName = 0;
         return false;
+      }
+
+      if( bloodSword )
+      {
+        if( !m_consumedName )
+        {
+          // Fatal Allure +4s: freeze the remaining HP for both the heal and rain.
+          if( !actions.handleTargetedAction( *boss, 1610, add->getId(), 0, 0, &encounterSignal ) )
+          {
+            m_consumingLayout = add->getLayoutId();
+            return true;
+          }
+          boss->heal( add->getHp() );
+          add->setInvincibilityType( Common::InvincibilityIgnoreDamage );
+          add->setFlag( Entity::Untargetable | Entity::Immobile | Entity::AutoAttackDisabled );
+          m_consumedName = add->getBNpcNameId();
+          m_consumingLayout = add->getLayoutId();
+          m_nextConsume = time + 2000;
+          return true;
+        }
+
+        // The logs separate nearly depleted, partially weakened and healthy
+        // sacrifices. The exact boundaries between the three tiers are estimates.
+        const auto pct = add->getHpPercent();
+        const auto rain = pct < 20 ? 1720u : pct < 60 ? 1721u : 1722u;
+        auto target = boss->hateListGetHighest();
+        if( !target || !actions.handleTargetedAction( *boss, rain, target->getId(), 0,
+                                                       rain == 1720 ? 145 : rain == 1721 ? 440 : 760 ) )
+        {
+          m_consumingLayout = add->getLayoutId();
+          return true;
+        }
+        m_consumedName = 0;
+        // The two Maidservants are consumed about 12.7s apart.
+        m_nextConsume = time + 6700;
+        add->hateListClear();
+        removeBNpc( add->getLayoutId() );
+        m_pTeri->removeActor( add );
+        return true;
+      }
 
       // Consumed slimes leave the fight without triggering a player kill or EXP.
       m_consumedName = add->getBNpcNameId();
@@ -1005,7 +1076,7 @@ namespace Sapphire::World::Encounter
       m_waveDeadline = 0;
       if( previous.captiveStatus )
         releaseCaptive();
-      if( !previous.protectors.empty() )
+      if( !previous.protectors.empty() || previous.source == 4509150 )
         if( auto pBoss = getBNpc( previous.source ) )
         {
           pBoss->setInvincibilityType( holdAfter( *pBoss, m_nextWave ) ? Common::InvincibilityStayAlive : Common::InvincibilityNone );
@@ -1154,6 +1225,9 @@ namespace Sapphire::World::Encounter
       engageTarget.reset();
     if( spawn( wave.layouts, engageTarget, wave.spawnAtSource || pCaptive ? &position : nullptr ) )
     {
+      if( wave.source == 4272307 && !m_pTeri->getPlayers().empty() )
+        if( auto instance = m_pTeri->getAsInstanceContent() )
+          instance->sendEventLogMessage( *m_pTeri->getPlayers().begin()->second, *instance, 2096, { 1585, 1588 } );
       if( wave.source == 4240164 && !m_pTeri->getPlayers().empty() )
         if( auto instance = m_pTeri->getAsInstanceContent() )
           instance->sendEventLogMessage( *m_pTeri->getPlayers().begin()->second, *instance, 1582 );
@@ -1184,6 +1258,8 @@ namespace Sapphire::World::Encounter
       }
       if( !wave.protectors.empty() )
         pSource->setInvincibilityType( Common::InvincibilityIgnoreDamage );
+      else if( wave.source == 4509150 )
+        pSource->setInvincibilityType( Common::InvincibilityStayAlive );
       else if( !crystalVeil && !holdAfter( *pSource, m_nextWave + 1 ) )
         pSource->setInvincibilityType( Common::InvincibilityNone );
       ++m_nextWave;
@@ -1224,11 +1300,20 @@ namespace Sapphire::World::Encounter
     const auto layout = actor.getLayoutId();
     if( m_status != EncounterStatus::ACTIVE || !actor.isAlive() ||
         ( getBNpc( layout ).get() != &actor && !isSpawnedParticipant( actor ) ) ||
-        actor.hasFlag( Entity::Untargetable ) || actor.getInvincibilityType() != Common::InvincibilityNone )
+        actor.hasFlag( Entity::Untargetable ) )
       return false;
 
+    if( m_pTeri->getTerritoryTypeId() == 350 && actor.hasFlag( Entity::StayAlive ) )
+      return actor.getHp() > 1;
+    if( actor.getInvincibilityType() != Common::InvincibilityNone )
+      return false;
     if( m_prisonLayout )
       return layout == m_prisonLayout;
+    // A crawling sergeant can immobilize a player. Clear it before the ordinary pirates.
+    if( m_pTeri->getTerritoryTypeId() == 160 && actor.getBNpcBaseId() == 2288 )
+      for( const auto& [ id, mob ] : m_bnpcs )
+        if( mob->getBNpcBaseId() == 2289 && mob->isAlive() )
+          return false;
     for( const auto& participant : m_definition.participants )
       if( participant.layoutId == layout && participant.priorityTarget )
         return true;
@@ -1620,18 +1705,132 @@ namespace Sapphire::World::Encounter
     }
     else if( completed && cast->getId() == 1047 )
     {
-      // Repel moves the wall and all three lane origins down the bridge.
+      // Repel advances one control point. Translate the three lane
+      // origins by the same amount to keep their offsets from the wall.
+      const auto route = m_pTeri->getServerPathPoints( 4246719 );
+      auto wall = getBNpc( 3995506 );
+      if( !wall || route.size() < 2 )
+        return;
+      const auto pos = wall->getPos();
+      const auto current = std::min_element( route.begin(), route.end(), [ & ]( const auto& a, const auto& b ) {
+        return Common::Util::distance( pos, a ) < Common::Util::distance( pos, b );
+      } );
+      if( std::next( current ) == route.end() )
+        return;
+      const auto delta = *std::next( current ) - pos;
       for( auto layout : { 3995506u, 4265066u, 4306240u, 4306242u } )
         if( auto part = getBNpc( layout ) )
         {
-          auto next = part->getPos();
-          next.z = std::min( next.z + 3.f, -140.f );
-          part->setPos( next, false );
+          part->setPos( part->getPos() + delta, false );
           part->sendPositionUpdate( Common::Util::getTimeMs() );
         }
     }
     else if( completed && cast->getId() == 1074 && !getBNpc( 4248828 ) )
       spawnParticipant( 4248828, 0, 0, 0, nullptr, 0.f, source->getAsBNpc()->hateListGetHighest() );
+  }
+
+  void Encounter::setBroodRage( Entity::BNpcPtr zu, unsigned stacks )
+  {
+    m_pharos.rage = stacks;
+    if( !stacks )
+    {
+      zu->removeSingleStatusEffectById( 372 );
+      m_pharos.decayAt = 0;
+      return;
+    }
+    // The client shows at most 16 stacks even when more eggs break.
+    const auto visible = std::min( stacks, 16u );
+    auto rage = zu->getStatusEffectById( 372 );
+    if( !rage )
+    {
+      rage = StatusEffect::make_StatusEffect( 372, zu, zu, 0, 3000 );
+      rage->setFlag( static_cast< uint32_t >( Common::StatusEffectFlag::BuffCategory ) |
+                     static_cast< uint32_t >( Common::StatusEffectFlag::RemoveOnDeath ) );
+    }
+    rage->setParam( visible );
+    rage->setModifier( Common::ParamModifier::DamageDealtPercent, 2 * visible );
+    if( zu->hasStatusEffect( 372 ) )
+      zu->sendStatusEffectUpdate();
+    else
+      zu->addStatusEffect( rage );
+  }
+
+  void Encounter::releaseSergeants( bool all )
+  {
+    for( auto it = m_pharos.grips.begin(); it != m_pharos.grips.end(); )
+    {
+      auto sergeant = m_pTeri->getActiveBNpcByEntityId( it->first );
+      auto victim = it->second.lock();
+      if( !all && sergeant && sergeant->isAlive() && victim && victim->isAlive() &&
+          victim->getTerritoryId() == m_pTeri->getGuId() )
+      {
+        ++it;
+        continue;
+      }
+      if( victim )
+        victim->removeSingleStatusEffectById( 378, it->first );
+      it = m_pharos.grips.erase( it );
+    }
+  }
+
+  void Encounter::updatePharos( uint64_t time )
+  {
+    if( m_pharos.decayAt && time >= m_pharos.decayAt )
+    {
+      if( auto zu = getBNpc( 4378134 ); zu && zu->isAlive() )
+      {
+        m_pharos.decayAt = time + 5000;
+        setBroodRage( zu, m_pharos.rage - 1 );
+      }
+    }
+    releaseSergeants( false );
+    if( !m_pharos.special )
+      return;
+    auto siren = getBNpc( 4378135 );
+    // Once airborne, resolve the scheduled self-cast independently of enmity.
+    // Losing the tank or failing to cast must never strand Siren offscreen.
+    if( siren && siren->isAlive() && !m_pharos.cast )
+    {
+      const auto& rules = m_definition.actions.at( siren->getBNpcNameId() );
+      for( size_t i = 0; i < rules.size(); ++i )
+      {
+        const auto& rule = rules[ i ];
+        if( rule.rotation.front() != m_pharos.special )
+          continue;
+        auto& state = m_actionStates[ ( static_cast< uint64_t >( siren->getId() ) << 32 ) | i ];
+        if( time < state.due )
+          return;
+        auto origin = m_position;
+        if( m_pharos.special == 1484 )
+        {
+          const auto route = m_pTeri->getServerPathPoints( 85017001 );
+          if( route.size() < 2 )
+            return;
+          origin = route.front();
+          m_pharos.landing = route.back();
+          const auto dir = route.back() - origin;
+          siren->setRot( std::atan2( dir.x, dir.z ) );
+        }
+        siren->warpTo( origin );
+        siren->removeFlag( Entity::Invisible | Entity::Untargetable );
+        siren->setInvincibilityType( Common::InvincibilityNone );
+        auto& actions = Common::Service< World::Manager::ActionMgr >::ref();
+        if( actions.handleTargetedAction( *siren, m_pharos.special, siren->getId(), 0, rule.fallbackPotency ) )
+          m_pharos.cast = siren->getCurrentAction();
+        state.due = time + rule.cooldownMs;
+        break;
+      }
+    }
+    if( siren && m_pharos.cast && siren->getCurrentAction() == m_pharos.cast )
+      return;
+    if( siren && siren->isAlive() )
+    {
+      if( m_pharos.special == 1484 && m_pharos.cast && !m_pharos.cast->isInterrupted() )
+        siren->warpTo( m_pharos.landing );
+      siren->removeFlag( Entity::Immobile | Entity::TurningDisabled | Entity::AutoAttackDisabled );
+    }
+    m_pharos.special = 0;
+    m_pharos.cast.reset();
   }
 
   void Encounter::updateActions( uint64_t time )
@@ -1668,7 +1867,9 @@ namespace Sapphire::World::Encounter
     const bool palace = m_pTeri->getTerritoryTypeId() == 159;
     const bool amdapor = m_pTeri->getTerritoryTypeId() == 167;
     const bool pharos = m_pTeri->getTerritoryTypeId() == 160;
-    m_nextActionUpdate = time + ( pharos || amdapor || palace || navel || howlingEye || tamTara || copperbellSprites || totoRak || haukke || brayflox || qarn || cuttersCry || stoneVigil || darkhold || castrum || praetorium ? 100 : 500 );
+    const bool copperbellHard = m_pTeri->getTerritoryTypeId() == 349;
+    const bool manorHard = m_pTeri->getTerritoryTypeId() == 350;
+    m_nextActionUpdate = time + ( manorHard || copperbellHard || pharos || amdapor || palace || navel || howlingEye || tamTara || copperbellSprites || totoRak || haukke || brayflox || qarn || cuttersCry || stoneVigil || darkhold || castrum || praetorium ? 100 : 500 );
     std::set< uint32_t > processed;
     auto& actionMgr = Common::Service< World::Manager::ActionMgr >::ref();
     for( const auto& [ id, pPlayer ] : m_pTeri->getPlayers() )
@@ -1678,6 +1879,9 @@ namespace Sapphire::World::Encounter
         auto pEnemy = pActor->getAsBNpc();
         if( !pEnemy || pEnemy->getState() != Entity::BNpcState::Combat || !pEnemy->isAlive() ||
             m_staggerUntil.count( pEnemy->getLayoutId() ) ||
+            ( pEnemy->getLayoutId() == 4599073 && m_bray.start ) ||
+            ( manorHard && ( ( pEnemy->getLayoutId() == 4509150 && m_consumingLayout ) ||
+                              ( pEnemy->hasFlag( Entity::StayAlive ) && pEnemy->getHp() <= 1 ) ) ) ||
             // Chudo-Yudo remains targetable while running to the wall for Swinge.
             ( pEnemy->getLayoutId() == 4000969 && pEnemy->hasFlag( Entity::TurningDisabled ) ) ||
             ( pEnemy->getLayoutId() == 4246177 && pEnemy->hasFlag( Entity::TurningDisabled ) ) ||
@@ -1688,7 +1892,7 @@ namespace Sapphire::World::Encounter
             // The dragon outside Koshchei's window casts Snowfall but can
             // only be driven away by its matching Bertha.
             ( pEnemy->hasFlag( Entity::Untargetable ) &&
-              !( pharos && pEnemy->getBNpcBaseId() == 434 ) &&
+              !( copperbellHard && ( pEnemy->getBNpcBaseId() == 2383 || pEnemy->getBNpcBaseId() == 2384 ) ) &&
               !( amdapor && pEnemy->getBNpcBaseId() == 410 ) &&
               // The invisible Ultima and Lahabrea helpers cast independently of their bosses.
               !( praetorium && ( pEnemy->getLayoutId() == 4323731 || pEnemy->getLayoutId() == 4311177 ||
@@ -1707,8 +1911,6 @@ namespace Sapphire::World::Encounter
         // Invisible helpers and stationary bits can lose the tank they inherited.
         // Follow the boss's live threat list for the entire mechanic.
         Entity::BNpcPtr owner;
-        if( pharos && pEnemy->getBNpcBaseId() == 434 )
-          owner = getBNpc( 4378133 );
         if( amdapor && pEnemy->getBNpcBaseId() == 410 )
           owner = getBNpc( 3995506 );
         if( praetorium && ( pEnemy->hasFlag( Entity::Untargetable ) || pEnemy->getBNpcBaseId() == 2037 ) )
@@ -1759,20 +1961,44 @@ namespace Sapphire::World::Encounter
           if( pEnemy->getHpPercent() < rule.hpMin || pEnemy->getHpPercent() > rule.hpMax )
             continue;
           auto& state = m_actionStates[ ( static_cast< uint64_t >( pEnemy->getId() ) << 32 ) | index ];
+          // Chimera can repeat a voice or breath. Pick once per cast, including
+          // the opener, and keep that choice through range and casting retries.
+          const bool randomChimera = cuttersCry && pEnemy->getLayoutId() == 4090098 && rule.rotation.size() > 1;
+          const auto pickChimera = [ & ] {
+            auto& rng = Common::Service< Common::Random::RNGMgr >::ref();
+            return rng.getRandGenerator< size_t >( 0, rule.rotation.size() - 1 ).next();
+          };
           if( !state.due )
           {
+            if( randomChimera )
+              state.index = pickChimera();
             state.due = time + rule.initialDelayMs.value_or( rule.once ? 0u : rule.cooldownMs / 2 );
-            // Breaking an egg arms Flying Frenzy. Undisturbed eggs never trigger it.
+            // Flying Frenzy is armed when egg deaths bring Brood Rage to 16.
             if( pharos && rule.rotation.front() == 1489 )
               state.due = UINT64_MAX;
             if( darkhold && pEnemy->getBNpcBaseId() == 1545 )
               state.due += ( pEnemy->getLayoutId() - 70001304 ) * 1200;
+          }
+          if( pharos && pEnemy->getLayoutId() == 4378135 )
+          {
+            const auto action = rule.rotation.front();
+            // Keep the logged cast start. The party sees a disappearance before the telegraph.
+            if( ( action == 1487 || action == 1484 ) && time + 4000 >= state.due )
+            {
+              m_pharos.special = action;
+              pEnemy->setFlag( Entity::Untargetable | Entity::Invisible | Entity::Immobile |
+                               Entity::TurningDisabled | Entity::AutoAttackDisabled );
+              pEnemy->setInvincibilityType( Common::InvincibilityIgnoreDamage );
+              break;
+            }
           }
           if( time < state.due )
             continue;
           if( pharos && pEnemy->getBNpcBaseId() == 2292 )
           {
             const auto action = rule.rotation.front();
+            if( action == 1489 && m_pharos.rage < 16 )
+              continue;
             if( pEnemy->hasStatusEffect( 412 ) != ( action == 1494 || action == 1495 ) )
               continue;
           }
@@ -1792,11 +2018,21 @@ namespace Sapphire::World::Encounter
           };
           auto pTarget = rule.randomPlayer ? randomParticipant( owner ? *owner : *pEnemy, [&]( const auto& candidate ) {
             return inRange( candidate ) && !isCaptive( *candidate ) &&
+                   ( !cuttersCry || isPositionInside( candidate->getPos() ) ) &&
                    ( rule.rotation[ state.index ] != 650 || candidate != pHighest ) &&
                    ( !rule.prisonLayout || ( candidate != pHighest && !candidate->hasStatusEffect( rule.captiveStatus ) ) );
           } ) : pHighest;
+          if( pharos && pEnemy->getBNpcBaseId() == 2289 && pTarget && pTarget->hasStatusEffect( 378 ) )
+            continue;
+          if( pharos && pEnemy->getBNpcBaseId() == 2293 )
+          {
+            auto linked = pEnemy->lookupTargetById( pEnemy->getChannelingTarget() );
+            if( linked && linked->getAsChara() && linked->getAsChara()->isAlive() )
+              pTarget = linked->getAsChara();
+          }
+          const bool primaryGround = pharos && ( rule.rotation.front() == 1494 || rule.rotation.front() == 1499 );
           if( pTarget && inRange( pTarget ) &&
-              ( rule.targetSelf || ( rule.randomPlayer && !pEnemy->hasFlag( Entity::TurningDisabled ) ) ||
+              ( rule.targetSelf || primaryGround || ( rule.randomPlayer && !pEnemy->hasFlag( Entity::TurningDisabled ) ) ||
                 pEnemy->isFacingTarget( *pTarget, 0.9f ) ) )
           {
             const auto actionId = rule.rotation[ state.index ];
@@ -1850,16 +2086,67 @@ namespace Sapphire::World::Encounter
                 continue;
               targetId = wounded->getId();
             }
+            if( manorHard && actionId == 1008 )
+            {
+              auto lady = getBNpc( 4509150 );
+              if( !lady || !lady->isAlive() )
+                continue;
+              targetId = lady->getId();
+            }
             const bool weight = navel && actionId == 973;
             // The Optios and cohort Hoplomachi use enemy versions of shared job skills.
             const bool catalogue = ( pEnemy->getTerritoryTypeId() == 332 && pEnemy->getBNpcBaseId() == 1872 ) ||
                                    ( ( castrum || praetorium ) && actionId == 10 );
             const auto* effects = catalogue ? AI::EnemySkills::catalogueEffect( actionId ) : nullptr;
+            if( manorHard && ( actionId == 1703 || actionId == 1705 ) )
+              effects = &encounterSignal;
             const bool castStarted = weight ? castWeight( *pEnemy, *pTarget, rule, actionMgr ) :
                 actionMgr.handleTargetedAction( *pEnemy, actionId, targetId, 0, rule.fallbackPotency, effects );
             if( !castStarted )
               continue;
 
+            if( actionId == 2177 && pEnemy->getLayoutId() == 4598126 )
+              m_bray.surge = pEnemy->getCurrentAction();
+            if( manorHard && actionId == 1705 )
+            {
+              m_ash.guillotine = time;
+              m_ash.guillotineCast = pEnemy->getCurrentAction();
+            }
+            if( manorHard && actionId == 1703 )
+            {
+              m_ash.charge = time;
+              m_ash.chargeCast = pEnemy->getCurrentAction();
+            }
+            if( pharos && actionId == 1539 )
+            {
+              // A grip belongs to the sergeant, so killing it releases the victim immediately.
+              auto grip = StatusEffect::make_StatusEffect( 378, pEnemy, pTarget, 0, 3000 );
+              grip->setFlag( static_cast< uint32_t >( Common::StatusEffectFlag::DebuffCategory ) |
+                             static_cast< uint32_t >( Common::StatusEffectFlag::RemoveOnDeath ) |
+                             static_cast< uint32_t >( Common::StatusEffectFlag::LockMovement ) |
+                             static_cast< uint32_t >( Common::StatusEffectFlag::LockActions ) );
+              pTarget->addStatusEffect( grip );
+              pEnemy->setFlag( Entity::Immobile );
+              m_pharos.grips[ pEnemy->getId() ] = pTarget;
+            }
+            if( pharos && actionId == 1489 )
+              setBroodRage( pEnemy, m_pharos.rage - 4 );
+            if( pharos && actionId == 1501 )
+            {
+              // The helpers telegraph together with Crystalline Shot. One central shower
+              // or two flanking showers leave different safe areas around the perimeter.
+              auto& rng = Common::Service< Common::Random::RNGMgr >::ref();
+              const bool pair = rng.getRandGenerator< int >( 0, 3 ).next() != 0;
+              for( unsigned i = 0; i < ( pair ? 2u : 1u ); ++i )
+                if( auto helper = getBNpc( 70001728 + i ) )
+                {
+                  auto center = m_position;
+                  if( pair )
+                    center.x += i ? 7.f : -7.f;
+                  helper->warpTo( center );
+                  actionMgr.handleTargetedAction( *helper, 1542, helper->getId(), 0, 110 );
+                }
+            }
             if( pharos && actionId == 1493 )
             {
               pEnemy->setFlag( Entity::AutoAttackDisabled | Entity::Immobile );
@@ -1934,6 +2221,17 @@ namespace Sapphire::World::Encounter
               }
             }
 
+            if( cuttersCry && !m_pTeri->getPlayers().empty() )
+            {
+              if( auto instance = m_pTeri->getAsInstanceContent() )
+              {
+                auto& player = *m_pTeri->getPlayers().begin()->second;
+                if( actionId == 1104 || actionId == 1442 )
+                  instance->sendEventLogMessage( player, *instance, actionId == 1104 ? 2097 : 2098 );
+                else if( actionId == 1107 )
+                  instance->sendEventLogMessage( player, *instance, 2099, { pEnemy->getBNpcNameId() } );
+              }
+            }
             if( cuttersCry && actionId == 1110 )
               m_pheromones = pEnemy->getCurrentAction();
             if( cuttersCry && actionId == 1107 && spawnParticipant( 4272333, 0, 0, 0, &pEnemy->getPos() ) )
@@ -1970,7 +2268,7 @@ namespace Sapphire::World::Encounter
             }
             else
               state.due = time + std::max( rule.cooldownMs, recastMs );
-            state.index = ( state.index + 1 ) % rule.rotation.size();
+            state.index = randomChimera ? pickChimera() : ( state.index + 1 ) % rule.rotation.size();
             if( rule.arenaRadius )
             {
               m_pendingRadius = rule.arenaRadius;
@@ -1987,6 +2285,378 @@ namespace Sapphire::World::Encounter
         }
       }
     }
+  }
+
+  void Encounter::updateBrayfloxHard( uint64_t now )
+  {
+    auto crossed = [ & ]( uint64_t at ) { return m_lastTick < at && at <= now; };
+    const auto elapsed = now - m_startTime;
+    auto due = [ & ]( uint64_t first, uint64_t interval ) {
+      return elapsed >= first && crossed( now - ( elapsed - first ) % interval );
+    };
+    auto& actions = Common::Service< Manager::ActionMgr >::ref();
+    if( auto boss = getBNpc( 4598120 ); boss && boss->isAlive() )
+    {
+      auto target = boss->hateListGetHighest();
+      if( !target )
+        return;
+      if( due( 10000, 30000 ) )
+        spawnParticipant( ( elapsed - 10000 ) / 30000 % 2 ? 4621489 : 4598123, 0, 0, 0, nullptr, 0.f, target );
+
+      // Two Hot Cross Bombs each emit perpendicular lines, 0.6s apart.
+      for( int pair = 0; pair < 2; ++pair )
+      {
+        if( !due( 11100 + pair * 600, 15000 ) )
+          continue;
+        auto mark = randomParticipant( *boss, []( const auto& ) { return true; } );
+        const auto center = mark ? mark->getPos() : target->getPos();
+        for( int axis = 0; axis < 2; ++axis )
+          if( auto line = boss->getSubActor( "Cross" + std::to_string( 2 * pair + axis ) ) )
+          {
+            line->rot = axis ? 1.5707963f : 0.f;
+            line->pos = center + ( axis ? Common::Vector3{ -25.f, 0.f, 0.f } : Common::Vector3{ 0.f, 0.f, -25.f } );
+            actions.handleSubActorAction( *boss, *line, 1923, boss->getId(), line->pos, 125 );
+          }
+      }
+      return;
+    }
+    if( auto boss = getBNpc( 4598126 ); boss && boss->isAlive() )
+    {
+      auto target = boss->hateListGetHighest();
+      if( !target )
+        return;
+      if( due( 7700, 28000 ) )
+        spawnParticipant( ( elapsed - 7700 ) / 28000 % 2 ? 4621513 : 4621512, 0, 0, 0, nullptr, 0.f, target );
+      // The soldier on the ledge throws barrels onto party members. Remember
+      // their landing positions for the next Ceruleum Explosion.
+      if( due( 8000, 5000 ) )
+      {
+        auto soldier = spawnParticipant( 4621514, 0, 0, 0, nullptr, 0.f, target );
+        auto mark = randomParticipant( *boss, []( const auto& ) { return true; } );
+        if( soldier && mark && actions.handleTargetedAction( *soldier, 1926, mark->getId(), 0, 40 ) )
+        {
+          if( m_bray.pools.size() == 6 )
+            m_bray.pools.erase( m_bray.pools.begin() );
+          m_bray.pools.push_back( mark->getPos() );
+        }
+      }
+      if( m_bray.surge && !boss->getCurrentAction() )
+      {
+        if( !m_bray.surge->isInterrupted() )
+        {
+          for( size_t i = 0; i < m_bray.pools.size(); ++i )
+            if( auto pool = boss->getSubActor( "Pool" + std::to_string( i ) ) )
+            {
+              pool->pos = m_bray.pools[ i ];
+              actions.handleSubActorAction( *boss, *pool, 1927, boss->getId(), pool->pos, 100 );
+            }
+        }
+        m_bray.pools.clear();
+        m_bray.surge.reset();
+      }
+      return;
+    }
+
+    auto boss = getBNpc( 4599073 );
+    if( !boss || !boss->isAlive() )
+      return;
+    auto target = boss->hateListGetHighest();
+    if( !target )
+      return;
+    if( !m_bray.start )
+    {
+      static constexpr unsigned hp[] = { 80, 50, 20 };
+      if( m_bray.phase >= 3 || boss->getHpPercent() > hp[ m_bray.phase ] ||
+          now < m_bray.resume || boss->getCurrentAction() )
+        return;
+      if( !actions.handleTargetedAction( *boss, 1928, boss->getId(), 0, 0, &encounterSignal ) )
+        return;
+      m_bray.start = now;
+      ++m_bray.phase;
+      boss->setInvincibilityType( Common::InvincibilityStayAlive );
+    }
+    auto at = [ & ]( uint64_t offset ) { return crossed( m_bray.start + offset ); };
+    const auto center = getArenaCenter();
+    if( at( 2400 ) )
+    {
+      boss->setInvincibilityType( Common::InvincibilityIgnoreDamage );
+      boss->setFlag( Entity::Immobile | Entity::AutoAttackDisabled );
+      boss->addStatusEffect( StatusEffect::make_StatusEffect( 481, boss, boss, 75000, 3000 ) );
+    }
+    // Hit and Run is recorded only on contact. Approximate a lap every
+    // ten seconds and sample nearby combatants as the machine passes.
+    const auto phaseTime = now - m_bray.start;
+    if( phaseTime >= 2400 && boss->hasStatusEffect( 481 ) )
+    {
+      const auto angle = static_cast< float >( phaseTime % 10000 ) * 0.00062831853f;
+      auto pos = center + Common::Vector3{ 15.f * std::sin( angle ), 0.f, 15.f * std::cos( angle ) };
+      if( auto nav = m_pTeri->getNaviProvider() )
+      {
+        const auto floor = nav->findNearestPosition( pos.x, pos.y, pos.z );
+        if( Common::Util::distance( floor, pos ) <= 3.f )
+          pos = floor;
+      }
+      boss->setPos( pos, false );
+      boss->setRot( angle + 1.57079633f );
+      boss->sendPositionUpdate( now );
+      if( crossed( now - phaseTime % 1000 ) )
+        for( const auto& player : boss->getHateList() )
+          if( player && player->isPlayer() && player->isAlive() &&
+              Common::Util::distance( pos, player->getPos() ) < 4.f )
+            actions.handleTargetedAction( *boss, 1942, player->getId(), 0, 235 );
+    }
+    if( at( 6200 ) )
+      spawnParticipant( 4621581, 0, 0, 0, nullptr, 0.f, target );
+    if( at( 21600 ) )
+      actions.handleTargetedAction( *boss, 1933, boss->getId(), 0, 0, &encounterSignal );
+
+    // Each observed carpet has eighteen independent bomb actors. The ring
+    // positions approximate the spread. Player hits can push them apart.
+    if( at( 26500 ) )
+    {
+      TimepointDataBNpcSpawner wave{};
+      wave.m_layoutId = 4621582;
+      wave.m_count = wave.m_maxCount = 18;
+      for( int i = 0; i < 18; ++i )
+      {
+        const float radius = i < 6 ? 5.f : 13.f;
+        const float angle = i * ( i < 6 ? 1.04719755f : 0.52359878f );
+        wave.m_positions.push_back( { center.x + radius * std::sin( angle ), center.y, center.z + radius * std::cos( angle ) } );
+      }
+      spawnWave( boss, wave, &m_bray.bombs );
+    }
+    for( size_t i = 0; i < m_bray.bombs.size(); ++i )
+    {
+      auto& bomb = m_bray.bombs[ i ];
+      if( bomb && bomb->isAlive() && at( 39200 + 600 * ( i / 6 ) ) )
+        actions.handleTargetedAction( *bomb, 1935, bomb->getId(), 0, 95 );
+    }
+    if( at( 43600 ) )
+    {
+      for( auto& bomb : m_bray.bombs )
+      {
+        bomb->hateListClear();
+        m_pTeri->removeActor( bomb );
+      }
+      m_bray.bombs.clear();
+    }
+    if( m_bray.phase == 3 && at( 44500 ) )
+    {
+      actions.handleTargetedAction( *boss, 1934, boss->getId(), 0, 0, &encounterSignal );
+      spawnParticipant( 4621583, 0, 0, 0, &center, 0.f, target );
+    }
+    if( m_bray.phase == 3 && at( 69000 ) )
+      if( auto giant = getBNpc( 4621583 ); giant && giant->isAlive() )
+        actions.handleTargetedAction( *giant, 1936, giant->getId(), 0, 1500 );
+    if( at( m_bray.phase == 3 ? 73000 : 43800 ) )
+    {
+      if( auto giant = getBNpc( 4621583 ); giant && giant->isAlive() )
+      {
+        giant->hateListClear();
+        removeBNpc( 4621583 );
+        m_pTeri->removeActor( giant );
+      }
+      boss->warpTo( center );
+      boss->removeSingleStatusEffectById( 481 );
+      boss->removeFlag( Entity::Immobile | Entity::AutoAttackDisabled );
+      boss->setInvincibilityType( Common::InvincibilityNone );
+      m_bray.start = 0;
+      m_bray.resume = now + 5000;
+    }
+  }
+
+  void Encounter::updateAsh( uint64_t time )
+  {
+    auto ash = getBNpc( 4505862 );
+    if( !ash || !ash->isAlive() )
+      return;
+    auto target = ash->hateListGetHighest();
+    if( !target )
+      return;
+
+    auto& actions = Common::Service< Manager::ActionMgr >::ref();
+    // The room is centered at the origin. Ash starts west of center.
+    const Common::Vector3 center{};
+    auto crossed = [ & ]( uint64_t at ) { return m_lastTick < at && time >= at; };
+    // Prime Guillotine calls four staggered Dismember lines, each with a
+    // four-second warning. Keep their slots independent of the charge lanes.
+    if( m_ash.guillotineCast && !m_ash.guillotineCast->isInterrupted() )
+      for( int i = 0; i < 4; ++i )
+        if( crossed( m_ash.guillotine + 3700 + 500 * i ) )
+          if( auto blade = ash->getSubActor( "Blade" + std::to_string( i ) ) )
+          {
+            blade->pos = center + Common::Vector3{ ( i - 1.5f ) * 8.f, 0.f, -17.f };
+            blade->rot = 0.f;
+            actions.handleSubActorAction( *ash, *blade, 1708, ash->getId(), blade->pos, 165 );
+          }
+    const auto now = time - m_startTime;
+    // Sample the Scythe route once per 2.6s pulse.
+    if( now >= 24200 && crossed( time - ( now - 24200 ) % 2600 ) )
+      if( auto blade = ash->getSubActor( "Scythe" ) )
+      {
+        const auto route = m_pTeri->getServerPathPoints( 85019001 );
+        if( !route.empty() )
+        {
+          blade->pos = route[ ( now - 24200 ) / 2600 % route.size() ];
+          actions.handleSubActorAction( *ash, *blade, 1707, ash->getId(), blade->pos, 95 );
+        }
+      }
+    if( !m_ash.chargeCast || m_ash.chargeCast->isInterrupted() )
+      return;
+    if( crossed( m_ash.charge + 1000 ) )
+    {
+      spawnParticipant( 4505866, 0, 0, 0, nullptr, 0.f, target );
+      spawnParticipant( 4505872, 0, 0, 0, nullptr, 0.f, target );
+    }
+    // Seven simultaneous four-yalm lanes leave a safe gap in the formation.
+    if( crossed( m_ash.charge + 4200 ) )
+    {
+      const auto wave = m_ash.volley++;
+      const int gap = static_cast< int >( ( 3 + 3 * wave ) % 8 );
+      for( int i = 0; i < 7; ++i )
+        if( auto lance = ash->getSubActor( "Lance" + std::to_string( i ) ) )
+        {
+          const float offset = ( i + ( i >= gap ) - 3.5f ) * 4.f;
+          lance->pos = center + Common::Vector3{ offset, 0.f, -18.f };
+          lance->rot = 0.f;
+          actions.handleSubActorAction( *ash, *lance, 1706, ash->getId(), lance->pos, 220 );
+        }
+    }
+  }
+
+  // Timed adds use the pull clock. A wipe resets the schedule and a long tick
+  // cannot replay a backlog of explosions.
+  static void updateCopperbellHard( Encounter& fight, uint64_t previous, uint64_t now )
+  {
+    auto due = [ previous, now ]( uint64_t first, uint64_t period = 0 ) {
+      if( now < first )
+        return false;
+      return previous < ( period ? now - ( now - first ) % period : first );
+    };
+    if( auto mage = fight.getBNpc( 4497410 ); mage && mage->isAlive() )
+    {
+      auto target = mage->hateListGetHighest();
+      auto summon = [ & ]( uint32_t layout ) {
+        fight.spawnParticipant( layout, 0, 0, 0, nullptr, 0.f, target );
+      };
+      if( due( 1500 ) )
+        for( auto id : { 4497412u, 4497414u, 4497416u } )
+          summon( id );
+      if( due( 5000 ) )
+        for( auto id : { 4497424u, 4497425u, 4497427u } )
+          summon( id );
+      if( due( 15500 ) )
+        for( auto id : { 4497429u, 4497430u, 4497431u } )
+          summon( id );
+      if( due( 20500 ) )
+        for( auto id : { 4507181u, 4507182u } )
+          summon( id );
+      if( due( 22500, 20000 ) && now < 65000 )
+        summon( 4497437 );
+    }
+    if( auto golem = fight.getBNpc( 4498668 ); golem && golem->isAlive() )
+    {
+      auto crew = golem->hateListGetHighest();
+      if( !crew || !crew->isAlive() )
+        return;
+      if( due( 23000, 23500 ) )
+        fight.spawnParticipant( 4498671, 0, 0, 0, nullptr, 0.f, crew );
+      if( due( 32000, 24000 ) && golem->getHpPercent() > 35 )
+        fight.spawnParticipant( 4498669, 0, 0, 0, &crew->getPos(), 0.f, crew );
+
+      // The offline party operates the device. Place the Waymaker on the far
+      // side of the golem, then resolve Burst at that spot even if it moves.
+      if( due( 16000, 22000 ) )
+      {
+        auto pos = golem->getPos();
+        const auto party = golem->getHateList();
+        float best = -1.f;
+        for( unsigned i = 0; i < 12; ++i )
+        {
+          const float angle = i * 0.52359878f;
+          auto spot = golem->getPos();
+          spot.x += 4.f * std::cos( angle );
+          spot.z += 4.f * std::sin( angle );
+          float nearest = 7.f;
+          for( const auto& player : party )
+            if( player && player->isPlayer() && player->isAlive() )
+              nearest = std::min( nearest, Common::Util::distance( player->getPos(), spot ) );
+          if( nearest > best )
+          {
+            best = nearest;
+            pos = spot;
+          }
+        }
+        fight.spawnParticipant( 4498690, 0, 0, 0, &pos );
+      }
+      if( due( 21000, 22000 ) )
+      {
+        auto bomb = fight.getBNpc( 4498690 );
+        if( !bomb || !bomb->isAlive() )
+          return;
+        Action::ActionResultBuilder burst( crew, 1691, 0.f, fight.getTeriPtr()->getNextActionResultId(), 0 );
+        burst.setCastActorId( bomb->getId() );
+        burst.setCastPosition( bomb->getPos(), bomb->getRotUInt16() );
+        burst.setMainTarget( golem->getId() );
+        std::vector< Entity::CharaPtr > hits;
+        auto hit = [ & ]( Entity::CharaPtr target, uint32_t amount ) {
+          if( target && target->isAlive() && Common::Util::distance( bomb->getPos(), target->getPos() ) <= 6.f )
+          {
+            burst.fixedDamage( target, amount );
+            hits.push_back( target );
+          }
+        };
+        hit( golem, 30000 );
+        for( auto& player : golem->getHateList() )
+          if( player && player->isPlayer() )
+            hit( player, 2000 );
+        burst.sendActionResults( hits );
+        bomb->takeDamage( bomb->getHp(), false );
+      }
+    }
+    if( auto biggy = fight.getBNpc( 4507199 ); biggy && biggy->isAlive() && !fight.getBNpc( 4498670 ) )
+      fight.spawnParticipant( 4498670, 0, 0, 0, &biggy->getPos(), 0.f, biggy->hateListGetHighest() );
+
+    auto giant = fight.getBNpc( 4507086 );
+    if( !giant || !giant->isAlive() || now < 16000 )
+      return;
+    auto target = giant->hateListGetHighest();
+    if( giant->getHpPercent() <= 65 && due( 16000, 30000 ) )
+      fight.spawnParticipant( 4577644, 0, 0, 0, nullptr, 0.f, target );
+
+    // Two alternating worms trace the sand in 600 ms steps. The cast's
+    // position is locked to the moving source, not a homing player target.
+    const auto step = ( now - 16000 ) / 600;
+    auto& actions = Common::Service< Manager::ActionMgr >::ref();
+    if( due( 16000, 600 ) )
+    {
+      const auto layout = step % 2 ? 4549506u : 4508145u;
+      const auto route = fight.getTeriPtr()->getServerPathPoints( step % 2 ? 85018002 : 85018001 );
+      if( !route.empty() )
+      {
+        auto pos = route[ ( step / 2 ) % route.size() ];
+        auto worm = fight.getBNpc( layout );
+        if( !worm )
+          worm = fight.spawnParticipant( layout, 0, 0, 0, &pos );
+        if( worm )
+        {
+          worm->warpTo( pos );
+          actions.handleTargetedAction( *worm, 1689, worm->getId(), 0, 60 );
+        }
+      }
+    }
+    if( due( 34000, 30000 ) && target )
+    {
+      auto worm = fight.spawnParticipant( 4508154, 0, 0, 0, &target->getPos() );
+      if( worm )
+      {
+        worm->warpTo( target->getPos() );
+        actions.handleTargetedAction( *worm, 1835, worm->getId(), 0, 85 );
+      }
+    }
+    if( due( 70000, 55000 ) )
+      if( auto worm = fight.getBNpc( 4508145 ) )
+        actions.handleTargetedAction( *worm, 1838, worm->getId(), 0, 115 );
   }
 
   void Encounter::start()
@@ -2062,7 +2732,11 @@ namespace Sapphire::World::Encounter
             const auto egg = source->getAsBNpc()->getLayoutId();
             // Each extra chick layout follows its egg by four slots in s1d4.
             const auto chick = egg == 4391499 ? 4391497u : egg == 4391501 ? 4391498u : egg + 4;
-            spawnParticipant( chick, 0, 0, 0, &source->getPos(), 0.f, zu->hateListGetHighest() );
+            auto target = zu->hateListGetHighest();
+            if( source->getAsBNpc()->getBNpcBaseId() == 2295 )
+              if( auto chosen = randomParticipant( *zu, []( const auto& ) { return true; } ) )
+                target = chosen;
+            spawnParticipant( chick, 0, 0, 0, &source->getPos(), 0.f, target );
           }
           else if( !source->isAlive() )
           {
@@ -2070,10 +2744,16 @@ namespace Sapphire::World::Encounter
             Action::ActionResultBuilder rage( source, 1544, 0.f, m_pTeri->getNextActionResultId(), 0 );
             rage.setMainTarget( zu->getId() );
             rage.sendActionResults( { zu } );
-            const auto& rules = m_definition.actions.at( zu->getBNpcNameId() );
-            for( size_t i = 0; i < rules.size(); ++i )
-              if( rules[ i ].rotation.front() == 1489 )
-                m_actionStates[ ( static_cast< uint64_t >( zu->getId() ) << 32 ) | i ].due = currTime + 3500;
+            const bool wasEnraged = m_pharos.rage >= 16;
+            setBroodRage( zu, m_pharos.rage + 8 );
+            m_pharos.decayAt = currTime + 5000;
+            if( !wasEnraged && m_pharos.rage >= 16 )
+            {
+              const auto& rules = m_definition.actions.at( zu->getBNpcNameId() );
+              for( size_t i = 0; i < rules.size(); ++i )
+                if( rules[ i ].rotation.front() == 1489 )
+                  m_actionStates[ ( static_cast< uint64_t >( zu->getId() ) << 32 ) | i ].due = currTime + 3500;
+            }
           }
         }
       }
@@ -2125,6 +2805,8 @@ namespace Sapphire::World::Encounter
     updateBoundary( currTime );
     if( m_pTeri->getTerritoryTypeId() == 167 )
       updateAmdapor();
+    if( m_pTeri->getTerritoryTypeId() == 160 )
+      updatePharos( currTime );
     if( m_pTeri->getTerritoryTypeId() == 160 && ( m_definition.key == "SymondTheUnsinkable" || m_definition.key == "Siren" ) )
     {
       const bool siren = m_definition.key == "Siren";
@@ -2150,6 +2832,12 @@ namespace Sapphire::World::Encounter
         }
       }
     }
+    if( m_status == EncounterStatus::ACTIVE && m_pTeri->getTerritoryTypeId() == 350 && currTime >= m_startTime )
+      updateAsh( currTime );
+    if( m_status == EncounterStatus::ACTIVE && m_pTeri->getTerritoryTypeId() == 362 && currTime >= m_startTime )
+      updateBrayfloxHard( currTime );
+    if( m_status == EncounterStatus::ACTIVE && m_pTeri->getTerritoryTypeId() == 349 && currTime >= m_startTime )
+      updateCopperbellHard( *this, m_lastTick > m_startTime ? m_lastTick - m_startTime : 0, elapsed );
     if( !m_jump.actor )
     {
       updateWaves( currTime );
@@ -2329,6 +3017,7 @@ namespace Sapphire::World::Encounter
 
   void Encounter::removeBNpcs( bool removeBoss )
   {
+    releaseSergeants( true );
     for( const auto& [ key, slots ] : m_spawnSlots )
       for( auto id : slots )
         if( auto pChild = m_pTeri->getActiveBNpcByEntityId( id ); pChild && pChild->getTriggerOwnerId() == key.first &&

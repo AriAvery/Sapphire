@@ -29,12 +29,17 @@ void Sapphire::Db::DbWorker::workerThread()
   {
     std::shared_ptr< Operation > operation = nullptr;
 
-    m_queue->waitAndPop( operation );
-
-    if( m_cancelationToken || !operation )
+    if( !m_queue->waitAndPop( operation ) )
       return;
 
-    operation->setConnection( m_pConn );
-    operation->call();
+    if( operation )
+    {
+      operation->setConnection( m_pConn );
+      operation->call();
+      operation.reset();
+    }
+    m_queue->taskDone();
+    if( m_cancelationToken )
+      return;
   }
 }

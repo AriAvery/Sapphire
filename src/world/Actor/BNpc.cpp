@@ -514,9 +514,16 @@ void BNpc::setModelPartState( uint8_t index, PartState state, uint32_t target )
   Network::Util::Packet::sendActorControl( getInRangePlayerIds(), getId(), SetPartState, index, value, target );
 }
 
+static bool usesEncounterVisibility( const BNpc& mob )
+{
+  return mob.getBNpcNameId() == 1801 ||
+         ( mob.getTerritoryTypeId() == 167 && mob.getLayoutId() == 3995259 ) ||
+         ( mob.getTerritoryTypeId() == 160 && mob.getLayoutId() == 4378135 );
+}
+
 void BNpc::spawn( PlayerPtr pTarget )
 {
-  if( ( getBNpcNameId() == 1801 || ( getTerritoryTypeId() == 167 && getLayoutId() == 3995259 ) ) && hasFlag( Invisible ) )
+  if( usesEncounterVisibility( *this ) && hasFlag( Invisible ) )
     return;
   if( !pTarget->canSpawnGroup( 1 + m_subActors.size() ) )
     return;
@@ -552,6 +559,8 @@ void BNpc::setState( BNpcState state )
 
 float BNpc::getCurrentSpeed() const
 {
+  if( getTerritoryTypeId() == 160 && getBNpcBaseId() == 2289 && getState() == Entity::BNpcState::Combat )
+    return getWalkSpeed();
   auto state = getState();
   bool isRunning = state == Entity::BNpcState::Retreat || state == Entity::BNpcState::Combat || !m_buddyOwner.expired();
   return isRunning ? getRunSpeed() : getWalkSpeed();
@@ -669,7 +678,7 @@ void BNpc::warpTo( const Common::Vector3& destination )
 
 void BNpc::sendPositionUpdate( uint64_t tickCount )
 {
-  if( ( getBNpcNameId() == 1801 || ( getTerritoryTypeId() == 167 && getLayoutId() == 3995259 ) ) && hasFlag( Invisible ) )
+  if( usesEncounterVisibility( *this ) && hasFlag( Invisible ) )
     return;
   if( ( tickCount - m_lastPosUpdate ) <= 333 )
     return;
@@ -1578,10 +1587,15 @@ void BNpc::resetFlags( uint32_t flags )
 
   const auto changed = m_flags ^ flags;
   m_flags = flags;
+  if( ( changed & Invisible ) && hasFlag( Invisible ) && getTerritoryTypeId() == 160 && getLayoutId() == 4378135 )
+    for( const auto& viewer : m_inRangePlayers )
+      if( viewer->hasSpawnedActor( getId() ) )
+        despawn( viewer );
+
   // Publish Psycheflayer after Void Call. For Titan only viewers who
   // arrived mid-flight are missing the actor at landing.
   if( ( changed & Invisible ) && !hasFlag( Invisible ) &&
-      ( getBNpcNameId() == 1801 || ( getTerritoryTypeId() == 167 && getLayoutId() == 3995259 ) ) )
+      usesEncounterVisibility( *this ) )
   {
     for( const auto& viewer : m_inRangePlayers )
       if( !viewer->hasSpawnedActor( getId() ) )
@@ -1759,6 +1773,17 @@ uint32_t BNpc::getLayoutId() const
 void BNpc::init()
 {
   m_hazard = AI::DungeonHazard::find( getTerritoryTypeId(), getBNpcNameId(), getBNpcBaseId() );
+  // Pharos creates these traps from dormant layouts in the instance script.
+  // Limit them to the stairs since the same helpers also run boss mechanics.
+  if( getTerritoryTypeId() == 160 )
+  {
+    if( getLayoutId() >= 4378204 && getLayoutId() <= 4378213 )
+      m_hazard = { 1669, 70, 10, 0, 11100 };
+    else if( getLayoutId() == 4392443 )
+      m_hazard = { 1547, 100, 9, 700, 0 };
+    else if( getLayoutId() == 4391141 || getLayoutId() == 4489396 )
+      m_hazard = { 1668, 80, 8, 0, 4000 };
+  }
   if( isDungeonHazard() )
   {
     setFlag( PassiveObject );

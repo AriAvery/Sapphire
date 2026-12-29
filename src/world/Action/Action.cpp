@@ -324,6 +324,46 @@ bool Action::Action::init( uint16_t fallbackPotency, const ActionEntry* enemySki
   if( fallbackPotency && !m_lutEntry.isValid() )
     m_lutEntry.potency = fallbackPotency;
 
+  if( m_pSource->isBattleNpc() && m_pSource->getTerritoryTypeId() == 350 )
+  {
+    if( getId() == 1008 )
+    {
+      // The Hard mode sentry shields Halicarnassus instead of itself.
+      m_canTargetFriendly = true;
+      m_lutEntry.statuses.target.swap( m_lutEntry.statuses.caster );
+    }
+    else if( getId() == 1697 || getId() == 1707 || getId() == 1719 )
+    {
+      // Void Blizzard slows, Death Scythe inflicts Heavy and Beguiling Mist seduces.
+      auto& effect = m_lutEntry.statuses.target.emplace_back();
+      effect.id = getId() == 1697 ? 9 : getId() == 1707 ? 14 : 227;
+      effect.duration = effect.maxDuration = getId() == 1697 ? 12000 : getId() == 1707 ? 30000 : 5000;
+      effect.statusRefreshPolicy = 1;
+      effect.flag = static_cast< uint32_t >( StatusEffectFlag::RemoveOnDeath ) |
+                    static_cast< uint32_t >( StatusEffectFlag::DebuffCategory );
+      if( getId() == 1719 )
+        effect.flag |= static_cast< uint32_t >( StatusEffectFlag::LockActions ) |
+                       static_cast< uint32_t >( StatusEffectFlag::LockMovement ) |
+                       static_cast< uint32_t >( StatusEffectFlag::LockControl );
+      else
+        effect.flag |= static_cast< uint32_t >( StatusEffectFlag::CanDispel );
+    }
+  }
+
+  // The relic trial also uses Ram's Breath. Only the Cutter's Cry hit
+  // has a confirmed 30-second Heavy.
+  if( getId() == 1102 && m_pSource->isBattleNpc() && m_pSource->getTerritoryTypeId() == 170 &&
+      m_lutEntry.statuses.target.empty() )
+  {
+    auto& heavy = m_lutEntry.statuses.target.emplace_back();
+    heavy.id = 14;
+    heavy.duration = heavy.maxDuration = 30000;
+    heavy.statusRefreshPolicy = 1;
+    heavy.flag = static_cast< uint32_t >( StatusEffectFlag::DebuffCategory ) |
+                 static_cast< uint32_t >( StatusEffectFlag::RemoveOnDeath ) |
+                 static_cast< uint32_t >( StatusEffectFlag::CanDispel );
+  }
+
   // Only apply the stun to actual hits by the observed variants of these shared actions.
   if( m_pSource->isBattleNpc() && m_lutEntry.statuses.target.empty() &&
       ( ( getId() == 659 && m_pSource->getAsBNpc()->getLayoutId() == 4246177 ) ||
@@ -559,6 +599,23 @@ bool Action::Action::update()
 
   const auto elapsed = tickCount > startTime ? static_cast< uint64_t >( tickCount - startTime ) : 0;
   m_castTimeRestMs = elapsed < m_castTimeMs ? m_castTimeMs - elapsed : 0;
+
+  // NPC hostile AoEs freeze their victims at the end of the telegraph, then
+  // revalidate those actors at the real results deadline.
+  if( !m_frozenTargets && elapsed >= getDisplayedCastTime() && elapsed <= m_castTimeMs &&
+      getDisplayedCastTime() < m_castTimeMs && isAreaAttack() )
+  {
+    if( auto npc = m_pSource->getAsBNpc(); npc && !npc->getBuddyOwner() )
+    {
+      std::vector< Entity::CharaPtr > victims;
+      snapshotAffectedActors( victims );
+      auto& frozen = m_frozenTargets.emplace();
+      frozen.reserve( victims.size() );
+      for( const auto& victim : victims )
+        frozen.push_back( { victim, victim->getDeathCount() } );
+    }
+  }
+
   if( !hasCastTime() || std::difftime( tickCount, startTime ) > castTime )
   {
     execute();
@@ -710,6 +767,7 @@ void Action::Action::buildLimitBreakResults()
 void Action::Action::start()
 {
   assert( m_pSource );
+  m_frozenTargets.reset();
   if( m_category == ActionCategory::LimitBreak && !beginLimitBreak() )
   {
     interrupt();
@@ -768,6 +826,36 @@ void Action::Action::start()
     execute();
 }
 
+static void dividePudding( const Entity::BNpcPtr& caster )
+{
+  if( !caster || caster->getBNpcBaseId() != 2318 || !caster->isAlive() )
+    return;
+  auto zone = Common::Service< Manager::TerritoryMgr >::ref().getTerritoryByGuId( caster->getTerritoryId() );
+  auto instance = zone ? zone->getAsInstanceContent() : nullptr;
+  auto target = caster->hateListGetHighest();
+  if( !instance || instance->getInstanceContentId() != 17 || instance->getState() != InstanceContentState::DutyInProgress ||
+      !target || !target->isAlive() || !caster->canResolveAction( *target ) )
+    return;
+
+  // Repeated casts can leave several fragments alive. Never borrow another
+  // pudding's slots or replace a dying actor before the territory removes it.
+  for( uint32_t slot = 0; slot < 3; ++slot )
+  {
+    const auto layout = 0x80000000u | ( slot << 24 ) | caster->getLayoutId();
+    if( zone->getActiveBNpcByLayoutId( layout ) )
+      continue;
+    Encounter::EncounterBNpc split{};
+    split.layoutId = 4490989;
+    split.type = Common::BNpcType::Enemy;
+    if( auto add = zone->createEncounterBNpc( split, layout, caster->getLevel(), caster->getPos() ) )
+    {
+      zone->pushActor( add );
+      add->aggro( target );
+    }
+    break;
+  }
+}
+
 // These actions announce a mechanic. The encounter controls the
 // subsequent add, dash or area attack, so the announcement has no potency.
 static bool isEncounterAnnouncement( const Entity::Chara& source, uint32_t action )
@@ -824,6 +912,7 @@ void Action::Action::onStart()
 void Action::Action::interrupt()
 {
   assert( m_pSource );
+  m_frozenTargets.reset();
   if( m_limitTier )
     endLimitBreak( false );
   if( m_interruptType == ActionInterruptType::None )
@@ -1148,11 +1237,29 @@ void Action::Action::buildActionResults()
       interrupt();
       return;
     }
+    if( getId() == 1666 && m_pSource->getTerritoryTypeId() == 160 )
+      dividePudding( m_pSource->getAsBNpc() );
     m_actionResultBuilder->sendActionResults( { target->getAsChara() } );
     return;
   }
   bool darkArts = false;
-  snapshotAffectedActors( m_hitActors );
+  if( m_frozenTargets )
+  {
+    m_hitActors.clear();
+    for( const auto& frozen : *m_frozenTargets )
+    {
+      auto target = frozen.actor;
+      if( !target || !target->isAlive() || target->getTerritoryId() != m_pSource->getTerritoryId() ||
+          target->getDeathCount() != frozen.deathCount || !m_pSource->canResolveAction( *target ) ||
+          !preFilterActor( *target ) )
+        continue;
+      m_hitActors.push_back( target );
+    }
+  }
+  else
+  {
+    snapshotAffectedActors( m_hitActors );
+  }
   if( auto owner = m_pSource->getAsPlayer() )
   {
     if( Astrologian::deck( getId() ) )
@@ -2174,8 +2281,7 @@ bool Action::Action::consumeResources()
 
 bool Action::Action::snapshotAffectedActors( std::vector< Entity::CharaPtr >& actors )
 {
-  // Gaze attacks keep their normal telegraph. Check the victim's facing
-  // when the hit resolves so turning away during the cast still works.
+  // Sample gaze facing with position so turning away during the telegraph works.
   const auto id = static_cast< uint16_t >( getId() );
   const bool gaze = m_castType == Common::CastType::Cone && ActionShapeLut::validConeEntryExists( id ) &&
                     ActionShapeLut::getConeEntry( id ).gaze;
