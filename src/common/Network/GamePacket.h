@@ -18,11 +18,11 @@ namespace Sapphire::Network::Packets
 
   // Must forward define these in order to enable the compiler to produce the
   // correct template functions.
-  template< typename T, typename T1 >
+  template< typename T, typename T1, size_t WireBodySize = sizeof( T ) >
   class FFXIVIpcPacket;
 
-  template< class T >
-  using ZoneChannelPacket = FFXIVIpcPacket< T, WorldPackets::Server::ServerZoneIpcType >;
+  template< class T, size_t WireBodySize = sizeof( T ) >
+  using ZoneChannelPacket = FFXIVIpcPacket< T, WorldPackets::Server::ServerZoneIpcType, WireBodySize >;
 
   template< class T >
   using ChatChannelPacket = FFXIVIpcPacket< T, ServerChatIpcType >;
@@ -198,24 +198,32 @@ namespace Sapphire::Network::Packets
 
   };
 
-  template< typename T, typename T1 >
+  template< typename T, typename T1, size_t WireBodySize >
   class FFXIVIpcPacket :
     public FFXIVIpcPacketBase< T1 >, public FFXIVPacketBase
   {
+    static_assert( WireBodySize >= sizeof( T ) );
+
+    // An explicit body size already includes the trailing padding.
+    static constexpr size_t segmentSize( size_t size )
+    {
+      return WireBodySize == sizeof( T ) ? size + ( size % 8 ) : size;
+    }
+
   public:
-    FFXIVIpcPacket< T, T1 >( uint32_t sourceActorId, uint32_t targetActorId ) :
+    FFXIVIpcPacket( uint32_t sourceActorId, uint32_t targetActorId ) :
       FFXIVPacketBase( 3, sourceActorId, targetActorId )
     {
       initialize();
     };
 
-    FFXIVIpcPacket< T, T1 >( uint32_t sourceActorId ) :
+    FFXIVIpcPacket( uint32_t sourceActorId ) :
       FFXIVPacketBase( 3, sourceActorId, sourceActorId )
     {
       initialize();
     };
 
-    FFXIVIpcPacket< T, T1 >( const FFXIVARR_PACKET_RAW& rawPacket )
+    FFXIVIpcPacket( const FFXIVARR_PACKET_RAW& rawPacket )
     {
       auto ipcHdrSize = sizeof( FFXIVARR_IPC_HEADER );
       if( rawPacket.data.size() < ipcHdrSize )
@@ -233,12 +241,12 @@ namespace Sapphire::Network::Packets
       memset( &m_ipcHdr, 0, ipcHdrSize );
       m_ipcHdr.type = static_cast< WorldPackets::Server::ServerZoneIpcType >( m_data._ServerIpcType );
 
-      m_alignedSize = m_segHdr.size + ( m_segHdr.size % 8 );
+      m_alignedSize = segmentSize( m_segHdr.size );
     }
 
     size_t getContentSize() override
     {
-      return sizeof( FFXIVARR_IPC_HEADER ) + sizeof( T );
+      return sizeof( FFXIVARR_IPC_HEADER ) + WireBodySize;
     }
 
     std::vector< uint8_t > getContent() override
@@ -255,7 +263,7 @@ namespace Sapphire::Network::Packets
       auto ipcHeaderSize = sizeof( FFXIVARR_IPC_HEADER );
       auto dataSize = sizeof( m_data );
 
-      std::vector< uint8_t > data( segmentHeaderSize + ipcHeaderSize + dataSize );
+      std::vector< uint8_t > data( segmentHeaderSize + ipcHeaderSize + WireBodySize );
 
       memcpy( &data[ 0 ], &m_segHdr, segmentHeaderSize );
       memcpy( &data[ segmentHeaderSize ], &m_ipcHdr, ipcHeaderSize );
@@ -291,8 +299,8 @@ namespace Sapphire::Network::Packets
       // The IPC type itself.
       m_ipcHdr.type = static_cast< WorldPackets::Server::ServerZoneIpcType >( m_data._ServerIpcType );
       m_ipcHdr.timestamp = Common::Util::getTimeSeconds();
-      m_segHdr.size = sizeof( T ) + sizeof( FFXIVARR_IPC_HEADER ) + sizeof( FFXIVARR_PACKET_SEGMENT_HEADER );
-      m_alignedSize = m_segHdr.size + ( m_segHdr.size % 8 );
+      m_segHdr.size = WireBodySize + sizeof( FFXIVARR_IPC_HEADER ) + sizeof( FFXIVARR_PACKET_SEGMENT_HEADER );
+      m_alignedSize = segmentSize( m_segHdr.size );
     };
 
   protected:

@@ -655,6 +655,8 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
 
   struct FFXIVIpcActionResult : FFXIVIpcBasePacket< ActionResult >
   {
+    static constexpr size_t WireSize = 1204;
+
     uint64_t MainTarget;
     uint16_t Action;
     uint8_t ActionArg;
@@ -672,9 +674,12 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
     uint64_t Target[16];
     uint16_t TargetPos[3];
   };
+  static_assert( sizeof( FFXIVIpcActionResult ) == 1200 && offsetof( FFXIVIpcActionResult, Target ) == 1064 );
 
   struct FFXIVIpcActionResult1 : FFXIVIpcBasePacket< ActionResult1 >
   {
+    static constexpr size_t WireSize = 116;
+
     uint64_t MainTarget;
     uint16_t Action;
     uint8_t ActionArg;
@@ -691,6 +696,7 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
     Common::CalcResult CalcResult;
     uint32_t __padding2;
   };
+  static_assert( sizeof( FFXIVIpcActionResult1 ) == 112 && offsetof( FFXIVIpcActionResult1, CalcResult ) == 44 );
 
   struct MountStruct
   {

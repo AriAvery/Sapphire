@@ -10,11 +10,11 @@
 namespace Sapphire::Network::Packets::WorldPackets::Server
 {
 
-  class EffectPacket1 : public ZoneChannelPacket< FFXIVIpcActionResult1 >
+  class EffectPacket1 : public ZoneChannelPacket< FFXIVIpcActionResult1, FFXIVIpcActionResult1::WireSize >
   {
   public:
     EffectPacket1( uint64_t sourceId, uint32_t targetId, uint32_t actionId ) :
-      ZoneChannelPacket< FFXIVIpcActionResult1 >( static_cast< uint32_t >( sourceId ), targetId )
+      ZoneChannelPacket< FFXIVIpcActionResult1, FFXIVIpcActionResult1::WireSize >( static_cast< uint32_t >( sourceId ), targetId )
     {
       m_data.Flag = 0;
       m_data.ActionKey = actionId;
@@ -48,6 +48,13 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
       m_data.ActionKey = itemKey;
       m_data.ActionKind = Common::ActionKind::ACTION_KIND_ITEM;
       setDisplayType( Common::ActionEffectDisplayType::ShowItemName );
+    }
+
+    void setMountKey( uint16_t mountId )
+    {
+      m_data.ActionKey = mountId;
+      m_data.ActionKind = Common::ActionKind::ACTION_KIND_MOUNT;
+      m_data.LockTime = 0.1f;
     }
 
     void setActionId( uint16_t actionId )
