@@ -547,19 +547,9 @@ bool MapMgr::isQuestVisible( Entity::Player& player, uint32_t questId, Excel::Qu
   if( quest.House )
     return false;
 
-  if( quest.DeliveryQuest )
+  if( quest.DeliveryQuest && QuestRequirements::deliveryLevel( player ) < quest.DeliveryQuest )
   {
-    // Each distinct postmoogle commission earns one carrier level. Derive
-    // it from the journal so relogging and revisiting a quest cannot add levels.
-    static constexpr uint32_t deliveries[] = {
-      67017, 67018, 67019, 67020, 67021, 67067, 67068, 67069,
-      67106, 67107, 67108, 67109, 67110, 67111, 67112, 67113,
-      65569, 65572, 65776, 65777, 65778, 65779, 65780, 66032, 65898
-    };
-    const auto level = std::count_if( std::begin( deliveries ), std::end( deliveries ),
-      [ & ]( uint32_t id ) { return player.isQuestCompleted( id ); } );
-    if( level < quest.DeliveryQuest )
-      return false;
+    return false;
   }
 
   return true;

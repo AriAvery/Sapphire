@@ -27,6 +27,8 @@ namespace Sapphire::World::QuestRequirements
     return false;
   }
 
+  bool isPostmoogleQuest( uint16_t questId );
+  uint8_t deliveryLevel( Entity::Player& player );
   bool alliedOffer( Entity::Player& player, uint32_t eventId );
 
   bool isJobUnlock( const Excel::Quest& quest );

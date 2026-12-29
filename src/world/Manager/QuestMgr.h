@@ -36,6 +36,8 @@ namespace Sapphire::World::Manager
     void clearEnemies( uint32_t owner, uint16_t questId = 0 );
 
   private:
+    static void sendDeliveryLevel( Entity::Player& player );
+
     std::multimap< uint32_t, std::pair< uint16_t, std::weak_ptr< Entity::BNpc > > > m_enemies;
   };
 

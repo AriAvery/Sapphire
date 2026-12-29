@@ -144,6 +144,7 @@ namespace Sapphire::Network::ActorControl
     DailyQuestSeed = 0x90, // param1 = the daily quest seed
 
     SetFateProgress = 0x9B,
+    SetDeliveryLevel = 0x9E,
 
     SetBGM = 0xA1,
 

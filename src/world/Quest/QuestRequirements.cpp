@@ -12,6 +12,13 @@ namespace Sapphire::World::QuestRequirements
 {
   namespace
   {
+    // Each distinct completed commission earns one letter carrier level.
+    constexpr uint32_t postmoogleQuests[] = {
+      67017, 67018, 67019, 67020, 67021, 67067, 67068, 67069,
+      67106, 67107, 67108, 67109, 67110, 67111, 67112, 67113,
+      65569, 65572, 65776, 65777, 65778, 65779, 65780, 66032, 65898
+    };
+
     struct StoryLayer
     {
       uint32_t storyId;
@@ -48,6 +55,18 @@ namespace Sapphire::World::QuestRequirements
         } );
       return layers;
     }
+  }
+
+  bool isPostmoogleQuest( uint16_t questId )
+  {
+    return std::find( std::begin( postmoogleQuests ), std::end( postmoogleQuests ), 65536u + questId ) !=
+           std::end( postmoogleQuests );
+  }
+
+  uint8_t deliveryLevel( Entity::Player& player )
+  {
+    return static_cast< uint8_t >( std::count_if( std::begin( postmoogleQuests ), std::end( postmoogleQuests ),
+      [ &player ]( uint32_t id ) { return player.isQuestCompleted( id ); } ) );
   }
 
   uint32_t storyLayerSet( Entity::Player& player, uint16_t territoryType )

@@ -8,7 +8,9 @@
 #include <Network/PacketDef/Zone/ServerZoneDef.h>
 #include <Network/PacketContainer.h>
 
+#include <Network/CommonActorControl.h>
 #include "Network/GameConnection.h"
+#include "Network/Util/PacketUtil.h"
 #include "Network/PacketWrappers/QuestUpdatePacket.h"
 
 #include <Manager/PlayerMgr.h>
@@ -16,6 +18,7 @@
 
 #include "QuestMgr.h"
 #include "Quest/BattleLeve.h"
+#include "Quest/QuestRequirements.h"
 
 #include "Actor/Player.h"
 #include "Inventory/Crystal.h"
@@ -183,6 +186,10 @@ void QuestMgr::onCompleteQuest( Entity::Player& player, uint16_t questId )
   questFinishPacket->data().flag1 = 1;
   questFinishPacket->data().flag2 = 1;
   server.queueForPlayer( player.getCharacterId(), questFinishPacket );
+  if( QuestRequirements::isPostmoogleQuest( questId ) )
+  {
+    sendDeliveryLevel( player );
+  }
   sendQuestTracker( player );
   BattleLeve::onQuestChanged( player, questId, true );
 }
@@ -478,6 +485,12 @@ static void recoverCompletedSearches( Sapphire::World::Quest& quest )
   }
 }
 
+void QuestMgr::sendDeliveryLevel( Entity::Player& player )
+{
+  Network::Util::Packet::sendActorControlSelf( player, player.getId(), Network::ActorControl::SetDeliveryLevel,
+                                               QuestRequirements::deliveryLevel( player ) );
+}
+
 void QuestMgr::sendQuestsInfo( Entity::Player &player )
 {
   auto& server = Common::Service< World::WorldServer >::ref();
@@ -501,6 +514,7 @@ void QuestMgr::sendQuestsInfo( Entity::Player &player )
   auto completeQuestListPacket = makeZonePacket< FFXIVIpcQuestCompleteList >( player.getId() );
   memcpy( completeQuestListPacket->data().questCompleteMask, questCompleteFlags.data(), questCompleteFlags.size() );
   server.queueForPlayer( player.getCharacterId(), completeQuestListPacket );
+  sendDeliveryLevel( player );
   BattleLeve::sendJournal( player );
 
   sendQuestTracker( player );
