@@ -25,7 +25,7 @@ namespace Sapphire::World::Manager
   namespace
   {
     constexpr uint64_t UpdateIntervalMs = 250;
-    constexpr uint64_t ResultDisplayMs = 5000;
+    constexpr uint64_t ResultDelayMs = 1000;
 
     // The twelve Steel Reign locations are alternate sites for one world boss.
     std::atomic< uint64_t > nextSteelReign{ 0 };
@@ -169,8 +169,8 @@ namespace Sapphire::World::Manager
     {
       fate.pEncounter = std::make_shared< Encounter::Encounter >( m_territory.shared_from_this(), nullptr, fate.definition );
       fate.started = time;
-      fate.startEpoch = 0;
-      fate.status = Common::FateStatus::Preparing;
+      fate.startEpoch = fate.config().start == Encounter::FateStart::Immediate ? Common::Util::getTimeSeconds() : 0;
+      fate.status = Common::FateStatus::Starting;
       fate.finished = 0;
       fate.failed = false;
       fate.progress = 0;
@@ -179,6 +179,7 @@ namespace Sapphire::World::Manager
       // The client must see CreateFate before the first timeline actor.
       for( const auto& [ playerId, pPlayer ] : m_territory.getPlayers() )
         updatePlayer( fate, *pPlayer );
+      fate.status = Common::FateStatus::Preparing;
       fate.pEncounter->init();
     } catch( const std::exception& e )
     {
@@ -188,7 +189,18 @@ namespace Sapphire::World::Manager
       return;
     }
     if( fate.config().start == Encounter::FateStart::Immediate )
+    {
       start( fate, time );
+      return;
+    }
+
+    for( const auto& [ id, pPlayer ] : m_territory.getPlayers() )
+    {
+      if( fate.participants.count( id ) )
+      {
+        sendFateTransition( *pPlayer, fate );
+      }
+    }
   }
 
   void FateMgr::start( Fate& fate, uint64_t time )
@@ -197,7 +209,10 @@ namespace Sapphire::World::Manager
       return;
 
     fate.started = time;
-    fate.startEpoch = Common::Util::getTimeSeconds();
+    if( !fate.startEpoch )
+    {
+      fate.startEpoch = Common::Util::getTimeSeconds();
+    }
     fate.status = Common::FateStatus::Active;
     try
     {
@@ -214,8 +229,17 @@ namespace Sapphire::World::Manager
 
     Logger::info( "FATE {} ({}) started for {} seconds", fate.config().id, fate.definition.name, fate.config().duration );
     for( const auto& [ id, pPlayer ] : m_territory.getPlayers() )
+    {
+      if( !fate.participants.count( id ) )
+      {
+        continue;
+      }
+      sendFateTransition( *pPlayer, fate );
       if( fate.isInitialized( id ) )
-        sendFateContext( *pPlayer, fate );
+      {
+        sendFateProgress( *pPlayer, fate.config().id, fate.progress );
+      }
+    }
   }
 
   void FateMgr::update( uint64_t time )
@@ -234,16 +258,19 @@ namespace Sapphire::World::Manager
         continue;
       if( fate.finished )
       {
-        if( time >= fate.finished + ResultDisplayMs )
+        if( time >= fate.finished + ResultDelayMs )
           remove( fate );
         continue;
       }
       if( !fate.isOpen( time ) )
       {
         const bool success = !fate.failed && fate.completed >= fate.config().goal;
+        const bool waitForResult = success && !fate.deliveryDeadline;
         finish( fate, time, success );
-        if( !success )
+        if( !waitForResult )
+        {
           remove( fate );
+        }
         continue;
       }
 
@@ -279,7 +306,7 @@ namespace Sapphire::World::Manager
       auto& fate = it->second;
       if( fate.config().collection && fate.isOpen( now ) && fate.isInitialized( player.getId() ) &&
           fate.pEncounter->getBNpc( fate.config().startLayout ) == pNpc )
-        sendFateActor( player, id );
+        sendFateActor( player, fate, id );
       return;
     }
     if( !id || id > UINT16_MAX )
@@ -326,7 +353,13 @@ namespace Sapphire::World::Manager
     if( m_directorPlayers.insert( player.getId() ).second )
       sendActorControlSelf( player, player.getId(), DirectorInit, Common::FATE_DIRECTOR_ID, UINT16_MAX );
     if( fate.participants.try_emplace( player.getId() ).second )
+    {
+      if( fate.status == Common::FateStatus::Starting )
+      {
+        sendFateTransition( player, fate );
+      }
       sendActorControlSelf( player, player.getId(), CreateFate, id );
+    }
     if( !fate.isInitialized( player.getId() ) )
       return;
 
@@ -469,7 +502,12 @@ namespace Sapphire::World::Manager
       return;
     fate.finished = time;
     fate.nextStart = time + fate.config().cooldown * 1000ULL;
-    fate.status = success ? Common::FateStatus::Completed : Common::FateStatus::Inactive;
+    const bool started = fate.status == Common::FateStatus::Active;
+    const bool inGracePeriod = fate.deliveryDeadline != 0;
+    if( started )
+    {
+      fate.status = success ? Common::FateStatus::Completed : Common::FateStatus::Failed;
+    }
     if( fate.config().collection )
       fate.clearCollection();
     for( const auto& [ id, pPlayer ] : m_territory.getPlayers() )
@@ -482,7 +520,11 @@ namespace Sapphire::World::Manager
           if( auto pNpc = fate.pEncounter->getBNpc( fate.config().startLayout ) )
             sendActorControlSelf( *pPlayer, id, UnregisterFateActor, pNpc->getId() );
         }
-        sendActorControlSelf( *pPlayer, id, SetFateState, fate.config().id, static_cast< uint8_t >( fate.status ) );
+        // The collection timer already announced completion at the start of the grace period.
+        if( started && !( success && inGracePeriod ) )
+        {
+          sendActorControl( *pPlayer, id, SetFateState, fate.config().id, static_cast< uint8_t >( fate.status ) );
+        }
       }
       if( pPlayer->getFateId() != fate.config().id )
         continue;
@@ -505,8 +547,21 @@ namespace Sapphire::World::Manager
     for( const auto& [ id, pPlayer ] : m_territory.getPlayers() )
     {
       if( pPlayer->getFateId() == fate.config().id )
+      {
         setParticipation( *pPlayer, 0, 0 );
+      }
+      const bool showResult = fate.isInitialized( id ) &&
+                              ( fate.status == Common::FateStatus::Completed || fate.status == Common::FateStatus::Failed );
+      if( showResult )
+      {
+        const auto result = fate.status == Common::FateStatus::Completed ? Common::FateStatus::ShowSuccess : Common::FateStatus::ShowFailure;
+        sendActorControl( *pPlayer, id, SetFateState, fate.config().id, static_cast< uint8_t >( result ) );
+      }
       removeContext( fate, *pPlayer );
+      if( showResult )
+      {
+        sendActorControl( *pPlayer, id, SetFateState, fate.config().id, static_cast< uint8_t >( Common::FateStatus::Removed ) );
+      }
     }
     if( !fate.objects.empty() )
       fate.clearCollection();

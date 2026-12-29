@@ -157,9 +157,10 @@ namespace Sapphire::World
       if( !isInitialized( id ) )
         continue;
       if( deliveryDeadline )
-        sendFateContext( *pPlayer, *this );
-      else
-        sendFateProgress( *pPlayer, config().id, progress );
+      {
+        sendFateTransition( *pPlayer, *this );
+      }
+      sendFateProgress( *pPlayer, config().id, progress );
     }
   }
 

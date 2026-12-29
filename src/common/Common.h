@@ -1561,10 +1561,15 @@ namespace Sapphire::Common
 
   enum struct FateStatus : uint8_t
   {
+    Inactive = 0,
+    Starting = 1,
     Active = 2,
-    Inactive = 4,
+    Removed = 3,
+    ShowSuccess = 4,
+    ShowFailure = 5,
     Preparing = 7,
     Completed = 8,
+    Failed = 9,
   };
 
   enum struct FreeCompanyStatus : uint8_t
