@@ -32,10 +32,74 @@ namespace Sapphire::Network::Util::Packet
     server().queueForPlayer( player.getCharacterId(), pPacket );
   }
 
-  void sendFateActor( Entity::Player& player, uint32_t actorId )
+  void sendFateActor( Entity::Player& player, const Sapphire::World::Fate& fate, uint32_t actorId )
   {
-    constexpr uint32_t collectorFlags = 3;
-    sendActorControlSelf( player, player.getId(), RegisterFateActor, actorId, collectorFlags );
+    enum ActorFlag : uint32_t
+    {
+      Talk = 1,
+      CheckLevel = 2
+    };
+
+    const uint32_t flags = fate.status == Common::FateStatus::Preparing ? Talk : Talk | CheckLevel;
+    sendActorControlSelf( player, player.getId(), RegisterFateActor, actorId, flags );
+  }
+
+  static void sendFateTime( Entity::Player& player, const Sapphire::World::Fate& fate )
+  {
+    auto pTime = makeZonePacket< FFXIVIpcFateSyncLimitTime >( player.getId() );
+    pTime->data() = {};
+    pTime->data().fateId = fate.config().id;
+    pTime->data().start = fate.startEpoch;
+    pTime->data().duration = fate.startEpoch ? fate.config().duration : 0;
+    if( fate.config().collection && fate.deliveryDeadline )
+    {
+      pTime->data().duration = fate.config().collection->graceSeconds;
+    }
+    server().queueForPlayer( player.getCharacterId(), pTime );
+  }
+
+  static void sendFateNpc( Entity::Player& player, const Sapphire::World::Fate& fate )
+  {
+    const bool waiting = fate.status == Common::FateStatus::Preparing;
+    if( !fate.config().startLayout || ( !waiting && !fate.config().collection ) )
+    {
+      return;
+    }
+
+    if( auto pNpc = fate.pEncounter->getBNpc( fate.config().startLayout ) )
+    {
+      if( fate.config().collection )
+      {
+        sendFateActor( player, fate, pNpc->getId() );
+      }
+      if( waiting )
+      {
+        sendActorControl( player, player.getId(), SetFateMotivationNpc, fate.config().id, pNpc->getId() );
+      }
+      else
+      {
+        sendActorControl( player, player.getId(), SetFateObjectiveNpc, fate.config().id, pNpc->getId() );
+      }
+    }
+  }
+
+  void sendFateTransition( Entity::Player& player, const Sapphire::World::Fate& fate )
+  {
+    const auto state = fate.deliveryDeadline ? Common::FateStatus::Completed : fate.status;
+    const bool immediate = fate.config().start == World::Encounter::FateStart::Immediate;
+    if( fate.deliveryDeadline || ( state == Common::FateStatus::Active && !immediate ) )
+    {
+      sendFateTime( player, fate );
+    }
+    sendActorControl( player, player.getId(), SetFateState, fate.config().id, static_cast< uint8_t >( state ) );
+    if( state == Common::FateStatus::Starting && immediate )
+    {
+      sendFateTime( player, fate );
+    }
+    if( state == Common::FateStatus::Preparing || state == Common::FateStatus::Active )
+    {
+      sendFateNpc( player, fate );
+    }
   }
 
   void sendFateContext( Entity::Player& player, const Sapphire::World::Fate& fate )
@@ -55,27 +119,21 @@ namespace Sapphire::Network::Util::Packet
     range.position[ 2 ] = std::lround( center.z * 100 );
     server().queueForPlayer( player.getCharacterId(), pRange );
 
-    auto pTime = makeZonePacket< FFXIVIpcFateSyncLimitTime >( player.getId() );
-    pTime->data() = {};
-    pTime->data().fateId = id;
-    pTime->data().start = fate.startEpoch;
-    pTime->data().duration = fate.startEpoch ? fate.config().duration : 0;
-    if( fate.config().collection && fate.deliveryDeadline )
-      pTime->data().duration = fate.config().collection->graceSeconds;
-    server().queueForPlayer( player.getCharacterId(), pTime );
-
+    if( fate.status == Common::FateStatus::Active )
+    {
+      sendFateTime( player, fate );
+    }
     sendActorControlSelf( player, player.getId(), SetFateState, id, static_cast< uint8_t >( fate.status ) );
+    sendFateNpc( player, fate );
+    if( fate.status == Common::FateStatus::Preparing )
+    {
+      return;
+    }
+
     sendFateProgress( player, id, fate.progress );
     if( fate.config().collection )
     {
       sendFateInventory( player, id, fate.participants.at( player.getId() ).itemCount );
-      if( auto pNpc = fate.pEncounter->getBNpc( fate.config().startLayout ) )
-      {
-        sendFateActor( player, pNpc->getId() );
-        const bool waiting = fate.status == Common::FateStatus::Preparing;
-        sendActorControlSelf( player, player.getId(), SetFateMotivationNpc, id, waiting ? pNpc->getId() : Common::INVALID_GAME_OBJECT_ID );
-        sendActorControlSelf( player, player.getId(), SetFateObjectiveNpc, id, waiting ? Common::INVALID_GAME_OBJECT_ID : pNpc->getId() );
-      }
     }
   }
 

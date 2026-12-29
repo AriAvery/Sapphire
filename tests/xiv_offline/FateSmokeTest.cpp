@@ -726,13 +726,12 @@ namespace Sapphire::World::Manager
       }
       pMgr->update( deadline );
       pMgr->update( deadline + 500 );
-      if( !fate.finished || pPlayer->getCurrentExp() != oldExp + fate.config().exp / 2 || participant.itemCount || participant.recent.back() ||
-          !fate.objects.empty() || territory.getEObj( pNode->getId() ) )
+      if( !fate.finished || pPlayer->getCurrentExp() != oldExp + fate.config().exp / 2 || fate.pEncounter ||
+          !fate.participants.empty() || !fate.objects.empty() || territory.getEObj( pNode->getId() ) )
       {
         Logger::error( "Collection FATE {} smoke test failed at line {}", id, __LINE__ );
         return false;
       }
-      pMgr->remove( fate );
       fate.definition.fate.gil = oldGil;
       fate.definition.fate.seals = oldSeals;
       fate.nextStart = 0;
