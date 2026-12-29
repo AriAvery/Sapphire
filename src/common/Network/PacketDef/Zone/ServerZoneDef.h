@@ -1840,13 +1840,13 @@ struct FFXIVIpcEorzeaTimeOffset : FFXIVIpcBasePacket< TimeOffset >
     char FCTag[7];
   };
 
-  struct FFXIVIpcHousingHouseName : FFXIVIpcBasePacket< HousingHouseName >
+  struct alignas( 8 ) FFXIVIpcHousingHouseName : FFXIVIpcBasePacket< HousingHouseName >
   {
     Common::LandIdent LandId;
     char Name[23];
   };
 
-  struct FFXIVIpcHousingGreeting : FFXIVIpcBasePacket< HousingGreeting >
+  struct alignas( 8 ) FFXIVIpcHousingGreeting : FFXIVIpcBasePacket< HousingGreeting >
   {
     Common::LandIdent LandId;
     uint8_t Greeting[193];

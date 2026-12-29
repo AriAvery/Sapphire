@@ -180,7 +180,8 @@ void Sapphire::HousingZone::sendLandSet( Entity::Player& player )
   auto landsetInitializePacket = makeZonePacket< FFXIVIpcHouseList >( player.getId() );
 
   landsetInitializePacket->data().LandSetId.wardNum = m_wardNum;
-  landsetInitializePacket->data().LandSetId.landId = static_cast< uint16_t >( m_landSetId );
+  // The client combines this ward address with the selected plot.
+  landsetInitializePacket->data().LandSetId.landId = 0;
   landsetInitializePacket->data().LandSetId.territoryTypeId = static_cast< uint16_t >( m_territoryTypeId );
   landsetInitializePacket->data().LandSetId.worldId = server.getWorldId();
 

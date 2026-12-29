@@ -10,6 +10,7 @@
 #include <Network/GameConnection.h>
 #include <Network/Util/PacketUtil.h>
 
+#include <algorithm>
 #include <unordered_map>
 #include <cstring>
 #include <Service.h>
@@ -568,8 +569,9 @@ void HousingMgr::sendEstateGreeting( Entity::Player& player, const Common::LandI
 
   greetingPacket->data().LandId = ident;
 
-  auto greeting = house->getHouseGreeting();
-  memcpy( &greetingPacket->data().Greeting, greeting.c_str(), greeting.size() );
+  auto& text = greetingPacket->data().Greeting;
+  const auto& greeting = house->getHouseGreeting();
+  std::memcpy( text, greeting.data(), std::min( greeting.size(), sizeof( text ) - 1 ) );
 
   server.queueForPlayer( player.getCharacterId(), greetingPacket );
 }
@@ -755,37 +757,10 @@ void HousingMgr::requestEstateRename( Entity::Player& player, const Common::Land
   auto landRenamePacket = makeZonePacket< FFXIVIpcHousingHouseName >( player.getId() );
 
   landRenamePacket->data().LandId = ident;
-  memcpy( &landRenamePacket->data().Name, house->getHouseName().c_str(), 20 );
+  auto& name = landRenamePacket->data().Name;
+  house->getHouseName().copy( name, sizeof( name ) - 1 );
 
   server.queueForPlayer( player.getCharacterId(), landRenamePacket );
-}
-
-void HousingMgr::requestEstateEditGreeting( Entity::Player& player, const Common::LandIdent ident )
-{
-  auto& server = Common::Service< World::WorldServer >::ref();
-
-  auto landSetId = toLandSetId( ident.territoryTypeId, ident.wardNum );
-  auto& teriMgr = Common::Service< TerritoryMgr >::ref();
-  auto pTeri = teriMgr.getTerritoryByGuId( landSetId );
-  auto hZone = std::dynamic_pointer_cast< HousingZone >( pTeri );
-
-  if( !hZone )
-    return;
-
-  auto land = hZone->getLand( static_cast< uint8_t >( ident.landId ) );
-  if( !land )
-    return;
-
-  auto house = land->getHouse();
-  if( !house )
-    return;
-
-  auto estateGreetingPacket = makeZonePacket< FFXIVIpcHousingGreeting >( player.getId() );
-
-  estateGreetingPacket->data().LandId = ident;
-  memcpy( &estateGreetingPacket->data().Greeting, house->getHouseGreeting().c_str(), sizeof( estateGreetingPacket->data().Greeting ) );
-
-  server.queueForPlayer( player.getCharacterId(), estateGreetingPacket );
 }
 
 void HousingMgr::updateEstateGreeting( Entity::Player& player, const Common::LandIdent ident, const std::string& greeting )
@@ -855,42 +830,30 @@ Common::LandIdent HousingMgr::clientTriggerParamsToLandIdent( uint32_t param11, 
   return ident;
 }
 
-void HousingMgr::sendEstateInventory( Entity::Player& player, uint16_t inventoryType, uint8_t plotNum )
+Sapphire::LandPtr HousingMgr::getEditableLand( Entity::Player& player, uint16_t plotNum )
 {
-  Sapphire::LandPtr targetLand;
-  auto& teriMgr = Common::Service< TerritoryMgr >::ref();
-  auto pZone = teriMgr.getTerritoryByGuId( player.getTerritoryId() );
-
-  // plotNum will be 255 in the event that it's an internal zone
-  // and we have to switch up our way of getting the LandPtr
-  if( plotNum == 255 )
+  auto& territories = Common::Service< TerritoryMgr >::ref();
+  auto zone = territories.getTerritoryByGuId( player.getTerritoryId() );
+  if( auto room = std::dynamic_pointer_cast< Territory::Housing::HousingInteriorTerritory >( zone ) )
   {
-    auto internalZone = std::dynamic_pointer_cast< Territory::Housing::HousingInteriorTerritory >( pZone );
-    if( !internalZone )
-      return;
-
-    auto ident = internalZone->getLandIdent();
-
-    auto landSetId = toLandSetId( ident.territoryTypeId, ident.wardNum );
-    auto pTeri = teriMgr.getTerritoryByGuId( landSetId );
-    auto hZone = std::dynamic_pointer_cast< HousingZone >( pTeri );
-
-    if( !hZone )
-      return;
-
-    targetLand = hZone->getLand( static_cast< uint8_t >( ident.landId ) );
-  }
-  else
-  {
-    auto zone = std::dynamic_pointer_cast< HousingZone >( pZone );
-    if( !zone )
-      return;
-
-    targetLand = zone->getLand( plotNum );
+    // Inside a house the command omits the plot.
+    const auto ident = room->getLandIdent();
+    zone = territories.getTerritoryByGuId( toLandSetId( ident.territoryTypeId, ident.wardNum ) );
+    plotNum = ident.landId;
   }
 
-  if( !targetLand || !hasPermission( player, *targetLand, 0 ) )
+  auto ward = std::dynamic_pointer_cast< HousingZone >( zone );
+  auto land = ward ? ward->getLand( plotNum ) : nullptr;
+  return land && hasPermission( player, *land, 0 ) ? land : nullptr;
+}
+
+void HousingMgr::sendEstateInventory( Entity::Player& player, uint16_t inventoryType, uint16_t plotNum )
+{
+  auto targetLand = getEditableLand( player, plotNum );
+  if( !targetLand )
+  {
     return;
+  }
 
   auto& containers = getEstateInventory( targetLand->getLandIdent() );
   auto it = containers.find( inventoryType );

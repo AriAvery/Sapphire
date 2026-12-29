@@ -303,8 +303,6 @@ const char* packetCommandToString( uint16_t commandId )
       return "HOUSING_GET_PROFILE_LIST";
     case HOUSING_RELEASE:
       return "HOUSING_RELEASE";
-    case HOUSING_BUILD:
-      return "HOUSING_BUILD";
     case HOUSING_BREAK:
       return "HOUSING_BREAK";
     case HOUSING_LOAD_PARTS:
@@ -323,6 +321,8 @@ const char* packetCommandToString( uint16_t commandId )
       return "HOUSING_GREETING_BY_ADDRESS";
     case HOUSING_WELCOME:
       return "HOUSING_WELCOME";
+    case HOUSING_EDIT_WELCOME:
+      return "HOUSING_EDIT_WELCOME";
     case HOUSING_LOAD_FURNITURE:
       return "HOUSING_LOAD_FURNITURE";
     case HOUSING_WARP_TO_SAFE:
@@ -859,46 +859,41 @@ void Sapphire::Network::GameConnection::commandHandler( const Packets::FFXIVARR_
 
       break;
     }
-    case PacketCommand::HOUSING_EDIT_WELCOME:
+    case PacketCommand::HOUSING_GREETING:
+    case PacketCommand::HOUSING_GREETING_BY_ADDRESS:
     {
       auto& housingMgr = Service< HousingMgr >::ref();
-
-      auto ident = housingMgr.clientTriggerParamsToLandIdent( data.Arg0, data.Arg1 );
-      housingMgr.requestEstateEditGreeting( player, ident );
-
-      break;
-    }
-   /* case PacketCommand::RequestEstateEditGuestAccessSettings:
-    {
-      auto& housingMgr = Service< HousingMgr >::ref();
-
-      auto ident = housingMgr.clientTriggerParamsToLandIdent( data.Arg0, data.Arg1 );
-      housingMgr.requestEstateEditGuestAccess( player, ident );
-
-      break;
-    }*/
-    case PacketCommand::HOUSING_WARP_TO_SAFE:
-    {
-      // close ui
-      if( data.Arg0 == 1 )
-        break;
-
-      // data.Arg1 is 0 when inside a house
-
-      uint8_t ward = ( data.Arg1 >> 16 ) & 0xFF;
-      uint8_t plot = ( data.Arg1 & 0xFF );
-      Network::Util::Packet::sendActorControl( player, player.getId(), ShowHousingItemUI, 0, plot );
-      //TODO: show item housing container
-
-      break;
-    }
-    case PacketCommand::HOUSING_WELCOME:
-    {
-      auto& housingMgr = Service< HousingMgr >::ref();
-
-      auto ident = housingMgr.clientTriggerParamsToLandIdent( data.Arg0, data.Arg1 );
+      const bool byAddress = data.Id == PacketCommand::HOUSING_GREETING_BY_ADDRESS;
+      auto ident = housingMgr.clientTriggerParamsToLandIdent( data.Arg0, data.Arg1, !byAddress );
+      if( byAddress )
+      {
+        ident.worldId = server().getWorldId();
+      }
       housingMgr.sendEstateGreeting( player, ident );
+      break;
+    }
+    case PacketCommand::HOUSING_LAYOUTMODE:
+    {
+      if( data.Arg0 != 0 )
+      {
+        break;
+      }
 
+      auto& housingMgr = Service< HousingMgr >::ref();
+      enum LayoutResult : uint32_t
+      {
+        LayoutSuccess,
+        LayoutFailed
+      };
+      auto land = housingMgr.getEditableLand( player, static_cast< uint16_t >( data.Arg1 ) );
+      const auto result = land ? LayoutSuccess : LayoutFailed;
+      Network::Util::Packet::sendActorControl( player, player.getId(), StartLayoutMode, result );
+      break;
+    }
+    case PacketCommand::HOUSING_LOAD_YARD:
+    {
+      auto& housingMgr = Service< HousingMgr >::ref();
+      housingMgr.sendEstateInventory( player, InventoryType::HousingExteriorPlacedItems, static_cast< uint16_t >( data.Arg1 ) );
       break;
     }
     case PacketCommand::HOUSING_LOCK_LAND_BY_BREAK:
@@ -909,21 +904,7 @@ void Sapphire::Network::GameConnection::commandHandler( const Packets::FFXIVARR_
       break;
     }
 
-/*    case PacketCommand::RequestLandInventory:
-    {
-      uint8_t plot = ( data.Arg1 & 0xFF );
-
-      auto& housingMgr = Service< HousingMgr >::ref();
-
-      uint16_t inventoryType = InventoryType::HousingExteriorPlacedItems;
-      if( data.Arg2 == 1 )
-        inventoryType = InventoryType::HousingExteriorStoreroom;
-
-      housingMgr.sendEstateInventory( player, inventoryType, plot );
-
-      break;
-    }
-    case PacketCommand::RequestEstateInventory:
+/*    case PacketCommand::RequestEstateInventory:
     {
       auto& housingMgr = Service< HousingMgr >::ref();
 

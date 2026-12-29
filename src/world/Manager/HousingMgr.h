@@ -73,6 +73,7 @@ namespace Sapphire::World::Manager
 
     uint32_t toLandSetId( int16_t territoryTypeId, int16_t wardId ) const;
     Sapphire::LandPtr getLandByOwnerId( uint64_t id );
+    Sapphire::LandPtr getEditableLand( Entity::Player& player, uint16_t plotNum );
 
     void sendLandSignOwned( Entity::Player& player, const Common::LandIdent ident );
     void sendLandSignFree( Entity::Player& player, const Common::LandIdent ident );
@@ -91,7 +92,6 @@ namespace Sapphire::World::Manager
 
     void requestEstateRename( Entity::Player& player, const Common::LandIdent ident );
 
-    void requestEstateEditGreeting( Entity::Player& player, const Common::LandIdent ident );
     void updateEstateGreeting( Entity::Player& player, const Common::LandIdent ident, const std::string& greeting );
 
     void requestEstateEditGuestAccess( Entity::Player& player, const Common::LandIdent ident );
@@ -113,7 +113,7 @@ namespace Sapphire::World::Manager
      *
      * This enforces permissions on the inventory too so random players can't request an estates items
      */
-    void sendEstateInventory( Entity::Player& player, uint16_t inventoryType, uint8_t plotNum );
+    void sendEstateInventory( Entity::Player& player, uint16_t inventoryType, uint16_t plotNum );
 
     /*!
      * @brief Sends all the available internal inventories in one go. Used to initially populate the menu.
