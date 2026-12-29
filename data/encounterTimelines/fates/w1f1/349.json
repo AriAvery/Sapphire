@@ -27,14 +27,28 @@
       "binding": {"source": "definition", "activation": "timeline"},
       "layoutId": 3927890,
       "onDefeat": [{"type": "advanceFate", "data": {"amount": 1}}],
-      "hp": 200,
-      "flags": ["NoRoam"],
+      "hp": 143,
+      "flags": [],
       "completionRole": "supporting",
       "phases": [],
       "subactors": [],
-      "level": 10,
+      "level": 8,
       "baseId": 172,
       "nameId": 305
+    },
+    {
+      "id": 2,
+      "name": "BrassBlade",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline"},
+      "layoutId": 4103559,
+      "hp": 540,
+      "flags": ["NoRoam"],
+      "completionRole": "supporting",
+      "friendly": true,
+      "phases": [],
+      "subactors": [],
+      "level": 6
     }
   ],
   "director": {
@@ -43,7 +57,20 @@
       {
         "id": 1,
         "name": "Active",
-        "onEnter": [],
+        "onEnter": [
+          {
+            "id": 1,
+            "type": "bNpcSpawner",
+            "startTime": 0,
+            "data": {
+              "spawnActor": "BrassBlade",
+              "count": 2,
+              "maxCount": 2,
+              "spawnLayouts": [4103559, 4103559],
+              "positions": [[164.34, 55.724, 26.757], [172.39, 53.587, 27.4]]
+            }
+          }
+        ],
         "onExit": [],
         "triggers": [],
         "schedules": [
@@ -62,7 +89,7 @@
                   "spawnActor": "DesertPeiste",
                   "count": 3,
                   "maxCount": 3,
-                  "positions": [[99.9, 53.698, 21.845], [122.968, 56.939, -36.773], [154.66, 55.357, -41.33]]
+                  "positions": [[158.0, 57.764, 17.0], [159.0, 57.187, 19.0], [161.0, 57.187, 21.0]]
                 }
               }
             ],
