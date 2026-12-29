@@ -544,14 +544,15 @@ void Sapphire::Network::GameConnection::commandHandler( const Packets::FFXIVARR_
     }
     case PacketCommand::MARKING:
     {
-      if( inPacket.data.size() == sizeof( FFXIVARR_IPC_HEADER ) + sizeof( FFXIVIpcClientTrigger ) )
-        player.markTarget( data.Arg0, data.Target );
+      player.markTarget( data.Arg0, data.Target );
       break;
     }
     case PacketCommand::PHYSICAL_BONUS:
     {
-      if( inPacket.data.size() == sizeof( FFXIVARR_IPC_HEADER ) + sizeof( FFXIVIpcClientTrigger ) && !data.Arg2 )
+      if( !data.Arg2 )
+      {
         player.allocateAttribute( data.Arg0, data.Arg1, data.Arg3 );
+      }
       break;
     }
     case PacketCommand::ACTIVE_TITLE: // Set player title
@@ -636,11 +637,6 @@ void Sapphire::Network::GameConnection::commandHandler( const Packets::FFXIVARR_
     case PacketCommand::POSE_EMOTE_WORK:
     case PacketCommand::POSE_EMOTE_CANCEL:
     {
-      if( inPacket.data.size() != sizeof( FFXIVARR_IPC_HEADER ) + sizeof( FFXIVIpcClientTrigger ) )
-      {
-        break;
-      }
-
       if( data.Id == PacketCommand::POSE_EMOTE_CONFIG )
       {
         player.setPosePreference( data.Arg0, data.Arg1 );
