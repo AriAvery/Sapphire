@@ -396,7 +396,6 @@ private:
   {
     if( result.getResult( 0 ) == 1 )
     {
-      eventMgr().eventFinish( player, result.eventId, 0 );
       teriMgr().createAndJoinQuestBattle( player, getId(), Questbattle0 );
     }
   }

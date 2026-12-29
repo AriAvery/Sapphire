@@ -121,7 +121,7 @@ namespace Sapphire::World::Manager
 
     TerritoryPtr createQuestBattle( uint32_t questId, uint16_t questBattleId );
 
-    void createAndJoinQuestBattle( Entity::Player& player, uint32_t questId, uint16_t questBattleId );
+    void createAndJoinQuestBattle( Entity::Player& player, uint32_t questId, uint16_t questBattleId, bool freePlayer = false );
 
     TerritoryPtr findOrCreateHousingInterior( const Common::LandIdent landIdent );
 

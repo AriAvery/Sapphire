@@ -117,6 +117,7 @@ namespace Sapphire::Network::ActorControl
     AddDirectorMarker = 0x6B,
     RemoveDirectorMarker = 0x6C,
     DirectorUpdate = 0x6D,
+    ReportDutyEntryError = 0x6F,
 
     RegisterFateActor = 0x72,
     UnregisterFateActor = 0x73,

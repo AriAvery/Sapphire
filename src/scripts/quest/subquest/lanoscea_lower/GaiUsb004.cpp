@@ -117,7 +117,6 @@ private:
     if( quest.getSeq() != Seq1 || result.errorCode != Common::EVENT_SCENE_SUCCESS || result.getResult( 0 ) != 1 )
       return;
 
-    eventMgr().eventFinish( player, result.eventId, 0 );
     Common::Service< World::Manager::TerritoryMgr >::ref().createAndJoinQuestBattle( player, getId(), Questbattle0 );
   }
 

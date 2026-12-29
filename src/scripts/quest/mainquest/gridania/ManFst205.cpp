@@ -262,7 +262,6 @@ private:
     if( quest.getSeq() != Seq4 || result.getResult( 0 ) != 1 )
       return;
 
-    eventMgr().eventFinish( player, result.eventId, 0 );
     teriMgr().createAndJoinQuestBattle( player, getId(), Questbattle0 );
   }
 

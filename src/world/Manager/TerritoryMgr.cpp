@@ -16,6 +16,9 @@
 #include "Territory/InstanceContent.h"
 #include "Territory/QuestBattle.h"
 #include "TerritoryMgr.h"
+#include "EventMgr.h"
+#include "Network/Util/PacketUtil.h"
+#include <Network/CommonActorControl.h>
 #include "HousingMgr.h"
 #include "WarpMgr.h"
 #include "PlayerMgr.h"
@@ -733,11 +736,39 @@ void TerritoryMgr::disableCurrentFestival()
   setCurrentFestival( 0 );
 }
 
-void TerritoryMgr::createAndJoinQuestBattle( Entity::Player& player, uint32_t questId, uint16_t questBattleId )
+void TerritoryMgr::createAndJoinQuestBattle( Entity::Player& player, uint32_t questId, uint16_t questBattleId, bool freePlayer )
 {
-  auto qb = createQuestBattle( questId, questBattleId );
-  if( !qb )
+  using Common::Role;
+  using Network::ActorControl::ReportDutyEntryError;
+  using Network::Util::Packet::sendActorControlSelf;
+
+  enum QuestBattleLog : uint16_t
+  {
+    CompanionSummoned = 1596,
+    SoloCombatClassRequired = 1597
+  };
+
+  auto& events = Common::Service< EventMgr >::ref();
+  const auto role = player.getRole();
+  const bool companion = player.battleBuddy().active();
+  if( player.getPartyId() || companion || role == Role::None || role == Role::Crafter || role == Role::Gatherer )
+  {
+    // The client restores the screen while the quest event is still active.
+    sendActorControlSelf( player, player.getId(), ReportDutyEntryError, SoloCombatClassRequired, 0, 0, 1 );
+    if( companion )
+    {
+      sendActorControlSelf( player, player.getId(), ReportDutyEntryError, CompanionSummoned );
+    }
+    events.eventFinish( player, questId, 1 );
     return;
+  }
+
+  auto qb = createQuestBattle( questId, questBattleId );
+  events.eventFinish( player, questId, freePlayer || !qb );
+  if( !qb )
+  {
+    return;
+  }
 
   auto& warpMgr = Common::Service< WarpMgr >::ref();
   warpMgr.requestMoveTerritory( player, Common::WARP_TYPE_INSTANCE_CONTENT, qb->getGuId(), { 0, 0, 0 }, 0 );

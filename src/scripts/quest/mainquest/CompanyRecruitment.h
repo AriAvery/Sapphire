@@ -42,7 +42,6 @@ namespace Sapphire::ScriptAPI
       if( quest.getSeq() != Seq2 || !confirmed( result ) )
         return;
 
-      eventMgr().eventFinish( player, result.eventId, 0 );
       Common::Service< World::Manager::TerritoryMgr >::ref().createAndJoinQuestBattle( player, getId(), m_battle );
     }
 

@@ -32,7 +32,6 @@ namespace Sapphire::ScriptAPI
         {
           if( quest.getSeq() == seq && confirmed( result ) )
           {
-            eventMgr().eventFinish( player, result.eventId, 0 );
             teriMgr().createAndJoinQuestBattle( player, getId(), battle );
           }
         } );

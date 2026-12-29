@@ -510,7 +510,6 @@ private:
   {
     if( result.errorCode == Common::EVENT_SCENE_SUCCESS && result.numOfResults && result.getResult( 0 ) == 1 )
     {
-      eventMgr().eventFinish( player, result.eventId, 0 );
       teriMgr().createAndJoinQuestBattle( player, getId(), Questbattle0 );
     }
   }
