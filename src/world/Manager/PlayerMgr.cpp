@@ -370,7 +370,7 @@ void PlayerMgr::sendZoneInSetup( Sapphire::Entity::Player& player )
 
   if( player.isLogin() )
   {
-    Network::Util::Packet::sendActorControlSelf( player, player.getId(), SetConfigFlags, player.getConfigFlags(), 1 );
+    Network::Util::Packet::sendActorControlSelf( player, player.getId(), SetConfigFlags, player.getConfigFlags() );
     Network::Util::Packet::sendActorControlSelf( player, player.getId(), SetMaxGearSets, player.getMaxGearSets() );
     for( const auto& packet : makeCurrencySetup( player.getId() ) )
       server().queueForPlayer( player.getCharacterId(), packet );

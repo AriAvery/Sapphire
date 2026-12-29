@@ -1536,12 +1536,11 @@ uint8_t Player::getMaxGearSets() const
 
 void Player::setConfigFlags( uint16_t state )
 {
-  // todo: FFXIVIpcConfig flag is 16bits, are upper bytes ignored?
-  m_configFlags = static_cast< uint8_t >( state & 0xFF );
+  m_configFlags = state;
   Network::Util::Packet::sendConfigFlags( *this );
 }
 
-uint8_t Player::getConfigFlags() const
+uint16_t Player::getConfigFlags() const
 {
   return m_configFlags;
 }

@@ -1739,7 +1739,7 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
   * Structural representation of the packet sent by the server
   * to set the gear show/hide status of a character
   */
-  struct FFXIVIpcConfig : FFXIVIpcBasePacket< Config >
+  struct alignas( 8 ) FFXIVIpcConfig : FFXIVIpcBasePacket< Config >
   {
     uint16_t flag;
   };

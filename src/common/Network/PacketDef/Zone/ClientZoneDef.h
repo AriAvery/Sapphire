@@ -619,7 +619,7 @@ struct FFXIVIpcMarketBoardRequestItemListingInfo : FFXIVIpcBasePacket< MarketBoa
   /* 0000 */ uint32_t requestId;
 };
 
-struct FFXIVIpcConfig : FFXIVIpcBasePacket< Config >
+struct alignas( 8 ) FFXIVIpcConfig : FFXIVIpcBasePacket< Config >
 {
   uint16_t flag;
 };

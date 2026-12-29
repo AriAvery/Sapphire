@@ -415,7 +415,7 @@ namespace Sapphire::Entity
     void setConfigFlags( uint16_t state );
 
     /*! get gear param state */
-    uint8_t getConfigFlags() const;
+    uint16_t getConfigFlags() const;
 
     /*! mount the specified setMount and send the packets */
     void setMount( uint32_t mountId );
@@ -1015,7 +1015,7 @@ namespace Sapphire::Entity
     uint8_t m_gmRank{};
     bool m_gmInvis{false};
 
-    uint8_t m_configFlags{};
+    uint16_t m_configFlags{};
 
     bool m_bLoadingComplete;
     bool m_bAutoattack;
