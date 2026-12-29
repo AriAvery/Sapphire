@@ -78,8 +78,11 @@ void MoveTerritoryTask::execute()
                                   battle && tagQuestExit( battle->getQuestBattleId(), destination,
                                                           battle->getState() == Sapphire::Event::Director::DutyFinished ) );
   server.queueForPlayer( pPlayer->getCharacterId(), warpStart );
+
+  // Followers need to continue past the last position to reach the exit range.
+  const bool crossedZoneLine = m_warpInfo.m_warpType == WARP_TYPE_NORMAL_POS;
   server.queueForPlayers( inRangePlayerIds, makeActorControl( pPlayer->getId(), ActorDespawnEffect, warpStart->data().param1,
-                                                             destination, 0, 0, m_warpInfo.m_warpType == WARP_TYPE_TELEPO ? 1 : 0 ) );
+                                                             destination, crossedZoneLine, 0, m_warpInfo.m_warpType == WARP_TYPE_TELEPO ? 1 : 0 ) );
 
   pPlayer->setCondition( Common::PlayerCondition::BetweenAreas );
 
