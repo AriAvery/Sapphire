@@ -399,10 +399,10 @@ void Util::Packet::sendInitZone( Entity::Player& player )
     Logger::info( "InitZone territory {} story layer {}", packet->data().TerritoryType, packet->data().LayerSetId );
   const auto id = player.getId();
   const bool enteringDuty = ( packet->data().Flag & InitZonePacket::EnterDuty ) != 0;
+  // Leave the default 3.3 client action queuing intact.
   server().queueForPlayer( player.getCharacterId(), {
     packet,
-    makeActorControlSelf( id, ActorControl::MoveType, enteringDuty ? 1u : 0u ),
-    makeActorControlSelf( id, SetImmediateActionPacket, 1 )
+    makeActorControlSelf( id, ActorControl::MoveType, enteringDuty ? 1u : 0u )
   } );
 }
 
