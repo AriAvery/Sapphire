@@ -12,6 +12,7 @@
 #include <Manager/PlayerMgr.h>
 #include <Manager/ShopMgr.h>
 #include <Logging/Logger.h>
+#include <Network/CommonActorControl.h>
 #include <Network/Util/PacketUtil.h>
 #include <Service.h>
 #include <Util/Util.h>
@@ -548,6 +549,26 @@ namespace Sapphire::World::Workshop
       return false;
     }
 
+    enum class SynthesisEvent : uint32_t
+    {
+      ResultEffect = 15,
+      ItemCreated = 18,
+      HighQualityItemCreated = 19
+    };
+
+    void sendSynthesisResult( Entity::Player& player, const Recipe& recipe )
+    {
+      using Network::ActorControl::SetLiveEvent;
+      using Network::Util::Packet::sendActorControl;
+
+      constexpr uint32_t HqItemOffset = 1000000;
+      const auto recipients = player.getInRangePlayerIds( true );
+      const auto event = recipe.hq ? SynthesisEvent::HighQualityItemCreated : SynthesisEvent::ItemCreated;
+      const auto item = recipe.product + ( recipe.hq ? HqItemOffset : 0u );
+      sendActorControl( recipients, player.getId(), SetLiveEvent, static_cast< uint32_t >( SynthesisEvent::ResultEffect ) );
+      sendActorControl( recipients, player.getId(), SetLiveEvent, static_cast< uint32_t >( event ), item, recipe.quantity );
+    }
+
     void craft( Entity::Player& player, Activity& state, uint32_t id, uint64_t now, uint32_t page )
     {
       std::map< uint32_t, uint32_t > recipes;
@@ -589,6 +610,11 @@ namespace Sapphire::World::Workshop
           for( const auto& [ material, count ] : spent )
             player.addItem( material, count );
           return reply( player, "Synthesis cancelled." );
+        }
+        // A quick synthesis tick has a separate result sequence.
+        if( !state.remaining )
+        {
+          sendSynthesisResult( player, recipe );
         }
         recordRecipe( player, state, id );
         player.gainSpiritbond( Spiritbond::Activity::Craft, pProduct->data().Level );
