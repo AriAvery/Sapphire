@@ -40,7 +40,6 @@ namespace Sapphire::Network::ActorControl
     SetPhysicalBonus = 0x1D,
     SetPartState = 0x1E,
     SetBNpcState = 0x1F,
-    TargetMark = 0x1F6,
     ActionCost = 0x0D,
     DeathAnimation = 0x0E,
     CastInterrupt = 0x0F,
@@ -248,10 +247,11 @@ namespace Sapphire::Network::ActorControl
 
     SetTitle = 0x1F4,
     TitleGained = 0x1F5,
-
+    ReceiveMarking = 0x1F6,
     SetHateLetter = 0x1F7,
     SetStatusIcon = 0x1F8,
     LimitBreakGauge = 0x1F9, // Max level, amount, build type (chop sound), lb type(0=pve lb 1=pvp lb)
+    ReceiveMarkingError = 0x1FA,
     SetHomepoint = 0x1FB,
     SetFavorite = 0x1FC,
     LearnTeleport = 0x1FD,

@@ -1081,6 +1081,7 @@ namespace Sapphire::Entity
     std::array< PhysicalBonus, Common::ARRSIZE_CLASSJOB > m_physicalBonuses{};
     void refreshAttributes();
     std::array< uint32_t, 14 > m_targetMarks{};
+    void sendTargetMark( uint32_t sender, uint32_t slot );
     void applyTargetMark( uint32_t sender, uint32_t index, uint32_t target );
 
     FriendListIDVec m_friendList{};
