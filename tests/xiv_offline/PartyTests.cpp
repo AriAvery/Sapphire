@@ -21,6 +21,7 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <initializer_list>
 #include <limits>
 #include <map>
 #include <set>
@@ -32,6 +33,7 @@
 #include <Network/CommonActorControl.h>
 #include <Network/GameConnection.h>
 #include <Network/Hive.h>
+#include <Network/PacketContainer.h>
 #include <Network/PacketDef/Zone/ServerZoneDef.h>
 #include "OfflineRoster.h"
 #include "OfflineGear.h"
@@ -76,6 +78,7 @@
 #include "Network/PacketWrappers/HudParamPacket.h"
 #include "Network/PacketWrappers/InitZonePacket.h"
 #include "Network/PacketWrappers/ModelEquipPacket.h"
+#include "Network/PacketWrappers/MountPackets.h"
 #include "Network/PacketWrappers/MoveActorPacket.h"
 #include "Network/PacketWrappers/PlayerSpawnPacket.h"
 #include "Network/PacketWrappers/InspectPacket.h"
@@ -94,6 +97,50 @@ using namespace Sapphire::Network::Packets::WorldPackets::Server;
 using namespace Sapphire::World::OfflinePartyDetail;
 using namespace Sapphire::World::Tests;
 namespace fs = std::filesystem;
+
+static bool testMountPackets( uint32_t rider )
+{
+  using namespace Sapphire::Network::Packets;
+
+  // Check the final segment, including any padding added by the send buffer.
+  auto matches = [rider]( FFXIVPacketBasePtr packet, uint16_t opcode, std::initializer_list< uint32_t > body )
+  {
+    PacketContainer container;
+    container.addPacket( packet );
+    std::vector< uint8_t > bytes;
+    container.fillSendBuffer( bytes );
+
+    FFXIVARR_PACKET_SEGMENT_HEADER segment;
+    FFXIVARR_IPC_HEADER ipc;
+    const auto bodySize = body.size() * sizeof( uint32_t );
+    const auto segmentSize = sizeof( segment ) + sizeof( ipc ) + bodySize;
+    if( bytes.size() != sizeof( FFXIVARR_PACKET_HEADER ) + segmentSize )
+    {
+      return false;
+    }
+
+    const auto* data = bytes.data() + sizeof( FFXIVARR_PACKET_HEADER );
+    std::memcpy( &segment, data, sizeof( segment ) );
+    std::memcpy( &ipc, data + sizeof( segment ), sizeof( ipc ) );
+    return segment.size == segmentSize && segment.source_actor == rider && segment.target_actor == rider &&
+           ipc.type == opcode && std::memcmp( data + sizeof( segment ) + sizeof( ipc ), body.begin(), bodySize ) == 0;
+  };
+
+  auto mount = makeZonePacket< FFXIVIpcMount >( rider );
+  if( !matches( mount, 0x200, { 0, 0, 0, 0 } ) )
+  {
+    return false;
+  }
+  mount->data().id = 1;
+  mount->data().stain = 36;
+  mount->data().head = 0x10002;
+  mount->data().body = 0x20005;
+  mount->data().feet = 0x30006;
+  return matches( mount, 0x200, { 0x2401, 0x10002, 0x20005, 0x30006 } ) &&
+         matches( makeDismountResult( rider, 1 ), 0x143, { 915, 1, 0, 0, 0, 0, 0, 0 } ) &&
+         matches( makeDismountResult( rider, 0x12fe ), 0x143, { 915, 254, 0, 0, 0, 0, 0, 0 } ) &&
+         matches( makeDismountResult( rider, 255 ), 0x143, { 915, 255, 0, 0, 0, 0, 0, 0 } );
+}
 
 static bool testCompanionMovement()
 {
@@ -3339,6 +3386,11 @@ bool OfflinePartyTest::run( const Common::Vector3& start )
       if( mountedSpawn.data().Mount.Id != 1 ||
           mountedSpawn.data().Mode != static_cast< uint8_t >( Common::ActorStatus::Mounted ) )
         return false;
+      if( !testMountPackets( pOwner->getId() ) )
+      {
+        Logger::error( "Mount packet or dismount acknowledgement failed" );
+        return false;
+      }
       pOwner->setMount( 0 );
       update( *pOwner, 2600 );
       for( const auto& companion : rosters.at( 123 ).companions )

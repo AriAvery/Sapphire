@@ -278,14 +278,11 @@ void Util::Packet::sendMount( Entity::Player& player )
   if( mountId != 0 )
   {
     Network::Util::Packet::sendActorControl( inRangePlayerIds, player.getId(), SetStatus, static_cast< uint8_t >( Common::ActorStatus::Mounted ) );
-    // Observers see the rider's status and mount, but only the rider gets input controls.
-    Network::Util::Packet::sendActorControlSelf( player, player.getId(), 0x39e, 12 );
   }
   else
   {
     if( player.isAlive() )
       Network::Util::Packet::sendActorControl( inRangePlayerIds, player.getId(), SetStatus, static_cast< uint8_t >( Common::ActorStatus::Idle ) );
-    Network::Util::Packet::sendActorControlSelf( player, player.getId(), Dismount, 1 );
   }
 
   if( player.isAlive() )

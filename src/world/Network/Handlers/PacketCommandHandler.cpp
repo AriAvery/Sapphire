@@ -24,6 +24,7 @@
 #include "Network/PacketWrappers/InspectPacket.h"
 #include "Network/PacketWrappers/OfflineServicePackets.h"
 #include "Network/PacketWrappers/EventOrderPacket.h"
+#include "Network/PacketWrappers/MountPackets.h"
 #include "Network/PacketWrappers/ActorControlPacket.h"
 #include "Network/PacketWrappers/ActorControlTargetPacket.h"
 #include "Network/Util/PacketUtil.h"
@@ -511,7 +512,12 @@ void Sapphire::Network::GameConnection::commandHandler( const Packets::FFXIVARR_
     }
     case PacketCommand::CANCEL_MOUNT:
     {
-      player.setMount( 0 );
+      if( player.getCurrentMount() )
+      {
+        player.setMount( 0 );
+      }
+      // Only a rider request has a sequence. Forced dismounts send the state change alone.
+      server().queueForPlayer( player.getCharacterId(), makeDismountResult( player.getId(), data.Arg0 ) );
       break;
     }
     case PacketCommand::COMPANION:
