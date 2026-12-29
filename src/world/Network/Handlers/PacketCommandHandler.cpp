@@ -544,14 +544,15 @@ void Sapphire::Network::GameConnection::commandHandler( const Packets::FFXIVARR_
     }
     case PacketCommand::MARKING:
     {
-      if( inPacket.data.size() == sizeof( FFXIVARR_IPC_HEADER ) + sizeof( FFXIVIpcClientTrigger ) )
-        player.markTarget( data.Arg0, data.Target );
+      player.markTarget( data.Arg0, data.Target );
       break;
     }
     case PacketCommand::PHYSICAL_BONUS:
     {
-      if( inPacket.data.size() == sizeof( FFXIVARR_IPC_HEADER ) + sizeof( FFXIVIpcClientTrigger ) && !data.Arg2 )
+      if( !data.Arg2 )
+      {
         player.allocateAttribute( data.Arg0, data.Arg1, data.Arg3 );
+      }
       break;
     }
     case PacketCommand::ACTIVE_TITLE: // Set player title
@@ -581,10 +582,7 @@ void Sapphire::Network::GameConnection::commandHandler( const Packets::FFXIVARR_
     }
     case PacketCommand::EMOTE: // emote
     {
-      if( inPacket.data.size() == sizeof( FFXIVARR_IPC_HEADER ) + sizeof( FFXIVIpcClientTrigger ) )
-      {
-        Entity::Emotes::play( player, player.getInRangePlayerIds( true ), data.Arg0, data.Arg2, data.Target );
-      }
+      Entity::Emotes::play( player, player.getInRangePlayerIds( true ), data.Arg0, data.Arg2, data.Target );
       break;
     }
     case PacketCommand::EMOTE_CANCEL: // emote
@@ -594,10 +592,7 @@ void Sapphire::Network::GameConnection::commandHandler( const Packets::FFXIVARR_
     }
     case PacketCommand::EMOTE_MODE_CANCEL:
     {
-      if( inPacket.data.size() == sizeof( FFXIVARR_IPC_HEADER ) + sizeof( FFXIVIpcClientTrigger ) )
-      {
-        Entity::Emotes::leaveMode( player, player.getInRangePlayerIds() );
-      }
+      Entity::Emotes::leaveMode( player, player.getInRangePlayerIds() );
       break;
     }
     case PacketCommand::POSE_EMOTE_CONFIG: // change pose

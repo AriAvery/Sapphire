@@ -8,6 +8,7 @@
 #include <Network/Acceptor.h>
 #include <Network/PacketContainer.h>
 #include <Network/GamePacketParser.h>
+#include <Network/PacketDef/Zone/ClientZoneDef.h>
 #include <Service.h>
 
 #include "Network/PacketWrappers/PlayerSetupPacket.h"
@@ -32,10 +33,10 @@ GameConnection::GameConnection( Sapphire::Network::HivePtr pHive, Sapphire::Netw
   m_pAcceptor( std::move( pAcceptor ) ),
   m_conType( ConnectionType::None )
 {
-  auto setZoneHandler = [ = ]( uint16_t opcode, std::string handlerName, GameConnection::Handler pHandler )
+  auto setZoneHandler = [ this ]( uint16_t opcode, std::string name, Handler callback,
+                                  std::optional< size_t > bodySize = std::nullopt )
   {
-    m_zoneHandlerMap[ opcode ] = pHandler;
-    m_zoneHandlerStrMap[ opcode ] = std::move( handlerName );
+    m_zoneHandlerMap[ opcode ] = { std::move( name ), callback, bodySize };
   };
 
   auto setChatHandler = [ = ]( uint16_t opcode, std::string handlerName, GameConnection::Handler pHandler )
@@ -73,7 +74,7 @@ GameConnection::GameConnection( Sapphire::Network::HivePtr pHive, Sapphire::Netw
 
   setZoneHandler( ReqExamineFcInfo, "ReqExamineFcInfo", &GameConnection::reqExamineFcInfo );
   setZoneHandler( ZoneJump, "ZoneJump", &GameConnection::zoneJumpHandler );
-  setZoneHandler( Command, "Command", &GameConnection::commandHandler );
+  setZoneHandler( Command, "Command", &GameConnection::commandHandler, sizeof( FFXIVIpcClientTrigger ) );
 
   setZoneHandler( NewDiscovery, "NewDiscovery", &GameConnection::newDiscoveryHandler );
 
@@ -280,18 +281,28 @@ void GameConnection::queueOutPacket( std::vector< Packets::FFXIVPacketBasePtr > 
 
 void GameConnection::handleZonePacket( Packets::FFXIVARR_PACKET_RAW& pPacket )
 {
+  if( pPacket.data.size() < sizeof( FFXIVARR_IPC_HEADER ) )
+  {
+    return;
+  }
+
   uint16_t opcode = Util::getOpCode( pPacket );
   auto it = m_zoneHandlerMap.find( opcode );
 
   if( it != m_zoneHandlerMap.end() )
   {
-    auto itStr = m_zoneHandlerStrMap.find( opcode );
-    std::string name = itStr != m_zoneHandlerStrMap.end() ? itStr->second : "unknown";
-    // dont display packet notification if it is a ping or pos update, don't want the spam
-    if( opcode != Sync && opcode != Client::Move && opcode != Client::MovePvP )
-      Logger::debug( "[{0}] Zone IPC : {1} ( {2:04X} )", m_pSession->getId(), name, opcode );
+    const auto& handler = it->second;
+    if( handler.bodySize && pPacket.data.size() != sizeof( FFXIVARR_IPC_HEADER ) + *handler.bodySize )
+    {
+      return;
+    }
 
-    ( this->*( it->second ) )( pPacket, *m_pSession->getPlayer() );
+    if( opcode != Sync && opcode != Client::Move && opcode != Client::MovePvP )
+    {
+      Logger::debug( "[{0}] Zone IPC : {1} ( {2:04X} )", m_pSession->getId(), handler.name, opcode );
+    }
+
+    ( this->*handler.callback )( pPacket, *m_pSession->getPlayer() );
   }
   else
   {
