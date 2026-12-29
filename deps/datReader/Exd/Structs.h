@@ -2426,14 +2426,16 @@ namespace Excel
     uint16_t ClassLevel;
     uint16_t BGM;
     uint8_t TimeLimit;
-    uint8_t ClassJob;
+    uint8_t AllowanceCost;
+    uint8_t ClassJobCategory;
+    uint8_t MaxDifficulty;
     uint8_t PlateDesignVfx;
     uint8_t PlateFrameVfx;
-    uint8_t padding0 : 5;
-    uint8_t Cancellable : 1;
-    uint8_t Difficulty : 1;
     uint8_t Special : 1;
-    int8_t padding1[3];
+    uint8_t Difficulty : 1;
+    uint8_t Cancellable : 1;
+    uint8_t padding0 : 5;
+    int8_t padding1[1];
   };
 
   /* 264376 */

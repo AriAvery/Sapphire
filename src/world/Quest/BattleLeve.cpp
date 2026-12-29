@@ -303,26 +303,9 @@ namespace Sapphire::World::BattleLeve
         return;
       }
 
-      // The packed plate fields point at unrelated columns. Use the sheet offsets.
-      enum PlateColumn : size_t
-      {
-        Card = 24,
-        Frame = 25
-      };
-      const auto& columns = exd.getExdData()->get_category( "Leve" ).get_header().get_exh_members();
-      const auto plateId = [ & ]( PlateColumn column ) -> uint8_t
-      {
-        if( column >= columns.size() || columns[ column ].type != xiv::exd::DataType::uint8 ||
-            columns[ column ].offset >= sizeof( Excel::Leve ) )
-        {
-          return 0;
-        }
-        return leve->ptr()[ columns[ column ].offset ];
-      };
-
       // The participant plays the plate locally. Observers receive the frame first.
-      const auto frame = plateId( Frame );
-      const auto card = plateId( Card );
+      const auto frame = leve->data().PlateFrameVfx;
+      const auto card = leve->data().PlateDesignVfx;
       if( frame && card && exd.getRow< Excel::LeveVfx >( frame ) && exd.getRow< Excel::LeveVfx >( card ) )
       {
         sendActorControl( viewers, player.getId(), Network::ActorControl::LeveStartAnim, frame, card );
