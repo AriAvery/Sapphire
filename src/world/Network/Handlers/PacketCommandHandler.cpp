@@ -1,3 +1,4 @@
+#include <Actor/Emotes.h>
 #include <Common.h>
 #include <xiv_offline/Workshop.h>
 #include <xiv_offline/Cactpot.h>
@@ -24,7 +25,6 @@
 #include "Network/PacketWrappers/EventOrderPacket.h"
 #include "Network/PacketWrappers/ActorControlPacket.h"
 #include "Network/PacketWrappers/ActorControlTargetPacket.h"
-#include "Network/PacketWrappers/MoveActorPacket.h"
 #include "Network/Util/PacketUtil.h"
 
 #include "Action/Action.h"
@@ -544,14 +544,15 @@ void Sapphire::Network::GameConnection::commandHandler( const Packets::FFXIVARR_
     }
     case PacketCommand::MARKING:
     {
-      if( inPacket.data.size() == sizeof( FFXIVARR_IPC_HEADER ) + sizeof( FFXIVIpcClientTrigger ) )
-        player.markTarget( data.Arg0, data.Target );
+      player.markTarget( data.Arg0, data.Target );
       break;
     }
     case PacketCommand::PHYSICAL_BONUS:
     {
-      if( inPacket.data.size() == sizeof( FFXIVARR_IPC_HEADER ) + sizeof( FFXIVIpcClientTrigger ) && !data.Arg2 )
+      if( !data.Arg2 )
+      {
         player.allocateAttribute( data.Arg0, data.Arg1, data.Arg3 );
+      }
       break;
     }
     case PacketCommand::ACTIVE_TITLE: // Set player title
@@ -581,36 +582,7 @@ void Sapphire::Network::GameConnection::commandHandler( const Packets::FFXIVARR_
     }
     case PacketCommand::EMOTE: // emote
     {
-      const uint64_t targetId = player.getTargetObjectId();
-      uint32_t emoteId = data.Arg0;
-      bool isSilent = data.Arg2 == 1;
-
-      auto& exdData = Service< Data::ExdData >::ref();
-      auto emoteData = exdData.getRow< Excel::Emote >( emoteId );
-
-      if( !emoteData )
-        return;
-
-      Network::Util::Packet::sendActorControlTarget( player.getInRangePlayerIds(), player.getId(), Emote, emoteId, 0, isSilent ? 1 : 0, 0, targetId );
-
-      bool isPersistent = emoteData->data().Mode != 0;
-
-      if( isPersistent )
-      {
-        player.setStance( Stance::Passive );
-        player.setAutoattack( false );
-        player.setPersistentEmote( emoteData->data().Mode );
-        player.setStatus( ActorStatus::EmoteMode );
-
-        Network::Util::Packet::sendActorControl( player.getInRangePlayerIds( true ), player.getId(), SetStatus, static_cast< uint8_t >( ActorStatus::EmoteMode ),
-                                                 emoteData->data().IsEndEmoteMode ? 1 : 0  );
-      }
-
-      if( emoteData->data().IsAvailableWhenDrawn )
-      {
-        player.setStance( Stance::Active );
-      }
-
+      Entity::Emotes::play( player, player.getInRangePlayerIds( true ), data.Arg0, data.Arg2, data.Target );
       break;
     }
     case PacketCommand::EMOTE_CANCEL: // emote
@@ -619,17 +591,8 @@ void Sapphire::Network::GameConnection::commandHandler( const Packets::FFXIVARR_
       break;
     }
     case PacketCommand::EMOTE_MODE_CANCEL:
-    { 
-      if( player.getPersistentEmote() > 0 )
-      {
-        player.setPersistentEmote( 0 );
-        player.setStatus( ActorStatus::Idle );
-
-        server().queueForPlayers( player.getInRangePlayerIds(), std::make_shared< MoveActorPacket >( player, player.getRotUInt8(), 2, 0, 0, 0x5A / 4 ) );
-
-        Network::Util::Packet::sendActorControl( player.getInRangePlayerIds(), player.getId(), EmoteModeInterrupt );
-        Network::Util::Packet::sendActorControl( player.getInRangePlayerIds(), player.getId(), SetStatus, static_cast< uint8_t >( ActorStatus::Idle ) );
-      }
+    {
+      Entity::Emotes::leaveMode( player, player.getInRangePlayerIds() );
       break;
     }
     case PacketCommand::POSE_EMOTE_CONFIG: // change pose

@@ -6,6 +6,7 @@
 #include <Network/CommonNetwork.h>
 #include <Util/LockedQueue.h>
 #include <map>
+#include <optional>
 
 #include "ForwardsZone.h"
 
@@ -38,11 +39,17 @@ namespace Sapphire::Network
     using HandlerMap = std::map< uint16_t, Handler >;
     using HandlerStrMap = std::map< uint16_t, std::string >;
 
+    struct ZoneHandler
+    {
+      std::string name;
+      Handler callback;
+      std::optional< size_t > bodySize;
+    };
+
     AcceptorPtr m_pAcceptor;
 
     // handler for game packets ( main type 0x03, connection type 1 )
-    HandlerMap m_zoneHandlerMap;
-    HandlerStrMap m_zoneHandlerStrMap;
+    std::map< uint16_t, ZoneHandler > m_zoneHandlerMap;
 
     // handler for game packets ( main type 0x03, connection type 2 )
     HandlerMap m_chatHandlerMap;
