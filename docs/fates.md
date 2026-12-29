@@ -85,6 +85,17 @@ The first draw prefers events where a player is also at or below the sync ceilin
 - Supply at least four distinct pickup layouts for a collection. For a single reusable object, supply one layout and a positive `completion.reuseSeconds`. The Heavensturn mortar allows each player one pickup every four seconds.
 - Duration, cooldown and `graceSeconds` are seconds. Timeline offsets and intervals are milliseconds.
 
+## Enemy HP
+
+Set `scaleHp` to `true` on a full-health enemy with an `advanceFate` defeat action. Its `hp` is the maximum at four contributors. Leave the flag out for fixed HP, including friendly actors.
+
+When a FATE succeeds, the server counts players who still have positive credit in the territory. Each player counts once. Every wave of the next run of that FATE uses the same count. The server uses the solo tier on the first run, after a failure or after a clear with no credited players.
+
+- Group enemies keep their base HP through four contributors. The percentage then grows with the square root of the count up to 16 contributors. From 16 to 40 it grows linearly, reaching 500% at 40.
+- The enemy named by `completion.trackHpLayout` uses the boss curve, starting at 28% solo. The model stops at the highest observed tier of 80 contributors. The exact upper limit is uncertain.
+
+[The server](../src/world/Fate/Fate.cpp) rounds down to a whole percentage first, then to whole HP. With seven contributors, a [Desert Peiste](../data/encounterTimelines/fates/w1f1/349.json) gets 132% of 143 HP, or 188 HP.
+
 ## Defeat actions
 
 Each actor's `onDefeat` array accepts one objective action and one optional `bNpcSpawner`. Both run immediately. A spawner can also run alone.

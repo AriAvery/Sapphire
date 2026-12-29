@@ -454,6 +454,10 @@ namespace Sapphire::World::Encounter
           }
         }
       }
+      npc.scaleHp = actor.value( "scaleHp", false );
+      require( !npc.scaleHp || ( def.fate.id && npc.type == Common::BNpcType::Enemy && !npc.initialHp &&
+                                 npc.onDefeat.type == FateDefeat::Type::Advance ),
+               "HP scaling requires a full-health FATE enemy that advances the objective" );
       def.participants.emplace_back( npc );
     }
     require( required != ( def.ambient || def.fate.id ), "Only boss encounters must have a required participant" );

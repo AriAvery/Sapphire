@@ -167,7 +167,7 @@ namespace Sapphire::World::Manager
 
     try
     {
-      fate.pEncounter = std::make_shared< Encounter::Encounter >( m_territory.shared_from_this(), nullptr, fate.definition );
+      fate.pEncounter = std::make_shared< Encounter::Encounter >( m_territory.shared_from_this(), nullptr, fate.definitionForRun() );
       fate.started = time;
       fate.startEpoch = fate.config().start == Encounter::FateStart::Immediate ? Common::Util::getTimeSeconds() : 0;
       fate.status = Common::FateStatus::Starting;
@@ -507,6 +507,14 @@ namespace Sapphire::World::Manager
     if( started )
     {
       fate.status = success ? Common::FateStatus::Completed : Common::FateStatus::Failed;
+      // Every player in the territory has a context, even if they never joined.
+      fate.previousContributors = 0;
+      if( success )
+      {
+        fate.previousContributors = std::count_if( fate.participants.begin(), fate.participants.end(), []( const auto& entry ) {
+          return entry.second.credit > 0;
+        } );
+      }
     }
     if( fate.config().collection )
       fate.clearCollection();

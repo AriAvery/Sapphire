@@ -207,6 +207,7 @@ namespace Sapphire::World::Encounter
     bool combatAlly{ false };
     bool priorityTarget{ false };
     uint32_t initialHp{ 0 };
+    bool scaleHp{ false };
   };
 
   struct EncounterWave {
@@ -331,7 +332,7 @@ namespace Sapphire::World::Encounter
 
     Encounter( TerritoryPtr pInstance,
                Event::DirectorPtr pDirector,
-               const EncounterDefinition& definition );
+               EncounterDefinition definition );
 
     virtual ~Encounter();
 

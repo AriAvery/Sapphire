@@ -34,6 +34,7 @@ namespace Sapphire::World
     std::set< uint32_t > defeated;
     std::map< uint32_t, Entity::EventObjectPtr > objects;
     uint8_t stackMax{ 0 };
+    size_t previousContributors{ 0 };
     uint64_t nextStart{ 0 };
     uint64_t started{ 0 };
     uint64_t startEpoch{ 0 };
@@ -47,6 +48,7 @@ namespace Sapphire::World
     Common::FateStatus status{ Common::FateStatus::Inactive };
 
     const Encounter::FateDefinition& config() const { return definition.fate; }
+    Encounter::EncounterDefinition definitionForRun() const;
     bool inRange( const Entity::Player& player ) const;
     bool overlaps( const Fate& other ) const;
     bool isInitialized( uint32_t playerId ) const;

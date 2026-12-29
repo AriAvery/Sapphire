@@ -22,6 +22,49 @@ using namespace Sapphire::Network::Util::Packet;
 
 namespace Sapphire::World
 {
+  namespace
+  {
+    uint32_t groupHpPercent( size_t contributors )
+    {
+      if( contributors <= 4 )
+      {
+        return 100;
+      }
+      if( contributors < 16 )
+      {
+        return static_cast< uint32_t >( std::sqrt( 2500 * contributors ) );
+      }
+      return 25 * std::min< size_t >( contributors, 40 ) / 2;
+    }
+
+    uint32_t bossHpPercent( size_t contributors )
+    {
+      // Use the solo tier without a previous clear and stop at the highest observed tier.
+      const auto count = std::clamp< size_t >( contributors, 1, 80 );
+      return count <= 4 ? 4 + 24 * count : 100 + 25 * ( count - 4 ) / 2;
+    }
+  }// namespace
+
+  Encounter::EncounterDefinition Fate::definitionForRun() const
+  {
+    // All waves use the same HP. Keep the original template for the next run.
+    auto run = definition;
+    for( auto& actor : run.participants )
+    {
+      if( !actor.scaleHp )
+      {
+        continue;
+      }
+
+      const auto percent = actor.layoutId == config().trackHpLayout ? bossHpPercent( previousContributors )
+                                                                    : groupHpPercent( previousContributors );
+      // Round down to whole percent before applying it to the base HP.
+      const auto hp = static_cast< uint64_t >( actor.hp ) * percent / 100;
+      actor.hp = static_cast< uint32_t >( std::clamp< uint64_t >( hp, 1, UINT32_MAX ) );
+    }
+    return run;
+  }
+
   bool Fate::inRange( const Entity::Player& player ) const
   {
     const auto& pos = player.getPos();

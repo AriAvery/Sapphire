@@ -38,6 +38,7 @@
 #include <cmath>
 #include <filesystem>
 #include <limits>
+#include <utility>
 
 namespace Sapphire::World::Encounter
 {
@@ -58,13 +59,13 @@ namespace Sapphire::World::Encounter
   }
 
   Encounter::Encounter( TerritoryPtr pInstance, Event::DirectorPtr pDirector,
-                        const EncounterDefinition& definition ) :
-    m_pTeri( pInstance ),
+                        EncounterDefinition definition ) :
+    m_position( definition.position ),
+    m_status( EncounterStatus::UNINITIALIZED ),
     m_pDirector( pDirector ),
-    m_status( EncounterStatus::UNINITIALIZED )
+    m_pTeri( pInstance ),
+    m_definition( std::move( definition ) )
   {
-    m_position = definition.position;
-    m_definition = definition;
     m_id = m_pTeri->getNextEncounterId();
   }
 
