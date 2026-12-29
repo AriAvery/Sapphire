@@ -222,37 +222,46 @@ void GameConnection::onDisconnect()
 void GameConnection::onRecv( std::vector< uint8_t >& buffer )
 {
   m_packets.insert( std::end( m_packets ), std::begin( buffer ), std::end( buffer ) );
-  // This is assumed packet always start with valid FFXIVARR_PACKET_HEADER for now.
-  Packets::FFXIVARR_PACKET_HEADER packetHeader{};
-  const auto headerResult = Packets::getHeader( m_packets, 0, packetHeader );
 
-  if( headerResult == Incomplete )
-    return;
-
-  if( headerResult == Malformed )
+  // One read can contain multiple bundles and part of the next one.
+  uint32_t consumed = 0;
+  while( consumed < m_packets.size() )
   {
-    Logger::info( "Dropping connection due to malformed packet header." );
-    disconnect();
-    return;
+    FFXIVARR_PACKET_HEADER header{};
+    const auto result = getHeader( m_packets, consumed, header );
+    if( result == Incomplete )
+    {
+      break;
+    }
+
+    if( result == Malformed || header.size < sizeof( header ) )
+    {
+      Logger::info( "Dropping connection due to malformed packet header." );
+      disconnect();
+      return;
+    }
+
+    if( header.size > m_packets.size() - consumed )
+    {
+      break;
+    }
+
+    std::vector< FFXIVARR_PACKET_RAW > packets;
+    if( getPackets( m_packets, consumed + sizeof( header ), header, packets ) != Success )
+    {
+      Logger::info( "Dropping connection due to malformed packets." );
+      disconnect();
+      return;
+    }
+
+    handlePackets( header, packets );
+    if( !getSocket().is_open() )
+    {
+      return;
+    }
+
+    consumed += header.size;
   }
-
-  // Dissect packet list
-  std::vector< Packets::FFXIVARR_PACKET_RAW > packetList;
-  const auto packetResult = Packets::getPackets( m_packets, sizeof( struct FFXIVARR_PACKET_HEADER ), packetHeader, packetList );
-
-  if( packetResult == Incomplete )
-    return;
-
-  if( packetResult == Malformed )
-  {
-    Logger::info( "Dropping connection due to malformed packets." );
-    disconnect();
-    return;
-  }
-
-  // consider multiple frames in single tcp recv
-  const auto consumed = static_cast< size_t >( packetHeader.size );
-  handlePackets( packetHeader, packetList );
   m_packets.erase( m_packets.begin(), m_packets.begin() + consumed );
 }
 
