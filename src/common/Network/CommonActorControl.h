@@ -105,9 +105,11 @@ namespace Sapphire::Network::ActorControl
 
     LeveStartAnim = 0x66,
     LeveStartError = 0x67,
+    SetLeveDifficulty = 0x68,
     SetContentId = 0x69,
     DirectorEObjMod = 0x6A,
-
+    AddDirectorMarker = 0x6B,
+    RemoveDirectorMarker = 0x6C,
     DirectorUpdate = 0x6D,
 
     RegisterFateActor = 0x72,
