@@ -18,6 +18,7 @@
 #include "OfflinePartyInternal.h"
 #include <nlohmann/json.hpp>
 #include <Actor/BNpc.h>
+#include <Actor/Emotes.h>
 #include <Actor/Player.h>
 #include <Exd/ExdData.h>
 #include <Logging/Logger.h>
@@ -441,34 +442,15 @@ namespace
     }
     if( t.away )
       setAway( owner, t, false );
-    auto& actor = *t.pActor;
-    if( actor.getPersistentEmote() )
-    {
-      actor.setPersistentEmote( 0 );
-      Network::Util::Packet::sendActorControl( owner, actor.getId(), Network::ActorControl::EmoteModeInterrupt );
-      if( actor.getStatus() == Common::ActorStatus::EmoteMode )
-      {
-        actor.setStatus( Common::ActorStatus::Idle );
-        Network::Util::Packet::sendActorControl( owner, actor.getId(), Network::ActorControl::SetStatus,
-                                                 static_cast< uint8_t >( Common::ActorStatus::Idle ) );
-      }
-    }
+    Entity::Emotes::leaveMode( *t.pActor, { owner.getCharacterId() } );
     t.idleUntil = 0;
   }
 
-  void emote( Entity::Player& owner, Traveller& t, uint16_t id, uint32_t target = 0 )
+  void emote( Entity::Player& owner, Traveller& t, uint16_t id, uint64_t target = Common::INVALID_GAME_OBJECT_ID64 )
   {
-    auto row = Common::Service< Data::ExdData >::ref().getRow< Excel::Emote >( id );
-    if( !row || t.pActor->getCurrentMount() || !t.pActor->isAlive() )
-      return;
-    auto& actor = *t.pActor;
-    Network::Util::Packet::sendActorControlTarget( owner, actor.getId(), Network::ActorControl::Emote, id, 0, 1, 0, target );
-    if( row->data().Mode )
+    if( !t.pActor->getCurrentMount() )
     {
-      actor.setPersistentEmote( row->data().Mode );
-      actor.setStatus( Common::ActorStatus::EmoteMode );
-      Network::Util::Packet::sendActorControl( owner, actor.getId(), Network::ActorControl::SetStatus,
-          static_cast< uint8_t >( Common::ActorStatus::EmoteMode ), row->data().IsEndEmoteMode ? 1 : 0 );
+      Entity::Emotes::play( *t.pActor, { owner.getCharacterId() }, id, Entity::Emotes::MotionOnly, target );
     }
   }
 
