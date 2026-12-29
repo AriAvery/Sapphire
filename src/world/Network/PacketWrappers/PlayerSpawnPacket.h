@@ -6,6 +6,7 @@
 #include <Network/GamePacket.h>
 #include <Util/Util.h>
 #include "Actor/Player.h"
+#include "Event/Director.h"
 #include <ForwardsCommon.h>
 #include "Inventory/Item.h"
 #include "StatusEffect/StatusEffect.h"
@@ -47,9 +48,11 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
       m_data.ModeArgs = player.getPersistentEmote();
       m_data.PoseEmote = player.getPose();
 
-      if( player.isDirectorInitialized() )
+      // Duty participants spawn with their content ID before the director is ready.
+      const auto directorId = player.getDirectorId();
+      if( player.isDirectorInitialized() || ( directorId >> 16 ) == Event::Director::InstanceContent )
       {
-        m_data.ContentId = player.getDirectorId();
+        m_data.ContentId = directorId;
       }
 
       memcpy( m_data.Customize, player.getLookArray(), sizeof( m_data.Customize ) );
