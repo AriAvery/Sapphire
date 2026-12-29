@@ -1168,9 +1168,9 @@ namespace Sapphire::World
           for( const auto& hit : pulse->getHitCharas() )
             worm.struck.insert( hit->getId() );
         }
-        // The seven impacts end just 0.5 s before Earthbreak. Signal the
-        // landing with the idle helper while the pillar finishes its pass.
-        if( ++worm.step == 4 )
+        // Give a player at the marker three seconds to run out of the
+        // 14.5-yalm blast. The seven pulses and impact time stay fixed.
+        if( ++worm.step == 2 )
         {
           auto offset = partyPoint() - center;
           const float distance = std::hypot( offset.x, offset.z );

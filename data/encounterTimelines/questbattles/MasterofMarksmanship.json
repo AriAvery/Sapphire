@@ -1,0 +1,304 @@
+{
+  "version": 31,
+  "key": "MasterofMarksmanship",
+  "name": "Master of Marksmanship",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "01_GOLEM_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5895626,
+      "hp": 702,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "01_GOLEM_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5895627,
+      "hp": 702,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 3,
+      "name": "01_GOLEM_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5895628,
+      "hp": 702,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "01_GOLEM_04",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5895629,
+      "hp": 702,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "01_GOLEM_05",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5895630,
+      "hp": 702,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 6,
+      "name": "01_GOLEM_06",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5895631,
+      "hp": 702,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 7,
+      "name": "01_GOLEM_07",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5895632,
+      "hp": 702,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 8,
+      "name": "02_BOMB_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5895642,
+      "hp": 1014,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 9,
+      "name": "02_BOMB_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5895646,
+      "hp": 1014,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 10,
+      "name": "02_BOMB_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5895648,
+      "hp": 1014,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 11,
+      "name": "JOYE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5895580,
+      "hp": 2730,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 12,
+      "name": "03_WEASEL_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5895752,
+      "hp": 1482,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 13,
+      "name": "03_TIGER_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5895753,
+      "hp": 1482,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 14,
+      "name": "03_WEASEL_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5895755,
+      "hp": 1482,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 15,
+      "name": "03_TIGER_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5895756,
+      "hp": 1482,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 16,
+      "name": "ROSTNSTHAL_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 5895760,
+      "hp": 3120,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {"duty": "QuestBattleObjectives"},
+  "instanceOwned": true,
+  "ambientActions": [
+    {"nameId": 4193, "baseId": 4286, "actionId": 2875, "initialDelayMs": 11300, "cooldownMs": 39450, "range": 25, "fallbackPotency": 65},
+    {"nameId": 4195, "baseId": 4294, "actionId": 4535, "initialDelayMs": 29800, "cooldownMs": 32300, "range": 3, "fallbackPotency": 65},
+    {"nameId": 4196, "baseId": 4295, "actionId": 4539, "initialDelayMs": 3600, "cooldownMs": 19500, "range": 3, "fallbackPotency": 65},
+    {"nameId": 4192, "baseId": 4839, "actionId": 4884, "initialDelayMs": 24200, "cooldownMs": 26700, "range": 3, "fallbackPotency": 65}
+  ],
+  "dutySupport": {"damage": {"statusId": 1041, "damageTaken": -25, "missingHpRegen": 8}},
+  "director": {
+    "name": "Duty",
+    "phases": [
+      {
+        "id": 1,
+        "name": "Master of Marksmanship",
+        "onEnter": [
+          {
+            "type": "mechanic",
+            "startTime": 0,
+            "data": {
+              "instance": "duty",
+              "function": "formation",
+              "args": {
+                "event": "Wave1",
+                "enemies": ["01_GOLEM_01", "01_GOLEM_02", "01_GOLEM_03", "01_GOLEM_04", "01_GOLEM_05", "01_GOLEM_06", "01_GOLEM_07"],
+                "allies": []
+              }
+            }
+          }
+        ],
+        "onExit": [],
+        "schedules": [],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["01_GOLEM_01", "01_GOLEM_02", "01_GOLEM_03", "01_GOLEM_04", "01_GOLEM_05", "01_GOLEM_06", "01_GOLEM_07"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {"event": "Wave2", "enemies": ["02_BOMB_01", "02_BOMB_02", "02_BOMB_03"], "allies": []}
+                }
+              }
+            }
+          },
+          {
+            "id": 2,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["02_BOMB_01", "02_BOMB_02", "02_BOMB_03"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {"event": "Wave3", "enemies": ["03_WEASEL_01", "03_TIGER_01", "03_WEASEL_02", "03_TIGER_02"], "allies": ["JOYE_01"]}
+                }
+              }
+            }
+          },
+          {
+            "id": 3,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["03_WEASEL_01", "03_TIGER_01", "03_WEASEL_02", "03_TIGER_02"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {"instance": "duty", "function": "formation", "args": {"event": "Wave4", "enemies": ["ROSTNSTHAL_02"], "allies": ["JOYE_01"]}}
+              }
+            }
+          },
+          {
+            "id": 4,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["ROSTNSTHAL_02"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"scene": 0, "protect": []}}}
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

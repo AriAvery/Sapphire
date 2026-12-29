@@ -74,5 +74,8 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "combatProfiles": [
+    {"nameId": 405, "baseId": 118, "autoAttackId": 872, "range": 3, "intervalMs": 3000}
+  ]
 }

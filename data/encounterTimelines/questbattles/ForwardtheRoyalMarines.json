@@ -1,0 +1,448 @@
+{
+  "version": 31,
+  "key": "ForwardtheRoyalMarines",
+  "name": "Forward, the Royal Marines",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "ALKA_FIGHT_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5887405,
+      "hp": 55360,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 2,
+      "name": "JUKREN_FIGHT_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5887406,
+      "hp": 36869,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 3,
+      "name": "KIEI_FIGHT_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5887407,
+      "hp": 36869,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 4,
+      "name": "A_COLOR_A_GARUKI",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5888477,
+      "hp": 7083,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "D_COLOR_A_GARUKI",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5888478,
+      "hp": 7083,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 6,
+      "name": "G_COLOR_A_GARUKI",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5888482,
+      "hp": 7083,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 7,
+      "name": "J_COLOR_A_GARUKI",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5888486,
+      "hp": 7083,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 8,
+      "name": "B_COLOR_B_HECTO",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 5888488,
+      "hp": 7083,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 9,
+      "name": "E_COLOR_B_HECTO",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 5888489,
+      "hp": 7083,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 10,
+      "name": "H_COLOR_B_HECTO",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 5888490,
+      "hp": 7083,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 11,
+      "name": "K_COLOR_B_HECTO",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 5888498,
+      "hp": 7083,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 12,
+      "name": "P_BNPC_SURITO_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave7"},
+      "layoutId": 5887408,
+      "hp": 36869,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 13,
+      "name": "P_BNPC_KAIHEI_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave7"},
+      "layoutId": 5887409,
+      "hp": 18490,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 14,
+      "name": "P_BNPC_GUNSOU_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave7"},
+      "layoutId": 5887410,
+      "hp": 46170,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 15,
+      "name": "MEFUSAGI_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave7"},
+      "layoutId": 5887404,
+      "hp": 166020,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 16,
+      "name": "PARASITE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave8"},
+      "layoutId": 5888500,
+      "hp": 3652,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 17,
+      "name": "PARASITE_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave8"},
+      "layoutId": 5888501,
+      "hp": 3652,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 18,
+      "name": "PARASITE_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave8"},
+      "layoutId": 5888502,
+      "hp": 3652,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {"duty": "QuestBattleObjectives"},
+  "instanceOwned": true,
+  "ambientActions": [
+    {"nameId": 4164, "baseId": 4261, "actionId": 1313, "initialDelayMs": 45000, "cooldownMs": 32599, "range": 3, "fallbackPotency": 65},
+    {"nameId": 4164, "baseId": 4261, "actionId": 31, "initialDelayMs": 45000, "cooldownMs": 33699, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4164, "baseId": 4261, "actionId": 35, "initialDelayMs": 45000, "cooldownMs": 38650, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4164, "baseId": 4261, "actionId": 47, "initialDelayMs": 45000, "cooldownMs": 36800, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4164, "baseId": 4261, "actionId": 37, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4164, "baseId": 4261, "actionId": 33, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4165, "baseId": 4262, "actionId": 31, "initialDelayMs": 7000, "cooldownMs": 30699, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4165, "baseId": 4262, "actionId": 33, "initialDelayMs": 45000, "cooldownMs": 8699, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4165, "baseId": 4262, "actionId": 35, "initialDelayMs": 45000, "cooldownMs": 39300, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4165, "baseId": 4262, "actionId": 47, "initialDelayMs": 45000, "cooldownMs": 41400, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4165, "baseId": 4262, "actionId": 37, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4165, "baseId": 4262, "actionId": 41, "initialDelayMs": 45000, "cooldownMs": 79600, "range": 8, "fallbackPotency": 65},
+    {"nameId": 4166, "baseId": 4263, "actionId": 35, "initialDelayMs": 45000, "cooldownMs": 26200, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4166, "baseId": 4263, "actionId": 47, "initialDelayMs": 45000, "cooldownMs": 73500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4166, "baseId": 4263, "actionId": 31, "initialDelayMs": 45000, "cooldownMs": 24300, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4166, "baseId": 4263, "actionId": 37, "initialDelayMs": 45000, "cooldownMs": 30599, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4166, "baseId": 4263, "actionId": 33, "initialDelayMs": 45000, "cooldownMs": 8599, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4166, "baseId": 4263, "actionId": 41, "initialDelayMs": 45000, "cooldownMs": 25249, "range": 8, "fallbackPotency": 65},
+    {"nameId": 4109, "baseId": 4266, "actionId": 967, "initialDelayMs": 1500, "cooldownMs": 5500, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4169, "baseId": 4267, "actionId": 1913, "initialDelayMs": 3000, "cooldownMs": 9000, "range": 6, "fallbackPotency": 65},
+    {"nameId": 4167, "baseId": 4264, "actionId": 419, "initialDelayMs": 1700, "cooldownMs": 8699, "range": 3, "fallbackPotency": 65},
+    {"nameId": 4163, "baseId": 4260, "actionId": 4983, "initialDelayMs": 37700, "cooldownMs": 11349, "range": 3, "fallbackPotency": 65},
+    {"nameId": 4171, "baseId": 4269, "actionId": 4183, "initialDelayMs": 5500, "cooldownMs": 45500, "range": 3, "fallbackPotency": 65, "targetSelf": true}
+  ],
+  "director": {
+    "name": "Duty",
+    "phases": [
+      {
+        "id": 1,
+        "name": "Forward, the Royal Marines",
+        "onEnter": [{"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "revealObjective", "args": {"index": 1}}}],
+        "onExit": [],
+        "schedules": [
+          {
+            "id": 1,
+            "name": "P_BNPC_SURITO_01 healing",
+            "description": "P_BNPC_SURITO_01 healing",
+            "loopType": "infinite",
+            "loopCount": 0,
+            "loopIntervalMs": 6800,
+            "timepoints": [
+              {
+                "type": "mechanic",
+                "startTime": 1500,
+                "data": {
+                  "instance": "duty",
+                  "function": "heal",
+                  "args": {
+                    "caster": "P_BNPC_SURITO_01",
+                    "targets": ["player", "ALKA_FIGHT_01", "JUKREN_FIGHT_01", "KIEI_FIGHT_01"],
+                    "belowPercent": 75,
+                    "actionId": 190
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["ALKA_FIGHT_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"failed": true}}}
+            }
+          },
+          {
+            "id": 2,
+            "enabled": true,
+            "condition": "directorSeqEquals",
+            "paramData": {"seq": 3},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave2",
+                    "enemies": ["A_COLOR_A_GARUKI", "D_COLOR_A_GARUKI", "G_COLOR_A_GARUKI", "J_COLOR_A_GARUKI"],
+                    "allies": ["ALKA_FIGHT_01", "JUKREN_FIGHT_01", "KIEI_FIGHT_01"],
+                    "protect": ["ALKA_FIGHT_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 3,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["A_COLOR_A_GARUKI", "D_COLOR_A_GARUKI", "G_COLOR_A_GARUKI", "J_COLOR_A_GARUKI"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "revealObjective", "args": {"index": 2}}}
+            }
+          },
+          {
+            "id": 4,
+            "enabled": true,
+            "condition": "directorSeqEquals",
+            "paramData": {"seq": 4},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "revealObjective", "args": {"index": 3}}}
+            }
+          },
+          {
+            "id": 5,
+            "enabled": true,
+            "condition": "directorSeqEquals",
+            "paramData": {"seq": 5},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave5",
+                    "enemies": ["B_COLOR_B_HECTO", "E_COLOR_B_HECTO", "H_COLOR_B_HECTO", "K_COLOR_B_HECTO"],
+                    "allies": ["ALKA_FIGHT_01", "JUKREN_FIGHT_01", "KIEI_FIGHT_01"],
+                    "protect": ["ALKA_FIGHT_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 6,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["B_COLOR_B_HECTO", "E_COLOR_B_HECTO", "H_COLOR_B_HECTO", "K_COLOR_B_HECTO"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "revealObjective", "args": {"index": 4}}}
+            }
+          },
+          {
+            "id": 7,
+            "enabled": true,
+            "condition": "directorSeqEquals",
+            "paramData": {"seq": 6},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave7",
+                    "enemies": ["MEFUSAGI_01"],
+                    "allies": ["ALKA_FIGHT_01", "JUKREN_FIGHT_01", "KIEI_FIGHT_01", "P_BNPC_SURITO_01", "P_BNPC_KAIHEI_01", "P_BNPC_GUNSOU_01"],
+                    "protect": ["ALKA_FIGHT_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 8,
+            "enabled": true,
+            "condition": "hpPctLessThan",
+            "paramData": {"sourceActor": "MEFUSAGI_01", "hp": 68},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave8",
+                    "enemies": ["MEFUSAGI_01", "PARASITE_01", "PARASITE_02", "PARASITE_03"],
+                    "allies": ["ALKA_FIGHT_01", "JUKREN_FIGHT_01", "KIEI_FIGHT_01", "P_BNPC_SURITO_01", "P_BNPC_KAIHEI_01", "P_BNPC_GUNSOU_01"],
+                    "protect": ["ALKA_FIGHT_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 9,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["MEFUSAGI_01", "PARASITE_01", "PARASITE_02", "PARASITE_03"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {"instance": "duty", "function": "finish", "args": {"scene": 0, "protect": ["ALKA_FIGHT_01"]}}
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

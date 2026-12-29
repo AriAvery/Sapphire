@@ -59,7 +59,7 @@ namespace Sapphire::World::Tests
 {
   static bool testQuestBattle( uint32_t questId, uint16_t battleId, const char* key, uint8_t entry, bool wipe,
                                bool clearEscort = false, uint8_t expectedSequence = 0,
-                               const std::vector< std::vector< uint32_t > >& waves = {} )
+                               const std::vector< std::vector< uint32_t > >& waves = {}, bool earlyKill = false )
   {
     auto& mgr = Common::Service< Manager::TerritoryMgr >::ref();
     auto& events = Common::Service< Manager::EventMgr >::ref();
@@ -82,7 +82,9 @@ namespace Sapphire::World::Tests
     };
     auto pPlayer = std::make_shared< TestPlayer >();
     pPlayer->setId( 0x10000001 );
-    pPlayer->setClassJob( Common::ClassJob::Lancer );
+    const bool summoner = ( battleId >= 79 && battleId <= 82 ) || battleId == 148 || battleId == 149;
+    const auto job = summoner ? Common::ClassJob::Summoner : Common::ClassJob::Lancer;
+    pPlayer->setClassJob( job );
     pPlayer->setLevel( 20 );
     pPlayer->setTerritoryId( pBattle->getGuId() );
     pPlayer->setTerritoryTypeId( pBattle->getTerritoryTypeId() );
@@ -152,7 +154,7 @@ namespace Sapphire::World::Tests
     auto pTarget = std::make_shared< Entity::Player >();
     pTarget->initInventory();
     pTarget->setLookAt( Common::CharaLook::Tribe, 1 );
-    pTarget->setClassJob( gladiator ? Common::ClassJob::Gladiator : Common::ClassJob::Lancer );
+    pTarget->setClassJob( gladiator ? Common::ClassJob::Gladiator : job );
     pTarget->setLevel( static_cast< uint8_t >( pQuest->data().ClassLevel ) );
     pTarget->calculateStats();
     const auto targetHp = Math::CalcStats::calculateMaxHp( *pTarget );
@@ -200,7 +202,242 @@ namespace Sapphire::World::Tests
       return true;
     };
     advance();
-    if( classBattle )
+    // Heavensward fixtures alternate layout groups with objective (0) and HP (1) gates.
+    if( battleId == 102 || battleId == 103 || battleId == 110 || battleId == 113 ||
+        ( battleId >= 116 && battleId <= 133 ) || ( battleId >= 135 && battleId <= 147 ) || battleId == 150 )
+    {
+      if( wipe && earlyKill )
+      {
+        // Losing a protected actor must fail the duty even with a healthy player.
+        auto ally = actor( 5821944u );
+        if( !ally || !pPlayer->isFriendly( *ally ) )
+          return failed( __LINE__ );
+        ally->setHp( 0 );
+        advance();
+      }
+      else if( wipe )
+      {
+        pPlayer->setHp( 0 );
+        pBattle->onUpdate( now + 1 );
+      }
+      else for( const auto& group : waves )
+      {
+        if( group.front() == 0 )
+        {
+          const auto index = group.at( 1 );
+          auto object = pBattle->getEObjByName( "Objective" + std::to_string( index ) );
+          if( !object || object->getPermissionInvisibility() || pBattle->getSequence() != index + 1 )
+            return failed( __LINE__ );
+          for( bool interrupt : { true, false } )
+          {
+            auto pos = object->getPos();
+            pPlayer->setPos( pos, false );
+            events.eventStart( *pPlayer, object->getId(), director, Event::EventHandler::Talk, 0, 0 );
+            pBattle->onTalk( *pPlayer, director, object->getId() );
+            events.checkEvent( *pPlayer, director );
+            auto action = pPlayer->getCurrentAction();
+            if( !action )
+              return failed( __LINE__ );
+            if( interrupt )
+            {
+              pos.x += 8.f;
+              pPlayer->setPos( pos, false );
+            }
+            action->execute();
+            pPlayer->setCurrentAction( nullptr );
+            if( interrupt && ( object->getPermissionInvisibility() || pBattle->getSequence() != index + 1 ) )
+              return failed( __LINE__ );
+          }
+        }
+        else if( group.front() == 1 )
+        {
+          auto boss = actor( group.at( 1 ) );
+          if( !boss || ( !earlyKill && !boss->isAlive() ) )
+            return failed( __LINE__ );
+          boss->setHp( earlyKill ? 0 : boss->getMaxHp() * ( group.at( 2 ) - 1 ) / 100 );
+        }
+        else
+        {
+          for( auto layout : group )
+          {
+            auto enemy = actor( layout );
+            if( !enemy || ( !earlyKill && !enemy->isAlive() ) || pPlayer->isFriendly( *enemy ) || enemy->hasFlag( Entity::Untargetable ) )
+              return failed( __LINE__ );
+            enemy->setHp( 0 );
+          }
+        }
+        advance();
+        if( battleId == 138 )
+        {
+          auto rielle = actor( 5892157 );
+          if( !rielle || !rielle->getController() )
+            return failed( __LINE__ );
+          const auto before = pBattle->getSequence();
+          const auto& route = rielle->getController()->getPath();
+          if( !route.m_active || !route.m_serverPathId || route.m_points.empty() )
+            return failed( __LINE__ );
+          const auto goal = route.m_points.back();
+          for( int tick = 0; tick < 180 && pBattle->getSequence() == before; ++tick )
+            rielle->getController()->update( now += 1000 );
+          if( pBattle->getSequence() != before + 1 || Common::Util::distance( rielle->getPos(), goal ) > 1.f )
+            return failed( __LINE__ );
+          advance();
+        }
+      }
+    }
+    else if( summoner )
+    {
+      const auto alive = [ & ]( uint32_t layout ) {
+        auto npc = actor( layout );
+        return npc && npc->isAlive();
+      };
+      if( definition.actions.empty() || !alive( battleId == 79 ? 4300450 : battleId == 80 ? 4301700 :
+                                               battleId == 81 ? 4302448 : battleId == 82 ? 4302979 :
+                                               battleId == 149 ? 5919028 : 5907984 ) )
+        return failed( __LINE__ );
+      if( wipe )
+      {
+        pPlayer->setHp( 0 );
+        pBattle->onUpdate( now + 1 );
+      }
+      else if( battleId == 149 )
+      {
+        const auto meditate = [ & ]( unsigned index, bool accept, bool moveAway = false ) {
+          auto pocket = pBattle->getEObjByName( "Aether" + std::to_string( index ) );
+          if( !pocket || ( pocket->getPermissionInvisibility() == 0 ) != accept )
+            return false;
+          pPlayer->setPos( pocket->getPos(), false );
+          events.eventStart( *pPlayer, pocket->getId(), director, Event::EventHandler::Talk, 0, 0 );
+          pBattle->onTalk( *pPlayer, director, pocket->getId() );
+          events.checkEvent( *pPlayer, director );
+          auto action = pPlayer->getCurrentAction();
+          if( !accept )
+            return !action;
+          if( !action || action->getId() != 19 )
+            return false;
+          if( moveAway )
+          {
+            auto pos = pocket->getPos();
+            pos.x += 6.f;
+            pPlayer->setPos( pos, false );
+          }
+          action->execute();
+          pPlayer->setCurrentAction( nullptr );
+          advance();
+          auto trail = pPlayer->getStatusEffectById( 908 );
+          if( moveAway )
+            return !trail && !pocket->getPermissionInvisibility() && pBattle->getSequence() == index + 1;
+          if( index == 6 ? trail || !pPlayer->hasStatusEffect( 808 ) : !trail || trail->getParam() != index )
+            return false;
+          return pBattle->getSequence() == index + 2 && pocket->getPermissionInvisibility() != 0;
+        };
+        if( !meditate( 1, false ) || alive( 5919042 ) || !defeat( { 5919032 } ) )
+          return failed( __LINE__ );
+        advance();
+        if( !meditate( 1, true, true ) || !meditate( 1, true ) || !meditate( 1, false ) || !defeat( { 5919042 } ) )
+          return failed( __LINE__ );
+        advance();
+        if( !meditate( 2, true ) || !defeat( { 5919041 } ) )
+          return failed( __LINE__ );
+        advance();
+        if( !meditate( 3, true ) || !alive( 5919046 ) || !alive( 5919047 ) || !alive( 5919048 ) ||
+            ( earlyKill && !defeat( { 5919046, 5919047, 5919048 } ) ) )
+          return failed( __LINE__ );
+        advance(); // The director handles one trigger per tick, first the trio, then pocket four.
+        if( !meditate( 6, false ) || !meditate( 4, true ) || !meditate( 5, true ) || !meditate( 6, true ) )
+          return failed( __LINE__ );
+        if( !alive( 5919028 ) || ( !earlyKill && !defeat( { 5919046, 5919047, 5919048 } ) ) )
+          return failed( __LINE__ );
+        advance();
+      }
+      else if( battleId == 148 )
+      {
+        auto chalice = actor( 5907984 );
+        auto comet = actor( 5907988 );
+        if( !alive( 5907988 ) || !alive( 5920798 ) || !comet->hasFlag( Entity::Invisible ) )
+          return failed( __LINE__ );
+        advance( 20500 );
+        if( !chalice->getCurrentAction() || chalice->getCurrentAction()->isInterrupted() ||
+            chalice->getCurrentAction()->getId() != 4841 )
+          return failed( __LINE__ );
+        chalice->setCurrentAction( nullptr );
+        advance( 6200 );
+        advance( 15000 );
+        if( !chalice->getCurrentAction() || chalice->getCurrentAction()->isInterrupted() ||
+            chalice->getCurrentAction()->getId() != 4842 )
+          return failed( __LINE__ );
+        chalice->setCurrentAction( nullptr );
+        advance( 9000 );
+        if( comet->hasFlag( Entity::Invisible ) )
+          return failed( __LINE__ );
+        advance( 9200 );
+        // Keep the second pitch in the cast slot past the next meteor.
+        // A skipped warning must not spawn a comet or move the helper.
+        advance( 2800 );
+        if( !chalice->getCurrentAction() || chalice->getCurrentAction()->getId() != 4841 )
+          return failed( __LINE__ );
+        const auto previous = comet->getPos();
+        pPlayer->setPos( { previous.x + 10.f, previous.y, previous.z }, false );
+        advance( 9500 );
+        chalice->setCurrentAction( nullptr );
+        advance( 9000 );
+        if( !comet->hasFlag( Entity::Invisible ) || Common::Util::distance( previous, comet->getPos() ) > 0.f ||
+            !defeat( { 5907985, 5907986, 5907987 } ) )
+          return failed( __LINE__ );
+        advance();
+        if( !alive( 5907984 ) || !defeat( { 5907984 } ) )
+          return failed( __LINE__ );
+        advance();
+      }
+      else if( battleId == 82 )
+      {
+        auto tristan = actor( 4302960 );
+        auto belias = actor( 4302979 );
+        if( !alive( 4302960 ) || !alive( 4302979 ) || actor( 4328234 ) )
+          return failed( __LINE__ );
+        tristan->setHp( 4000 );
+        belias->setHp( 3000 );
+        advance( 1000 );
+        auto supper = tristan->getCurrentAction();
+        if( !supper || supper->getId() != 1348 || supper->isInterrupted() || supper->getTargetId() != belias->getId() )
+          return failed( __LINE__ );
+        belias->setHp( earlyKill ? 0 : 1500 );
+        supper->execute();
+        tristan->setCurrentAction( nullptr );
+        if( belias->isAlive() || tristan->getHp() != ( earlyKill ? 4000 : 5500 ) )
+          return failed( __LINE__ );
+        advance();
+        advance();
+        if( !alive( 4328234 ) || !defeat( { 4302960, 4328234 } ) )
+          return failed( __LINE__ );
+        advance();
+      }
+      else
+      {
+        // Reinforcements arrive while the primal is alive. Crossing both
+        // thresholds in the same update must not skip the earlier wave.
+        const auto boss = battleId == 79 ? 4300450u : battleId == 80 ? 4301700u : 4302448u;
+        const auto add = battleId == 79 ? 4300454u : battleId == 80 ? 4301671u : 4302452u;
+        if( !alive( boss ) || actor( add ) || ( battleId == 80 && actor( 4301698 ) ) )
+          return failed( __LINE__ );
+        actor( boss )->setHp( actor( boss )->getMaxHp() / 4 );
+        advance();
+        advance();
+        if( !alive( boss ) || !alive( add ) )
+          return failed( __LINE__ );
+        for( const auto& wave : waves )
+        {
+          for( auto layout : wave )
+          {
+            if( !alive( layout ) || !actor( layout )->hateListHasActor( pPlayer ) )
+              return failed( __LINE__ );
+            actor( layout )->setHp( 0 );
+          }
+          advance();
+        }
+      }
+    }
+    else if( classBattle )
     {
       const auto boss = battleId == 17 ? 3796294 : battleId == 54 ? 4261180 : battleId == 56 ? 4250414 : 4293124;
       if( !actor( boss ) || !actor( boss )->hateListHasActor( pPlayer ) )
@@ -849,6 +1086,8 @@ namespace Sapphire::World::Tests
     }
     if( support != definition.dutySupport.end() && pPlayer->hasStatusEffect( support->second.statusId ) )
       return failed( __LINE__ );
+    if( battleId == 149 && ( pPlayer->hasStatusEffect( 908 ) || pPlayer->hasStatusEffect( 808 ) ) )
+      return failed( __LINE__ );
     if( !validStats || quest.getSeq() != entry || !pBattle->getBNpcs().empty() )
       return failed( __LINE__ );
     if( wipe )
@@ -865,6 +1104,8 @@ namespace Sapphire::World::Tests
         scene( 60001 );
       // Exercise the completion callback without queuing a world transfer for the test player.
       if( !pPlayer->getEvent( director ) || !scripts.onDutyComplete( *pBattle, *pPlayer ) || quest.getSeq() != ( expectedSequence ? expectedSequence : entry + 1 ) )
+        return failed( __LINE__ );
+      if( battleId == 110 && ( pPlayer->getPrevTerritoryTypeId() != 402 || pPlayer->getPrevPos().x > -170.f ) )
         return failed( __LINE__ );
       events.eventFinish( *pPlayer, director, 1 );
     }
@@ -1005,12 +1246,14 @@ namespace Sapphire::World::Tests
       { 66602, 71, "FiveEasyPieces", 1, 255, { { 4268991, 4268992 }, { 4268993, 4268994 }, { 4268988 } } },
       { 66608, 72, "IntotheDragonsMaw", 1, 255, { { 4287079, 4287082 }, { 4287083 }, { 4287051 } } },
       { 66626, 78, "RequiemfortheFallen", 1, 255, { { 4288585, 4288586, 4288587 }, { 4288588, 4288589 }, { 4288556, 4288557 }, { 4288595, 4288596 }, { 4288578 } } },
-      { 66632, 82, "PrimalBurdens", 3, 4, { { 4302960 }, { 4302979, 4328234 } } },
+      { 67640, 149, "ICouldHaveTrancedAllNight", 3, 255, { { 5919032, 5919042, 5919041 }, { 5919046, 5919047, 5919048 } } },
+      { 67641, 148, "AFlarefortheDramatic", 1, 2, { { 5907985, 5907986, 5907987, 5907984 } } },
+      { 66632, 82, "PrimalBurdens", 3, 4, { { 4302960, 4302979, 4328234 } } },
       { 66638, 85, "TheBeastWithin", 1, 2, { { 4305708, 4305709, 4305715 }, { 4305752, 4305753, 4305761 }, { 4305764, 4305765, 4305766 }, { 4305771, 4305772, 4305777 } } },
       { 65770, 100, "MasterandStudent", 5, 255, { { 5112969, 5112977 }, { 5112962, 5112979, 5112980 }, { 5032404 } } },
       { 66595, 68, "ParleyintheSagolii", 1, 255, { { 4296942, 4296943 }, { 4296944, 4296945 }, { 4296937 } } },
       { 66624, 77, "DoingIttheBardWay", 1, 255, { { 4298953, 4298954 }, { 4298957, 4298958 }, { 4298952 } } },
-      { 66631, 81, "AusteritiesofWind", 1, 2, { { 4321859, 4321860 }, { 4302452, 4302454, 4302455 }, { 4302448 } } },
+      { 66631, 81, "AusteritiesofWind", 1, 2, { { 4321859, 4321860, 4302452, 4302454, 4302455, 4302448 } } },
       { 65769, 99, "TheCrowKnows", 3, 255, { { 5143464, 5143473 }, { 5143522, 5143526 }, { 5143463 } } },
       { 66540, 63, "FoolMeTwice", 2, 255, { { 4270002, 4270007, 4270011 }, { 4270059, 4270060, 4270061 }, { 4270036 } } },
       { 66541, 64, "EveryLittleThingSheDoesIsMagitek", 10, 255, { { 4277127, 4277134 }, { 4277135, 4277136 } } },
@@ -1018,7 +1261,7 @@ namespace Sapphire::World::Tests
       { 66635, 84, "TheConsequencesofAnger", 1, 2, { { 4303610, 4303613, 4303619 }, { 4303623, 4303627 }, { 4303542 } } },
       { 65753, 98, "NinjaBathin", 5, 255, { { 5126289, 5126291, 5126327 }, { 5126369, 5126370 }, { 5126373 } } },
       { 66519, 62, "NotoriousBiggs", 2, 255, { { 4264130, 4264135, 4264138, 4264140 }, { 4264377, 4264378, 4264380 }, { 4264403, 4264404, 4264406 } } },
-      { 66628, 80, "AusteritiesofEarth", 1, 2, { { 4301671, 4301672, 4301673 }, { 4301681, 4301682 }, { 4301700 }, { 4301698, 4301699 } } },
+      { 66628, 80, "AusteritiesofEarth", 1, 2, { { 4301671, 4301672, 4301673, 4301681, 4301682, 4301700 }, { 4301698, 4301699 } } },
       { 65751, 97, "OnceUponaTimeinDoma", 5, 6, { { 5045545 }, { 5045698, 5045699 }, { 5045717 } } },
       { 66448, 60, "IntheEyesofGodsandMen", 3, 255, { { 4261259, 4261275, 4261276 }, { 4261302, 4261303 }, { 4261305 } } },
       { 66477, 61, "TheHereticamongUs", 1, 255, { { 4256791 }, { 4256804, 4256805 }, { 4291248 } } },
@@ -1069,7 +1312,7 @@ namespace Sapphire::World::Tests
       { 65997, 53, "SinkingDoesmaga", 7, 8, { { 4256381, 4256382, 4256711, 4256712, 4256718 }, { 4256383 }, { 4256530, 4256531, 4256707, 4256708 }, { 4256706, 4256717 }, { 4256719 }, { 4256387, 4256540, 4256716 } } },
       { 66585, 66, "PrideandDutyWillTakeYoufromtheMountain", 2, 3, { { 4299990, 4299991, 4299992 }, { 4299995, 4299997, 4299999, 4300001, 4300006, 4300007 }, { 4300009, 4300010, 4300011, 4300012, 4300013 }, { 4300014, 4300015, 4300016, 4300017, 4300018, 4300121, 4300122, 4300123 } } },
       { 66597, 70, "BrotherfromAnotherMother", 3, 255, { { 4306246, 4306247, 4306248, 4306249, 4306250, 4306251 }, { 4306253 }, { 4306259, 4306260, 4306261 } } },
-      { 66627, 79, "AusteritiesofFlame", 2, 3, { { 4300454, 4300455, 4300456 }, { 4300459, 4300461, 4300462 }, { 4300450 } } },
+      { 66627, 79, "AusteritiesofFlame", 2, 3, { { 4300454, 4300455, 4300456, 4300459, 4300461, 4300462, 4300450 } } },
       { 66633, 83, "ForgottenbutNotGone", 2, 3, { { 4304111, 4304112, 4304113 }, { 4304114, 4304115, 4304116 }, { 4304117, 4304118, 4304119 } } },
       { 66276, 13, "NouveauRiche", 6, 255, { { 4293092, 4293093, 4293095 }, { 4293110, 4293109, 4293111 }, { 4293099, 4293096 } } },
       { 66216, 46, "TheCompanyYouKeepTwinAdder", 2, 255, { { 4103779, 4103793 }, { 4103781, 4103782 }, { 4103777, 4103775 }, { 4103788 } } },
@@ -1102,9 +1345,196 @@ namespace Sapphire::World::Tests
       { 65592, 55, "LanceofDestiny", 5, 255, { { 4248928, 4248929 }, { 4248927 } } },
       { 65976, 56, "LikeMotherLikeDaughter", 3, 4, {} },
       { 66615, 75, "SeerFolly", 1, 255, {} },
+      { 66137, 103, "AndMyAxe", 4, 255,
+        { { 5821959, 5821960, 5821963, 5821964, 5821966, 5821967, 5821968, 5821971, 5821973, 5821976 },
+          { 5822009, 5822010, 5822012, 5822013, 5822014 },
+          { 5822020, 5822030 } } },
+      { 67212, 135, "ForwardtheRoyalMarines", 3, 4,
+        { { 0, 1 },
+          { 5888477, 5888478, 5888482, 5888486 },
+          { 0, 2 },
+          { 0, 3 },
+          { 5888488, 5888489, 5888490, 5888498 },
+          { 0, 4 },
+          { 1, 5887404, 68 },
+          { 5887404, 5888500, 5888501, 5888502 } } },
+      { 67203, 110, "CloseEncountersoftheVIthKind", 3, 255,
+        { { 1, 5872306, 72 },
+          { 5872306, 5872308, 5872309, 5872310, 5872311, 5891587, 5891588 } } },
+      { 67219, 126, "TheDefiantOnes", 1, 2,
+        { { 5891375, 5891376, 5891377 },
+          { 5891410, 5891412, 5891413 },
+          { 5891418, 5891419, 5891420 },
+          { 1, 5891463, 69 },
+          { 5891463, 5891473, 5891474, 5891475, 5891476, 5891478, 5891479 } } },
+      { 67208, 113, "Quarantine", 1, 2,
+        { { 5874601 } } },
+      { 66122, 102, "DutyandtheBeast", 1, 255,
+        { { 5867394 } } },
+      { 67228, 116, "SwornUponaLance", 2, 3,
+        { { 5877448, 5877449, 5877451 },
+          { 5877656, 5877657, 5877659, 5877661, 5877662, 5877663, 5877706 },
+          { 5877762, 5877763, 5877765, 5877766, 5877769 } } },
+      { 67238, 117, "BloodontheSands", 4, 255,
+        { { 5868003, 5868005, 5868006, 5868007, 5868008 },
+          { 5868009, 5868010, 5868011, 5868012, 5868013, 5868014 },
+          { 5868015, 5868018, 5868019, 5868020, 5868022, 5868023, 5868024, 5868025, 5868026 },
+          { 5868028 } } },
+      { 67243, 118, "AJoyefulReunion", 4, 5,
+        { { 5873790, 5873791, 5873792, 5873793, 5873794, 5873795, 5873798, 5873799 },
+          { 5873802 } } },
+      { 67549, 143, "FortuneFavorstheBole", 1, 255,
+        { { 5898639, 5898640, 5898644 },
+          { 0, 1 },
+          { 5898699, 5898704, 5898705 },
+          { 0, 2 },
+          { 5898690, 5898691, 5898692, 5898693 },
+          { 0, 3 },
+          { 5898710, 5898711, 5898712, 5898713 },
+          { 0, 4 },
+          { 5898717, 5898718, 5898719 },
+          { 0, 5 },
+          { 5898722, 5898724, 5898725 },
+          { 5898739, 5898740 },
+          { 0, 6 } } },
+      { 67552, 144, "SlingsandArrows", 5, 255,
+        { { 5901667, 5901686, 5901687 },
+          { 0, 1 },
+          { 1, 5901694, 60 },
+          { 5901694, 5901711, 5901712, 5901713, 5901734, 5901735, 5901733, 5901737, 5901738, 5901740 } } },
+      { 67555, 119, "SpearheadingInitiatives", 2, 3,
+        { { 5877179, 5881577, 5881580, 5881581, 5881582, 5881583, 5881584, 5881585, 5881586, 5881640, 5883762 },
+          { 5881763, 5881764, 5883269, 5883270, 5883276, 5883279 },
+          { 5883726, 5883752, 5883754, 5883756, 5883758, 5883760, 5885849 },
+          { 0, 1 } } },
+      { 67561, 141, "TheHandsofFate", 3, 4,
+        { { 1, 5890136, 78 },
+          { 1, 5890136, 45 },
+          { 5890136, 5890137, 5890138, 5890139, 5890402, 5890403, 5890404, 5890405, 5890146, 5890148, 5890149, 5890150, 5890152, 5890153 } } },
+      { 67231, 142, "DragoonsFate", 4, 255,
+        { { 1, 5896375, 60 },
+          { 5896375, 5896559, 5896825, 5896826, 5896827, 5896828, 5896829, 5896830, 5896831 } } },
+      { 67553, 120, "EwerRight", 3, 4,
+        { { 5885437, 5885438, 5885439, 5885457, 5885458 },
+          { 5885456, 5890367 } } },
+      { 67559, 121, "FeatherintheCap", 4, 255,
+        { { 5886121, 5886122, 5886123 },
+          { 5886146, 5886147, 5886148, 5886149, 5886150, 5886151, 5886152, 5886153, 5890660 } } },
+      { 67252, 122, "WhenGnathsCry", 1, 2,
+        { { 5886225, 5886227, 5886228, 5960883, 5960884 },
+          { 0, 1 },
+          { 5886234, 5886235, 5886236, 5924207 } } },
+      { 67564, 123, "AgainsttheShadow", 1, 2,
+        { { 1, 5886249, 70 },
+          { 5886249, 5886250, 5887413, 5916107 } } },
+      { 67221, 124, "NinjaAssassin", 6, 7,
+        { { 5886267, 5886268 },
+          { 1, 5886266, 60 },
+          { 5886266, 5887414, 5887415 } } },
+      { 67233, 127, "MasterofMarksmanship", 1, 255,
+        { { 5895626, 5895627, 5895628, 5895629, 5895630, 5895631, 5895632 },
+          { 5895642, 5895646, 5895648 },
+          { 5895752, 5895753, 5895755, 5895756 },
+          { 5895760 } } },
+      { 67236, 128, "SecuringtheLocks", 5, 6,
+        { { 5901132, 5901135, 5901136 },
+          { 5901137, 5901138, 5901139 },
+          { 5901140, 5901141, 5901142 },
+          { 5901143, 5901144, 5901145, 5901146, 5901147 },
+          { 5901148, 5901149, 5901150, 5901151 },
+          { 5901154, 5901155 },
+          { 5901159, 5901160, 5901161, 5901162, 5901163 },
+          { 5901165 } } },
+      { 67240, 129, "ThePowerofaTourney", 2, 3,
+        { { 0, 1 },
+          { 0, 2 },
+          { 0, 3 },
+          { 0, 4 },
+          { 5888345, 5889773, 5889774, 5889775, 5889776, 5889777, 5889778, 5889779, 5889780, 5889781, 5889782, 5889783, 5889944, 5889945, 5889946, 5889947, 5890333, 5890338, 5890339 } } },
+      { 67248, 130, "RiseoftheMachinists", 3, 255,
+        { { 5905396, 5905397, 5905398, 5905399 },
+          { 5905402, 5905403, 5905404 },
+          { 5905414, 5905415, 5905417 },
+          { 5905420, 5905421, 5905422 },
+          { 5905655 },
+          { 5905657, 5905658, 5905659 },
+          { 5905661, 5905662, 5905663 },
+          { 5905667, 5905670, 5905672 } } },
+      { 67224, 131, "InHerDefense", 5, 6,
+        { { 5907872, 5907873, 5907874 },
+          { 5907875, 5907876, 5907877 },
+          { 5907878, 5907879, 5907880 },
+          { 5907870, 5907882 },
+          { 5907883, 5907884, 5907885 },
+          { 5907887, 5907888, 5907889 },
+          { 5907866 } } },
+      { 67567, 132, "AppetiteforDestruction", 2, 255,
+        { { 1, 5908804, 80 },
+          { 1, 5908804, 45 },
+          { 5908804, 5908820, 5908821, 5908822, 5908823, 5908838, 5908840 },
+          { 1, 5908852, 60 },
+          { 5908852, 5908854, 5908856, 5908857, 5908858, 5908860, 5908861 } } },
+      { 67254, 133, "TheBalladofOblivion", 3, 4,
+        { { 5908651 } } },
+      { 67573, 125, "ThisLittleSwordofMine", 5, 6,
+        { { 5882353 },
+          { 1, 5886099, 60 },
+          { 5886099, 5886100, 5886101, 5886102 } } },
+      { 67592, 136, "HeroicReprise", 5, 6,
+        { { 5892007, 5892008, 5892010, 5892011, 5892012, 5892013, 5892014, 5892015 },
+          { 0, 1 },
+          { 5892058, 5892059, 5892060, 5892062, 5892063, 5892064, 5892065, 5892066, 5892067 },
+          { 5892079, 5892080, 5892085 } } },
+      { 67593, 137, "DeclarationofBlood", 2, 3,
+        { { 5892107, 5892108, 5892109, 5892110, 5892111, 5892113, 5892115, 5892116, 5892118, 5892119, 5892121 },
+          { 5892101 },
+          { 0, 1 } } },
+      { 67597, 138, "KindredSpirits", 2, 3,
+        { { 5892164, 5892165 }, { 5892168, 5892169, 5892170 }, { 5892174, 5892175, 5892176, 5892177 }, { 5892178, 5892180, 5892181 } } },
+      { 67600, 139, "Absolution", 2, 255,
+        { { 5892197, 5892198, 5892199, 5892200, 5892201, 5892202 },
+          { 5892203, 5892204, 5892205, 5892206 },
+          { 5892207, 5892208, 5892209, 5892210, 5892211, 5892212 },
+          { 5892213, 5892214, 5892215, 5892216, 5892217, 5892218, 5892219, 5892220, 5892221, 5892222, 5892223, 5892224, 5892225 },
+          { 5892196 } } },
+      { 67570, 140, "BigSolleretstoFill", 7, 8,
+        { { 5891816, 5891818, 5891819, 5891820 },
+          { 5891821, 5891822, 5891823, 5891824, 5891825, 5891826 } } },
+      { 67590, 145, "IshgardianJustice", 4, 5,
+        { { 5909971, 5909972, 5909973 },
+          { 5909990, 5909992, 5909993, 5909994 },
+          { 5910062, 5910063, 5910064, 5910065 },
+          { 5910079, 5910080, 5910081 },
+          { 5910093, 5910094 },
+          { 0, 1 } } },
+      { 67594, 146, "OurAnswer", 5, 255,
+        { { 1, 5911855, 60 },
+          { 5911855, 5911861, 5911862, 5911864, 5911865, 5911866, 5911867, 5911868, 5911869 } } },
+      { 67599, 147, "TheFlameintheAbyss", 5, 6,
+        { { 5912556, 5912557 },
+          { 5912558, 5912559 },
+          { 5912560, 5912561, 5912562 } } },
+      { 67699, 150, "AsGoesLightSoGoesDarkness", 1, 2,
+        { { 6149344, 6153943, 6153944, 6160873, 6160890 },
+          { 6160879, 6160880, 6160891 },
+          { 0, 1 },
+          { 6149347, 6153938, 6153939, 6160888, 6160889 },
+          { 6153934, 6153935, 6160942, 6160943 },
+          { 6153951, 6160894 },
+          { 6149349, 6160908, 6160909 },
+          { 0, 2 },
+          { 6153807, 6153826 },
+          { 6160944, 6160945, 6160949 },
+          { 6149353, 6163963, 6163964, 6163965, 6163967 } } },
     };
     for( const auto& battle : training )
     {
+      if( battle.id == 103 &&
+          !testQuestBattle( battle.quest, battle.id, battle.key, battle.sequence, true, false, battle.next, battle.waves, true ) )
+        return false;
+      if( ( battle.id == 149 || battle.id == 82 || battle.id == 135 || battle.id == 141 || battle.id == 132 ) &&
+          !testQuestBattle( battle.quest, battle.id, battle.key, battle.sequence, false, false, battle.next, battle.waves, true ) )
+        return false;
       for( bool wipe : { true, false } )
       {
         if( !testQuestBattle( battle.quest, battle.id, battle.key, battle.sequence, wipe, false,
@@ -1437,6 +1867,269 @@ namespace Sapphire::World::Tests
     recordCoverage( story, Coverage::Interaction );
     Logger::info( "Sylph-management passed all three company paths, cancellation, Solar return warp and Vorsaile turn-in" );
 
+    // Start at An Illuminati Incident. Exercise the real offer, journal and
+    // reward callbacks. The two solo directors run separately in testQuestBattles.
+    {
+      auto player = Entity::make_Player();
+      player->setId( 0x1000000f );
+      player->setClassJob( Common::ClassJob::Paladin );
+      player->setLevel( 60 );
+      player->setLoadingComplete( true );
+      player->initInventory();
+      player->updateContainer( Common::Currency, 0, make_Item( 1, 1 ) );
+      player->updateQuestsCompleted( 67193 );
+      auto& journal = player->getQuestByIndex( 0 );
+      auto& progress = player->getDutyProgress();
+      uint32_t id = 0;
+      auto failed = [ & ]( int line ) {
+        Logger::error( "Heavensward story {} sequence {} failed at line {}", id, journal.getSeq(), line );
+        return false;
+      };
+      auto offer = [ & ]( uint32_t quest, uint32_t layout ) {
+        id = quest;
+        auto row = exd.getRow< Excel::Quest >( id );
+        if( !row || !enter( *player, layout ) ||
+            maps.questOfferState( *player, id, row->data().Client, row->data() ) != Event::EventHandler::QuestAvailability::Available ||
+            !talk( *player, layout, id ) || !answer( *player, id, 0, 1 ) )
+          return false;
+        // Reserve the in-memory slot to avoid inserting a test character's quest.
+        journal = World::Quest( static_cast< uint16_t >( id ), 0, 0 );
+        return answer( *player, id, 1, 0 ) && ( id != 67197 || answer( *player, id, 2, 0 ) ) &&
+               journal.getSeq() != 0;
+      };
+      auto visit = [ & ]( uint32_t layout, std::initializer_list< uint16_t > scenes ) {
+        warps.cancelWarp( *player );
+        player->setLoadingComplete( true );
+        if( !enter( *player, layout ) )
+          return false;
+        if( layout == 6082117 )
+        {
+          events.eventStart( *player, layout, id, Event::EventHandler::Talk, 0, 0 );
+          scripts.onWithinRange( *player, id, layout, 0, 0, 0 );
+        }
+        else
+          talk( *player, layout, id );
+        if( auto action = player->getCurrentAction() )
+        {
+          action->execute();
+          player->setCurrentAction( nullptr );
+        }
+        for( auto scene : scenes )
+          if( !answer( *player, id, scene, 1 ) )
+            return false;
+        events.checkEvent( *player, id );
+        return !player->getEvent( id );
+      };
+      auto defeat = [ & ]( std::initializer_list< uint32_t > layouts ) {
+        auto zone = territories.getTerritoryByGuId( player->getTerritoryId() );
+        for( auto layout : layouts )
+        {
+          auto enemy = zone->getActiveBNpcByLayoutIdAndTriggerOwner( layout, player->getId() );
+          if( !enemy )
+            return false;
+          scripts.onBNpcKill( { *player, *enemy } );
+        }
+        return true;
+      };
+      auto arrive = [ & ]( uint32_t range, std::initializer_list< uint16_t > scenes ) {
+        warps.cancelWarp( *player );
+        player->setLoadingComplete( true );
+        if( !enter( *player, range ) )
+          return false;
+        events.eventStart( *player, player->getId(), id, Event::EventHandler::EnterTerritory, 0, player->getTerritoryTypeId() );
+        scripts.onEnterTerritory( *player, id, 0, 0 );
+        for( auto scene : scenes )
+          if( !answer( *player, id, scene, 1 ) )
+            return false;
+        return true;
+      };
+      auto clear = [ & ]( uint32_t duty, uint8_t sequence, uint16_t territory ) {
+        if( journal.getSeq() != sequence || !progress.isUnlocked( duty ) || !progress.complete( *player, duty ) ||
+            journal.getSeq() != sequence + 1 || player->getPrevTerritoryTypeId() != territory )
+          return false;
+        return !progress.complete( *player, duty ) && journal.getSeq() == sequence + 1;
+      };
+      auto finish = [ & ]( uint32_t layout, std::initializer_list< uint16_t > scenes ) {
+        if( journal.getSeq() != 255 || !visit( layout, scenes ) || !player->isQuestCompleted( id ) )
+          return false;
+        warps.cancelWarp( *player );
+        player->setLoadingComplete( true );
+        return !player->hasQuest( id );
+      };
+      auto solo = [ & ]( uint32_t layout, uint16_t scene, uint16_t battleId, uint8_t next ) {
+        if( !enter( *player, layout ) || !talk( *player, layout, id ) || !answer( *player, id, scene, 0 ) )
+          return false;
+        auto zone = territories.createQuestBattle( id, battleId );
+        auto battle = zone ? zone->getAsQuestBattle() : nullptr;
+        return battle && scripts.onDutyComplete( *battle, *player ) && journal.getSeq() == next;
+      };
+
+      for( auto locked : { 67203u, 67699u } )
+      {
+        auto row = exd.getRow< Excel::Quest >( locked );
+        if( !row || maps.canAcceptQuest( *player, locked, row->data() ) )
+          return failed( __LINE__ );
+      }
+      if( !offer( 67194, 5864082 ) || !visit( 5864038, { 4 } ) || !finish( 5864048, { 7 } ) )
+        return failed( __LINE__ );
+      if( !offer( 67195, 5864048 ) || !visit( 5860124, { 3 } ) || !visit( 5860200, {} ) ||
+          !defeat( { 5860146, 5860149, 5860150 } ) || !finish( 5860124, { 15, 16 } ) )
+        return failed( __LINE__ );
+      if( !offer( 67196, 5851082 ) || !visit( 5851082, { 5 } ) || !visit( 5860256, { 9 } ) ||
+          progress.isUnlocked( 31 ) || !visit( 5860268, { 13 } ) || !clear( 31, 4, 399 ) ||
+          !arrive( 5860264, { 21 } ) || !finish( 5851082, { 25, 26 } ) )
+        return failed( __LINE__ );
+      if( !offer( 67197, 5851082 ) || !visit( 5860123, { 5 } ) || !visit( 5853388, { 7 } ) ||
+          !finish( 5860592, { 9 } ) )
+        return failed( __LINE__ );
+      if( !offer( 67198, 5860625 ) || !visit( 5860707, { 9 } ) || !visit( 5860637, { 21 } ) ||
+          !visit( 5860710, { 17 } ) || !visit( 5860551, { 19 } ) || !visit( 5863387, { 35 } ) ||
+          !finish( 5860625, { 50 } ) )
+        return failed( __LINE__ );
+      if( !offer( 67199, 5860625 ) || !visit( 5860626, { 4 } ) || !visit( 5860625, { 9 } ) ||
+          !arrive( 5873901, { 27 } ) || !visit( 5890651, { 38 } ) || !finish( 5867075, { 44 } ) )
+        return failed( __LINE__ );
+      if( !offer( 67200, 5867075 ) || !visit( 5916340, { 8 } ) || !visit( 5916341, { 10 } ) ||
+          !visit( 5916342, { 12 } ) || !visit( 5916695, { 18 } ) || !visit( 5868098, { 24 } ) ||
+          !finish( 5916695, { 30, 31, 32 } ) )
+        return failed( __LINE__ );
+      if( !offer( 67201, 5867475 ) || !visit( 5916697, { 8 } ) || !visit( 5867511, { 14, 15 } ) ||
+          !visit( 5933502, { 22 } ) || !finish( 5867513, { 30 } ) )
+        return failed( __LINE__ );
+      if( !offer( 67202, 5867513 ) || !visit( 5867542, { 5 } ) || !visit( 5868104, {} ) ||
+          !defeat( { 5868114, 5868113, 5868112 } ) || !visit( 5868102, {} ) || !defeat( { 5868108, 5868109 } ) ||
+          !visit( 5868103, {} ) || !defeat( { 5868110, 5868111 } ) || !visit( 5867542, { 37, 38 } ) ||
+          !finish( 5933503, { 42, 43 } ) )
+        return failed( __LINE__ );
+      if( !offer( 67203, 5918536 ) || !visit( 5867829, { 2 } ) || !visit( 5867837, { 6 } ) ||
+          !defeat( { 5867945, 5867947, 5867948, 5867949, 5867950, 5867951, 5867952 } ) ||
+          !solo( 5867837, 15, 110, 255 ) || !finish( 5868094, { 17 } ) )
+        return failed( __LINE__ );
+      if( !offer( 67204, 5868094 ) || !finish( 5854603, { 3 } ) )
+        return failed( __LINE__ );
+      if( !offer( 67205, 5867844 ) || !visit( 5867850, { 2 } ) ||
+          !defeat( { 5872412, 5872413, 5872415, 5872416, 5872417, 5872419 } ) || !visit( 5867850, { 10 } ) ||
+          progress.complete( *player, 20035 ) || !clear( 38, 3, 507 ) || !arrive( 5941504, { 12, 13 } ) ||
+          !clear( 20035, 5, 433 ) || !arrive( 5873484, { 17 } ) || !finish( 5912493, { 19 } ) )
+        return failed( __LINE__ );
+      if( !offer( 67692, 5912493 ) || !visit( 5820725, { 2, 3 } ) || !visit( 6080405, { 6 } ) ||
+          !visit( 5853051, { 13 } ) || !finish( 6080405, { 20 } ) )
+        return failed( __LINE__ );
+      if( !offer( 67693, 6080492 ) || !visit( 6080546, { 3 } ) || !visit( 5810995, { 5 } ) ||
+          !finish( 6080633, { 6 } ) )
+        return failed( __LINE__ );
+      if( !offer( 67694, 6080633 ) || !visit( 6080649, { 4 } ) || !visit( 6083008, { 9 } ) ||
+          !finish( 6080697, { 13 } ) )
+        return failed( __LINE__ );
+      if( !offer( 67695, 6080697 ) || !arrive( 6080829, { 4 } ) || !visit( 5860038, { 5 } ) ||
+          !visit( 5800961, { 15, 16 } ) || !visit( 5796581, { 9, 10 } ) || !visit( 5796892, { 12, 13 } ) ||
+          !visit( 6081205, { 22 } ) || !finish( 6081165, { 30 } ) )
+        return failed( __LINE__ );
+      if( !offer( 67696, 6082119 ) || !visit( 5802613, { 4 } ) || !visit( 6082117, {} ) ||
+          !defeat( { 6082114, 6082115 } ) || !visit( 6082109, { 11 } ) || !finish( 6081178, { 13, 14 } ) )
+        return failed( __LINE__ );
+      if( !offer( 67697, 6081181 ) || !visit( 5810995, { 5, 6 } ) || !visit( 5859947, { 7 } ) ||
+          !finish( 6080790, { 16 } ) )
+        return failed( __LINE__ );
+      if( !offer( 67698, 6080790 ) || !visit( 5895160, { 6 } ) || !visit( 6081064, { 20 } ) ||
+          !visit( 6081067, { 22 } ) || !visit( 6081069, { 24 } ) || !visit( 6081084, { 34 } ) ||
+          !visit( 6081140, { 45 } ) || !finish( 6080790, { 55 } ) )
+        return failed( __LINE__ );
+      if( !offer( 67699, 6080790 ) || !solo( 6081113, 6, 150, 2 ) || !arrive( 5860625, { 22 } ) ||
+          !visit( 6081134, { 24 } ) || !finish( 6082717, { 34, 35, 36 } ) )
+        return failed( __LINE__ );
+      Logger::info( "Heavensward MSQ passed 20 chapters, three duty gates and both solo prompts" );
+    }
+
+    // A declined duty prompt must leave the journal ready to retry.
+    struct Prompt { uint32_t quest, layout; uint8_t sequence, scene; };
+    constexpr Prompt prompts[] = {
+      { 66137, 5872086, 4, 19 },
+      { 67212, 5860472, 3, 8 },
+      { 67203, 5867837, 3, 15 },
+      { 67219, 5854930, 1, 2 },
+      { 67208, 5860082, 1, 5 },
+      { 66122, 5905746, 1, 2 },
+      { 67228, 5883204, 2, 10 },
+      { 67238, 5920739, 4, 15 },
+      { 67243, 5921030, 4, 14 },
+      { 67549, 5926523, 1, 5 },
+      { 67552, 5927102, 5, 22 },
+      { 67555, 5933335, 2, 4 },
+      { 67561, 5937551, 3, 11 },
+      { 67231, 5883420, 4, 22 },
+      { 67553, 5931998, 3, 7 },
+      { 67559, 5935764, 4, 22 },
+      { 67252, 5907687, 1, 3 },
+      { 67564, 5900006, 1, 2 },
+      { 67221, 5895565, 6, 30 },
+      { 67233, 5920077, 1, 5 },
+      { 67236, 5920815, 5, 20 },
+      { 67240, 5920871, 2, 7 },
+      { 67248, 5921119, 3, 13 },
+      { 67224, 5895750, 5, 37 },
+      { 67567, 5900061, 2, 4 },
+      { 67254, 5907768, 3, 14 },
+      { 67573, 5900390, 5, 18 },
+      { 67592, 5922967, 5, 12 },
+      { 67593, 5922978, 2, 4 },
+      { 67597, 5930984, 2, 6 },
+      { 67600, 5931187, 2, 4 },
+      { 67570, 5900232, 7, 24 },
+      { 67590, 5922572, 4, 11 },
+      { 67594, 5922997, 5, 15 },
+      { 67599, 5931160, 5, 35 },
+      { 67699, 6081113, 1, 6 },
+    };
+    for( const auto& row : prompts )
+    {
+      auto player = std::make_shared< Entity::Player >();
+      player->setId( 0x10000001 );
+      player->setClassJob( Common::ClassJob::Paladin );
+      player->setLevel( 60 );
+      player->setLoadingComplete( true );
+      auto& journal = player->getQuestByIndex( 0 );
+      journal = World::Quest( static_cast< uint16_t >( row.quest ), row.sequence, 0 );
+      if( !enter( *player, row.layout ) || !talk( *player, row.layout, row.quest ) ||
+          !answer( *player, row.quest, row.scene, 0 ) || journal.getSeq() != row.sequence ||
+          player->isOccupiedByEvent() )
+      {
+        Logger::error( "Duty entry or decline failed for {} at {}", row.quest, row.layout );
+        return false;
+      }
+    }
+    Logger::info( "Heavensward duty prompts and cancellation passed" );
+
+    struct JobReward { uint32_t quest, layout; uint8_t scene; Common::ClassJob job; };
+    constexpr JobReward jobRewards[] = {
+      { 67232, 5919714, 21, Common::ClassJob::Machinist },
+      { 67548, 5924268, 21, Common::ClassJob::Astrologian },
+      { 67589, 5922556, 5, Common::ClassJob::Darkknight }
+    };
+    for( const auto& row : jobRewards )
+    {
+      auto player = std::make_shared< Entity::Player >();
+      player->setId( 0x10000001 );
+      player->setClassJob( Common::ClassJob::Paladin );
+      player->setLevel( 50 );
+      player->setLoadingComplete( true );
+      player->initInventory();
+      player->updateContainer( Common::Currency, 0, make_Item( 1, 1 ) );
+      player->getQuestByIndex( 0 ) = World::Quest( static_cast< uint16_t >( row.quest ), 255, 0 );
+      if( !enter( *player, row.layout ) || !talk( *player, row.layout, row.quest ) ||
+          !answer( *player, row.quest, row.scene, 0 ) || player->isClassJobUnlocked( row.job ) ||
+          !talk( *player, row.layout, row.quest ) || !answer( *player, row.quest, row.scene, 1 ) ||
+          !player->isQuestCompleted( row.quest ) || !player->isClassJobUnlocked( row.job ) ||
+          player->getLevelForClass( row.job ) != 30 || player->getLevel() != 50 )
+      {
+        Logger::error( "Heavensward job reward {} failed (completed {}, unlocked {}, level {}, current {})",
+                       row.quest, player->isQuestCompleted( row.quest ), player->isClassJobUnlocked( row.job ),
+                       player->getLevelForClass( row.job ), player->getLevel() );
+        return false;
+      }
+    }
+    Logger::info( "Heavensward job crystals and starting levels passed" );
+
     struct Unlock
     {
       uint32_t id, prerequisite, giver, recipient;
@@ -1754,6 +2447,12 @@ namespace Sapphire::World::Tests
       { 66620, 4254719, 24 }, // JobWhm500
       { 66626, 4254700, 23 }, // JobBrd500
       { 66632, 4254780, 27 }, // JobSmn500
+      { 67636, 4254780, 27 }, // JobSmn501
+      { 67637, 4254780, 27 }, // JobSmn520
+      { 67638, 5900157, 27 }, // JobSmn540
+      { 67639, 5900157, 27 }, // JobSmn560
+      { 67640, 5900157, 27 }, // JobSmn580
+      { 67641, 5900157, 27 }, // JobSmn600
       { 66638, 4254781, 28 }, // JobSch500
       { 66672, 4270118, 22 }, // ManFst502
       { 66060, 4270118, 22 }, // ManFst503
@@ -1806,7 +2505,8 @@ namespace Sapphire::World::Tests
         // The new job routes all start with an offer and acceptance scene.
         const bool continuation = ( row.id >= 65750 && row.id <= 65771 ) ||
                                   ( row.id >= 66586 && row.id <= 66608 ) ||
-                                  ( row.id >= 66622 && row.id <= 66638 );
+                                  ( row.id >= 66622 && row.id <= 66638 ) ||
+                                  ( row.id >= 67636 && row.id <= 67641 );
         if( continuation )
         {
           auto start = [ & ] { return talk( *player, row.giver, row.id ); };
@@ -1822,6 +2522,20 @@ namespace Sapphire::World::Tests
           const bool direct = row.id == 65750 || row.id == 65752;
           if( slot < 0 || player->getQuestByIndex( slot ).getSeq() != ( direct ? 255 : 1 ) || available() )
             return __LINE__;
+          if( row.id == 67640 || row.id == 67641 )
+          {
+            if( row.id == 67640 &&
+                ( !enter( *player, 4254780 ) || !talk( *player, 4254780, row.id ) || !answer( *player, row.id, 2, 0 ) ||
+                  !enter( *player, 5900157 ) || !start() || !answer( *player, row.id, 4, 0 ) ) )
+              return __LINE__;
+            // Declining the challenge must leave the retry prompt available.
+            const auto layout = row.id == 67640 ? 5900166u : 5900016u;
+            for( int attempt = 0; attempt < 2; ++attempt )
+              if( !enter( *player, layout ) || !talk( *player, layout, row.id ) ||
+                  !answer( *player, row.id, row.id == 67640 ? 7 : 2, 0 ) ||
+                  player->getQuestByIndex( slot ).getSeq() != ( row.id == 67640 ? 3 : 1 ) )
+                return __LINE__;
+          }
           if( direct )
           {
             auto recipient = row.id == 65750 ? 5327230u : 5327283u;

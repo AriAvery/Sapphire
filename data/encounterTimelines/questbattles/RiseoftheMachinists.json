@@ -1,0 +1,721 @@
+{
+  "version": 31,
+  "key": "RiseoftheMachinists",
+  "name": "Rise of the Machinists",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "JOYE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5905385,
+      "hp": 27670,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 2,
+      "name": "ROSTNSTHAL_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5905383,
+      "hp": 46153,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 3,
+      "name": "STEPHANIVIEN_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5905384,
+      "hp": 27670,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 4,
+      "name": "SEREST_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5905388,
+      "hp": 27670,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 5,
+      "name": "MACHINIST_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5905389,
+      "hp": 13835,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 6,
+      "name": "MACHINIST_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5905390,
+      "hp": 13835,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 7,
+      "name": "MACHINIST_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5905628,
+      "hp": 13835,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 8,
+      "name": "MACHINIST_04",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5905629,
+      "hp": 13835,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 9,
+      "name": "PACK_A_WYVERN_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5905396,
+      "hp": 9961,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 10,
+      "name": "PACK_A_DRAGONFLY_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5905397,
+      "hp": 4648,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 11,
+      "name": "PACK_A_DRAGONFLY_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5905398,
+      "hp": 4648,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 12,
+      "name": "PACK_A_DRAGONFLY_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5905399,
+      "hp": 4648,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 13,
+      "name": "PACK_B_THRUSTAEVIS_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5905402,
+      "hp": 5534,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 14,
+      "name": "PACK_B_THRUSTAEVIS_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5905403,
+      "hp": 5534,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 15,
+      "name": "PACK_B_THRUSTAEVIS_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5905404,
+      "hp": 5534,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 16,
+      "name": "PACK_C_THRUSTAEVIS_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5905414,
+      "hp": 5534,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 17,
+      "name": "PACK_C_DRAGONFLY_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5905415,
+      "hp": 4648,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 18,
+      "name": "PACK_C_DRAGONFLY_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5905417,
+      "hp": 4648,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 19,
+      "name": "PACK_D_WYVERN_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 5905420,
+      "hp": 9961,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 20,
+      "name": "PACK_D_THRUSTAEVIS_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 5905421,
+      "hp": 5534,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 21,
+      "name": "PACK_D_THRUSTAEVIS_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 5905422,
+      "hp": 5534,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 22,
+      "name": "TEDALGRINCHE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 5905630,
+      "hp": 16602,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 23,
+      "name": "ELDER_WYVERN_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 5905655,
+      "hp": 132816,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 24,
+      "name": "PACK_E_WYVERN_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave6"},
+      "layoutId": 5905657,
+      "hp": 9961,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 25,
+      "name": "PACK_E_DRAGONFLY_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave6"},
+      "layoutId": 5905658,
+      "hp": 4648,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 26,
+      "name": "PACK_E_DRAGONFLY_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave6"},
+      "layoutId": 5905659,
+      "hp": 4648,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 27,
+      "name": "PACK_F_THRUSTAEVIS_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave7"},
+      "layoutId": 5905661,
+      "hp": 5534,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 28,
+      "name": "PACK_F_DRAGONFLY_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave7"},
+      "layoutId": 5905662,
+      "hp": 4648,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 29,
+      "name": "PACK_F_DRAGONFLY_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave7"},
+      "layoutId": 5905663,
+      "hp": 4648,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 30,
+      "name": "PACK_G_THRUSTAEVIS_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave8"},
+      "layoutId": 5905667,
+      "hp": 5534,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 31,
+      "name": "PACK_G_THRUSTAEVIS_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave8"},
+      "layoutId": 5905670,
+      "hp": 5534,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 32,
+      "name": "PACK_G_THRUSTAEVIS_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave8"},
+      "layoutId": 5905672,
+      "hp": 5534,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {"duty": "QuestBattleObjectives"},
+  "instanceOwned": true,
+  "ambientActions": [
+    {"nameId": 4193, "baseId": 4435, "actionId": 2875, "initialDelayMs": 8600, "cooldownMs": 36800, "range": 25, "fallbackPotency": 65},
+    {"nameId": 4192, "baseId": 4436, "actionId": 4884, "initialDelayMs": 3300, "cooldownMs": 16599, "range": 3, "fallbackPotency": 65},
+    {"nameId": 4192, "baseId": 4436, "actionId": 4812, "initialDelayMs": 9800, "cooldownMs": 45800, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4209, "baseId": 4438, "actionId": 2875, "initialDelayMs": 13000, "cooldownMs": 72850, "range": 25, "fallbackPotency": 65},
+    {"nameId": 4212, "baseId": 4439, "actionId": 2875, "initialDelayMs": 11700, "cooldownMs": 65100, "range": 25, "fallbackPotency": 65},
+    {"nameId": 3339, "baseId": 4442, "actionId": 1136, "initialDelayMs": 1500, "cooldownMs": 10049, "range": 8, "fallbackPotency": 95},
+    {"nameId": 4225, "baseId": 4443, "actionId": 920, "initialDelayMs": 4100, "cooldownMs": 5500, "range": 25, "fallbackPotency": 65},
+    {"nameId": 4220, "baseId": 4444, "actionId": 738, "initialDelayMs": 1500, "cooldownMs": 9699, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4220, "baseId": 4444, "actionId": 737, "initialDelayMs": 3200, "cooldownMs": 7400, "range": 3, "fallbackPotency": 65},
+    {"nameId": 4224, "baseId": 4441, "actionId": 4886, "initialDelayMs": 6000, "cooldownMs": 20400, "range": 40, "fallbackPotency": 95},
+    {"nameId": 4224, "baseId": 4441, "actionId": 4885, "initialDelayMs": 37000, "cooldownMs": 34699, "range": 40, "fallbackPotency": 95, "targetSelf": true}
+  ],
+  "dutySupport": {"damage": {"statusId": 1041, "damageTaken": -25, "missingHpRegen": 8}},
+  "director": {
+    "name": "Duty",
+    "phases": [
+      {
+        "id": 1,
+        "name": "Rise of the Machinists",
+        "onEnter": [
+          {
+            "type": "mechanic",
+            "startTime": 0,
+            "data": {
+              "instance": "duty",
+              "function": "formation",
+              "args": {
+                "event": "Wave1",
+                "enemies": ["PACK_A_WYVERN_01", "PACK_A_DRAGONFLY_01", "PACK_A_DRAGONFLY_02", "PACK_A_DRAGONFLY_03"],
+                "allies": ["JOYE_01", "ROSTNSTHAL_01", "STEPHANIVIEN_01", "SEREST_01", "MACHINIST_01", "MACHINIST_02", "MACHINIST_03", "MACHINIST_04"],
+                "protect": ["JOYE_01", "ROSTNSTHAL_01", "STEPHANIVIEN_01", "SEREST_01"]
+              }
+            }
+          }
+        ],
+        "onExit": [],
+        "schedules": [],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["JOYE_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"failed": true}}}
+            }
+          },
+          {
+            "id": 2,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["ROSTNSTHAL_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"failed": true}}}
+            }
+          },
+          {
+            "id": 3,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["STEPHANIVIEN_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"failed": true}}}
+            }
+          },
+          {
+            "id": 4,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["SEREST_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"failed": true}}}
+            }
+          },
+          {
+            "id": 5,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["PACK_A_WYVERN_01", "PACK_A_DRAGONFLY_01", "PACK_A_DRAGONFLY_02", "PACK_A_DRAGONFLY_03"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave2",
+                    "enemies": ["PACK_B_THRUSTAEVIS_01", "PACK_B_THRUSTAEVIS_02", "PACK_B_THRUSTAEVIS_03"],
+                    "allies": ["JOYE_01", "ROSTNSTHAL_01", "STEPHANIVIEN_01", "SEREST_01", "MACHINIST_01", "MACHINIST_02", "MACHINIST_03", "MACHINIST_04"],
+                    "protect": ["JOYE_01", "ROSTNSTHAL_01", "STEPHANIVIEN_01", "SEREST_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 6,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["PACK_B_THRUSTAEVIS_01", "PACK_B_THRUSTAEVIS_02", "PACK_B_THRUSTAEVIS_03"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave3",
+                    "enemies": ["PACK_C_THRUSTAEVIS_01", "PACK_C_DRAGONFLY_01", "PACK_C_DRAGONFLY_02"],
+                    "allies": ["JOYE_01", "ROSTNSTHAL_01", "STEPHANIVIEN_01", "SEREST_01", "MACHINIST_01", "MACHINIST_02", "MACHINIST_03", "MACHINIST_04"],
+                    "protect": ["JOYE_01", "ROSTNSTHAL_01", "STEPHANIVIEN_01", "SEREST_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 7,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["PACK_C_THRUSTAEVIS_01", "PACK_C_DRAGONFLY_01", "PACK_C_DRAGONFLY_02"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave4",
+                    "enemies": ["PACK_D_WYVERN_01", "PACK_D_THRUSTAEVIS_01", "PACK_D_THRUSTAEVIS_02"],
+                    "allies": ["JOYE_01", "ROSTNSTHAL_01", "STEPHANIVIEN_01", "SEREST_01", "MACHINIST_01", "MACHINIST_02", "MACHINIST_03", "MACHINIST_04"],
+                    "protect": ["JOYE_01", "ROSTNSTHAL_01", "STEPHANIVIEN_01", "SEREST_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 8,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["TEDALGRINCHE_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"failed": true}}}
+            }
+          },
+          {
+            "id": 9,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["PACK_D_WYVERN_01", "PACK_D_THRUSTAEVIS_01", "PACK_D_THRUSTAEVIS_02"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave5",
+                    "enemies": ["ELDER_WYVERN_01"],
+                    "allies": [
+                      "JOYE_01",
+                      "ROSTNSTHAL_01",
+                      "STEPHANIVIEN_01",
+                      "SEREST_01",
+                      "MACHINIST_01",
+                      "MACHINIST_02",
+                      "MACHINIST_03",
+                      "MACHINIST_04",
+                      "TEDALGRINCHE_01"
+                    ],
+                    "protect": ["JOYE_01", "ROSTNSTHAL_01", "STEPHANIVIEN_01", "SEREST_01", "TEDALGRINCHE_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 10,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["ELDER_WYVERN_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave6",
+                    "enemies": ["PACK_E_WYVERN_01", "PACK_E_DRAGONFLY_01", "PACK_E_DRAGONFLY_02"],
+                    "allies": [
+                      "JOYE_01",
+                      "ROSTNSTHAL_01",
+                      "STEPHANIVIEN_01",
+                      "SEREST_01",
+                      "MACHINIST_01",
+                      "MACHINIST_02",
+                      "MACHINIST_03",
+                      "MACHINIST_04",
+                      "TEDALGRINCHE_01"
+                    ],
+                    "protect": ["JOYE_01", "ROSTNSTHAL_01", "STEPHANIVIEN_01", "SEREST_01", "TEDALGRINCHE_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 11,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["PACK_E_WYVERN_01", "PACK_E_DRAGONFLY_01", "PACK_E_DRAGONFLY_02"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave7",
+                    "enemies": ["PACK_F_THRUSTAEVIS_01", "PACK_F_DRAGONFLY_01", "PACK_F_DRAGONFLY_02"],
+                    "allies": [
+                      "JOYE_01",
+                      "ROSTNSTHAL_01",
+                      "STEPHANIVIEN_01",
+                      "SEREST_01",
+                      "MACHINIST_01",
+                      "MACHINIST_02",
+                      "MACHINIST_03",
+                      "MACHINIST_04",
+                      "TEDALGRINCHE_01"
+                    ],
+                    "protect": ["JOYE_01", "ROSTNSTHAL_01", "STEPHANIVIEN_01", "SEREST_01", "TEDALGRINCHE_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 12,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["PACK_F_THRUSTAEVIS_01", "PACK_F_DRAGONFLY_01", "PACK_F_DRAGONFLY_02"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave8",
+                    "enemies": ["PACK_G_THRUSTAEVIS_01", "PACK_G_THRUSTAEVIS_02", "PACK_G_THRUSTAEVIS_03"],
+                    "allies": [
+                      "JOYE_01",
+                      "ROSTNSTHAL_01",
+                      "STEPHANIVIEN_01",
+                      "SEREST_01",
+                      "MACHINIST_01",
+                      "MACHINIST_02",
+                      "MACHINIST_03",
+                      "MACHINIST_04",
+                      "TEDALGRINCHE_01"
+                    ],
+                    "protect": ["JOYE_01", "ROSTNSTHAL_01", "STEPHANIVIEN_01", "SEREST_01", "TEDALGRINCHE_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 13,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["PACK_G_THRUSTAEVIS_01", "PACK_G_THRUSTAEVIS_02", "PACK_G_THRUSTAEVIS_03"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "finish",
+                  "args": {"scene": 0, "protect": ["JOYE_01", "ROSTNSTHAL_01", "STEPHANIVIEN_01", "SEREST_01", "TEDALGRINCHE_01"]}
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

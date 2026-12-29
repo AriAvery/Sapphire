@@ -14,7 +14,7 @@
       "type": "bnpc",
       "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
       "layoutId": 4248928,
-      "hp": 0,
+      "hp": 371,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -26,7 +26,7 @@
       "type": "bnpc",
       "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
       "layoutId": 4248929,
-      "hp": 0,
+      "hp": 371,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -38,7 +38,7 @@
       "type": "bnpc",
       "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
       "layoutId": 4248927,
-      "hp": 0,
+      "hp": 3206,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -48,6 +48,10 @@
   "eobjs": [],
   "selectors": [],
   "mechanics": {"duty": "QuestBattleObjectives"},
+  "ambientActions": [
+    {"nameId": 15, "baseId": 1742, "actionId": 334, "initialDelayMs": 6900, "cooldownMs": 8700, "range": 3, "fallbackPotency": 95},
+    {"nameId": 1942, "baseId": 1741, "actionId": 334, "initialDelayMs": 7500, "cooldownMs": 11700, "range": 3, "fallbackPotency": 95}
+  ],
   "director": {
     "name": "Duty",
     "phases": [

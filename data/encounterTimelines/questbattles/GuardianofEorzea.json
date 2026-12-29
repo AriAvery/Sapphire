@@ -36,6 +36,13 @@
   "eobjs": [],
   "selectors": [],
   "mechanics": {"duty": "QuestBattleObjectives"},
+  "ambientActions": [
+    {"nameId": 2872, "baseId": 3101, "actionId": 9, "initialDelayMs": 14200, "cooldownMs": 35299, "range": 4, "fallbackPotency": 65},
+    {"nameId": 2872, "baseId": 3101, "actionId": 1098, "initialDelayMs": 38100, "cooldownMs": 29050, "range": 3, "fallbackPotency": 95},
+    {"nameId": 2872, "baseId": 3101, "actionId": 11, "initialDelayMs": 45000, "cooldownMs": 49199, "range": 4, "fallbackPotency": 65},
+    {"nameId": 2872, "baseId": 3101, "actionId": 21, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 2873, "baseId": 3102, "actionId": 141, "initialDelayMs": 1500, "cooldownMs": 9000, "range": 25, "fallbackPotency": 95}
+  ],
   "director": {
     "name": "Duty",
     "phases": [

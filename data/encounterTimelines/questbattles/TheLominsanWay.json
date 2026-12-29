@@ -27,7 +27,7 @@
         "spawnEvent": "Wave1"
       },
       "layoutId": 4295472,
-      "hp": 0,
+      "hp": 2418,
       "flags": [
         "PassiveObject"
       ],
@@ -45,7 +45,7 @@
         "spawnEvent": "Wave2"
       },
       "layoutId": 4295473,
-      "hp": 0,
+      "hp": 897,
       "flags": [
         "NoRoam",
         "NoDeaggro"
@@ -64,7 +64,7 @@
         "spawnEvent": "Wave3"
       },
       "layoutId": 4295470,
-      "hp": 0,
+      "hp": 3900,
       "flags": [
         "PassiveObject"
       ],
@@ -78,6 +78,9 @@
   "mechanics": {
     "duty": "QuestBattleObjectives"
   },
+  "ambientActions": [
+    {"nameId": 1385, "baseId": 1772, "actionId": 1133, "initialDelayMs": 1500, "cooldownMs": 9000, "range": 6, "fallbackPotency": 65, "targetSelf": true}
+  ],
   "director": {
     "name": "Duty",
     "phases": [

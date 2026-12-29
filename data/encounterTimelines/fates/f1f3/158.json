@@ -5,7 +5,10 @@
   "arena": {"type": "cylinder", "center": [228.285, 4.69291, 21.0041], "radius": 34.7864, "height": 10.9005},
   "completion": {"type": "defeatCount", "count": 12},
   "fate": {
-    "start": "immediate",
+    "start": "interaction",
+    "introDialogue": 25,
+    "activeDialogue": 26,
+    "startLayout": 3920873,
     "id": 158,
     "level": 28,
     "syncLevel": 33,
@@ -20,6 +23,19 @@
   "bgm": {},
   "lifecycle": {},
   "actors": [
+    {
+      "id": 2,
+      "name": "Starter",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 3920873,
+      "hp": 1,
+      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Invincible"],
+      "completionRole": "supporting",
+      "friendly": true,
+      "phases": [],
+      "subactors": []
+    },
     {
       "id": 1,
       "name": "CoeurlclawPoacher",
@@ -74,5 +90,13 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 140, "baseId": 79, "actionId": 722, "initialDelayMs": 3500, "cooldownMs": 9500, "range": 3},
+    {"nameId": 140, "baseId": 79, "actionId": 866, "initialDelayMs": 8000, "cooldownMs": 17700, "range": 3, "targetSelf": true},
+    {"nameId": 140, "baseId": 79, "actionId": 76, "initialDelayMs": 12500, "cooldownMs": 19000, "range": 3}
+  ],
+  "combatProfiles": [
+    {"nameId": 140, "baseId": 79, "autoAttackId": 871, "range": 3, "intervalMs": 3000}
+  ]
 }

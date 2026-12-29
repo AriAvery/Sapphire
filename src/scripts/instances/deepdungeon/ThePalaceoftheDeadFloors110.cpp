@@ -288,19 +288,30 @@ class ThePalaceoftheDeadFloors110 : public Sapphire::ScriptAPI::InstanceContentS
     }
   }
 
-  // f1c1 trap objects in TrapKind order. Rolls use two distinct kinds.
-  static constexpr uint32_t TrapObjects[] = { 2007182, 2007184, 2007185, 2007183 };
+  // The July 3.3 Palace groups start on their off timelines and do not
+  // draw the individual symbols. Use the client's purple ground trap for
+  // Sight. TrapKind still determines the effect when the player steps on it.
+  static constexpr uint32_t SightMarker = 2001966;
   static constexpr uint32_t NearTraps = 6000193;
-  static_assert( std::size( TrapObjects ) == static_cast< uint32_t >( World::Palace::TrapKind::Count ) );
+  static constexpr uint32_t MarkerSlot = 6000194;
+  static std::string markerName( uint32_t layout )
+  {
+    return "PalaceTrap_" + std::to_string( layout );
+  }
 
   static void removeHazards( InstanceContent& floor )
   {
     namespace P = World::Palace;
     clearBoss( floor );
     floor.setCustomVar( NearTraps, 0 );
-    for( uint32_t i = 0; i < std::size( TrapObjects ); ++i )
-      if( auto marker = floor.getEObjByName( "PalaceTrap_" + std::to_string( i ) ) )
+    for( uint32_t i = 0; i < 2; ++i )
+    {
+      const auto layout = floor.getCustomVar( MarkerSlot + i );
+      if( !layout ) continue;
+      if( auto marker = floor.getEObjByName( markerName( layout ) ) )
         marker->setHidden( true );
+      floor.setCustomVar( MarkerSlot + i, 0 );
+    }
     removeEnemy( floor, P::Mimic );
     for( uint32_t i = 0; i < P::LureCount; ++i )
       removeEnemy( floor, P::Lure0 + i );
@@ -379,14 +390,20 @@ class ThePalaceoftheDeadFloors110 : public Sapphire::ScriptAPI::InstanceContentS
       const auto pos = player->getPos();
       const bool fired = within( pos, 1.5f );
       if( !fired && !floor.getCustomVar( P::SightActive ) ) continue;
-      auto marker = floor.getEObjByName( "PalaceTrap_" + std::to_string( type ) );
+      if( type >= static_cast< uint32_t >( P::TrapKind::Count ) ) continue;
+      const auto layout = P::trapLayout( route, site );
       if( !fired )
       {
-        if( marker && marker->getPermissionInvisibility() )
+        if( !floor.getCustomVar( MarkerSlot + i ) )
         {
-          marker->setPos( { trap.x, trap.y, trap.z }, true );
-          marker->setHidden( false );
-          marker->setAnimation( 1u << 1 );
+          const auto name = markerName( layout );
+          // Spawn at the final position. A moving actor can leave its
+          // ground effect behind. Reuse the same object on later visits.
+          if( auto marker = floor.getEObjByName( name ) )
+            marker->setHidden( false );
+          else
+            floor.addEObj( name, SightMarker, 0, layout, 4, { trap.x, trap.y, trap.z }, 1.3f, 0.f, 0 );
+          floor.setCustomVar( MarkerSlot + i, layout );
         }
         // Give the old HUD's distance cue once on approach, including
         // when the trap is behind the camera or effects are disabled.
@@ -401,7 +418,9 @@ class ThePalaceoftheDeadFloors110 : public Sapphire::ScriptAPI::InstanceContentS
         continue;
       }
       floor.setCustomVar( P::Triggered, triggered | bit );
-      if( marker ) marker->setHidden( true );
+      if( auto marker = floor.getEObjByName( markerName( layout ) ) )
+        marker->setHidden( true );
+      floor.setCustomVar( MarkerSlot + i, 0 );
       const auto kind = static_cast< P::TrapKind >( type );
       if( kind == P::TrapKind::Luring )
       {
@@ -512,12 +531,6 @@ public:
     instance.setCustomVar( P::Route, route );
     instance.setCustomVar( P::RouteBag, P::RouteMask & ~( 1u << route ) );
     openRoute( instance, route, 1 );
-    for( uint32_t i = 0; i < std::size( TrapObjects ); ++i )
-    {
-      const auto& start = P::Rooms[ 0 ];
-      instance.addEObj( "PalaceTrap_" + std::to_string( i ), TrapObjects[ i ], 0,
-                         6000310 + i, 4, { start.x, start.y, start.z }, 1.f, 0.f, 1 );
-    }
     for( uint32_t i = 0; i < P::CofferCount; ++i )
     {
       const auto pos = P::cofferPosition( route, i );

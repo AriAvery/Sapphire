@@ -2,18 +2,9 @@
   "version": 31,
   "key": "AusteritiesofFlame",
   "name": "Austerities of Flame",
-  "arena": {
-    "type": "territory"
-  },
-  "completion": {
-    "type": "ambient"
-  },
-  "lockout": {
-    "enabled": false,
-    "delayMs": 0,
-    "entrances": [],
-    "exits": []
-  },
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},
   "actors": [
@@ -21,13 +12,9 @@
       "id": 1,
       "name": "AllyMitra01",
       "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "timeline",
-        "spawnEvent": "Wave1"
-      },
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
       "layoutId": 4300437,
-      "hp": 0,
+      "hp": 2340,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -38,13 +25,9 @@
       "id": 2,
       "name": "Enemy1BossIfritEgi01",
       "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "timeline",
-        "spawnEvent": "Wave3"
-      },
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
       "layoutId": 4300450,
-      "hp": 0,
+      "hp": 4435,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -54,13 +37,9 @@
       "id": 3,
       "name": "Enemy2FireEle01",
       "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "timeline",
-        "spawnEvent": "Wave1"
-      },
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
       "layoutId": 4300454,
-      "hp": 0,
+      "hp": 234,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -70,13 +49,9 @@
       "id": 4,
       "name": "Enemy2FireEle02",
       "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "timeline",
-        "spawnEvent": "Wave1"
-      },
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
       "layoutId": 4300455,
-      "hp": 0,
+      "hp": 234,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -86,13 +61,9 @@
       "id": 5,
       "name": "Enemy2FireEle03",
       "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "timeline",
-        "spawnEvent": "Wave1"
-      },
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
       "layoutId": 4300456,
-      "hp": 0,
+      "hp": 234,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -102,14 +73,10 @@
       "id": 6,
       "name": "Enemy3Anchor01",
       "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "timeline",
-        "spawnEvent": "Wave2"
-      },
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
       "layoutId": 4300459,
-      "hp": 0,
-      "flags": ["NoRoam", "NoDeaggro"],
+      "hp": 384,
+      "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled"],
       "completionRole": "supporting",
       "phases": [],
       "subactors": []
@@ -118,14 +85,10 @@
       "id": 7,
       "name": "Enemy3Anchor02",
       "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "timeline",
-        "spawnEvent": "Wave2"
-      },
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
       "layoutId": 4300461,
-      "hp": 0,
-      "flags": ["NoRoam", "NoDeaggro"],
+      "hp": 384,
+      "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled"],
       "completionRole": "supporting",
       "phases": [],
       "subactors": []
@@ -134,14 +97,10 @@
       "id": 8,
       "name": "Enemy3Anchor03",
       "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "timeline",
-        "spawnEvent": "Wave2"
-      },
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
       "layoutId": 4300462,
-      "hp": 0,
-      "flags": ["NoRoam", "NoDeaggro"],
+      "hp": 384,
+      "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled"],
       "completionRole": "supporting",
       "phases": [],
       "subactors": []
@@ -149,9 +108,7 @@
   ],
   "eobjs": [],
   "selectors": [],
-  "mechanics": {
-    "duty": "QuestBattleObjectives"
-  },
+  "mechanics": {"duty": "QuestBattleObjectives"},
   "director": {
     "name": "Duty",
     "phases": [
@@ -165,28 +122,38 @@
             "data": {
               "instance": "duty",
               "function": "wave",
-              "args": {
-                "event": "Wave1",
-                "engage": {
-                  "Enemy2FireEle01": ["AllyMitra01", "player"],
-                  "Enemy2FireEle02": ["player"],
-                  "Enemy2FireEle03": ["player"],
-                  "AllyMitra01": ["Enemy2FireEle01", "Enemy2FireEle02", "Enemy2FireEle03"]
-                }
-              }
+              "args": {"event": "Wave1", "engage": {"Enemy1BossIfritEgi01": ["player"], "AllyMitra01": ["Enemy1BossIfritEgi01"]}}
             }
           }
         ],
         "onExit": [],
-        "schedules": [],
+        "schedules": [
+          {
+            "id": 1,
+            "name": "Y'mhitra healing",
+            "description": "Y'mhitra healing",
+            "loopType": "infinite",
+            "loopCount": 0,
+            "loopIntervalMs": 6700,
+            "timepoints": [
+              {
+                "type": "mechanic",
+                "startTime": 1500,
+                "data": {
+                  "instance": "duty",
+                  "function": "heal",
+                  "args": {"caster": "AllyMitra01", "targets": ["player", "AllyMitra01"], "belowPercent": 75, "actionId": 120}
+                }
+              }
+            ]
+          }
+        ],
         "triggers": [
           {
             "id": 1,
             "enabled": true,
-            "condition": "allDefeated",
-            "paramData": {
-              "actors": ["Enemy2FireEle01", "Enemy2FireEle02", "Enemy2FireEle03"]
-            },
+            "condition": "hpPctLessThan",
+            "paramData": {"sourceActor": "Enemy1BossIfritEgi01", "hp": 80},
             "action": {
               "type": "fireTimepoint",
               "timepoint": {
@@ -198,10 +165,10 @@
                   "args": {
                     "event": "Wave2",
                     "engage": {
-                      "Enemy3Anchor01": ["AllyMitra01", "player"],
-                      "Enemy3Anchor02": ["player"],
-                      "Enemy3Anchor03": ["player"],
-                      "AllyMitra01": ["Enemy3Anchor01", "Enemy3Anchor02", "Enemy3Anchor03"]
+                      "Enemy2FireEle01": ["player"],
+                      "Enemy2FireEle02": ["player"],
+                      "Enemy2FireEle03": ["player"],
+                      "AllyMitra01": ["Enemy2FireEle01", "Enemy2FireEle02", "Enemy2FireEle03", "Enemy1BossIfritEgi01"]
                     }
                   }
                 }
@@ -211,10 +178,8 @@
           {
             "id": 2,
             "enabled": true,
-            "condition": "allDefeated",
-            "paramData": {
-              "actors": ["Enemy3Anchor01", "Enemy3Anchor02", "Enemy3Anchor03"]
-            },
+            "condition": "hpPctLessThan",
+            "paramData": {"sourceActor": "Enemy1BossIfritEgi01", "hp": 55},
             "action": {
               "type": "fireTimepoint",
               "timepoint": {
@@ -226,8 +191,10 @@
                   "args": {
                     "event": "Wave3",
                     "engage": {
-                      "Enemy1BossIfritEgi01": ["AllyMitra01", "player"],
-                      "AllyMitra01": ["Enemy1BossIfritEgi01"]
+                      "Enemy3Anchor01": ["player"],
+                      "Enemy3Anchor02": ["player"],
+                      "Enemy3Anchor03": ["player"],
+                      "AllyMitra01": ["Enemy3Anchor01", "Enemy3Anchor02", "Enemy3Anchor03", "Enemy1BossIfritEgi01"]
                     }
                   }
                 }
@@ -239,25 +206,47 @@
             "enabled": true,
             "condition": "allDefeated",
             "paramData": {
-              "actors": ["Enemy1BossIfritEgi01"]
+              "actors": [
+                "Enemy1BossIfritEgi01",
+                "Enemy2FireEle01",
+                "Enemy2FireEle02",
+                "Enemy2FireEle03",
+                "Enemy3Anchor01",
+                "Enemy3Anchor02",
+                "Enemy3Anchor03"
+              ]
             },
             "action": {
               "type": "fireTimepoint",
-              "timepoint": {
-                "type": "mechanic",
-                "startTime": 0,
-                "data": {
-                  "instance": "duty",
-                  "function": "finish",
-                  "args": {
-                    "scene": 0
-                  }
-                }
-              }
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"scene": 0}}}
             }
           }
         ]
       }
     ]
-  }
+  },
+  "ambientActions": [
+    {
+      "nameId": 1640,
+      "baseId": 1514,
+      "rotation": [119, 127, 121, 132],
+      "initialDelayMs": 5000,
+      "cooldownMs": 9700,
+      "range": 25,
+      "fallbackPotency": 65
+    },
+    {"nameId": 1402, "baseId": 1513, "actionId": 798, "initialDelayMs": 6500, "cooldownMs": 17700, "range": 5, "fallbackPotency": 95},
+    {
+      "nameId": 1402,
+      "baseId": 1513,
+      "actionId": 864,
+      "initialDelayMs": 13100,
+      "cooldownMs": 17800,
+      "range": 6,
+      "fallbackPotency": 105,
+      "targetSelf": true
+    },
+    {"nameId": 1970, "baseId": 1515, "actionId": 966, "initialDelayMs": 1200, "cooldownMs": 3300, "range": 25, "fallbackPotency": 50}
+  ],
+  "instanceOwned": true
 }

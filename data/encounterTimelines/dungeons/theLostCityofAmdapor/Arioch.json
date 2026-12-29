@@ -30,14 +30,33 @@
   "actors": [
     {
       "id": 1,
-      "name": "Arioch1",
+      "name": "RanchWamoura",
       "type": "bnpc",
       "binding": {
         "source": "definition",
         "activation": "initial"
       },
+      "layoutId": 4619009,
+      "hp": 2889,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 2,
+      "name": "Arioch",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
       "layoutId": 4578116,
-      "hp": 17500,
+      "hp": 64838,
       "flags": [
         "NoRoam"
       ],
@@ -47,28 +66,41 @@
       "subactors": []
     },
     {
-      "id": 2,
-      "name": "Arioch2",
+      "id": 3,
+      "name": "RanchWamouraReinforcement",
       "type": "bnpc",
       "binding": {
         "source": "definition",
-        "activation": "initial",
-        "position": [
-          -34.61,
-          11.98,
-          69.54
-        ]
+        "activation": "timeline"
       },
-      "layoutId": 4619009,
-      "hp": 2100,
+      "layoutId": 4635164,
+      "hp": 2889,
       "flags": [
         "NoRoam"
       ],
-      "completionRole": "required",
+      "completionRole": "supporting",
       "triggers": [],
       "phases": [],
-      "subactors": []
+      "subactors": [],
+      "priorityTarget": true
     }
   ],
-  "actions": []
+  "actions": [
+    {"nameId": 2560, "baseId": 2701, "actionId": 1900, "initialDelayMs": 9200, "cooldownMs": 15800, "range": 12, "fallbackPotency": 120},
+    {"nameId": 2560, "baseId": 2701, "actionId": 1903, "initialDelayMs": 20500, "cooldownMs": 60000, "range": 12, "fallbackPotency": 165, "targetSelf": true},
+    {"nameId": 2560, "baseId": 2701, "actionId": 1902, "initialDelayMs": 25700, "cooldownMs": 31800, "range": 50, "fallbackPotency": 95, "targetSelf": true},
+    {"nameId": 2560, "baseId": 2701, "actionId": 1904, "initialDelayMs": 46000, "cooldownMs": 34000, "range": 40, "fallbackPotency": 160, "target": "randomPlayer"},
+    {"nameId": 2561, "baseId": 2702, "actionId": 1898, "initialDelayMs": 8000, "cooldownMs": 30000, "range": 10, "fallbackPotency": 95, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 2560, "baseId": 2701, "autoAttackId": 870, "intervalMs": 3000, "range": 3},
+    {"nameId": 2561, "baseId": 2702, "autoAttackId": 872, "intervalMs": 3000, "range": 3}
+  ],
+  "waves": [
+    {
+      "actors": [
+        4578116
+      ]
+    }
+  ]
 }

@@ -1,0 +1,163 @@
+{
+  "version": 31,
+  "key": "AgainsttheShadow",
+  "name": "Against the Shadow",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "WIDARGELT",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5886248,
+      "hp": 37880,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 2,
+      "name": "P1_KEGEMNK_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5886249,
+      "hp": 20257,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 3,
+      "name": "P1_KEGEMNK_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5886250,
+      "hp": 22710,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "P1_ENERGY_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5887413,
+      "hp": 9084,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "P1_ENERGY_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5916107,
+      "hp": 9084,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {"duty": "QuestBattleObjectives"},
+  "instanceOwned": true,
+  "ambientActions": [
+    {"nameId": 1416, "baseId": 4564, "actionId": 53, "initialDelayMs": 14900, "cooldownMs": 17400, "range": 4, "fallbackPotency": 65},
+    {"nameId": 1416, "baseId": 4564, "actionId": 61, "initialDelayMs": 17900, "cooldownMs": 17849, "range": 4, "fallbackPotency": 65},
+    {"nameId": 1416, "baseId": 4564, "actionId": 66, "initialDelayMs": 20800, "cooldownMs": 17799, "range": 4, "fallbackPotency": 65},
+    {"nameId": 1416, "baseId": 4564, "actionId": 74, "initialDelayMs": 33700, "cooldownMs": 17900, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4226, "baseId": 4565, "actionId": 53, "initialDelayMs": 8700, "cooldownMs": 11200, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4226, "baseId": 4565, "actionId": 61, "initialDelayMs": 11300, "cooldownMs": 13800, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4226, "baseId": 4565, "actionId": 66, "initialDelayMs": 13900, "cooldownMs": 6599, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4227, "baseId": 4566, "actionId": 4365, "initialDelayMs": 1500, "cooldownMs": 30250, "range": 10, "fallbackPotency": 95},
+    {"nameId": 4227, "baseId": 4566, "actionId": 53, "initialDelayMs": 9800, "cooldownMs": 33599, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4227, "baseId": 4566, "actionId": 61, "initialDelayMs": 12400, "cooldownMs": 33600, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4227, "baseId": 4566, "actionId": 66, "initialDelayMs": 17000, "cooldownMs": 38300, "range": 4, "fallbackPotency": 65},
+    {"nameId": 2204, "baseId": 4567, "actionId": 1093, "initialDelayMs": 1500, "cooldownMs": 15250, "range": 6, "fallbackPotency": 65, "targetSelf": true}
+  ],
+  "dutySupport": {"damage": {"statusId": 1041, "damageTaken": -25, "missingHpRegen": 8}},
+  "director": {
+    "name": "Duty",
+    "phases": [
+      {
+        "id": 1,
+        "name": "Against the Shadow",
+        "onEnter": [
+          {
+            "type": "mechanic",
+            "startTime": 0,
+            "data": {
+              "instance": "duty",
+              "function": "formation",
+              "args": {"event": "Wave1", "enemies": ["P1_KEGEMNK_01", "P1_KEGEMNK_02"], "allies": ["WIDARGELT"], "protect": ["WIDARGELT"]}
+            }
+          }
+        ],
+        "onExit": [],
+        "schedules": [],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["WIDARGELT"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"failed": true}}}
+            }
+          },
+          {
+            "id": 2,
+            "enabled": true,
+            "condition": "hpPctLessThan",
+            "paramData": {"sourceActor": "P1_KEGEMNK_01", "hp": 70},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave2",
+                    "enemies": ["P1_KEGEMNK_01", "P1_KEGEMNK_02", "P1_ENERGY_01", "P1_ENERGY_02"],
+                    "allies": ["WIDARGELT"],
+                    "protect": ["WIDARGELT"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 3,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["P1_KEGEMNK_01", "P1_KEGEMNK_02", "P1_ENERGY_01", "P1_ENERGY_02"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {"instance": "duty", "function": "finish", "args": {"scene": 0, "protect": ["WIDARGELT"]}}
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

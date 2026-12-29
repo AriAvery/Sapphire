@@ -27,7 +27,7 @@
         "spawnEvent": "Wave1"
       },
       "layoutId": 3872242,
-      "hp": 0,
+      "hp": 844,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],

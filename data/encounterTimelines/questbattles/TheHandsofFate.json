@@ -1,0 +1,424 @@
+{
+  "version": 31,
+  "key": "TheHandsofFate",
+  "name": "The Hands of Fate",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "P_BNPC_LUNA_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5890132,
+      "hp": 27670,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 2,
+      "name": "P_BNPC_SEBAS_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5890133,
+      "hp": 27670,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 3,
+      "name": "P_BNPC_ABAN_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5890135,
+      "hp": 27670,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 4,
+      "name": "SEIMEI_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5890136,
+      "hp": 45378,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "ZAKO_SORD_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5890137,
+      "hp": 1660,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 6,
+      "name": "ZAKO_ARC_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5890138,
+      "hp": 1328,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 7,
+      "name": "ZAKO_ARC_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5890139,
+      "hp": 1328,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 8,
+      "name": "ZAKO_ADD_SORD_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5890402,
+      "hp": 1660,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 9,
+      "name": "ZAKO_ADD_ARC_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5890403,
+      "hp": 1328,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 10,
+      "name": "ZAKO_ADD_ARC_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5890404,
+      "hp": 1328,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 11,
+      "name": "ZAKO_ADD_CNJ_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5890405,
+      "hp": 774,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 12,
+      "name": "TAROT_LIGHTNING_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5890146,
+      "hp": 1992,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 13,
+      "name": "TAROT_FIRE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5890148,
+      "hp": 1992,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 14,
+      "name": "TAROT_EARTH_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5890149,
+      "hp": 1992,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 15,
+      "name": "TAROT_ICE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5890150,
+      "hp": 1992,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 16,
+      "name": "TAROT_WATER_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5890152,
+      "hp": 1992,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 17,
+      "name": "TAROT_WIND_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5890153,
+      "hp": 1992,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {"duty": "QuestBattleObjectives"},
+  "instanceOwned": true,
+  "ambientActions": [
+    {"nameId": 3860, "baseId": 4705, "actionId": 3599, "initialDelayMs": 1500, "cooldownMs": 23700, "range": 25, "fallbackPotency": 65},
+    {"nameId": 3860, "baseId": 4705, "actionId": 3596, "initialDelayMs": 1500, "cooldownMs": 19049, "range": 25, "fallbackPotency": 95},
+    {"nameId": 3860, "baseId": 4705, "actionId": 3598, "initialDelayMs": 15100, "cooldownMs": 17300, "range": 25, "fallbackPotency": 95},
+    {"nameId": 3861, "baseId": 4706, "actionId": 1098, "initialDelayMs": 10400, "cooldownMs": 9500, "range": 3, "fallbackPotency": 95},
+    {"nameId": 3861, "baseId": 4706, "actionId": 9, "initialDelayMs": 22800, "cooldownMs": 24200, "range": 4, "fallbackPotency": 65},
+    {"nameId": 3861, "baseId": 4706, "actionId": 11, "initialDelayMs": 25400, "cooldownMs": 25500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 3861, "baseId": 4706, "actionId": 21, "initialDelayMs": 33900, "cooldownMs": 24650, "range": 4, "fallbackPotency": 65},
+    {"nameId": 3870, "baseId": 4707, "actionId": 3599, "initialDelayMs": 1500, "cooldownMs": 11299, "range": 25, "fallbackPotency": 65},
+    {"nameId": 3870, "baseId": 4707, "actionId": 3596, "initialDelayMs": 10200, "cooldownMs": 10599, "range": 25, "fallbackPotency": 95},
+    {"nameId": 3870, "baseId": 4707, "actionId": 3597, "initialDelayMs": 14700, "cooldownMs": 23200, "range": 25, "fallbackPotency": 95},
+    {"nameId": 3871, "baseId": 4708, "actionId": 3598, "initialDelayMs": 3500, "cooldownMs": 13149, "range": 25, "fallbackPotency": 95},
+    {"nameId": 3871, "baseId": 4708, "actionId": 3596, "initialDelayMs": 15100, "cooldownMs": 51049, "range": 25, "fallbackPotency": 95},
+    {"nameId": 3872, "baseId": 4709, "actionId": 9, "initialDelayMs": 21300, "cooldownMs": 36600, "range": 4, "fallbackPotency": 65},
+    {"nameId": 3872, "baseId": 4709, "actionId": 11, "initialDelayMs": 25900, "cooldownMs": 34500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 3872, "baseId": 4709, "actionId": 21, "initialDelayMs": 42300, "cooldownMs": 36600, "range": 4, "fallbackPotency": 65},
+    {"nameId": 3873, "baseId": 4710, "actionId": 106, "initialDelayMs": 22500, "cooldownMs": 5500, "range": 8, "fallbackPotency": 65},
+    {"nameId": 3873, "baseId": 4710, "actionId": 97, "initialDelayMs": 41300, "cooldownMs": 43800, "range": 25, "fallbackPotency": 65},
+    {"nameId": 3874, "baseId": 4711, "actionId": 127, "initialDelayMs": 1500, "cooldownMs": 13650, "range": 25, "fallbackPotency": 95},
+    {"nameId": 3874, "baseId": 4711, "actionId": 121, "initialDelayMs": 5900, "cooldownMs": 12200, "range": 25, "fallbackPotency": 65},
+    {"nameId": 3874, "baseId": 4711, "actionId": 119, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 25, "fallbackPotency": 95}
+  ],
+  "director": {
+    "name": "Duty",
+    "phases": [
+      {
+        "id": 1,
+        "name": "The Hands of Fate",
+        "onEnter": [
+          {
+            "type": "mechanic",
+            "startTime": 0,
+            "data": {
+              "instance": "duty",
+              "function": "formation",
+              "args": {
+                "event": "Wave1",
+                "enemies": ["SEIMEI_01"],
+                "allies": ["P_BNPC_LUNA_01", "P_BNPC_SEBAS_01", "P_BNPC_ABAN_01"],
+                "protect": ["P_BNPC_LUNA_01"]
+              }
+            }
+          }
+        ],
+        "onExit": [],
+        "schedules": [
+          {
+            "id": 1,
+            "name": "P_BNPC_LUNA_01 healing",
+            "description": "P_BNPC_LUNA_01 healing",
+            "loopType": "infinite",
+            "loopCount": 0,
+            "loopIntervalMs": 6800,
+            "timepoints": [
+              {
+                "type": "mechanic",
+                "startTime": 1500,
+                "data": {
+                  "instance": "duty",
+                  "function": "heal",
+                  "args": {"caster": "P_BNPC_LUNA_01", "targets": ["player"], "belowPercent": 75, "actionId": 3594}
+                }
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "name": "P_BNPC_ABAN_01 healing",
+            "description": "P_BNPC_ABAN_01 healing",
+            "loopType": "infinite",
+            "loopCount": 0,
+            "loopIntervalMs": 6800,
+            "timepoints": [
+              {
+                "type": "mechanic",
+                "startTime": 1500,
+                "data": {
+                  "instance": "duty",
+                  "function": "heal",
+                  "args": {"caster": "P_BNPC_ABAN_01", "targets": ["player", "P_BNPC_LUNA_01", "P_BNPC_SEBAS_01"], "belowPercent": 75, "actionId": 3594}
+                }
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["P_BNPC_LUNA_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"failed": true}}}
+            }
+          },
+          {
+            "id": 2,
+            "enabled": true,
+            "condition": "hpPctLessThan",
+            "paramData": {"sourceActor": "SEIMEI_01", "hp": 78},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave2",
+                    "enemies": [
+                      "SEIMEI_01",
+                      "ZAKO_SORD_01",
+                      "ZAKO_ARC_01",
+                      "ZAKO_ARC_02",
+                      "ZAKO_ADD_SORD_01",
+                      "ZAKO_ADD_ARC_01",
+                      "ZAKO_ADD_ARC_02",
+                      "ZAKO_ADD_CNJ_01"
+                    ],
+                    "allies": ["P_BNPC_LUNA_01", "P_BNPC_SEBAS_01", "P_BNPC_ABAN_01"],
+                    "protect": ["P_BNPC_LUNA_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 3,
+            "enabled": true,
+            "condition": "hpPctLessThan",
+            "paramData": {"sourceActor": "SEIMEI_01", "hp": 45},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave3",
+                    "enemies": [
+                      "SEIMEI_01",
+                      "ZAKO_SORD_01",
+                      "ZAKO_ARC_01",
+                      "ZAKO_ARC_02",
+                      "ZAKO_ADD_SORD_01",
+                      "ZAKO_ADD_ARC_01",
+                      "ZAKO_ADD_ARC_02",
+                      "ZAKO_ADD_CNJ_01",
+                      "TAROT_LIGHTNING_01",
+                      "TAROT_FIRE_01",
+                      "TAROT_EARTH_01",
+                      "TAROT_ICE_01",
+                      "TAROT_WATER_01",
+                      "TAROT_WIND_01"
+                    ],
+                    "allies": ["P_BNPC_LUNA_01", "P_BNPC_SEBAS_01", "P_BNPC_ABAN_01"],
+                    "protect": ["P_BNPC_LUNA_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 4,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {
+              "actors": [
+                "SEIMEI_01",
+                "ZAKO_SORD_01",
+                "ZAKO_ARC_01",
+                "ZAKO_ARC_02",
+                "ZAKO_ADD_SORD_01",
+                "ZAKO_ADD_ARC_01",
+                "ZAKO_ADD_ARC_02",
+                "ZAKO_ADD_CNJ_01",
+                "TAROT_LIGHTNING_01",
+                "TAROT_FIRE_01",
+                "TAROT_EARTH_01",
+                "TAROT_ICE_01",
+                "TAROT_WATER_01",
+                "TAROT_WIND_01"
+              ]
+            },
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {"instance": "duty", "function": "finish", "args": {"scene": 0, "protect": ["P_BNPC_LUNA_01"]}}
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

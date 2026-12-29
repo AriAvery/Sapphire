@@ -497,7 +497,7 @@ namespace Sapphire::World
     if( !step.encounters.empty() )
     {
       for( const auto& key : step.encounters )
-        if( m_instance.getEncounter( key )->activateDevice( name ) )
+        if( m_instance.getEncounter( key )->activateDevice( name, &player ) )
           break;
       return;
     }

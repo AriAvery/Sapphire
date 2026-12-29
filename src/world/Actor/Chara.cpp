@@ -508,6 +508,10 @@ void Chara::takeDamage( uint32_t damage, bool broadcastUpdate, uint32_t sourceId
   if( m_invincibilityType == InvincibilityIgnoreDamage )
     damage = 0;
 
+  // The opening Behemoth encounter ends in retreat, even on a lethal hit.
+  if( damage && getFateId() == 505 && isBattleNpc() && getAsBNpc()->getBNpcNameId() == 655 )
+    damage = std::min( damage, m_hp > m_maxHp / 2 ? m_hp - m_maxHp / 2 : 0u );
+
   if( damage && isPlayer() )
     damage = OfflineParty::absorb( static_cast< Entity::Player& >( *this ), damage );
 

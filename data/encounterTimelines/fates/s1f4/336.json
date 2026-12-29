@@ -116,5 +116,13 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 2827, "baseId": 2950, "actionId": 2622, "initialDelayMs": 4000, "cooldownMs": 15000, "range": 3, "targetSelf": true, "fallbackPotency": 100},
+    {"nameId": 2827, "baseId": 2950, "actionId": 2623, "initialDelayMs": 9000, "cooldownMs": 18000, "range": 6, "targetSelf": true, "fallbackPotency": 100},
+    {"nameId": 2828, "baseId": 2951, "actionId": 2622, "initialDelayMs": 4000, "cooldownMs": 15000, "range": 3, "targetSelf": true, "fallbackPotency": 100},
+    {"nameId": 2828, "baseId": 2951, "actionId": 2624, "initialDelayMs": 9000, "cooldownMs": 18000, "range": 6, "targetSelf": true, "fallbackPotency": 100},
+    {"nameId": 2830, "baseId": 2953, "actionId": 2626, "initialDelayMs": 4000, "cooldownMs": 15000, "range": 6, "targetSelf": true, "fallbackPotency": 100},
+    {"nameId": 2831, "baseId": 2954, "actionId": 2622, "initialDelayMs": 4000, "cooldownMs": 15000, "range": 3, "targetSelf": true, "fallbackPotency": 100}
+  ]
 }

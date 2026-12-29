@@ -1,0 +1,246 @@
+{
+  "version": 31,
+  "key": "DragoonsFate",
+  "name": "Dragoon's Fate",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "P_BNPC_HEUSTIENNE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5896376,
+      "hp": 73823,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 2,
+      "name": "BLDDRG_GROUND_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5896375,
+      "hp": 94078,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 3,
+      "name": "ICE_PATTERN_A_RIGHT_UP",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5896559,
+      "hp": 11068,
+      "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "ICE_PATTERN_A_LEFT_UP",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5896825,
+      "hp": 11068,
+      "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "ICE_PATTERN_A_LEFT_DOWN",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5896826,
+      "hp": 11068,
+      "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 6,
+      "name": "ICE_PATTERN_A_RIGHT_DOWN",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5896827,
+      "hp": 11068,
+      "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 7,
+      "name": "ICE_PATTERN_B_UP",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5896828,
+      "hp": 11068,
+      "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 8,
+      "name": "ICE_PATTERN_B_LEFT",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5896829,
+      "hp": 11068,
+      "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 9,
+      "name": "ICE_PATTERN_B_DOWN",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5896830,
+      "hp": 11068,
+      "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 10,
+      "name": "ICE_PATTERN_B_RIGHT",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5896831,
+      "hp": 11068,
+      "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {"duty": "QuestBattleObjectives"},
+  "instanceOwned": true,
+  "ambientActions": [
+    {"nameId": 4189, "baseId": 4283, "actionId": 92, "initialDelayMs": 26400, "cooldownMs": 28900, "range": 20, "fallbackPotency": 65},
+    {"nameId": 4189, "baseId": 4283, "actionId": 81, "initialDelayMs": 33200, "cooldownMs": 35599, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4189, "baseId": 4283, "actionId": 75, "initialDelayMs": 35400, "cooldownMs": 34500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4189, "baseId": 4283, "actionId": 87, "initialDelayMs": 35800, "cooldownMs": 35600, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4189, "baseId": 4283, "actionId": 78, "initialDelayMs": 38000, "cooldownMs": 52700, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4189, "baseId": 4283, "actionId": 88, "initialDelayMs": 38400, "cooldownMs": 35500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4189, "baseId": 4283, "actionId": 84, "initialDelayMs": 40600, "cooldownMs": 52700, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4189, "baseId": 4283, "actionId": 94, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 3, "fallbackPotency": 65},
+    {"nameId": 4189, "baseId": 4283, "actionId": 91, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4190, "baseId": 4281, "actionId": 4252, "initialDelayMs": 13600, "cooldownMs": 9299, "range": 20, "fallbackPotency": 65},
+    {"nameId": 4190, "baseId": 4281, "actionId": 4998, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 7, "fallbackPotency": 65, "targetSelf": true},
+    {"nameId": 3045, "baseId": 4284, "actionId": 3095, "initialDelayMs": 1500, "cooldownMs": 9000, "range": 50, "fallbackPotency": 95},
+    {"nameId": 3045, "baseId": 4284, "actionId": 4259, "initialDelayMs": 4100, "cooldownMs": 9000, "range": 50, "fallbackPotency": 95}
+  ],
+  "dutySupport": {"damage": {"statusId": 1041, "damageTaken": -25, "missingHpRegen": 8}},
+  "director": {
+    "name": "Duty",
+    "phases": [
+      {
+        "id": 1,
+        "name": "Dragoon's Fate",
+        "onEnter": [
+          {
+            "type": "mechanic",
+            "startTime": 0,
+            "data": {
+              "instance": "duty",
+              "function": "formation",
+              "args": {"event": "Wave1", "enemies": ["BLDDRG_GROUND_01"], "allies": ["P_BNPC_HEUSTIENNE_01"], "protect": ["P_BNPC_HEUSTIENNE_01"]}
+            }
+          }
+        ],
+        "onExit": [],
+        "schedules": [],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["P_BNPC_HEUSTIENNE_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"failed": true}}}
+            }
+          },
+          {
+            "id": 2,
+            "enabled": true,
+            "condition": "hpPctLessThan",
+            "paramData": {"sourceActor": "BLDDRG_GROUND_01", "hp": 60},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave2",
+                    "enemies": [
+                      "BLDDRG_GROUND_01",
+                      "ICE_PATTERN_A_RIGHT_UP",
+                      "ICE_PATTERN_A_LEFT_UP",
+                      "ICE_PATTERN_A_LEFT_DOWN",
+                      "ICE_PATTERN_A_RIGHT_DOWN",
+                      "ICE_PATTERN_B_UP",
+                      "ICE_PATTERN_B_LEFT",
+                      "ICE_PATTERN_B_DOWN",
+                      "ICE_PATTERN_B_RIGHT"
+                    ],
+                    "allies": ["P_BNPC_HEUSTIENNE_01"],
+                    "protect": ["P_BNPC_HEUSTIENNE_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 3,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {
+              "actors": [
+                "BLDDRG_GROUND_01",
+                "ICE_PATTERN_A_RIGHT_UP",
+                "ICE_PATTERN_A_LEFT_UP",
+                "ICE_PATTERN_A_LEFT_DOWN",
+                "ICE_PATTERN_A_RIGHT_DOWN",
+                "ICE_PATTERN_B_UP",
+                "ICE_PATTERN_B_LEFT",
+                "ICE_PATTERN_B_DOWN",
+                "ICE_PATTERN_B_RIGHT"
+              ]
+            },
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {"instance": "duty", "function": "finish", "args": {"scene": 0, "protect": ["P_BNPC_HEUSTIENNE_01"]}}
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

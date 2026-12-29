@@ -109,6 +109,10 @@
   "eobjs": [],
   "selectors": [],
   "mechanics": {"duty": "QuestBattleObjectives"},
+  "ambientActions": [
+    {"nameId": 923, "baseId": 627, "actionId": 75, "initialDelayMs": 1500, "cooldownMs": 10100, "range": 4, "fallbackPotency": 65},
+    {"nameId": 923, "baseId": 627, "actionId": 76, "initialDelayMs": 4700, "cooldownMs": 9000, "range": 4, "fallbackPotency": 65}
+  ],
   "director": {
     "name": "Duty",
     "phases": [

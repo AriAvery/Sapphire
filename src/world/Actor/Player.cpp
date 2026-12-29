@@ -2204,7 +2204,8 @@ bool Player::setInstanceReturn( uint32_t popRangeId )
     return false;
 
   auto& mgr = Common::Service< World::Manager::TerritoryMgr >::ref();
-  auto pDestination = mgr.getTerritoryByTypeId( pRange->m_territoryTypeId );
+  // A story clear can lead into a private area that has not been visited yet.
+  auto pDestination = mgr.findOrCreateTerritoryByTypeId( pRange->m_territoryTypeId );
   if( !pDestination )
     return false;
 

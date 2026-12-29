@@ -1,0 +1,396 @@
+{
+  "version": 31,
+  "key": "IshgardianJustice",
+  "name": "Ishgardian Justice",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "FRAY_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5909968,
+      "hp": 3900,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 2,
+      "name": "PHASE_1_GLA_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5909971,
+      "hp": 900,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 3,
+      "name": "PHASE_1_LNC_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5909972,
+      "hp": 780,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "PHASE_1_LNC_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5909973,
+      "hp": 780,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "PHASE_3_PACK_A_GLA_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5909990,
+      "hp": 900,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 6,
+      "name": "PHASE_3_PACK_A_LNC_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5909992,
+      "hp": 780,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 7,
+      "name": "PHASE_3_PACK_A_LNC_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5909993,
+      "hp": 780,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 8,
+      "name": "PHASE_3_PACK_A_CNJ_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5909994,
+      "hp": 585,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 9,
+      "name": "PHASE_3_PACK_B_GLA_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5910062,
+      "hp": 900,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 10,
+      "name": "PHASE_3_PACK_B_LNC_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5910063,
+      "hp": 780,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 11,
+      "name": "PHASE_3_PACK_B_LNC_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5910064,
+      "hp": 780,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 12,
+      "name": "PHASE_3_PACK_B_CNJ_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5910065,
+      "hp": 585,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 13,
+      "name": "PHASE_4_LEADER_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 5910079,
+      "hp": 3120,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 14,
+      "name": "PHASE_4_LNC_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 5910080,
+      "hp": 780,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 15,
+      "name": "PHASE_4_CNJ_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 5910081,
+      "hp": 585,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 16,
+      "name": "PHASE_5_LNC_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 5910093,
+      "hp": 780,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 17,
+      "name": "PHASE_5_CNJ_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 5910094,
+      "hp": 585,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {"duty": "QuestBattleObjectives"},
+  "instanceOwned": true,
+  "ambientActions": [
+    {"nameId": 4259, "baseId": 4649, "actionId": 127, "initialDelayMs": 1500, "cooldownMs": 12499, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4259, "baseId": 4649, "actionId": 119, "initialDelayMs": 1500, "cooldownMs": 24649, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4259, "baseId": 4649, "actionId": 121, "initialDelayMs": 13200, "cooldownMs": 42199, "range": 25, "fallbackPotency": 65},
+    {"nameId": 2076, "baseId": 4647, "actionId": 9, "initialDelayMs": 45000, "cooldownMs": 83299, "range": 4, "fallbackPotency": 65},
+    {"nameId": 2076, "baseId": 4647, "actionId": 11, "initialDelayMs": 45000, "cooldownMs": 81500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 2080, "baseId": 4646, "actionId": 866, "initialDelayMs": 5600, "cooldownMs": 14699, "range": 3, "fallbackPotency": 95},
+    {"nameId": 2077, "baseId": 4645, "actionId": 119, "initialDelayMs": 1500, "cooldownMs": 13199, "range": 25, "fallbackPotency": 95},
+    {"nameId": 2077, "baseId": 4645, "actionId": 127, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 25, "fallbackPotency": 95},
+    {"nameId": 2077, "baseId": 4645, "actionId": 121, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 25, "fallbackPotency": 65},
+    {"nameId": 4258, "baseId": 4648, "actionId": 9, "initialDelayMs": 9900, "cooldownMs": 43700, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4258, "baseId": 4648, "actionId": 11, "initialDelayMs": 14600, "cooldownMs": 41600, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4258, "baseId": 4648, "actionId": 21, "initialDelayMs": 21200, "cooldownMs": 23700, "range": 4, "fallbackPotency": 65}
+  ],
+  "director": {
+    "name": "Duty",
+    "phases": [
+      {
+        "id": 1,
+        "name": "Ishgardian Justice",
+        "onEnter": [
+          {
+            "type": "mechanic",
+            "startTime": 0,
+            "data": {
+              "instance": "duty",
+              "function": "formation",
+              "args": {"event": "Wave1", "enemies": ["PHASE_1_GLA_01", "PHASE_1_LNC_01", "PHASE_1_LNC_02"], "allies": ["FRAY_01"], "protect": ["FRAY_01"]}
+            }
+          }
+        ],
+        "onExit": [],
+        "schedules": [
+          {
+            "id": 1,
+            "name": "FRAY_01 healing",
+            "description": "FRAY_01 healing",
+            "loopType": "infinite",
+            "loopCount": 0,
+            "loopIntervalMs": 6800,
+            "timepoints": [
+              {
+                "type": "mechanic",
+                "startTime": 1500,
+                "data": {"instance": "duty", "function": "heal", "args": {"caster": "FRAY_01", "targets": ["player"], "belowPercent": 75, "actionId": 120}}
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["FRAY_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"failed": true}}}
+            }
+          },
+          {
+            "id": 2,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["PHASE_1_GLA_01", "PHASE_1_LNC_01", "PHASE_1_LNC_02"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave2",
+                    "enemies": ["PHASE_3_PACK_A_GLA_01", "PHASE_3_PACK_A_LNC_01", "PHASE_3_PACK_A_LNC_02", "PHASE_3_PACK_A_CNJ_01"],
+                    "allies": ["FRAY_01"],
+                    "protect": ["FRAY_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 3,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["PHASE_3_PACK_A_GLA_01", "PHASE_3_PACK_A_LNC_01", "PHASE_3_PACK_A_LNC_02", "PHASE_3_PACK_A_CNJ_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave3",
+                    "enemies": ["PHASE_3_PACK_B_GLA_01", "PHASE_3_PACK_B_LNC_01", "PHASE_3_PACK_B_LNC_02", "PHASE_3_PACK_B_CNJ_01"],
+                    "allies": ["FRAY_01"],
+                    "protect": ["FRAY_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 4,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["PHASE_3_PACK_B_GLA_01", "PHASE_3_PACK_B_LNC_01", "PHASE_3_PACK_B_LNC_02", "PHASE_3_PACK_B_CNJ_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave4",
+                    "enemies": ["PHASE_4_LEADER_01", "PHASE_4_LNC_01", "PHASE_4_CNJ_01"],
+                    "allies": ["FRAY_01"],
+                    "protect": ["FRAY_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 5,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["PHASE_4_LEADER_01", "PHASE_4_LNC_01", "PHASE_4_CNJ_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {"event": "Wave5", "enemies": ["PHASE_5_LNC_01", "PHASE_5_CNJ_01"], "allies": ["FRAY_01"], "protect": ["FRAY_01"]}
+                }
+              }
+            }
+          },
+          {
+            "id": 6,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["PHASE_5_LNC_01", "PHASE_5_CNJ_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "revealObjective", "args": {"index": 1}}}
+            }
+          },
+          {
+            "id": 7,
+            "enabled": true,
+            "condition": "directorSeqEquals",
+            "paramData": {"seq": 3},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {"instance": "duty", "function": "finish", "args": {"scene": 0, "protect": ["FRAY_01"]}}
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

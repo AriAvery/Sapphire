@@ -1,0 +1,505 @@
+{
+  "version": 31,
+  "key": "TheDefiantOnes",
+  "name": "The Defiant Ones",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "LALAI_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5891371,
+      "hp": 9186,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 2,
+      "name": "01_ZAKO_A_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5891375,
+      "hp": 4205,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 3,
+      "name": "01_ZAKO_A_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5891376,
+      "hp": 4205,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "01_ZAKO_A_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5891377,
+      "hp": 4205,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "02_ZAKO_A_04",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5891410,
+      "hp": 4205,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 6,
+      "name": "02_ZAKO_A_05",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5891412,
+      "hp": 4205,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 7,
+      "name": "02_ZAKO_B_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5891413,
+      "hp": 3763,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 8,
+      "name": "03_ZAKO_A_06",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5891418,
+      "hp": 4205,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 9,
+      "name": "03_ZAKO_A_07",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5891419,
+      "hp": 4205,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 10,
+      "name": "03_ZAKO_B_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5891420,
+      "hp": 3763,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 11,
+      "name": "KAZAGGCHAH_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 5891457,
+      "hp": 9186,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 12,
+      "name": "DOZOLMELOC_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 5891459,
+      "hp": 18483,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 13,
+      "name": "DAZA_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 5891458,
+      "hp": 9186,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 14,
+      "name": "ZHAIANELHAH_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 5891460,
+      "hp": 9186,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 15,
+      "name": "GARUMU",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 5891463,
+      "hp": 138350,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 16,
+      "name": "VOIDGATE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 5891473,
+      "hp": 11068,
+      "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 17,
+      "name": "VOIDGATE_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 5891474,
+      "hp": 11068,
+      "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 18,
+      "name": "VOIDGATE_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 5891475,
+      "hp": 11068,
+      "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 19,
+      "name": "IMP_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 5891476,
+      "hp": 4648,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 20,
+      "name": "IMP_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 5891478,
+      "hp": 4648,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 21,
+      "name": "IMP_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 5891479,
+      "hp": 4648,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {"duty": "QuestBattleObjectives"},
+  "instanceOwned": true,
+  "ambientActions": [
+    {"nameId": 4178, "baseId": 4210, "actionId": 141, "initialDelayMs": 1500, "cooldownMs": 23699, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4178, "baseId": 4210, "actionId": 152, "initialDelayMs": 1500, "cooldownMs": 52399, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4178, "baseId": 4210, "actionId": 144, "initialDelayMs": 13200, "cooldownMs": 57599, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4178, "baseId": 4210, "actionId": 1304, "initialDelayMs": 17600, "cooldownMs": 20100, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4178, "baseId": 4210, "actionId": 147, "initialDelayMs": 45000, "cooldownMs": 47800, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4178, "baseId": 4210, "actionId": 148, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4178, "baseId": 4210, "actionId": 154, "initialDelayMs": 45000, "cooldownMs": 88800, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4178, "baseId": 4210, "actionId": 142, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4173, "baseId": 4232, "actionId": 147, "initialDelayMs": 3100, "cooldownMs": 16399, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4173, "baseId": 4232, "actionId": 141, "initialDelayMs": 4300, "cooldownMs": 9000, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4173, "baseId": 4232, "actionId": 153, "initialDelayMs": 6700, "cooldownMs": 6000, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4173, "baseId": 4232, "actionId": 152, "initialDelayMs": 8600, "cooldownMs": 11100, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4173, "baseId": 4232, "actionId": 148, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4174, "baseId": 4233, "actionId": 152, "initialDelayMs": 1500, "cooldownMs": 9000, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4174, "baseId": 4233, "actionId": 141, "initialDelayMs": 25300, "cooldownMs": 8099, "range": 25, "fallbackPotency": 95},
+    {"nameId": 2098, "baseId": 4206, "actionId": 141, "initialDelayMs": 1500, "cooldownMs": 32000, "range": 25, "fallbackPotency": 95},
+    {"nameId": 2098, "baseId": 4206, "actionId": 147, "initialDelayMs": 1500, "cooldownMs": 45250, "range": 25, "fallbackPotency": 95},
+    {"nameId": 2098, "baseId": 4206, "actionId": 148, "initialDelayMs": 4100, "cooldownMs": 41499, "range": 25, "fallbackPotency": 95},
+    {"nameId": 2098, "baseId": 4206, "actionId": 144, "initialDelayMs": 7600, "cooldownMs": 59699, "range": 25, "fallbackPotency": 95},
+    {"nameId": 2098, "baseId": 4206, "actionId": 153, "initialDelayMs": 9800, "cooldownMs": 12300, "range": 25, "fallbackPotency": 95},
+    {"nameId": 2098, "baseId": 4206, "actionId": 142, "initialDelayMs": 20800, "cooldownMs": 23300, "range": 25, "fallbackPotency": 95},
+    {"nameId": 2098, "baseId": 4206, "actionId": 1304, "initialDelayMs": 22500, "cooldownMs": 39100, "range": 25, "fallbackPotency": 95},
+    {"nameId": 2098, "baseId": 4206, "actionId": 156, "initialDelayMs": 44800, "cooldownMs": 14199, "range": 25, "fallbackPotency": 65},
+    {"nameId": 2098, "baseId": 4206, "actionId": 152, "initialDelayMs": 45000, "cooldownMs": 32699, "range": 25, "fallbackPotency": 95},
+    {"nameId": 2098, "baseId": 4206, "actionId": 154, "initialDelayMs": 45000, "cooldownMs": 25349, "range": 25, "fallbackPotency": 95},
+    {"nameId": 2099, "baseId": 4207, "actionId": 9, "initialDelayMs": 1500, "cooldownMs": 19850, "range": 4, "fallbackPotency": 65},
+    {"nameId": 2099, "baseId": 4207, "actionId": 11, "initialDelayMs": 2600, "cooldownMs": 19799, "range": 4, "fallbackPotency": 65},
+    {"nameId": 1453, "baseId": 4208, "actionId": 127, "initialDelayMs": 1500, "cooldownMs": 13200, "range": 25, "fallbackPotency": 95},
+    {"nameId": 1453, "baseId": 4208, "actionId": 119, "initialDelayMs": 9500, "cooldownMs": 45600, "range": 25, "fallbackPotency": 95},
+    {"nameId": 1453, "baseId": 4208, "actionId": 132, "initialDelayMs": 34200, "cooldownMs": 13699, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4427, "baseId": 4209, "actionId": 132, "initialDelayMs": 1500, "cooldownMs": 10100, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4427, "baseId": 4209, "actionId": 119, "initialDelayMs": 1500, "cooldownMs": 13200, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4427, "baseId": 4209, "actionId": 127, "initialDelayMs": 3500, "cooldownMs": 25000, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4179, "baseId": 4165, "actionId": 3340, "initialDelayMs": 1500, "cooldownMs": 22049, "range": 6, "fallbackPotency": 95},
+    {"nameId": 4179, "baseId": 4165, "actionId": 4803, "initialDelayMs": 45000, "cooldownMs": 26099, "range": 50, "fallbackPotency": 95},
+    {"nameId": 4180, "baseId": 4235, "actionId": 967, "initialDelayMs": 1500, "cooldownMs": 5500, "range": 25, "fallbackPotency": 95}
+  ],
+  "dutySupport": {"damage": {"statusId": 1041, "damageTaken": -25, "missingHpRegen": 8}},
+  "director": {
+    "name": "Duty",
+    "phases": [
+      {
+        "id": 1,
+        "name": "The Defiant Ones",
+        "onEnter": [
+          {
+            "type": "mechanic",
+            "startTime": 0,
+            "data": {
+              "instance": "duty",
+              "function": "formation",
+              "args": {"event": "Wave1", "enemies": ["01_ZAKO_A_01", "01_ZAKO_A_02", "01_ZAKO_A_03"], "allies": ["LALAI_01"], "protect": ["LALAI_01"]}
+            }
+          }
+        ],
+        "onExit": [],
+        "schedules": [
+          {
+            "id": 1,
+            "name": "LALAI_01 healing",
+            "description": "LALAI_01 healing",
+            "loopType": "infinite",
+            "loopCount": 0,
+            "loopIntervalMs": 6800,
+            "timepoints": [
+              {
+                "type": "mechanic",
+                "startTime": 1500,
+                "data": {
+                  "instance": "duty",
+                  "function": "heal",
+                  "args": {"caster": "LALAI_01", "targets": ["player"], "belowPercent": 75, "actionId": 190}
+                }
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "name": "DAZA_01 healing",
+            "description": "DAZA_01 healing",
+            "loopType": "infinite",
+            "loopCount": 0,
+            "loopIntervalMs": 6800,
+            "timepoints": [
+              {
+                "type": "mechanic",
+                "startTime": 1500,
+                "data": {
+                  "instance": "duty",
+                  "function": "heal",
+                  "args": {"caster": "DAZA_01", "targets": ["player", "LALAI_01", "KAZAGGCHAH_01", "DOZOLMELOC_01"], "belowPercent": 75, "actionId": 120}
+                }
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "name": "ZHAIANELHAH_01 healing",
+            "description": "ZHAIANELHAH_01 healing",
+            "loopType": "infinite",
+            "loopCount": 0,
+            "loopIntervalMs": 6800,
+            "timepoints": [
+              {
+                "type": "mechanic",
+                "startTime": 1500,
+                "data": {
+                  "instance": "duty",
+                  "function": "heal",
+                  "args": {
+                    "caster": "ZHAIANELHAH_01",
+                    "targets": ["player", "LALAI_01", "KAZAGGCHAH_01", "DOZOLMELOC_01", "DAZA_01"],
+                    "belowPercent": 75,
+                    "actionId": 120
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["LALAI_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"failed": true}}}
+            }
+          },
+          {
+            "id": 2,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["01_ZAKO_A_01", "01_ZAKO_A_02", "01_ZAKO_A_03"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {"event": "Wave2", "enemies": ["02_ZAKO_A_04", "02_ZAKO_A_05", "02_ZAKO_B_01"], "allies": ["LALAI_01"], "protect": ["LALAI_01"]}
+                }
+              }
+            }
+          },
+          {
+            "id": 3,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["02_ZAKO_A_04", "02_ZAKO_A_05", "02_ZAKO_B_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {"event": "Wave3", "enemies": ["03_ZAKO_A_06", "03_ZAKO_A_07", "03_ZAKO_B_02"], "allies": ["LALAI_01"], "protect": ["LALAI_01"]}
+                }
+              }
+            }
+          },
+          {
+            "id": 4,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["03_ZAKO_A_06", "03_ZAKO_A_07", "03_ZAKO_B_02"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave4",
+                    "enemies": ["GARUMU"],
+                    "allies": ["LALAI_01", "KAZAGGCHAH_01", "DOZOLMELOC_01", "DAZA_01", "ZHAIANELHAH_01"],
+                    "protect": ["LALAI_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 5,
+            "enabled": true,
+            "condition": "hpPctLessThan",
+            "paramData": {"sourceActor": "GARUMU", "hp": 69},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave5",
+                    "enemies": ["GARUMU", "VOIDGATE_01", "VOIDGATE_02", "VOIDGATE_03", "IMP_01", "IMP_02", "IMP_03"],
+                    "allies": ["LALAI_01", "KAZAGGCHAH_01", "DOZOLMELOC_01", "DAZA_01", "ZHAIANELHAH_01"],
+                    "protect": ["LALAI_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 6,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["GARUMU", "VOIDGATE_01", "VOIDGATE_02", "VOIDGATE_03", "IMP_01", "IMP_02", "IMP_03"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {"instance": "duty", "function": "finish", "args": {"scene": 0, "protect": ["LALAI_01"]}}
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

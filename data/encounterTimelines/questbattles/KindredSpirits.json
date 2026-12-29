@@ -1,0 +1,358 @@
+{
+  "version": 31,
+  "key": "KindredSpirits",
+  "name": "Kindred Spirits",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "RIELLE",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5892157,
+      "hp": 11355,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 2,
+      "name": "P1_GLA_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5892164,
+      "hp": 1635,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 3,
+      "name": "P1_GLA_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5892174,
+      "hp": 1635,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "P1_LNC_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5892165,
+      "hp": 1362,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "P1_LNC_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5892168,
+      "hp": 1362,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 6,
+      "name": "P1_LNC_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5892169,
+      "hp": 1362,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 7,
+      "name": "P1_LNC_04",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5892175,
+      "hp": 1362,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 8,
+      "name": "P1_LNC_05",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5892176,
+      "hp": 1362,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 9,
+      "name": "P1_LNC_06",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 5892178,
+      "hp": 1362,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 10,
+      "name": "P1_ARC_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5892170,
+      "hp": 1180,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 11,
+      "name": "P1_ARC_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5892177,
+      "hp": 1180,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 12,
+      "name": "P1_ARC_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 5892180,
+      "hp": 1180,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 13,
+      "name": "P1_BOSS",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 5892181,
+      "hp": 3270,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {"duty": "QuestBattleObjectives"},
+  "instanceOwned": true,
+  "ambientActions": [
+    {"nameId": 4322, "baseId": 4729, "actionId": 1098, "initialDelayMs": 1500, "cooldownMs": 67300, "range": 3, "fallbackPotency": 95},
+    {"nameId": 2079, "baseId": 4730, "actionId": 86, "initialDelayMs": 2700, "cooldownMs": 38500, "range": 10, "fallbackPotency": 65},
+    {"nameId": 2079, "baseId": 4730, "actionId": 82, "initialDelayMs": 3100, "cooldownMs": 9000, "range": 4, "fallbackPotency": 65},
+    {"nameId": 2079, "baseId": 4730, "actionId": 91, "initialDelayMs": 9400, "cooldownMs": 11900, "range": 4, "fallbackPotency": 65},
+    {"nameId": 2079, "baseId": 4730, "actionId": 75, "initialDelayMs": 39400, "cooldownMs": 45199, "range": 4, "fallbackPotency": 65},
+    {"nameId": 2079, "baseId": 4730, "actionId": 81, "initialDelayMs": 41200, "cooldownMs": 5500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 2079, "baseId": 4730, "actionId": 78, "initialDelayMs": 42000, "cooldownMs": 45300, "range": 4, "fallbackPotency": 65},
+    {"nameId": 2079, "baseId": 4730, "actionId": 87, "initialDelayMs": 43800, "cooldownMs": 5500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 2079, "baseId": 4730, "actionId": 84, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 2078, "baseId": 4731, "actionId": 106, "initialDelayMs": 1500, "cooldownMs": 28599, "range": 8, "fallbackPotency": 65},
+    {"nameId": 2078, "baseId": 4731, "actionId": 100, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 25, "fallbackPotency": 65},
+    {"nameId": 4323, "baseId": 4732, "actionId": 9, "initialDelayMs": 1500, "cooldownMs": 9000, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4323, "baseId": 4732, "actionId": 11, "initialDelayMs": 3900, "cooldownMs": 9000, "range": 4, "fallbackPotency": 65}
+  ],
+  "director": {
+    "name": "Duty",
+    "phases": [
+      {
+        "id": 1,
+        "name": "Kindred Spirits",
+        "onEnter": [
+          {
+            "type": "mechanic",
+            "startTime": 0,
+            "data": {
+              "instance": "duty",
+              "function": "formation",
+              "args": {"event": "Wave1", "allies": ["RIELLE"], "protect": ["RIELLE"], "enemies": ["P1_GLA_01", "P1_LNC_01"]}
+            }
+          }
+        ],
+        "onExit": [],
+        "schedules": [
+          {
+            "id": 1,
+            "name": "RIELLE healing",
+            "description": "RIELLE healing",
+            "loopType": "infinite",
+            "loopCount": 0,
+            "loopIntervalMs": 6800,
+            "timepoints": [
+              {
+                "type": "mechanic",
+                "startTime": 1500,
+                "data": {"instance": "duty", "function": "heal", "args": {"caster": "RIELLE", "targets": ["player"], "belowPercent": 75, "actionId": 120}}
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["RIELLE"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"failed": true}}}
+            }
+          },
+          {
+            "id": 2,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["P1_GLA_01", "P1_LNC_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {"instance": "duty", "function": "escort", "args": {"actor": "RIELLE", "path": 5892158}}
+              }
+            }
+          },
+          {
+            "id": 3,
+            "enabled": true,
+            "condition": "directorSeqEquals",
+            "paramData": {"seq": 3},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {"event": "Wave2", "allies": ["RIELLE"], "protect": ["RIELLE"], "enemies": ["P1_LNC_02", "P1_LNC_03", "P1_ARC_01"]}
+                }
+              }
+            }
+          },
+          {
+            "id": 4,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["P1_LNC_02", "P1_LNC_03", "P1_ARC_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {"instance": "duty", "function": "escort", "args": {"actor": "RIELLE", "path": 5892159}}
+              }
+            }
+          },
+          {
+            "id": 5,
+            "enabled": true,
+            "condition": "directorSeqEquals",
+            "paramData": {"seq": 4},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {"event": "Wave3", "allies": ["RIELLE"], "protect": ["RIELLE"], "enemies": ["P1_GLA_02", "P1_LNC_04", "P1_LNC_05", "P1_ARC_02"]}
+                }
+              }
+            }
+          },
+          {
+            "id": 6,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["P1_GLA_02", "P1_LNC_04", "P1_LNC_05", "P1_ARC_02"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {"instance": "duty", "function": "escort", "args": {"actor": "RIELLE", "path": 5892161}}
+              }
+            }
+          },
+          {
+            "id": 7,
+            "enabled": true,
+            "condition": "directorSeqEquals",
+            "paramData": {"seq": 5},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {"event": "Wave4", "allies": ["RIELLE"], "protect": ["RIELLE"], "enemies": ["P1_LNC_06", "P1_ARC_03", "P1_BOSS"]}
+                }
+              }
+            }
+          },
+          {
+            "id": 8,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["P1_LNC_06", "P1_ARC_03", "P1_BOSS"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {"instance": "duty", "function": "escort", "args": {"actor": "RIELLE", "path": 5892162}}
+              }
+            }
+          },
+          {
+            "id": 9,
+            "enabled": true,
+            "condition": "directorSeqEquals",
+            "paramData": {"seq": 6},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"scene": 0, "protect": ["RIELLE"]}}}
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

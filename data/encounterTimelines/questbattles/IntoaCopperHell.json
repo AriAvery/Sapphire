@@ -80,6 +80,11 @@
   "mechanics": {
     "duty": "QuestBattleObjectives"
   },
+  "ambientActions": [
+    {"nameId": 991, "baseId": 960, "actionId": 53, "initialDelayMs": 12200, "cooldownMs": 13549, "range": 4, "fallbackPotency": 65},
+    {"nameId": 991, "baseId": 960, "actionId": 54, "initialDelayMs": 14800, "cooldownMs": 15849, "range": 4, "fallbackPotency": 65},
+    {"nameId": 991, "baseId": 960, "actionId": 56, "initialDelayMs": 17500, "cooldownMs": 20000, "range": 4, "fallbackPotency": 65}
+  ],
   "director": {
     "name": "Duty",
     "phases": [

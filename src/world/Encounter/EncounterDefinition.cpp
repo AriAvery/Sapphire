@@ -102,6 +102,20 @@ namespace Sapphire::World::Encounter
       require( fate.contains( "startLayout" ) == ( config.start != FateStart::Immediate ), "Invalid FATE starter" );
       if( fate.contains( "startLayout" ) )
         config.startLayout = positive( fate.at( "startLayout" ) );
+      if( fate.contains( "introDialogue" ) || fate.contains( "activeDialogue" ) )
+      {
+        require( config.start == FateStart::Interaction && completion.at( "type" ) != "deliverItems",
+                 "FATE dialogue requires an interaction starter outside collection" );
+        if( fate.contains( "introDialogue" ) )
+          config.introDialogue = positive( fate.at( "introDialogue" ) );
+        if( fate.contains( "activeDialogue" ) )
+        {
+          require( config.introDialogue, "FATE active dialogue requires an introduction" );
+          config.activeDialogue = positive( fate.at( "activeDialogue" ) );
+        }
+      }
+      require( config.start != FateStart::Interaction || completion.at( "type" ) == "deliverItems" || config.introDialogue,
+               "Non-collection interaction FATE requires an intro dialogue" );
       require( !completion.contains( "targetLayout" ) && !completion.contains( "protectLayout" ),
                "Declare defeat outcomes on actors and use trackHpLayout for health progress" );
     }
@@ -155,9 +169,13 @@ namespace Sapphire::World::Encounter
     if( data.contains( "combatProfiles" ) )
     {
       const auto& profiles = data.at( "combatProfiles" );
-      require( !def.fate.id && profiles.is_array(), "Combat profiles require a territory or encounter timeline" );
+      require( profiles.is_array(), "Expected an array of combat profiles" );
       for( const auto& profile : profiles )
       {
+        if( def.fate.id )
+          require( profile.contains( "baseId" ) && profile.contains( "nameId" ) && profile.contains( "autoAttackId" ) &&
+                   !profile.at( "autoAttackId" ).is_null() && !profile.contains( "roamingHp" ) && !profile.contains( "layoutId" ),
+                   "FATE combat profiles require baseId, nameId and an auto attack and cannot set roamingHp or layoutId" );
         const auto nameId = positive( profile.at( "nameId" ) );
         const auto& attack = profile.at( "autoAttackId" );
         CombatProfile rule{ attack.is_null() ? 0u : positive( attack ), profile.value( "range", 3.f ) };
@@ -601,8 +619,9 @@ namespace Sapphire::World::Encounter
       require( !completion.contains( "escortDestination" ), "Escort requires escortPathId" );
       if( completion.contains( "escortPathId" ) )
       {
+        const bool interaction = config.start == FateStart::Interaction && config.introDialogue;
         require( completion.at( "type" ) == "defeatCount" && !completion.contains( "trackHpLayout" ) &&
-                 config.start == FateStart::Proximity && config.goal > 1, "Invalid escort objective" );
+                 ( config.start == FateStart::Proximity || interaction ) && config.goal > 1, "Invalid escort objective" );
         require( std::any_of( def.participants.begin(), def.participants.end(), [ & ]( const auto& npc ) {
           return npc.layoutId == config.startLayout && npc.onDefeat.type == FateDefeat::Type::Fail &&
                  !( npc.flags & Entity::Immobile );

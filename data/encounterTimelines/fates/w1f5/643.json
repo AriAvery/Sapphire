@@ -5,7 +5,7 @@
   "arena": {"type": "cylinder", "center": [243.637, 25.0, 45.5761], "radius": 60.5559, "height": 20.9467},
   "completion": {"type": "defeatCount", "count": 12},
   "fate": {
-    "start": "immediate",
+    "start": "interaction",
     "id": 643,
     "level": 49,
     "syncLevel": 52,
@@ -14,7 +14,10 @@
     "cooldown": 300,
     "exp": 3480,
     "gil": 98,
-    "seals": 294
+    "seals": 294,
+    "startLayout": 4317815,
+    "introDialogue": 175,
+    "activeDialogue": 176
   },
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
@@ -35,6 +38,19 @@
       "level": 49,
       "baseId": 2217,
       "nameId": 1870
+    },
+    {
+      "id": 2,
+      "name": "Addison",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 4317815,
+      "hp": 1,
+      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Invincible"],
+      "completionRole": "supporting",
+      "friendly": true,
+      "phases": [],
+      "subactors": []
     }
   ],
   "director": {
@@ -74,5 +90,9 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 1870, "baseId": 2217, "actionId": 142, "initialDelayMs": 4000, "cooldownMs": 15000, "range": 25},
+    {"nameId": 1870, "baseId": 2217, "actionId": 475, "initialDelayMs": 8500, "cooldownMs": 9500, "range": 3}
+  ]
 }

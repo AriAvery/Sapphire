@@ -27,7 +27,7 @@
         "spawnEvent": "Wave1"
       },
       "layoutId": 4035753,
-      "hp": 0,
+      "hp": 221,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -43,7 +43,7 @@
         "spawnEvent": "Wave1"
       },
       "layoutId": 4035757,
-      "hp": 0,
+      "hp": 221,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -59,7 +59,7 @@
         "spawnEvent": "Wave1"
       },
       "layoutId": 4035758,
-      "hp": 0,
+      "hp": 221,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -75,7 +75,7 @@
         "spawnEvent": "Wave2"
       },
       "layoutId": 4035762,
-      "hp": 0,
+      "hp": 45,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -91,7 +91,7 @@
         "spawnEvent": "Wave2"
       },
       "layoutId": 4035763,
-      "hp": 0,
+      "hp": 45,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -107,7 +107,7 @@
         "spawnEvent": "Wave2"
       },
       "layoutId": 4035764,
-      "hp": 0,
+      "hp": 45,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -123,7 +123,7 @@
         "spawnEvent": "Wave3"
       },
       "layoutId": 4035765,
-      "hp": 0,
+      "hp": 1782,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -135,6 +135,9 @@
   "mechanics": {
     "duty": "QuestBattleObjectives"
   },
+  "ambientActions": [
+    {"nameId": 783, "baseId": 680, "actionId": 382, "initialDelayMs": 1500, "cooldownMs": 5500, "range": 6, "fallbackPotency": 65, "targetSelf": true}
+  ],
   "director": {
     "name": "Duty",
     "phases": [

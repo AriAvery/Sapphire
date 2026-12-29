@@ -81,6 +81,18 @@ namespace
   {
     using namespace Sapphire::World::Tests;
 
+    if( std::getenv( "XIV_FATE_TEST_ONLY" ) )
+    {
+      auto shroud = Common::Service< Manager::TerritoryMgr >::ref().getTerritoryByTypeId( 148 );
+      return shroud && Manager::FateSmokeTest::run( *shroud );
+    }
+
+    if( std::getenv( "XIV_HW_MSQ_TEST_ONLY" ) )
+      return testEncounterInstances() && testQuestBattles() && testJobUnlocks();
+
+    if( std::getenv( "XIV_QUEST_BATTLE_TEST_ONLY" ) )
+      return testQuestBattles() && testJobUnlocks();
+
     if( std::getenv( "XIV_POST_ARR_ONLY" ) )
       return testPostArr();
 

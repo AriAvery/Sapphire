@@ -1,0 +1,273 @@
+{
+  "version": 31,
+  "key": "OurAnswer",
+  "name": "Our Answer",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "CNJ_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5911851,
+      "hp": 6472,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 2,
+      "name": "DRILLEMONT_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5911852,
+      "hp": 10356,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 3,
+      "name": "BUKA_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5911853,
+      "hp": 5178,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 4,
+      "name": "FRAY_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5911855,
+      "hp": 28479,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "PHASE_1_DARK_SPRITE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5911861,
+      "hp": 1553,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 6,
+      "name": "PHASE_1_DARK_SPRITE_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5911862,
+      "hp": 1553,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 7,
+      "name": "PHASE_2_DARK_SPRITE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5911864,
+      "hp": 1553,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 8,
+      "name": "PHASE_2_DARK_SPRITE_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5911865,
+      "hp": 1553,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 9,
+      "name": "PHASE_3_DARK_SPRITE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5911866,
+      "hp": 1553,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 10,
+      "name": "PHASE_3_DARK_SPRITE_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5911867,
+      "hp": 1553,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 11,
+      "name": "PHASE_3_DARK_SPRITE_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5911868,
+      "hp": 1553,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 12,
+      "name": "PHASE_3_DARK_SPRITE_04",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5911869,
+      "hp": 1553,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {"duty": "QuestBattleObjectives"},
+  "instanceOwned": true,
+  "ambientActions": [
+    {"nameId": 2086, "baseId": 4431, "actionId": 119, "initialDelayMs": 1500, "cooldownMs": 13049, "range": 25, "fallbackPotency": 95},
+    {"nameId": 2086, "baseId": 4431, "actionId": 127, "initialDelayMs": 4600, "cooldownMs": 28300, "range": 25, "fallbackPotency": 95},
+    {"nameId": 2086, "baseId": 4431, "actionId": 132, "initialDelayMs": 20000, "cooldownMs": 22500, "range": 25, "fallbackPotency": 95},
+    {"nameId": 2085, "baseId": 4425, "actionId": 9, "initialDelayMs": 1500, "cooldownMs": 23599, "range": 4, "fallbackPotency": 65},
+    {"nameId": 2085, "baseId": 4425, "actionId": 11, "initialDelayMs": 4300, "cooldownMs": 24000, "range": 4, "fallbackPotency": 65},
+    {"nameId": 2085, "baseId": 4425, "actionId": 21, "initialDelayMs": 12900, "cooldownMs": 15400, "range": 4, "fallbackPotency": 65},
+    {"nameId": 2086, "baseId": 4426, "actionId": 106, "initialDelayMs": 6300, "cooldownMs": 13499, "range": 8, "fallbackPotency": 65},
+    {"nameId": 2086, "baseId": 4426, "actionId": 100, "initialDelayMs": 24600, "cooldownMs": 27100, "range": 25, "fallbackPotency": 65},
+    {"nameId": 2086, "baseId": 4426, "actionId": 113, "initialDelayMs": 26400, "cooldownMs": 28900, "range": 25, "fallbackPotency": 65},
+    {"nameId": 4269, "baseId": 4427, "actionId": 3617, "initialDelayMs": 19300, "cooldownMs": 25300, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4269, "baseId": 4427, "actionId": 3619, "initialDelayMs": 24000, "cooldownMs": 26500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4269, "baseId": 4427, "actionId": 3791, "initialDelayMs": 21900, "cooldownMs": 24400, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4269, "baseId": 4427, "actionId": 3627, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4271, "baseId": 4429, "actionId": 1874, "initialDelayMs": 1500, "cooldownMs": 5500, "range": 25, "fallbackPotency": 95}
+  ],
+  "director": {
+    "name": "Duty",
+    "phases": [
+      {
+        "id": 1,
+        "name": "Our Answer",
+        "onEnter": [
+          {
+            "type": "mechanic",
+            "startTime": 0,
+            "data": {
+              "instance": "duty",
+              "function": "formation",
+              "args": {"event": "Wave1", "enemies": ["FRAY_01"], "allies": ["CNJ_01", "DRILLEMONT_01", "BUKA_01"]}
+            }
+          }
+        ],
+        "onExit": [],
+        "schedules": [
+          {
+            "id": 1,
+            "name": "CNJ_01 healing",
+            "description": "CNJ_01 healing",
+            "loopType": "infinite",
+            "loopCount": 0,
+            "loopIntervalMs": 6800,
+            "timepoints": [
+              {
+                "type": "mechanic",
+                "startTime": 1500,
+                "data": {"instance": "duty", "function": "heal", "args": {"caster": "CNJ_01", "targets": ["player"], "belowPercent": 75, "actionId": 120}}
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "hpPctLessThan",
+            "paramData": {"sourceActor": "FRAY_01", "hp": 60},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave2",
+                    "enemies": [
+                      "FRAY_01",
+                      "PHASE_1_DARK_SPRITE_01",
+                      "PHASE_1_DARK_SPRITE_02",
+                      "PHASE_2_DARK_SPRITE_01",
+                      "PHASE_2_DARK_SPRITE_02",
+                      "PHASE_3_DARK_SPRITE_01",
+                      "PHASE_3_DARK_SPRITE_02",
+                      "PHASE_3_DARK_SPRITE_03",
+                      "PHASE_3_DARK_SPRITE_04"
+                    ],
+                    "allies": ["CNJ_01", "DRILLEMONT_01", "BUKA_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 2,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {
+              "actors": [
+                "FRAY_01",
+                "PHASE_1_DARK_SPRITE_01",
+                "PHASE_1_DARK_SPRITE_02",
+                "PHASE_2_DARK_SPRITE_01",
+                "PHASE_2_DARK_SPRITE_02",
+                "PHASE_3_DARK_SPRITE_01",
+                "PHASE_3_DARK_SPRITE_02",
+                "PHASE_3_DARK_SPRITE_03",
+                "PHASE_3_DARK_SPRITE_04"
+              ]
+            },
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"scene": 0, "protect": []}}}
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

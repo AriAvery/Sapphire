@@ -1,0 +1,255 @@
+{
+  "version": 31,
+  "key": "CloseEncountersoftheVIthKind",
+  "name": "Close Encounters of the VIth Kind",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "ALPHINAUD",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5872315,
+      "hp": 92229,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 2,
+      "name": "ESTINIEN",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5872316,
+      "hp": 92229,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 3,
+      "name": "Y_SHTOLA",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5873153,
+      "hp": 41520,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 4,
+      "name": "SUMMON_CARBUNCLE",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5911934,
+      "hp": 33216,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 5,
+      "name": "BOSS",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5872306,
+      "hp": 184570,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 6,
+      "name": "ZAKO_KEN",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5872308,
+      "hp": 3653,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 7,
+      "name": "ZAKO_YARI",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5872309,
+      "hp": 2768,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 8,
+      "name": "ZAKO_JU",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5872310,
+      "hp": 1882,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 9,
+      "name": "ZAKO_YUMI",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5872311,
+      "hp": 2768,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 10,
+      "name": "ADD_KEN",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5891587,
+      "hp": 3653,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 11,
+      "name": "ADD_YARI",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5891588,
+      "hp": 2768,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {"duty": "QuestBattleObjectives"},
+  "instanceOwned": true,
+  "ambientActions": [
+    {"nameId": 4130, "baseId": 4162, "actionId": 163, "initialDelayMs": 1500, "cooldownMs": 11349, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4130, "baseId": 4162, "actionId": 163, "initialDelayMs": 12100, "cooldownMs": 24600, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4130, "baseId": 4162, "actionId": 168, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4130, "baseId": 4162, "actionId": 172, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 25, "fallbackPotency": 65},
+    {"nameId": 1394, "baseId": 4163, "actionId": 75, "initialDelayMs": 20000, "cooldownMs": 20749, "range": 4, "fallbackPotency": 65},
+    {"nameId": 1394, "baseId": 4163, "actionId": 78, "initialDelayMs": 25100, "cooldownMs": 18499, "range": 4, "fallbackPotency": 65},
+    {"nameId": 1394, "baseId": 4163, "actionId": 84, "initialDelayMs": 27800, "cooldownMs": 20750, "range": 4, "fallbackPotency": 65},
+    {"nameId": 1394, "baseId": 4163, "actionId": 1064, "initialDelayMs": 45000, "cooldownMs": 12700, "range": 50, "fallbackPotency": 95},
+    {"nameId": 1394, "baseId": 4163, "actionId": 95, "initialDelayMs": 45000, "cooldownMs": 64400, "range": 20, "fallbackPotency": 65},
+    {"nameId": 729, "baseId": 4557, "actionId": 119, "initialDelayMs": 10100, "cooldownMs": 13299, "range": 25, "fallbackPotency": 95},
+    {"nameId": 729, "baseId": 4557, "actionId": 127, "initialDelayMs": 25900, "cooldownMs": 14450, "range": 25, "fallbackPotency": 95},
+    {"nameId": 729, "baseId": 4557, "actionId": 132, "initialDelayMs": 38200, "cooldownMs": 49049, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4392, "baseId": 4446, "actionId": 4369, "initialDelayMs": 1500, "cooldownMs": 5500, "range": 3, "fallbackPotency": 65},
+    {"nameId": 3818, "baseId": 3868, "actionId": 4001, "initialDelayMs": 10100, "cooldownMs": 10350, "range": 6, "fallbackPotency": 65},
+    {"nameId": 3818, "baseId": 3868, "actionId": 4000, "initialDelayMs": 11300, "cooldownMs": 13250, "range": 50, "fallbackPotency": 95},
+    {"nameId": 4150, "baseId": 4158, "actionId": 9, "initialDelayMs": 43300, "cooldownMs": 26499, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4150, "baseId": 4158, "actionId": 11, "initialDelayMs": 45000, "cooldownMs": 28500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4150, "baseId": 4158, "actionId": 21, "initialDelayMs": 45000, "cooldownMs": 28500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4151, "baseId": 4159, "actionId": 75, "initialDelayMs": 5800, "cooldownMs": 12199, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4151, "baseId": 4159, "actionId": 76, "initialDelayMs": 33600, "cooldownMs": 26600, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4151, "baseId": 4159, "actionId": 82, "initialDelayMs": 40600, "cooldownMs": 40700, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4152, "baseId": 4160, "actionId": 147, "initialDelayMs": 2000, "cooldownMs": 9000, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4152, "baseId": 4160, "actionId": 141, "initialDelayMs": 10600, "cooldownMs": 13100, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4153, "baseId": 4161, "actionId": 100, "initialDelayMs": 9700, "cooldownMs": 12200, "range": 25, "fallbackPotency": 65}
+  ],
+  "dutySupport": {"damage": {"statusId": 1041, "damageTaken": -25, "missingHpRegen": 8}},
+  "director": {
+    "name": "Duty",
+    "phases": [
+      {
+        "id": 1,
+        "name": "Close Encounters of the VIth Kind",
+        "onEnter": [
+          {
+            "type": "mechanic",
+            "startTime": 0,
+            "data": {
+              "instance": "duty",
+              "function": "formation",
+              "args": {"event": "Wave1", "enemies": ["BOSS"], "allies": ["ALPHINAUD", "ESTINIEN", "Y_SHTOLA", "SUMMON_CARBUNCLE"]}
+            }
+          }
+        ],
+        "onExit": [],
+        "schedules": [
+          {
+            "id": 1,
+            "name": "ALPHINAUD healing",
+            "description": "ALPHINAUD healing",
+            "loopType": "infinite",
+            "loopCount": 0,
+            "loopIntervalMs": 6800,
+            "timepoints": [
+              {
+                "type": "mechanic",
+                "startTime": 1500,
+                "data": {
+                  "instance": "duty",
+                  "function": "heal",
+                  "args": {"caster": "ALPHINAUD", "targets": ["player"], "belowPercent": 75, "actionId": 190}
+                }
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "hpPctLessThan",
+            "paramData": {"sourceActor": "BOSS", "hp": 72},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave2",
+                    "enemies": ["BOSS", "ZAKO_KEN", "ZAKO_YARI", "ZAKO_JU", "ZAKO_YUMI", "ADD_KEN", "ADD_YARI"],
+                    "allies": ["ALPHINAUD", "ESTINIEN", "Y_SHTOLA", "SUMMON_CARBUNCLE"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 2,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["BOSS", "ZAKO_KEN", "ZAKO_YARI", "ZAKO_JU", "ZAKO_YUMI", "ADD_KEN", "ADD_YARI"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"scene": 0, "protect": []}}}
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

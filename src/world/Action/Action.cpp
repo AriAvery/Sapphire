@@ -32,6 +32,7 @@
 #include "Territory/Territory.h"
 #include "Navi/NaviProvider.h"
 #include "Encounter/Encounter.h"
+#include "Encounter/Timepoint.h"
 #include "Territory/InstanceContent.h"
 
 #include "Manager/PlayerMgr.h"
@@ -130,7 +131,9 @@ std::shared_ptr< Excel::ExcelStruct< Excel::Action > > Action::Action::getAction
 
 static bool isTailDrive( const Entity::Chara& source, uint32_t action )
 {
-  return action == 1073 && source.isBattleNpc() && source.getTerritoryTypeId() == 167;
+  return source.isBattleNpc() && ( ( action == 1073 && source.getTerritoryTypeId() == 167 ) ||
+                                   ( action == 2132 && source.getTerritoryTypeId() == 360 ) ||
+                                   ( action == 2313 && source.getTerritoryTypeId() == 365 ) );
 }
 
 bool Action::Action::init( uint16_t fallbackPotency, const ActionEntry* enemySkill )
@@ -323,6 +326,204 @@ bool Action::Action::init( uint16_t fallbackPotency, const ActionEntry* enemySki
 
   if( fallbackPotency && !m_lutEntry.isValid() )
     m_lutEntry.potency = fallbackPotency;
+
+  if( m_pSource->isBattleNpc() && m_pSource->getTerritoryTypeId() == 361 )
+  {
+    auto debuff = [&]( uint16_t id, unsigned duration, int tick ) {
+      auto& status = m_lutEntry.statuses.target.emplace_back();
+      status.id = id;
+      status.duration = status.maxDuration = duration;
+      status.statusRefreshPolicy = 1;
+      status.flag = static_cast< uint32_t >( StatusEffectFlag::DebuffCategory ) |
+                    static_cast< uint32_t >( StatusEffectFlag::RemoveOnDeath ) |
+                    static_cast< uint32_t >( StatusEffectFlag::CanDispel );
+      if( tick )
+        status.modifiers.push_back( { Common::ParamModifier::TickDamage, tick } );
+    };
+    switch( getId() )
+    {
+      case 2482: m_lutEntry.selfDestruct = true; break; // Final Sting
+      case 2208: // Streak uses the distance to the chosen player for its line.
+        m_castType = CastType::Box;
+        m_effectRange = static_cast< uint8_t >( std::min( 100.f, Common::Util::distance( m_pSource->getPos(), m_pos ) + 1.f ) );
+        break;
+      case 2210:
+      case 2218:
+        m_lutEntry.knockback = 2;
+        break;
+      case 2212:
+      case 2213:
+      case 2318: debuff( 484, 10000, 25 ); break;
+      case 2234: debuff( 531, 9000, 20 ); break;
+      case 2236: m_lutEntry.drawIn = true; break;
+      case 588: debuff( 17, 10000, 0 ); break;
+      case 389: debuff( 56, 12000, 0 ); break;
+      case 1885: debuff( 18, 9000, 30 ); break;
+    }
+  }
+
+  if( m_pSource->isBattleNpc() && m_pSource->getTerritoryTypeId() == 371 )
+  {
+    // Frost Bombs share 872 with Wandil but hit for about a quarter
+    // of his damage (median 175 vs 719 in archived pulls).
+    if( getId() == 872 && m_pSource->getAsBNpc()->getBNpcBaseId() == 3337 )
+      m_lutEntry.potency = 25;
+    // Cold Wave and Howling Moon are self announcements with effect type zero.
+    // The corresponding helper actors own the ground and line hits.
+    if( getId() == 3083 || getId() == 3235 )
+      m_castType = CastType::SingleTarget;
+    if( getId() == 3085 || getId() == 3156 || getId() == 3257 )
+      m_lutEntry.selfDestruct = true;
+    if( getId() == 3087 || getId() == 3089 || getId() == 3103 )
+    {
+      auto& status = m_lutEntry.statuses.target.emplace_back();
+      const bool freeze = getId() != 3089;
+      status.id = freeze ? 487 : 202;
+      status.duration = status.maxDuration = freeze ? 9000 : 20000;
+      status.statusRefreshPolicy = 1;
+      status.flag = static_cast< uint32_t >( StatusEffectFlag::DebuffCategory ) |
+                    static_cast< uint32_t >( StatusEffectFlag::RemoveOnDeath );
+      if( freeze )
+      {
+        status.flag |= static_cast< uint32_t >( StatusEffectFlag::LockMovement ) |
+                       static_cast< uint32_t >( StatusEffectFlag::LockActions );
+        status.modifiers.push_back( { Common::ParamModifier::TickDamage, 100 } );
+      }
+      else
+        status.modifiers.push_back( { Common::ParamModifier::DamageTakenPercent, 20 } );
+    }
+  }
+  if( m_pSource->isBattleNpc() && ( m_pSource->getTerritoryTypeId() == 365 ||
+      ( m_pSource->getTerritoryTypeId() == 371 && getId() == 2224 ) ) )
+  {
+    if( getId() == 2314 )
+    {
+      m_castType = CastType::Box;
+      m_effectRange = static_cast< uint8_t >( std::min( 100.f, Common::Util::distance( m_pSource->getPos(), m_pos ) + 1.f ) );
+    }
+    if( getId() >= 2310 && getId() <= 2314 && m_lutEntry.statuses.target.empty() )
+    {
+      auto& infirmity = m_lutEntry.statuses.target.emplace_back();
+      infirmity.id = 172;
+      infirmity.duration = infirmity.maxDuration = 15000;
+      infirmity.statusRefreshPolicy = 1;
+      infirmity.flag = static_cast< uint32_t >( StatusEffectFlag::DebuffCategory ) |
+                       static_cast< uint32_t >( StatusEffectFlag::RemoveOnDeath );
+      infirmity.modifiers.push_back( { Common::ParamModifier::HealingMagicRecoveryPercent, -25 } );
+    }
+    if( getId() == 2224 || getId() == 2315 )
+    {
+      auto& power = m_lutEntry.statuses.caster.emplace_back();
+      power.id = 443;
+      power.duration = power.maxDuration = 20000;
+      power.flag = static_cast< uint32_t >( StatusEffectFlag::BuffCategory ) |
+                   static_cast< uint32_t >( StatusEffectFlag::RemoveOnDeath );
+      power.modifiers.push_back( { Common::ParamModifier::DamageDealtPercent, 20 } );
+    }
+  }
+  if( m_pSource->isBattleNpc() && m_pSource->getTerritoryTypeId() == 373 )
+  {
+    // The Best Men's swings are about a third of a boss auto in the
+    // same pulls. Sharing 872 with Avere otherwise gives them his potency.
+    if( getId() == 872 && m_pSource->getAsBNpc()->getBNpcBaseId() == 3048 )
+      m_lutEntry.potency = 35;
+    if( getId() == 357 )
+    {
+      auto& power = m_lutEntry.statuses.caster.emplace_back();
+      power.id = 443;
+      power.duration = power.maxDuration = 15000;
+      power.flag = static_cast< uint32_t >( StatusEffectFlag::BuffCategory ) |
+                   static_cast< uint32_t >( StatusEffectFlag::RemoveOnDeath );
+      power.modifiers.push_back( { Common::ParamModifier::DamageDealtPercent, 15 } );
+    }
+    const bool terror = getId() == 740 || getId() == 2407;
+    const bool paralysis = getId() == 1914 || getId() == 1916;
+    if( ( terror || paralysis || getId() == 701 || getId() == 1289 ) && m_lutEntry.statuses.target.empty() )
+    {
+      auto& effect = m_lutEntry.statuses.target.emplace_back();
+      effect.id = terror ? 66 : paralysis ? 17 : 14;
+      effect.duration = effect.maxDuration = terror ? 3000 : 10000;
+      effect.statusRefreshPolicy = 1;
+      effect.flag = static_cast< uint32_t >( StatusEffectFlag::DebuffCategory ) |
+                    static_cast< uint32_t >( StatusEffectFlag::RemoveOnDeath );
+      if( terror )
+        effect.flag |= static_cast< uint32_t >( StatusEffectFlag::LockMovement ) |
+                       static_cast< uint32_t >( StatusEffectFlag::LockActions );
+      else
+        effect.flag |= static_cast< uint32_t >( StatusEffectFlag::CanDispel );
+    }
+  }
+
+  if( m_pSource->isBattleNpc() && m_pSource->getTerritoryTypeId() == 363 )
+  {
+    auto debuff = [&]( uint16_t id, unsigned duration, bool lock = false ) {
+      m_canTargetHostile = true;
+      auto& status = m_lutEntry.statuses.target.emplace_back();
+      status.id = id;
+      status.duration = status.maxDuration = duration;
+      status.statusRefreshPolicy = 1;
+      status.flag = static_cast< uint32_t >( StatusEffectFlag::DebuffCategory ) |
+                    static_cast< uint32_t >( StatusEffectFlag::RemoveOnDeath );
+      if( lock )
+        status.flag |= static_cast< uint32_t >( StatusEffectFlag::LockActions ) |
+                       static_cast< uint32_t >( StatusEffectFlag::LockMovement );
+      else if( id != 424 && id != 430 )
+        status.flag |= static_cast< uint32_t >( StatusEffectFlag::CanDispel );
+      if( id == 275 || id == 18 )
+        status.modifiers.push_back( { Common::ParamModifier::TickDamage, 25 } );
+      if( id == 323 )
+        status.modifiers.push_back( { Common::ParamModifier::HealingMagicRecoveryPercent, -25 } );
+      if( id == 424 || id == 430 )
+        status.modifiers.push_back( { Common::ParamModifier::DamageTakenPercent, id == 424 ? 25 : 10 } );
+    };
+    switch( getId() )
+    {
+      case 1854:
+        m_lutEntry.drawIn = true;
+        debuff( 149, 2000, true );
+        break;
+      case 941:
+      case 1904: debuff( 323, 10000 ); break;
+      case 1849:
+      case 1898: debuff( 275, 9000 ); break;
+      case 1884: debuff( 423, 4000, true ); break;
+      case 1891:
+      case 1289: debuff( 14, 6000 ); break;
+      case 1893: debuff( 424, 60000 ); break;
+      case 1897:
+        m_canTargetFriendly = true;
+        m_lutEntry.curePotency = 140;
+        break;
+      case 1909: debuff( 430, 15000 ); break;
+      case 1911: debuff( 18, 9000 ); break;
+      case 1914:
+      case 1916: debuff( 17, 10000 ); break;
+    }
+  }
+
+  if( m_pSource->isBattleNpc() && m_pSource->getTerritoryTypeId() == 360 )
+  {
+    if( getId() == 2076 )
+    {
+      m_canTargetHostile = true;
+      m_lutEntry.drawIn = true;
+    }
+    if( getId() == 2102 || getId() == 2081 )
+    {
+      auto& status = m_lutEntry.statuses.target.emplace_back();
+      status.id = getId() == 2102 ? 17 : 271;
+      status.duration = status.maxDuration = getId() == 2102 ? 6000 : 15000;
+      status.statusRefreshPolicy = 1;
+      status.flag = static_cast< uint32_t >( StatusEffectFlag::RemoveOnDeath ) |
+                    static_cast< uint32_t >( StatusEffectFlag::DebuffCategory ) |
+                    static_cast< uint32_t >( StatusEffectFlag::CanDispel );
+    }
+    if( getId() == 2123 || getId() == 2124 )
+    {
+      m_canTargetFriendly = true;
+      m_lutEntry.curePotency = getId() == 2123 ? 250 : 150;
+    }
+  }
 
   if( m_pSource->isBattleNpc() && m_pSource->getTerritoryTypeId() == 350 )
   {
@@ -862,7 +1063,20 @@ static bool isEncounterAnnouncement( const Entity::Chara& source, uint32_t actio
 {
   if( !source.isBattleNpc() )
     return false;
-  return ( ( action == 565 || action == 1019 ) && source.getTerritoryTypeId() == 168 ) ||
+  return ( action == 778 && source.getFateId() >= 196 && source.getFateId() <= 207 ) ||
+         ( source.getTerritoryTypeId() == 371 &&
+           ( action == 3080 || action == 3082 || action == 3083 || action == 3101 || action == 3235 ) ) ||
+         ( source.getTerritoryTypeId() == 365 &&
+           ( action == 2300 || action == 2316 ) ) ||
+         ( source.getTerritoryTypeId() == 373 &&
+           ( action == 2401 || action == 2646 ) ) ||
+         ( source.getTerritoryTypeId() == 361 &&
+           ( action == 2204 || action == 2215 || action == 2229 || action == 2231 || action == 2232 || action == 2477 ) ) ||
+         ( source.getTerritoryTypeId() == 363 &&
+           ( action == 1845 || action == 1846 || action == 1850 || action == 1892 || action == 1901 || action == 1915 ) ) ||
+         ( source.getTerritoryTypeId() == 360 &&
+           ( action == 2074 || action == 2099 || action == 2103 || action == 2125 || action == 2127 ) ) ||
+         ( ( action == 565 || action == 1019 ) && source.getTerritoryTypeId() == 168 ) ||
          // Graffias creates the pod and pool in the dungeon update. Tail Molt exposes the part.
          ( source.getTerritoryTypeId() == 169 && ( action == 698 || action == 702 || action == 704 ) ) ||
          ( source.getTerritoryTypeId() == 172 && ( action == 630 || action == 1040 || action == 1081 ) ) ||
@@ -1237,6 +1451,25 @@ void Action::Action::buildActionResults()
       interrupt();
       return;
     }
+    if( getId() == 2477 && m_pSource->getTerritoryTypeId() == 361 )
+    {
+      auto parent = m_pSource->getAsBNpc();
+      auto zone = Common::Service< Manager::TerritoryMgr >::ref().getTerritoryByGuId( parent->getTerritoryId() );
+      auto packs = zone ? zone->getEncounter( "HullbreakerPacks" ) : nullptr;
+      if( packs && parent->isAlive() && parent->hateListGetHighest() )
+      {
+        // Hatch resolves after the four-second cast. Each Ninki Nanka owns
+        // its brood, even when both parents are pulled together.
+        Encounter::TimepointDataBNpcSpawner brood;
+        brood.m_layoutId = 4725438;
+        brood.m_count = brood.m_maxCount = 4;
+        const auto pos = parent->getPos();
+        for( float dx : { -1.f, 1.f } )
+          for( float dz : { -1.f, 1.f } )
+            brood.m_positions.push_back( { pos.x + dx, pos.y, pos.z + dz } );
+        packs->spawnWave( parent, brood );
+      }
+    }
     if( getId() == 1666 && m_pSource->getTerritoryTypeId() == 160 )
       dividePudding( m_pSource->getAsBNpc() );
     m_actionResultBuilder->sendActionResults( { target->getAsChara() } );
@@ -1582,6 +1815,21 @@ void Action::Action::buildActionResults()
     }
     if( m_lutEntry.potency )
     {
+      // Odin's Zantetsuken and the Behemoth's Ecliptic Meteor are current-HP attacks.
+      if( ( getId() == 780 || getId() == 776 ) && m_pSource->isBattleNpc() )
+      {
+        const auto nameId = m_pSource->getAsBNpc()->getBNpcNameId();
+        if( getId() == 780 && nameId == 887 && m_pSource->getFateId() >= 196 && m_pSource->getFateId() <= 207 )
+        {
+          m_actionResultBuilder->fixedDamage( pTarget, pTarget->getHp() );
+          continue;
+        }
+        if( getId() == 776 && nameId == 655 && m_pSource->getFateId() == 506 )
+        {
+          m_actionResultBuilder->fixedDamage( pTarget, pTarget->getHp() > 0 ? pTarget->getHp() - 1 : 0 );
+          continue;
+        }
+      }
       // Both Dzemael Eyes deal a fixed amount per victim. Crystal Veil
       // has a different reduction for ordinary attacks.
       if( ( getId() == 951 || getId() == 1114 ) && m_pSource->isBattleNpc() &&
@@ -1754,6 +2002,9 @@ void Action::Action::applyStatusEffect( Entity::CharaPtr& target, const StatusEn
     if( cast && resistsCastControl( cast->getId(), target->getTerritoryTypeId() ) )
       return;
     // The ranked Void Soulcounter's Enthunder is interruptible.
+    if( target->getTerritoryTypeId() == 363 && cast && cast->getId() == 1884 &&
+        !target->hasStatusEffect( 426 ) && ( status.id == 2 || m_lutEntry.interruptCast ) )
+      cast->interrupt();
     if( target->getAsBNpc()->getRank() && ( !m_lutEntry.interruptCast || !cast || cast->getId() != 430 ) )
       return;
   }
@@ -2449,8 +2700,9 @@ void Action::Action::addDefaultActorFilters()
     case Common::CastType::Circle:
     {
       const auto radius = m_actionData->data().SelectGround ? m_effectRange : m_effectRange + m_pSource->getRadius();
-      // The Dragon's Voice and Eye of the Storm have a safe center.
-      const auto inner = getId() == 1105 ? 8.f : getId() == 664 ? 12.f : 0.f;
+      // Dragon's Voice, Eye of the Storm and Ultimate Terror have a safe center.
+      const auto inner = getId() == 1105 ? 8.f : getId() == 664 ? 12.f :
+                         getId() == 1894 && m_pSource->getTerritoryTypeId() == 363 ? 5.f : 0.f;
       auto filter = std::make_shared< World::Util::ActorFilterInRange >( m_pos, radius, inner );
       addActorFilter( filter );
       break;
@@ -2466,6 +2718,12 @@ void Action::Action::addDefaultActorFilters()
     }
     case Common::CastType::Cone:
     {
+      // Both Clearouts spare players inside the limb's hitbox.
+      if( ( getId() == 2210 || getId() == 2218 ) && m_pSource->getTerritoryTypeId() == 361 )
+      {
+        addActorFilter( std::make_shared< World::Util::ActorFilterInRange >( origin, m_effectRange, m_pSource->getRadius() ) );
+        break;
+      }
       // todo: account for Caster radius and Target radius
       ConeEntry shapeEntry = { -0.7853982f, 0.7853982f };
       if( ActionShapeLut::validConeEntryExists( static_cast< uint16_t >( getId() ) ) )
@@ -2513,6 +2771,48 @@ bool Action::Action::preFilterActor( Entity::GameObject& actor ) const
 
   auto pChara = actor.getAsChara();
   auto pSrc = m_pSource->getAsChara();
+  if( pSrc->getTerritoryTypeId() == 371 )
+  {
+    if( getId() == 3103 && pSrc->isBattleNpc() && actor.isPlayer() )
+    {
+      auto zone = Common::Service< Manager::TerritoryMgr >::ref().getTerritoryByGuId( pSrc->getTerritoryId() );
+      auto fight = zone ? zone->getEncounter( "Fenrir" ) : nullptr;
+      if( fight && fight->behindIcicle( actor.getPos() ) )
+        return false;
+    }
+    if( actor.isBattleNpc() )
+    {
+      auto base = actor.getAsBNpc()->getBNpcBaseId();
+      // Aimed strikes launch snowballs. Party splash must not consume them.
+      if( base == 3341 && ( actor.getId() != m_targetId || !pSrc->isPlayer() ) )
+        return false;
+      if( ( base == 3340 || base == 3341 ) && OfflineParty::isCompanion( pSrc->getId() ) )
+        return false;
+    }
+  }
+  if( pSrc->getTerritoryTypeId() == 365 && pSrc->isBattleNpc() && actor.isBattleNpc() &&
+      pSrc->getAsBNpc()->getBNpcBaseId() == 3000 )
+  {
+    // The encounter resolves fixed damage against the four knights.
+    const auto base = actor.getAsBNpc()->getBNpcBaseId();
+    if( base >= 3003 && base <= 3006 )
+      return false;
+  }
+  if( pSrc->getTerritoryTypeId() == 373 && actor.isBattleNpc() )
+  {
+    const auto base = actor.getAsBNpc()->getBNpcBaseId();
+    // Companion splash would detonate the Best Men while stacking for Rotting Arrow.
+    if( base == 3048 && OfflineParty::isCompanion( pSrc->getId() ) )
+      return false;
+    // The captive takes fixed NPC damage in the encounter, once per impact.
+    if( base == 3054 && ( getId() == 2397 || getId() == 2399 || getId() == 2400 ) )
+      return false;
+  }
+  // Only the mammet's barrier negates Pyracmon's room-wide swing.
+  if( getId() == 2075 && pSrc->getTerritoryTypeId() == 360 )
+    if( auto wall = pChara->getStatusEffectById( 169 ) )
+      if( auto caster = wall->getSrcActor(); caster && caster->isBattleNpc() && caster->getAsBNpc()->getLayoutId() == 4620352 )
+        return false;
   // Level 5 Petrify checks the synced level when the cone resolves.
   if( getId() == 514 && pSrc->isBattleNpc() && pChara->getEffectiveLevel() % 5 != 0 )
     return false;
@@ -2550,6 +2850,12 @@ bool Action::Action::preFilterActor( Entity::GameObject& actor ) const
     else if( !ordered && !owner->hateListHasEntry( *enemy ) )
       return false;
   }
+  if( actor.isPlayer() && pSrc->isBattleNpc() && pSrc->getTerritoryTypeId() == 361 &&
+      ( getId() == 2236 || getId() == 2235 ) && pChara->hasStatusEffect( 486 ) )
+    return false;
+  if( actor.isPlayer() && pSrc->isBattleNpc() && pSrc->getTerritoryTypeId() == 363 &&
+      ( pChara->hasStatusEffect( 468 ) || pChara->hasStatusEffect( 421 ) ) )
+    return false;
   // The gaol absorbs Titan's attacks, including Landslide's knockback.
   if( actor.isPlayer() && pSrc->isBattleNpc() && pSrc->getAsBNpc()->getBNpcNameId() == 1801 &&
       pChara->hasStatusEffect( 292 ) )

@@ -1,0 +1,256 @@
+{
+  "version": 31,
+  "key": "BigSolleretstoFill",
+  "name": "Big Sollerets to Fill",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "CONSTAINT",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5891815,
+      "hp": 10900,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 2,
+      "name": "P1_ACN_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5891816,
+      "hp": 31794,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 3,
+      "name": "P1_GLA_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5891818,
+      "hp": 3815,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "P1_PGL_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5891819,
+      "hp": 2634,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "P1_PGL_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5891820,
+      "hp": 2634,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 6,
+      "name": "P2_SUMMON_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5891821,
+      "hp": 2725,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 7,
+      "name": "P3_SUMMON_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5891822,
+      "hp": 2725,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 8,
+      "name": "P3_SUMMON_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5891823,
+      "hp": 2725,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 9,
+      "name": "P2_DEATHGAZE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5891824,
+      "hp": 1362,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 10,
+      "name": "P3_DEATHGAZE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5891825,
+      "hp": 1362,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 11,
+      "name": "P3_DEATHGAZE_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5891826,
+      "hp": 1362,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {"duty": "QuestBattleObjectives"},
+  "instanceOwned": true,
+  "ambientActions": [
+    {"nameId": 4231, "baseId": 4558, "actionId": 9, "initialDelayMs": 11800, "cooldownMs": 29399, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4231, "baseId": 4558, "actionId": 11, "initialDelayMs": 14300, "cooldownMs": 36400, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4231, "baseId": 4558, "actionId": 21, "initialDelayMs": 23800, "cooldownMs": 26300, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4232, "baseId": 4561, "actionId": 172, "initialDelayMs": 6600, "cooldownMs": 15200, "range": 25, "fallbackPotency": 65},
+    {"nameId": 4232, "baseId": 4561, "actionId": 163, "initialDelayMs": 14800, "cooldownMs": 15099, "range": 25, "fallbackPotency": 95},
+    {"nameId": 1895, "baseId": 4560, "actionId": 68, "initialDelayMs": 15000, "cooldownMs": 17500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 1895, "baseId": 4560, "actionId": 53, "initialDelayMs": 15100, "cooldownMs": 6600, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4099, "baseId": 4563, "actionId": 415, "initialDelayMs": 1500, "cooldownMs": 9200, "range": 4, "fallbackPotency": 95},
+    {"nameId": 4099, "baseId": 4563, "actionId": 414, "initialDelayMs": 10900, "cooldownMs": 52000, "range": 6, "fallbackPotency": 95, "targetSelf": true}
+  ],
+  "director": {
+    "name": "Duty",
+    "phases": [
+      {
+        "id": 1,
+        "name": "Big Sollerets to Fill",
+        "onEnter": [
+          {
+            "type": "mechanic",
+            "startTime": 0,
+            "data": {
+              "instance": "duty",
+              "function": "formation",
+              "args": {
+                "event": "Wave1",
+                "enemies": ["P1_ACN_01", "P1_GLA_01", "P1_PGL_01", "P1_PGL_02"],
+                "allies": ["CONSTAINT"],
+                "protect": ["CONSTAINT"]
+              }
+            }
+          }
+        ],
+        "onExit": [],
+        "schedules": [
+          {
+            "id": 1,
+            "name": "CONSTAINT healing",
+            "description": "CONSTAINT healing",
+            "loopType": "infinite",
+            "loopCount": 0,
+            "loopIntervalMs": 6800,
+            "timepoints": [
+              {
+                "type": "mechanic",
+                "startTime": 1500,
+                "data": {
+                  "instance": "duty",
+                  "function": "heal",
+                  "args": {"caster": "CONSTAINT", "targets": ["player"], "belowPercent": 75, "actionId": 120}
+                }
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["CONSTAINT"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"failed": true}}}
+            }
+          },
+          {
+            "id": 2,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["P1_ACN_01", "P1_GLA_01", "P1_PGL_01", "P1_PGL_02"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave2",
+                    "enemies": ["P2_SUMMON_01", "P3_SUMMON_01", "P3_SUMMON_02", "P2_DEATHGAZE_01", "P3_DEATHGAZE_01", "P3_DEATHGAZE_02"],
+                    "allies": ["CONSTAINT"],
+                    "protect": ["CONSTAINT"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 3,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["P2_SUMMON_01", "P3_SUMMON_01", "P3_SUMMON_02", "P2_DEATHGAZE_01", "P3_DEATHGAZE_01", "P3_DEATHGAZE_02"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {"instance": "duty", "function": "finish", "args": {"scene": 0, "protect": ["CONSTAINT"]}}
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

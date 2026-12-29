@@ -34,7 +34,7 @@
         "spawnEvent": "Wave1"
       },
       "layoutId": 5041156,
-      "hp": 0,
+      "hp": 293,
       "flags": [
         "NoRoam",
         "NoDeaggro"
@@ -53,7 +53,7 @@
         "spawnEvent": "Wave1"
       },
       "layoutId": 5041169,
-      "hp": 0,
+      "hp": 344,
       "flags": [
         "NoRoam",
         "NoDeaggro"
@@ -72,7 +72,7 @@
         "spawnEvent": "Wave2"
       },
       "layoutId": 5041160,
-      "hp": 0,
+      "hp": 293,
       "flags": [
         "NoRoam",
         "NoDeaggro"
@@ -91,7 +91,7 @@
         "spawnEvent": "Wave2"
       },
       "layoutId": 5041168,
-      "hp": 0,
+      "hp": 293,
       "flags": [
         "NoRoam",
         "NoDeaggro"
@@ -110,7 +110,7 @@
         "spawnEvent": "Wave3"
       },
       "layoutId": 5041172,
-      "hp": 0,
+      "hp": 293,
       "flags": [
         "NoRoam",
         "NoDeaggro"
@@ -129,7 +129,7 @@
         "spawnEvent": "Wave3"
       },
       "layoutId": 5041171,
-      "hp": 0,
+      "hp": 344,
       "flags": [
         "NoRoam",
         "NoDeaggro"
@@ -144,6 +144,10 @@
   "mechanics": {
     "duty": "QuestBattleObjectives"
   },
+  "ambientActions": [
+    {"nameId": 3136, "baseId": 3401, "actionId": 97, "initialDelayMs": 26200, "cooldownMs": 32850, "range": 25, "fallbackPotency": 65},
+    {"nameId": 3136, "baseId": 3401, "actionId": 100, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 25, "fallbackPotency": 65}
+  ],
   "director": {
     "name": "Duty",
     "phases": [

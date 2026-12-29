@@ -524,6 +524,95 @@ namespace Sapphire::World::OfflinePartyDetail
           return;
 
         encounters.push_back( pEncounter );
+        if( pInstance->getInstanceContentId() == 21 )
+        {
+          if( auto beast = pEncounter->getBNpc( 4600223 ); beast && beast->getCurrentAction() &&
+              beast->getCurrentAction()->getId() == 2099 )
+          {
+            // Reserve the first orb for the leader. Each remaining orb can protect one companion.
+            unsigned slot = 0;
+            for( const auto& member : state.companions )
+            {
+              auto player = member.pActor;
+              if( !player || !player->isAlive() || ++slot > 3 || player->hasStatusEffect( 476 ) )
+                continue;
+              auto orb = pInstance->getEObjByName( "Shadowyorb_" + std::to_string( slot ) );
+              if( orb && !pEncounter->activateDevice( orb->getName(), player.get() ) )
+                regions.push_back( { Region::Rule::StayInside, orb->getPos(), 2.8f, 0, {}, player->getId() } );
+            }
+          }
+        }
+        if( pInstance->getInstanceContentId() == 27 )
+        {
+          for( const auto& member : state.companions )
+            if( member.pActor )
+              if( auto goal = pEncounter->snowcloakGoal( member.pActor->getId() ) )
+                regions.push_back( { Region::Rule::StayInside, *goal, 1.2f, 0, {}, member.pActor->getId() } );
+          const bool boss = pEncounter->getBNpc( 70002743 ) || pEncounter->getBNpc( 70002727 ) || pEncounter->getBNpc( 70002712 );
+          const float radius = pEncounter->getBNpc( 70002712 ) ? 11.f : boss ? 16.f : 10.f;
+          regions.push_back( { Region::Rule::StayInside, pEncounter->getPos(), radius } );
+        }
+        if( pInstance->getInstanceContentId() == 25 && pEncounter->getBNpc( 9250003 ) )
+          regions.push_back( { Region::Rule::StayInside, pEncounter->getPos(), 16.f } );
+        if( pInstance->getInstanceContentId() == 25 && pEncounter->getBNpc( 9250001 ) )
+          regions.push_back( { Region::Rule::StayInside, pEncounter->getPos(), 14.f } );
+        if( pInstance->getInstanceContentId() == 25 && pEncounter->getBNpc( 9250002 ) )
+        {
+          // Leave the near-left gun for the owner. Never shoot into Diamondback.
+          unsigned slot = 0;
+          for( const auto& member : state.companions )
+          {
+            if( !member.pActor || ++slot > 3 )
+              continue;
+            if( auto gun = pEncounter->getBNpc( 9250030 + slot ) )
+            {
+              regions.push_back( { Region::Rule::StayInside, gun->getPos(), 3.f, 0, {}, member.pActor->getId() } );
+              if( !pEncounter->getBNpc( 9250002 )->hasStatusEffect( 529 ) )
+                pEncounter->fireBertha( slot, *member.pActor );
+            }
+          }
+        }
+        if( pInstance->getInstanceContentId() == 24 )
+        {
+          for( const auto& member : state.companions )
+            if( member.pActor )
+              if( auto goal = pEncounter->tamTaraDestination( member.pActor->getId() ) )
+                regions.push_back( { Region::Rule::StayInside, *goal, 1.6f, 0, {}, member.pActor->getId() } );
+          if( auto paiyo = pEncounter->getBNpc( 4752989 ) )
+            regions.push_back( { Region::Rule::StayInside, paiyo->getPos(), 18.f } );
+          if( pEncounter->getBNpc( 4746722 ) )
+            regions.push_back( { Region::Rule::StayInside, pEncounter->getPos(), 21.f } );
+          if( auto cloud = pEncounter->cloudcover() )
+            regions.push_back( { Region::Rule::StayOutside, *cloud, 6.4f } );
+          if( auto edda = pEncounter->getBNpc( 4753365 ) )
+          {
+            // The long Desolation lanes extend into the entrance corridor.
+            // Dodge between the portals without dragging Avere out of the arena.
+            regions.push_back( { Region::Rule::StayInside, edda->getPos(), 16.f } );
+            regions.push_back( { Region::Rule::StayOutside, edda->getPos(), 3.8f } );
+          }
+        }
+        if( pInstance->getInstanceContentId() == 23 && pEncounter->getBNpc( 4685199 ) )
+        {
+          if( !pEncounter->hullbreakerShelter( 0 ) )
+            for( auto layout : { 4725425, 70002302, 70002303, 70002304 } )
+              if( auto bubble = pEncounter->getBNpc( layout ); bubble && !bubble->hasFlag( Entity::Invisible ) )
+                regions.push_back( { Region::Rule::StayOutside, bubble->getPos(), 2.4f } );
+          unsigned slot = 0;
+          for( const auto& member : state.companions )
+          {
+            auto shelter = pEncounter->hullbreakerShelter( ++slot );
+            if( shelter && member.pActor && !member.pActor->hasStatusEffect( 486 ) )
+              regions.push_back( { Region::Rule::StayInside, *shelter, 1.4f, 0, {}, member.pActor->getId() } );
+          }
+        }
+        if( pInstance->getInstanceContentId() == 22 )
+        {
+          if( auto pool = pEncounter->getBNpc( 4618278 ); pool && !pool->hasFlag( Entity::Invisible ) )
+            regions.push_back( { Region::Rule::StayOutside, pool->getPos(), 6.2f } );
+          if( auto orb = pEncounter->getBNpc( 4617314 ); orb && !pEncounter->getAvailableDevice() )
+            regions.push_back( { Region::Rule::StayOutside, orb->getPos(), 8.2f } );
+        }
         // The Waymaker's fixed splash is not a cast bar. Stay beyond its
         // six-yalm radius while the fuse burns without leaving the arena.
         if( pInstance->getInstanceContentId() == 18 )
@@ -550,7 +639,9 @@ namespace Sapphire::World::OfflinePartyDetail
             } } );
 
         auto pObject = pEncounter->getAvailableDevice();
-        if( !pDevice && pObject && Common::Util::distance( owner.getPos(), pObject->getPos() ) <= 30.f )
+        if( !pDevice && pObject && ( pInstance->getInstanceContentId() == 21 || pInstance->getInstanceContentId() == 22 ||
+                                    pInstance->getInstanceContentId() == 23 ||
+                                    Common::Util::distance( owner.getPos(), pObject->getPos() ) <= 30.f ) )
         {
           pDeviceEncounter = pEncounter;
           pDevice = pObject;
@@ -663,6 +754,37 @@ namespace Sapphire::World::OfflinePartyDetail
           regions.push_back( { rule, pMarked->getPos(), instruction.radius, target } );
           return;
         }
+      }
+      // Lunar Cry is blocked by the remaining icicle, not ordinary terrain.
+      if( source.getTerritoryTypeId() == 371 && pAction->getId() == 3103 )
+        return;
+      if( source.getTerritoryTypeId() == 361 && ( pAction->getId() == 2210 || pAction->getId() == 2218 ) )
+      {
+        regions.push_back( { Region::Rule::StayInside, source.getPos(), 2.f } );
+        return;
+      }
+      if( source.getTerritoryTypeId() == 363 )
+      {
+        if( pAction->getId() == 1894 )
+        {
+          regions.push_back( { Region::Rule::StayInside, source.getPos(), 4.f } );
+          return;
+        }
+        // Room-wide attacks have no safe destination. Let the runner use the gates.
+        if( pAction->getId() == 1893 || pAction->getId() == 1884 || pAction->getId() == 1902 )
+          return;
+      }
+      if( source.getTerritoryTypeId() == 360 )
+      {
+        if( pAction->getId() == 2075 )
+        {
+          for( const auto& encounter : encounters )
+            if( auto mammet = encounter->getBNpc( 4620352 ) )
+              regions.push_back( { Region::Rule::StayInside, mammet->getPos(), 4.5f } );
+          return;
+        }
+        if( pAction->getId() == 2099 || pAction->getId() == 2127 )
+          return;
       }
       // Only the center is safe during Cadenza. Lunge still uses its line telegraph.
       if( source.getTerritoryTypeId() == 160 && pAction->getId() == 1487 )
@@ -2108,7 +2230,10 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
       // Let the player select an egg explicitly. Companions can kill the hatchlings.
       const bool egg = owner.getTerritoryTypeId() == 160 &&
                        ( pMob->getBNpcBaseId() == 2295 || pMob->getBNpcBaseId() == 2296 );
-      const bool attackable = !egg && !pMob->hasFlag( Entity::Untargetable | Entity::DeviceCharge ) &&
+      const bool bestMan = owner.getTerritoryTypeId() == 373 && pMob->getBNpcBaseId() == 3048;
+      const bool snow = owner.getTerritoryTypeId() == 371 &&
+                        ( pMob->getBNpcBaseId() == 3340 || pMob->getBNpcBaseId() == 3341 );
+      const bool attackable = !egg && !bestMan && !snow && !pMob->hasFlag( Entity::Untargetable | Entity::DeviceCharge ) &&
                               ( invincibility == Common::InvincibilityNone || invincibility == Common::InvincibilityStayAlive );
       if( attackable && engagedWithParty( state, owner, *pMob ) )
       {
@@ -2117,6 +2242,7 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
         // pillar with enmity. Keep the tank on Garuda while DPS intercept.
         const auto layout = pMob->getLayoutId();
         if( layout != 4246290 && layout != 4246291 &&
+            !( owner.getTerritoryTypeId() == 373 && pMob->getBNpcBaseId() == 3056 ) &&
             Common::Util::distance( owner.getPos(), pMob->getPos() ) < 25.f + pMob->getRadius() )
           tankTargets.enemies.push_back( pMob );
       }
@@ -2136,6 +2262,8 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
         plan.considerCast( state, owner, *pMob, subActor.pAction );
     }
     if( !waiting && !riding && owner.isInCombat() && !pMob->hasFlag( Entity::Untargetable | Entity::DeviceCharge ) &&
+        !( owner.getTerritoryTypeId() == 373 && pMob->getBNpcBaseId() == 3048 ) &&
+        !( owner.getTerritoryTypeId() == 371 && ( pMob->getBNpcBaseId() == 3340 || pMob->getBNpcBaseId() == 3341 ) ) &&
         pMob->getId() == owner.getTargetId() &&
         pMob->getInvincibilityType() != Common::InvincibilityIgnoreDamage &&
         pMob->hateListHasActor( owner.getAsChara() ) &&
@@ -2410,9 +2538,11 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
                  action == OfflineRoster::HealParty ? heal.pAlly : owner.getAsPlayer();
     const bool approachAlly = support && companion.visible && pAlly != pMember &&
                               !inActionRange( *pMember, *pAlly, 25.f, *state.pNavigation );
+    const bool rescue = plan.pDevice && owner.getTerritoryTypeId() == 360 &&
+                        plan.pDevice->getName().find( "Thalsscepter" ) == 0;
     const bool operate = plan.pDevice && ( !plan.lampRoom || runningLamp ) && fighting && !evading && !support && companion.visible &&
                          !pMember->hasAction() && ( !hasEnemy || action == OfflineRoster::Attack || automatic ) &&
-                         OfflineRoster::effectiveRole( member ) == OfflineRoster::Damage;
+                         ( rescue || OfflineRoster::effectiveRole( member ) == OfflineRoster::Damage );
     const bool trackEnemy = hasEnemy && !approachAlly && !operate;
     const bool tanking = trackEnemy && OfflineRoster::effectiveRole( member ) == OfflineRoster::Tank &&
                          pEnemy->hateListGetHighest() == pMember && !pEnemy->hasAction();
@@ -2434,7 +2564,7 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
       }
     }
     Common::Vector3 dest{};
-    auto movementAnchor = operate && runningLamp ? focus : anchor;
+    auto movementAnchor = operate && ( runningLamp || owner.getTerritoryTypeId() == 363 || owner.getTerritoryTypeId() == 361 ) ? focus : anchor;
     // Keep Garuda outside the ring of stones, facing away from the party.
     // Leave telegraph dodges and the reduced storm arena to normal navigation.
     if( tanking && !evading && pEnemy->getLayoutId() == 4246177 && !pEnemy->hasFlag( Entity::TurningDisabled ) )
@@ -2537,7 +2667,7 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
         if( plan.lampRoom )
           plan.lampRoom->extinguishLamp( *pMember, *plan.pDevice );
         else
-          plan.pDeviceEncounter->activateDevice( plan.pDevice->getName() );
+          plan.pDeviceEncounter->activateDevice( plan.pDevice->getName(), pMember.get() );
       }
       plan.pDevice.reset();
       continue;

@@ -31,6 +31,14 @@ namespace Sapphire::World::Palace
     TrapSite0, TrapSite1, TrapKind0, TrapKind1, LureAt, Lure0, Lure1, Lure2
   };
   constexpr uint32_t FirstCofferLayout = 6000300;
+  static_assert( TrapSiteCount <= 32 && LureCount <= SitesPerRoom );
+  // The same room can be visited in a different order on the next floor.
+  constexpr uint32_t trapLayout( uint32_t route, uint32_t site )
+  {
+    if( route >= RouteCount || site >= TrapSiteCount ) return 0;
+    const uint32_t room = Routes[ route ][ site / SitesPerRoom + 1 ];
+    return 6000400 + room * SitesPerRoom + site % SitesPerRoom;
+  }
   constexpr uint32_t CofferClosed = 1u << 1, CofferGone = 1u << 3;
   inline std::string cofferName( uint32_t index )
   {

@@ -28,7 +28,7 @@
       "layoutId": 4291308,
       "onDefeat": [{"type": "advanceFate", "data": {"amount": 1}}],
       "hp": 2928,
-      "flags": ["NoRoam"],
+      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled"],
       "completionRole": "supporting",
       "phases": [],
       "subactors": []
@@ -41,7 +41,7 @@
       "layoutId": 4291309,
       "onDefeat": [{"type": "advanceFate", "data": {"amount": 1}}],
       "hp": 2928,
-      "flags": ["NoRoam"],
+      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled"],
       "completionRole": "supporting",
       "phases": [],
       "subactors": []
@@ -54,7 +54,7 @@
       "layoutId": 4291310,
       "onDefeat": [{"type": "advanceFate", "data": {"amount": 1}}],
       "hp": 2928,
-      "flags": ["NoRoam"],
+      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled"],
       "completionRole": "supporting",
       "phases": [],
       "subactors": []
@@ -67,7 +67,7 @@
       "layoutId": 4291311,
       "onDefeat": [{"type": "advanceFate", "data": {"amount": 1}}],
       "hp": 2928,
-      "flags": ["NoRoam"],
+      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled"],
       "completionRole": "supporting",
       "phases": [],
       "subactors": []
