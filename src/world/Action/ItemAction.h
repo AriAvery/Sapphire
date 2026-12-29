@@ -23,7 +23,7 @@ namespace Sapphire::World::Action
     };
 
     ItemAction( Entity::CharaPtr source, uint32_t itemKey, uint16_t itemSourceSlot,
-                uint16_t itemSourceContainer, uint16_t requestId );
+                uint16_t itemSourceContainer, uint32_t requestId );
     virtual ~ItemAction() = default;
 
     static void applyBonuses( Entity::Player& player );

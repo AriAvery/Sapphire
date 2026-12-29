@@ -33,13 +33,13 @@ namespace Sapphire::World::Manager
     bool cacheActionLut();
     bool cacheActionShapeLut();
 
-    void handleItemManipulationAction( Entity::Player& player, uint32_t actionId, uint16_t requestId );
-    bool handleTargetedAction( Entity::Chara& chara, uint32_t actionId, uint64_t targetId, uint16_t requestId,
+    void handleItemManipulationAction( Entity::Player& player, uint32_t actionId, uint32_t requestId );
+    bool handleTargetedAction( Entity::Chara& chara, uint32_t actionId, uint64_t targetId, uint32_t requestId,
                                uint16_t fallbackPotency = 0, const Action::ActionEntry* enemySkill = nullptr );
-    void handlePlacedAction( Entity::Chara& chara, uint32_t actionId, Common::Vector3 pos, uint16_t requestId, uint64_t targetId = Common::INVALID_GAME_OBJECT_ID64 );
+    void handlePlacedAction( Entity::Chara& chara, uint32_t actionId, Common::Vector3 pos, uint32_t requestId, uint64_t targetId = Common::INVALID_GAME_OBJECT_ID64 );
 
     void handleItemAction( Entity::Player& player, uint32_t itemKey, uint16_t itemSourceSlot,
-                           uint16_t itemSourceContainer, uint16_t requestId );
+                           uint16_t itemSourceContainer, uint32_t requestId );
 
     void handleEventItemAction( Entity::Player& player, uint32_t itemId,
                                 std::shared_ptr< Excel::ExcelStruct< Excel::EventItem > > itemActionData, uint32_t sequence, uint64_t targetId );
@@ -48,7 +48,7 @@ namespace Sapphire::World::Manager
                                       std::shared_ptr< Excel::ExcelStruct< Excel::EventItem > > itemActionData, uint32_t sequence, Common::Vector3 targetPos );
 
     void handleMountAction( Entity::Player& player, uint16_t mountId,
-                            std::shared_ptr< Excel::ExcelStruct< Excel::Action > > actionData, uint64_t targetId, uint16_t sequence );
+                            std::shared_ptr< Excel::ExcelStruct< Excel::Action > > actionData, uint64_t targetId, uint32_t sequence );
 
     bool actionHasCastTime( uint32_t actionId );
     bool handleSubActorAction( Entity::BNpc& src, Entity::SubActor& actor, uint32_t actionId,

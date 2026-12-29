@@ -21,7 +21,7 @@ using namespace Sapphire::Network::ActorControl;
 using namespace Sapphire::World::Action;
 using namespace Sapphire::World::Manager;
 
-MountAction::MountAction( Sapphire::Entity::CharaPtr source, uint16_t mountId, uint16_t sequence,
+MountAction::MountAction( Sapphire::Entity::CharaPtr source, uint16_t mountId, uint32_t sequence,
                           std::shared_ptr< Excel::ExcelStruct< Excel::Action > > actionData ) :
   Action::Action( source, 4, sequence, actionData ),
   m_mountId( mountId )
@@ -29,7 +29,7 @@ MountAction::MountAction( Sapphire::Entity::CharaPtr source, uint16_t mountId, u
   m_actionKind = Common::ActionKind::ACTION_KIND_MOUNT;
 }
 
-bool MountAction::preCheck()
+bool MountAction::preCheck( RequestFailure* )
 {
   // todo: check if mount is unlocked
   return m_pSource->isPlayer();

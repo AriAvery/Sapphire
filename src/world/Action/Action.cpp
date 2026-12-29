@@ -67,7 +67,7 @@ using namespace Sapphire::Network::Packets::WorldPackets::Server;
 using namespace Sapphire::Network::ActorControl;
 using namespace Sapphire::World;
 using namespace Sapphire::World::Manager;
-
+using Sapphire::World::Action::RequestFailure;
 
 namespace
 {
@@ -95,12 +95,12 @@ namespace
     }
   }
 }
-Action::Action::Action( Entity::CharaPtr caster, uint32_t actionId, uint16_t requestId ) :
+Action::Action::Action( Entity::CharaPtr caster, uint32_t actionId, uint32_t requestId ) :
   Action( std::move( caster ), actionId, requestId, nullptr )
 {
 }
 
-Action::Action::Action( Entity::CharaPtr caster, uint32_t actionId, uint16_t requestId,
+Action::Action::Action( Entity::CharaPtr caster, uint32_t actionId, uint32_t requestId,
                         std::shared_ptr< Excel::ExcelStruct< Excel::Action > > actionData ) :
   m_pSource( std::move( caster ) ),
   m_actionData( std::move( actionData ) ),
@@ -1725,7 +1725,16 @@ void Action::Action::handleStatusEffects()
   }
 }
 
-bool Action::Action::checkCast() const
+static bool failRequest( RequestFailure* failure, RequestFailure reason )
+{
+  if( failure )
+  {
+    *failure = reason;
+  }
+  return false;
+}
+
+bool Action::Action::checkCast( RequestFailure* failure ) const
 {
   if( auto player = m_pSource->getAsPlayer() )
   {
@@ -1845,13 +1854,18 @@ bool Action::Action::checkCast() const
           auto zone = Common::Service< Manager::TerritoryMgr >::ref().getTerritoryByGuId( player->getTerritoryId() );
           if( zone && zone->getNaviProvider() &&
               !zone->getNaviProvider()->visible( player->getPos(), targetPos, layout ) )
-            return false;
+          {
+            return failRequest( failure, RequestFailure::Obstructed );
+          }
           break;
         }
         [[fallthrough]];
       case 135: case 131:
       case 140:
-        if( !m_pTarget || !m_pTarget->isAlive() || player->isHostile( *m_pTarget ) ) return false;
+        if( !m_pTarget || !m_pTarget->isAlive() || player->isHostile( *m_pTarget ) )
+        {
+          return failRequest( failure, RequestFailure::InvalidTarget );
+        }
         break;
     }
   }
@@ -1862,16 +1876,22 @@ bool Action::Action::checkCast() const
   if( !m_castOrigin && ( m_pSource->hasStatusEffectByFlag( StatusEffectFlag::LockActions ) ||
                          ( isSpell() && m_pSource->hasStatusEffect( 7 ) ) ||
                          ( isWeaponskill() && m_pSource->hasStatusEffect( 6 ) ) ) )
-    return false;
+  {
+    return failRequest( failure, RequestFailure::StatusDenied );
+  }
   if( m_canTargetDead && !m_pTarget )
-    return false;
+  {
+    return failRequest( failure, RequestFailure::InvalidTarget );
+  }
 
   const bool requiresLivingTarget = !m_canTargetDead;
   if( m_pTarget && ( m_pTarget->isAlive() != requiresLivingTarget ||
                      m_pSource->getTerritoryId() != m_pTarget->getTerritoryId() ||
                      m_pSource->getBoundEncounterId() != m_pTarget->getBoundEncounterId() ||
                      !m_pSource->canResolveAction( *m_pTarget, m_canTargetDead ) ) )
-    return false;
+  {
+    return failRequest( failure, RequestFailure::InvalidTarget );
+  }
 
   // checkCast runs both at cast start and before resources are consumed.
   if( !m_castOrigin && m_pTarget && m_pTarget != m_pSource )
@@ -1879,25 +1899,66 @@ bool Action::Action::checkCast() const
     auto zone = Common::Service< Manager::TerritoryMgr >::ref().getTerritoryByGuId( m_pSource->getTerritoryId() );
     if( zone && zone->getNaviProvider() &&
         !zone->getNaviProvider()->visible( m_pSource->getPos(), m_pTarget->getPos(), m_pTarget->getId() ) )
-      return false;
+    {
+      return failRequest( failure, RequestFailure::Obstructed );
+    }
   }
 
   return m_enemySkill || Common::Service< Scripting::ScriptMgr >::ref().canCast( *this );
 }
 
-bool Action::Action::preCheck()
+bool Action::Action::preCheck( RequestFailure* failure )
 {
-  if( auto pPlayer = m_pSource->getAsPlayer() )
-    return playerPreCheck( *pPlayer );
+  auto player = m_pSource->getAsPlayer();
+  if( !player )
+  {
+    return checkCast();
+  }
 
-  return checkCast();
-}
-
-bool Action::Action::playerPreCheck( Entity::Player& player )
-{
-  if( ( Ninja::sign( getId() ) || Ninja::result( getId() ) ) && player.getRecastGroup( Ninja::MudraSlot ) > 0.f )
+  if( failure )
+  {
+    *failure = RequestFailure::Unavailable;
+  }
+  if( !player->isAlive() )
+  {
+    return failRequest( failure, RequestFailure::ConditionDenied );
+  }
+  if( ( Ninja::sign( getId() ) || Ninja::result( getId() ) ) && player->getRecastGroup( Ninja::MudraSlot ) > 0.f )
+  {
+    return failRequest( failure, RequestFailure::RecastActive );
+  }
+  if( m_requestId && !m_pTarget && m_castType == CastType::SingleTarget && m_canTargetHostile &&
+      !m_canTargetSelf && !hasClientsideTarget() && !m_actionData->data().SelectGround )
+  {
+    return failRequest( failure, RequestFailure::InvalidTarget );
+  }
+  if( !checkCast( failure ) )
+  {
     return false;
-  return player.isAlive() && checkCast() && hasResources();
+  }
+  if( hasResources() )
+  {
+    return true;
+  }
+  if( getId() == 158 )
+  {
+    return failRequest( failure, RequestFailure::InsufficientHp );
+  }
+  if( getId() == 162 ) // Flare uses a separate all-MP cost.
+  {
+    return failRequest( failure, RequestFailure::InsufficientMp );
+  }
+  switch( m_primaryCostType )
+  {
+    case ActionPrimaryCostType::MagicPoints:
+      return failRequest( failure, RequestFailure::InsufficientMp );
+    case ActionPrimaryCostType::TacticsPoints:
+    case ActionPrimaryCostType::TacticsPoints1:
+    case ActionPrimaryCostType::Sprint:
+      return failRequest( failure, RequestFailure::InsufficientTp );
+    default:
+      return false;
+  }
 }
 
 uint32_t Action::Action::getAdditionalData() const

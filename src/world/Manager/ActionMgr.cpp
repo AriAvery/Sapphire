@@ -12,10 +12,13 @@
 #include "Actor/Player.h"
 #include "Actor/BNpc.h"
 
+#include <cmath>
 #include <Service.h>
 #include <Exd/ExdData.h>
 
 #include <Network/PacketWrappers/EffectPacket.h>
+#include <Network/CommonActorControl.h>
+#include <Network/Util/PacketUtil.h>
 
 using namespace Sapphire;
 using namespace Sapphire::World::Manager;
@@ -30,7 +33,7 @@ bool ActionMgr::cacheActionShapeLut()
   return Action::ActionShapeLutData::cacheShapes();
 }
 
-void ActionMgr::handlePlacedAction( Entity::Chara& chara, uint32_t actionId, Common::Vector3 pos, uint16_t requestId, uint64_t targetId )
+void ActionMgr::handlePlacedAction( Entity::Chara& chara, uint32_t actionId, Common::Vector3 pos, uint32_t requestId, uint64_t targetId )
 {
   auto action = Action::make_Action( chara.getAsChara(), actionId, requestId );
 
@@ -59,7 +62,7 @@ void ActionMgr::handlePlacedAction( Entity::Chara& chara, uint32_t actionId, Com
   bootstrapAction( chara, action, actionData );
 }
 
-void ActionMgr::handleItemManipulationAction( Entity::Player& player, uint32_t actionId, uint16_t sequence )
+void ActionMgr::handleItemManipulationAction( Entity::Player& player, uint32_t actionId, uint32_t sequence )
 {
   auto action = Action::make_ItemManipulationAction( player.getAsPlayer(), actionId, sequence, nullptr, 2500 );// todo: maybe the delay can be retrieved from data
 
@@ -70,7 +73,7 @@ void ActionMgr::handleItemManipulationAction( Entity::Player& player, uint32_t a
   action->start();
 }
 
-bool ActionMgr::handleTargetedAction( Entity::Chara& src, uint32_t actionId, uint64_t targetId, uint16_t requestId,
+bool ActionMgr::handleTargetedAction( Entity::Chara& src, uint32_t actionId, uint64_t targetId, uint32_t requestId,
                                       uint16_t fallbackPotency, const Action::ActionEntry* enemySkill )
 {
   auto action = Action::make_Action( src.getAsChara(), actionId, requestId );
@@ -91,7 +94,7 @@ bool ActionMgr::handleTargetedAction( Entity::Chara& src, uint32_t actionId, uin
 }
 
 void ActionMgr::handleItemAction( Entity::Player& player, uint32_t itemKey, uint16_t itemSourceSlot,
-                                  uint16_t itemSourceContainer, uint16_t requestId )
+                                  uint16_t itemSourceContainer, uint32_t requestId )
 {
   Action::ItemAction action( player.getAsChara(), itemKey, itemSourceSlot, itemSourceContainer, requestId );
   action.start();
@@ -131,7 +134,7 @@ void ActionMgr::handlePlacedEventItemAction( Sapphire::Entity::Player& player, u
 
 void ActionMgr::handleMountAction( Entity::Player& player, uint16_t mountId,
                                    Excel::ExcelStructPtr< Excel::Action > actionData, uint64_t targetId,
-                                   uint16_t sequence )
+                                   uint32_t sequence )
 {
   PlayerMgr::sendDebug( player, "setMount: {0}", mountId );
 
@@ -173,12 +176,40 @@ bool ActionMgr::bootstrapAction( Entity::Chara& src, Action::ActionPtr currentAc
       actionData->data().Category == static_cast< uint8_t >( Common::ActionCategory::LimitBreak ) )
     return false;
 
-  // re-enable this call but disable most of the old unfixed checks as scripts can override it with special checks.
+  auto failure = Action::RequestFailure::ConditionDenied;
   if( src.hasStatusEffectByFlag( Common::StatusEffectFlag::LockActions ) ||
       src.hasStatusEffectByFlag( Common::StatusEffectFlag::LockControl ) ||
-      !currentAction->preCheck() )
+      !currentAction->preCheck( &failure ) )
   {
-    currentAction->interrupt();
+    // A rejected request never owned the cast slot or the active timer.
+    if( src.isPlayer() && currentAction->getRequestId() && currentAction->getActionKind() == Common::ACTION_KIND_NORMAL )
+    {
+      auto player = src.getAsPlayer();
+      uint32_t elapsed = 0;
+      uint32_t maximum = 0;
+      const auto group = actionData->data().RecastGroup;
+      const auto& durations = player->getRecastGroupsMax();
+      // Two zero times clear this group on the client, even when an earlier request owns it.
+      if( group && group <= durations.size() )
+      {
+        const auto remaining = player->getRecastGroup( group - 1 );
+        if( remaining > 0.f )
+        {
+          failure = Action::RequestFailure::RecastActive;
+          const auto duration = durations[ group - 1 ];
+          elapsed = static_cast< uint32_t >( std::lround( ( duration - remaining ) * 100.f ) );
+          maximum = static_cast< uint32_t >( std::lround( duration * 100.f ) );
+        }
+      }
+      Network::Util::Packet::sendActorControlSelf( *player, src.getId(), Network::ActorControl::ActionError,
+                                                   static_cast< uint32_t >( failure ), currentAction->getActionKind(),
+                                                   currentAction->getId(), elapsed, maximum, currentAction->getRequestId() );
+      Network::Util::Packet::sendCondition( *player );
+    }
+    else
+    {
+      currentAction->interrupt();
+    }
     return false;
   }
 

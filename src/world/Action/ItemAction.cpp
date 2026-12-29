@@ -106,7 +106,7 @@ namespace
 }
 
 ItemAction::ItemAction( Entity::CharaPtr source, uint32_t itemKey, uint16_t itemSourceSlot,
-                        uint16_t itemSourceContainer, uint16_t requestId ) :
+                        uint16_t itemSourceContainer, uint32_t requestId ) :
   Action( std::move( source ), itemKey, requestId ),
   m_itemKey( itemKey ),
   m_isHq( itemKey > HqItemOffset && itemKey < HqItemOffset * 2 ),
