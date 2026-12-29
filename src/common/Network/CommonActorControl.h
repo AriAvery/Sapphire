@@ -369,6 +369,7 @@ namespace Sapphire::Network::ActorControl
      * param1 = object array index
      */
     RemoveInteriorHousingItem = 0x3F1,
+    HousingObjectPlaced = 0x3F3,
 
     /*!
      * param1 = identity shit

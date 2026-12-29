@@ -1804,8 +1804,8 @@ struct FFXIVIpcEorzeaTimeOffset : FFXIVIpcBasePacket< TimeOffset >
 
   struct FFXIVIpcYardObject : FFXIVIpcBasePacket< YardObject >
   {
-    uint8_t PacketIndex;
-    uint8_t __padding1;
+    uint8_t Block;
+    uint8_t YardIndex;
     uint8_t __padding2;
     uint8_t __padding3;
     Common::Furniture YardObject;

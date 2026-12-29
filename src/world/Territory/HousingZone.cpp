@@ -373,6 +373,7 @@ void Sapphire::HousingZone::spawnYardObject( uint16_t landId, uint16_t slotId, I
   Common::Furniture obj {};
 
   obj.patternId = item.getAdditionalData();
+  obj.color = static_cast< uint8_t >( item.getStain() );
   obj.dir = Util::floatToUInt16Rot( item.getRot() );
 
   obj.pos[ 0 ] = Util::floatToUInt16( item.getPos().x );
@@ -387,6 +388,8 @@ void Sapphire::HousingZone::spawnYardObject( uint16_t landId, uint16_t slotId, I
   {
     auto packet = makeZonePacket< FFXIVIpcYardObject >( player.second->getId() );
 
+    packet->data().Block = static_cast< uint8_t >( landId );
+    packet->data().YardIndex = static_cast< uint8_t >( slotId );
     packet->data().YardObject = obj;
 
     server.queueForPlayer( player.second->getCharacterId(), packet );

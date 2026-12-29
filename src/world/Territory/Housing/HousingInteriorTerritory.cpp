@@ -194,11 +194,7 @@ void Sapphire::World::Territory::Housing::HousingInteriorTerritory::spawnHousing
     objectSpawnPkt->data().StorageId = containerType;
     objectSpawnPkt->data().ContainerIndex = static_cast< uint8_t >( slot );
 
-    objectSpawnPkt->data().Furniture.patternId = item->getAdditionalData() & 0xFFFF;
-    objectSpawnPkt->data().Furniture.dir = Util::floatToUInt16Rot( item->getRot() );
-    objectSpawnPkt->data().Furniture.pos[ 0 ] = Util::floatToUInt16( item->getPos().x );
-    objectSpawnPkt->data().Furniture.pos[ 1 ] = Util::floatToUInt16( item->getPos().y );
-    objectSpawnPkt->data().Furniture.pos[ 2 ] = Util::floatToUInt16( item->getPos().z );
+    objectSpawnPkt->data().Furniture = obj;
 
     server.queueForPlayer( player.second->getCharacterId(), objectSpawnPkt );
   }

@@ -8,6 +8,7 @@
 #include <Service.h>
 
 #include "Network/GameConnection.h"
+#include "Network/Util/PacketUtil.h"
 
 #include "Territory/HousingZone.h"
 #include "Territory/Land.h"
@@ -98,14 +99,19 @@ void Sapphire::Network::GameConnection::reqPlaceHousingItem( const Packets::FFXI
   const auto packet = ZoneChannelPacket< Client::FFXIVIpcHousingPlaceYardItem >( inPacket );
   const auto& data = packet.data();
 
-  if( data.UserData == 1 )
-  {
-    housingMgr.reqPlaceHousingItem( player, data.landIdOrIndex.landId, data.StorageId, static_cast< uint8_t >( data.ContainerIndex ),
-    data.Pos, data.Rotation );
-  }
-  else
-   housingMgr.reqPlaceItemInStore( player, data.landIdOrIndex.landId, data.StorageId, static_cast< uint8_t >( data.ContainerIndex ) );
+  // Ordinary furnishings use 1. Special selections share this field and are not storage requests.
+  constexpr uint32_t ordinaryPlacement = 1;
+  const bool placed = data.UserData == ordinaryPlacement &&
+                      housingMgr.reqPlaceHousingItem( player, data.landIdOrIndex.landId, data.StorageId,
+                                                     data.ContainerIndex, data.Pos, data.Rotation );
 
+  enum PlacementResult : uint32_t
+  {
+    PlacementSuccess,
+    PlacementFailed
+  };
+  Network::Util::Packet::sendActorControlSelf( player, player.getId(), HousingObjectPlaced,
+                                               placed ? PlacementSuccess : PlacementFailed );
 }
 
 void Sapphire::Network::GameConnection::reqMoveHousingItem( const Packets::FFXIVARR_PACKET_RAW& inPacket,

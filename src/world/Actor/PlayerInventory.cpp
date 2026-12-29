@@ -1697,11 +1697,11 @@ ItemPtr Player::dropInventoryItem( Sapphire::Common::InventoryType storageId, ui
   // send inv update
   auto invTransPacket = makeZonePacket< FFXIVIpcItemOperation >( getId() );
   invTransPacket->data().contextId = seq;
-  invTransPacket->data().dstEntity = getId();
-  invTransPacket->data().dstStorageId = storageId;
-  invTransPacket->data().dstCatalogId = item->getId();
-  invTransPacket->data().dstStack = item->getStackSize();
-  invTransPacket->data().dstContainerIndex = slotId;
+  invTransPacket->data().srcEntity = getId();
+  invTransPacket->data().srcStorageId = storageId;
+  invTransPacket->data().srcCatalogId = item->getId();
+  invTransPacket->data().srcStack = item->getStackSize();
+  invTransPacket->data().srcContainerIndex = slotId;
   invTransPacket->data().operationType = Common::ITEM_OPERATION_TYPE::ITEM_OPERATION_TYPE_DELETEITEM;
   server().queueForPlayer( getCharacterId(), invTransPacket );
 

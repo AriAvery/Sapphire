@@ -154,10 +154,8 @@ namespace Sapphire::World::Manager
      */
     bool initHouseModels( Entity::Player& player, LandPtr land, uint32_t presetCatalogId );
 
-    void reqPlaceHousingItem( Entity::Player& player, uint16_t landId, uint16_t containerId, uint8_t slotId,
+    bool reqPlaceHousingItem( Entity::Player& player, uint16_t landId, uint16_t containerId, int16_t slotId,
                               Common::Vector3 pos, float rotation );
-
-    void reqPlaceItemInStore( Entity::Player& player, uint16_t landId, uint16_t containerId, uint8_t slotId );
 
     /*!
      * @brief Returns the equivalent YardObject for a HousingItem
@@ -249,20 +247,12 @@ namespace Sapphire::World::Manager
 
     /*!
      * @brief Processes the spawning and linking of a newly placed housing item for external items
-     * @param player The player who is placing the item
-     * @param item The item that we're placing
-     * @param ident The land that is going to own the item
-     * @return true if the item was placed successfully, false if there's no free container slots to place it
+     *        and indoor furnishings.
      */
-    bool placeExternalItem( Entity::Player& player, Inventory::HousingItemPtr item, Common::LandIdent ident );
+    void placeItem( Entity::Player& player, Inventory::HousingItemPtr item, Common::LandIdent ident,
+                    const ItemContainerPtr& container, uint8_t slot );
 
-    /*!
-     * @brief Processing the spawning and linking of a newly placed item for interior items
-     * @param player The player who is placing the item
-     * @param item The item that we're placing
-     * @return true if the item was placed successfully, false if there's no free spots to place it
-     */
-    bool placeInteriorItem( Entity::Player& player, Inventory::HousingItemPtr item );
+    static bool isOrdinaryFurnishing( uint32_t catalogId, bool outside );
 
     /*!
      * @brief Creates a house and saves the minimum amount required to persist a house through restarts.
