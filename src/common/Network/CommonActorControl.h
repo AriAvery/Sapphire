@@ -323,9 +323,9 @@ namespace Sapphire::Network::ActorControl
     SetFestival = 0x386, // param1: festival.exd index
 
     SetCycleTimes = 0x38B,
-    ReceiveDismountResult = 0x393,
-
     SetPublicInstanceIndex = 0x38D,
+    SetGsWeeklyLotOffsetTime = 0x390,
+    ReceiveDismountResult = 0x393,
     ToggleOrchestrionUnlock = 0x396,
 
     EventBattleDialog = 0x39C,

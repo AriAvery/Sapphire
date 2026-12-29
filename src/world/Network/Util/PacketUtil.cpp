@@ -17,6 +17,7 @@
 #include <Network/PacketWrappers/ActorControlTargetPacket.h>
 #include <Network/PacketWrappers/HudParamPacket.h>
 #include <Network/PacketWrappers/HateListPacket.h>
+#include <xiv_offline/JumboCactpot.h>
 #include <xiv_offline/OfflineParty.h>
 #include <Network/PacketWrappers/ModelEquipPacket.h>
 #include <Network/PacketWrappers/ConditionPacket.h>
@@ -402,6 +403,7 @@ void Util::Packet::sendInitZone( Entity::Player& player )
   // Leave the default 3.3 client action queuing intact.
   server().queueForPlayer( player.getCharacterId(), {
     packet,
+    makeActorControlSelf( id, SetGsWeeklyLotOffsetTime, World::JumboCactpot::Ticket::kWeeklyOffset ),
     makeActorControlSelf( id, ActorControl::MoveType, enteringDuty ? 1u : 0u )
   } );
 }
