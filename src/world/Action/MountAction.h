@@ -18,6 +18,11 @@ namespace Sapphire::World::Action
 
     void execute() override;
 
+    uint32_t getActionKey() const override
+    {
+      return m_mountId;
+    }
+
   private:
     uint16_t m_mountId;
   };

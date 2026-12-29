@@ -15,7 +15,7 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
       ZoneChannelPacket< FFXIVIpcActorCast >( action.getCastActorId() )
     {
       m_data.Action = static_cast< uint16_t >( action.getId() );
-      m_data.ActionKey = action.getId();
+      m_data.ActionKey = action.getActionKey();
       m_data.ActionKind = action.getActionKind();
       m_data.CastTime = static_cast< float >( action.getDisplayedCastTime() ) / 1000.f;
       m_data.Target = static_cast< uint32_t >( action.getTargetId() );

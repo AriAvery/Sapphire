@@ -22,6 +22,11 @@ namespace Sapphire::World::Action
 
     virtual ~EventItemAction() = default;
 
+    uint32_t getActionKey() const override
+    {
+      return m_eventItem;
+    }
+
     bool init();
 
     void execute() override;
