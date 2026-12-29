@@ -68,6 +68,13 @@ using InvSlotPairVec = std::vector< InvSlotPair >;
 
 namespace
 {
+  bool isValidPose( uint32_t stance, uint32_t pose )
+  {
+    // Highest index for standing, weapon drawn, chair, ground and bed. Zero is the default.
+    constexpr Player::PosePreferences maxPose{ 4, 1, 2, 3, 2 };
+    return stance < maxPose.size() && pose <= maxPose[ stance ];
+  }
+
   bool isNonBlockingRange( const Event::EventHandler& event )
   {
     if( event.getEventType() != Event::EventHandler::WithinRange || event.getType() != Event::EventHandler::Quest )
@@ -1541,6 +1548,31 @@ void Player::setPersistentEmote( uint32_t emoteId )
 uint32_t Player::getPersistentEmote() const
 {
   return m_emoteMode;
+}
+
+const Player::PosePreferences& Player::getPosePreferences() const
+{
+  return m_posePreferences;
+}
+
+void Player::setPosePreference( uint32_t stance, uint32_t pose )
+{
+  if( isValidPose( stance, pose ) )
+  {
+    m_posePreferences[ stance ] = static_cast< uint8_t >( pose );
+  }
+}
+
+bool Player::setActivePose( uint32_t stance, uint32_t pose )
+{
+  if( !isValidPose( stance, pose ) )
+  {
+    return false;
+  }
+
+  // Player spawns pack the stance and pose into the high and low nibbles.
+  setPose( static_cast< uint8_t >( ( stance << 4 ) | pose ) );
+  return true;
 }
 
 void Player::autoAttack( CharaPtr pTarget )

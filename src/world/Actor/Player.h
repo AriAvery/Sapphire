@@ -60,6 +60,7 @@ namespace Sapphire::Entity
     using ExpList = std::array< uint32_t, Common::ARRSIZE_CLASSJOB >;
     using BorrowAction = std::array< uint32_t, Common::ARRSIZE_BORROWACTION >;
     using PhysicalBonus = std::array< uint8_t, 6 >;
+    using PosePreferences = std::array< uint8_t, 5 >;
 
     struct AchievementData {
       std::array< uint8_t, 2048 / 8 > unlockList;
@@ -431,6 +432,10 @@ namespace Sapphire::Entity
 
     /*! get current persistent emote */
     uint32_t getPersistentEmote() const;
+
+    const PosePreferences& getPosePreferences() const;
+    void setPosePreference( uint32_t stance, uint32_t pose );
+    bool setActivePose( uint32_t stance, uint32_t pose );
 
     void calculateStats() override;
 
@@ -1044,6 +1049,7 @@ namespace Sapphire::Entity
     uint8_t m_companionId{};
     uint32_t m_mount;
     uint32_t m_emoteMode;
+    PosePreferences m_posePreferences{};
 
     Common::PlayerTeleportQuery m_teleportQuery{};
 
