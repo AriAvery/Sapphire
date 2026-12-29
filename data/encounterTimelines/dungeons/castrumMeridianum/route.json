@@ -1,6 +1,7 @@
 {
   "steps": [
-    {"encounter": "Searchlights", "sequence": 1, "destination": [-4, 69.72, 26.9], "checkpoint": [-4, 69.72, 26.9]},
+    {"encounter": "Searchlights", "destination": [18, 70.17, -39], "checkpoint": [18, 70.17, -39]},
+    {"encounter": "BlackEft", "sequence": 1, "destination": [-4, 69.72, 26.9], "checkpoint": [-4, 69.72, 26.9]},
     {"encounter": "Vanguard", "sequence": 2, "destination": [-85, 85.28, -260.7], "checkpoint": [-85, 85.28, -260.7]},
     {"encounter": "Rubricatus", "sequence": 3, "destination": [-96, 70.35, -31.6], "checkpoint": [-96, 70.35, -31.6]},
     {"encounter": "MagitekArmor", "sequence": 4},

@@ -93,8 +93,8 @@ namespace Sapphire::Event
     constexpr uint32_t presentation = NO_DEFAULT_CAMERA | FADE_OUT | CONDITION_CUTSCENE | HIDE_UI | HIDE_HOTBAR |
                                       INVIS_OTHER_PC | INVIS_PARTY_PC | INVIS_ALLIANCE_PC |
                                       INVIS_PARTY_BUDDY | INVIS_ALLIANCE_BUDDY | INVIS_COMPANION;
-    // Pfarmurl speaks before the client fades out for the movie.
-    if( handler == 65792 && scene == 18 )
+    // Pfarmurl and Lewin speak before the client fades out for the movie.
+    if( ( handler == 65792 && scene == 18 ) || ( handler == 65983 && scene == 21 ) )
       return requested | ( presentation & ~FADE_OUT );
 
     // Papashan's turn-in creates its own Lilira, attendant and guards.

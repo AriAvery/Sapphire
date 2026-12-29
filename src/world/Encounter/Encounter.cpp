@@ -8,6 +8,7 @@
 #include "Network/Util/PacketUtil.h"
 #include "StatusEffect/StatusEffect.h"
 #include "Action/Action.h"
+#include "Action/ActionResultBuilder.h"
 #include "Actor/BNpc.h"
 #include "Actor/EventObject.h"
 #include "Actor/GameObject.h"
@@ -373,6 +374,16 @@ namespace Sapphire::World::Encounter
     addBNpc( pBNpc, isLocked() );
     if( !m_definition.ambient )
       applyCombatProfile( *pBNpc );
+    // In the first arena Ultima only takes chip damage during the two
+    // opening ray volleys. Protect the pulling hit as well as later ones.
+    if( layoutId == 4305689 && m_pTeri->getTerritoryTypeId() == 224 )
+    {
+      auto ward = StatusEffect::make_StatusEffect( 350, pBNpc, pBNpc, 0, 3000 );
+      ward->setFlag( static_cast< uint32_t >( Common::StatusEffectFlag::BuffCategory ) |
+                     static_cast< uint32_t >( Common::StatusEffectFlag::RemoveOnDeath ) );
+      ward->setModifier( Common::ParamModifier::DamageTakenPercent, -99 );
+      pBNpc->addStatusEffect( ward );
+    }
     if( defined && it->completionRole == EncounterBNpcCompletionRole::Required )
       m_bossBnpcs.emplace( pBNpc->getId(), pBNpc );
     // An engaged wave with no surviving target chooses a new one. An ordinary
@@ -1120,7 +1131,9 @@ namespace Sapphire::World::Encounter
     const bool crystalVeil = wave.source == 70001301;
     if( !crystalVeil )
       pSource->setInvincibilityType( Common::InvincibilityStayAlive );
-    if( pSource->getHpPercent() > wave.hpMax || ( wave.holdSource && !pSource->hateListGetHighest() ) )
+    // Praetorium helpers must inherit a live pull target, even at full boss HP.
+    const bool openingHelpers = m_pTeri->getTerritoryTypeId() == 224 && wave.hpMax == 100;
+    if( pSource->getHpPercent() > wave.hpMax || ( ( wave.holdSource || openingHelpers ) && !pSource->hateListGetHighest() ) )
       return;
     auto pTarget = pSource->hateListGetHighest();
     auto position = pSource->getPos();
@@ -1615,7 +1628,9 @@ namespace Sapphire::World::Encounter
     const bool cuttersCry = m_pTeri->getTerritoryTypeId() == 170;
     if( cuttersCry )
       updateCuttersCry( time );
-    m_nextActionUpdate = time + ( navel || howlingEye || tamTara || copperbellSprites || totoRak || haukke || brayflox || qarn || cuttersCry || stoneVigil || darkhold ? 100 : 500 );
+    const bool praetorium = m_pTeri->getTerritoryTypeId() == 224;
+    const bool castrum = m_pTeri->getTerritoryTypeId() == 217;
+    m_nextActionUpdate = time + ( navel || howlingEye || tamTara || copperbellSprites || totoRak || haukke || brayflox || qarn || cuttersCry || stoneVigil || darkhold || castrum || praetorium ? 100 : 500 );
     std::set< uint32_t > processed;
     auto& actionMgr = Common::Service< World::Manager::ActionMgr >::ref();
     for( const auto& [ id, pPlayer ] : m_pTeri->getPlayers() )
@@ -1635,6 +1650,10 @@ namespace Sapphire::World::Encounter
             // The dragon outside Koshchei's window casts Snowfall but can
             // only be driven away by its matching Bertha.
             ( pEnemy->hasFlag( Entity::Untargetable ) &&
+              // The invisible Ultima and Lahabrea helpers cast independently of their bosses.
+              !( praetorium && ( pEnemy->getLayoutId() == 4323731 || pEnemy->getLayoutId() == 4311177 ||
+                                 pEnemy->getLayoutId() == 4334406 || pEnemy->getLayoutId() == 4311512 ||
+                                 pEnemy->getLayoutId() == 4331588 || pEnemy->getLayoutId() == 4335326 ) ) &&
               !( darkhold && ( pEnemy->getBNpcBaseId() == 1545 || pEnemy->getBNpcBaseId() == 1716 ) ) &&
               !( pEnemy->getTerritoryTypeId() == 168 && pEnemy->getBNpcBaseId() == 1456 ) &&
               !( m_partFlags && m_nextWave > m_completedWaves && m_definition.waves[ m_nextWave - 1 ].source == pEnemy->getLayoutId() ) ) ||
@@ -1645,7 +1664,12 @@ namespace Sapphire::World::Encounter
         // An instant action must not open another turn for every nearby player.
         if( rules == m_definition.actions.end() || !processed.insert( pEnemy->getId() ).second )
           continue;
-        auto pHighest = pEnemy->hateListGetHighest();
+        // Invisible helpers and stationary bits can lose the tank they inherited.
+        // Follow the boss's live threat list for the entire mechanic.
+        Entity::BNpcPtr owner;
+        if( praetorium && ( pEnemy->hasFlag( Entity::Untargetable ) || pEnemy->getBNpcBaseId() == 2037 ) )
+          owner = getBNpc( m_definition.participants.front().layoutId );
+        auto pHighest = ( owner ? owner : pEnemy )->hateListGetHighest();
         if( !pHighest || !pHighest->isAlive() || ( !pEnemy->getCanSwapTarget() && pEnemy->getTargetId() != pHighest->getId() ) )
           continue;
 
@@ -1700,7 +1724,7 @@ namespace Sapphire::World::Encounter
             return Common::Util::distance( pEnemy->getPos(), pActor->getPos() ) <=
                    rule.range + pEnemy->getRadius() + pActor->getRadius();
           };
-          auto pTarget = rule.randomPlayer ? randomParticipant( *pEnemy, [&]( const auto& candidate ) {
+          auto pTarget = rule.randomPlayer ? randomParticipant( owner ? *owner : *pEnemy, [&]( const auto& candidate ) {
             return inRange( candidate ) && !isCaptive( *candidate ) &&
                    ( rule.rotation[ state.index ] != 650 || candidate != pHighest ) &&
                    ( !rule.prisonLayout || ( candidate != pHighest && !candidate->hasStatusEffect( rule.captiveStatus ) ) );
@@ -1722,16 +1746,70 @@ namespace Sapphire::World::Encounter
               pEnemy->sendPositionUpdate( time );
             }
 
-            const auto targetId = rule.targetSelf ? pEnemy->getId() : pTarget->getId();
+            auto targetId = rule.targetSelf ? pEnemy->getId() : pTarget->getId();
+            if( castrum && actionId == 120 && pEnemy->getBNpcBaseId() == 2280 )
+            {
+              // The Medicus can heal Rubricatus or a wounded cohort member.
+              Entity::BNpcPtr wounded;
+              for( const auto& [ actorId, ally ] : m_bnpcs )
+                if( ally->isAlive() && inRange( ally ) && ally->getHp() < ally->getMaxHp() &&
+                    ( !wounded || ally->getHpPercent() < wounded->getHpPercent() ) )
+                  wounded = ally;
+              if( !wounded )
+                continue;
+              targetId = wounded->getId();
+            }
             const bool weight = navel && actionId == 973;
-            // The Optios follow the trial timeline but use the enemy versions of
-            // Rampart, Fight or Flight and Shield Bash, including their statuses.
-            const auto* effects = pEnemy->getTerritoryTypeId() == 332 && pEnemy->getBNpcBaseId() == 1872 ?
-                                  AI::EnemySkills::catalogueEffect( actionId ) : nullptr;
+            // The Optios and cohort Hoplomachi use enemy versions of shared job skills.
+            const bool catalogue = ( pEnemy->getTerritoryTypeId() == 332 && pEnemy->getBNpcBaseId() == 1872 ) ||
+                                   ( ( castrum || praetorium ) && actionId == 10 );
+            const auto* effects = catalogue ? AI::EnemySkills::catalogueEffect( actionId ) : nullptr;
             const bool castStarted = weight ? castWeight( *pEnemy, *pTarget, rule, actionMgr ) :
                 actionMgr.handleTargetedAction( *pEnemy, actionId, targetId, 0, rule.fallbackPotency, effects );
             if( !castStarted )
               continue;
+
+            // Sea of Pitch lands in a cluster of simultaneous four-yalm
+            // circles. Snapshot up to three distinct living combatants.
+            if( owner && actionId == 1391 && pEnemy->getLayoutId() == 4331588 )
+            {
+              std::set< uint32_t > marked{ pTarget->getId() };
+              while( marked.size() < 3 )
+              {
+                auto next = randomParticipant( *owner, [&]( const auto& candidate ) {
+                  return !marked.count( candidate->getId() ) && inRange( candidate ) && !isCaptive( *candidate );
+                } );
+                if( !next )
+                  break;
+                marked.insert( next->getId() );
+                actionMgr.handleTargetedAction( *pEnemy, actionId, next->getId(), 0, rule.fallbackPotency );
+              }
+            }
+
+            // Give each surviving soldier a narrow lead on the ordered target.
+            // Tanks can recover enmity and the Colossus keeps its own target.
+            if( castrum && actionId == 1151 && pEnemy->getBNpcBaseId() == 1438 && pTarget->isAlive() )
+            {
+              for( const auto& [ layoutId, pSoldier ] : m_bnpcs )
+              {
+                if( !pSoldier || !pSoldier->isAlive() || pSoldier->getBNpcBaseId() != 2030 )
+                  continue;
+                uint32_t highestOther = 0;
+                for( const auto& pActor : pSoldier->getHateList() )
+                  if( pActor && pActor->getId() != pTarget->getId() )
+                    highestOther = std::max( highestOther, pSoldier->hateListGetValue( pActor ) );
+                const auto currentHate = pSoldier->hateListGetValue( pTarget );
+                if( currentHate <= highestOther )
+                {
+                  const auto delta = std::min< uint64_t >(
+                    static_cast< uint64_t >( highestOther ) + 1 - currentHate,
+                    static_cast< uint64_t >( std::numeric_limits< int32_t >::max() ) );
+                  pSoldier->hateListUpdate( pTarget, static_cast< int32_t >( delta ) );
+                }
+                if( pSoldier->getCanSwapTarget() )
+                  pSoldier->updateAggroTarget();
+              }
+            }
 
             if( cuttersCry && actionId == 1110 )
               m_pheromones = pEnemy->getCurrentAction();
@@ -1884,6 +1962,42 @@ namespace Sapphire::World::Encounter
     }
     if( m_definition.linkParticipants )
       assistParticipants();
+
+    // Keep the opening ward until the first melee swing, measured from pull.
+    if( m_status == EncounterStatus::ACTIVE && m_pTeri->getTerritoryTypeId() == 224 &&
+        m_definition.key == "Ultima" && currTime >= m_startTime && elapsed >= 37000 )
+    {
+      if( auto ultima = getBNpc( 4305689 ); ultima && ultima->hasFlag( Entity::AutoAttackDisabled ) )
+      {
+        ultima->removeSingleStatusEffectById( 350 );
+        ultima->removeFlag( Entity::AutoAttackDisabled );
+      }
+    }
+
+    // The offline crew cycles through four launchers. Each missile deals
+    // 3,000 fixed damage. Use the pull clock so a reset also resets the salvo.
+    if( m_status == EncounterStatus::ACTIVE && m_pTeri->getTerritoryTypeId() == 217 &&
+        m_definition.key == "MagitekArmor" && currTime >= m_startTime && elapsed >= 20000 )
+    {
+      constexpr uint32_t guns[] = { 4302686, 4302687, 4302689, 4302690 };
+      const auto shot = ( elapsed - 20000 ) / 12000;
+      if( m_lastTick < m_startTime + 20000 + shot * 12000 )
+      {
+        auto armor = getBNpc( 4249676 );
+        auto gun = getBNpc( guns[ shot % 4 ] );
+        auto crew = armor ? armor->hateListGetHighest() : nullptr;
+        if( gun && armor && armor->isAlive() && crew && crew->isAlive() )
+        {
+          Entity::CharaPtr target = armor;
+          Action::ActionResultBuilder cannon( crew, 1437, 0.f, m_pTeri->getNextActionResultId(), 0 );
+          cannon.setCastActorId( gun->getId() );
+          cannon.setCastPosition( gun->getPos(), gun->getRotUInt16() );
+          cannon.setMainTarget( armor->getId() );
+          cannon.fixedDamage( target, 3000 );
+          cannon.sendActionResults( { target } );
+        }
+      }
+    }
 
     if( dtRange >= 1000 )
       refreshParticipants();

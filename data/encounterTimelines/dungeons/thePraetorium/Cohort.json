@@ -5,7 +5,7 @@
   "arena": {"type": "cylinder", "center": [198.72, 186.5, -12.12], "radius": 42, "height": 20},
   "completion": {"type": "allRequiredDefeated"},
   "linkParticipants": true,
-  "useEnemySkills": true,
+  "useEnemySkills": false,
   "lockout": {"enabled": false, "delayMs": 15000, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},
@@ -16,7 +16,7 @@
       "type": "bnpc",
       "binding": {"source": "definition", "activation": "initial"},
       "layoutId": 4325116,
-      "hp": 7900,
+      "hp": 8611,
       "flags": ["NoRoam"],
       "completionRole": "required",
       "triggers": [],
@@ -29,7 +29,7 @@
       "type": "bnpc",
       "binding": {"source": "definition", "activation": "initial"},
       "layoutId": 4325120,
-      "hp": 6800,
+      "hp": 8611,
       "flags": ["NoRoam"],
       "completionRole": "required",
       "triggers": [],
@@ -42,7 +42,7 @@
       "type": "bnpc",
       "binding": {"source": "definition", "activation": "initial"},
       "layoutId": 4325119,
-      "hp": 7100,
+      "hp": 8611,
       "flags": ["NoRoam"],
       "completionRole": "required",
       "triggers": [],
@@ -51,7 +51,18 @@
     }
   ],
   "eobjs": [],
-  "actions": [],
+  "actions": [
+    {"nameId": 2123, "baseId": 1951, "actionId": 717, "initialDelayMs": 2500, "cooldownMs": 6500, "range": 4, "fallbackPotency": 85},
+    {"nameId": 2126, "baseId": 1954, "actionId": 475, "initialDelayMs": 2500, "cooldownMs": 6500, "range": 4, "fallbackPotency": 85},
+    {"nameId": 2125, "baseId": 1953, "actionId": 722, "initialDelayMs": 2500, "cooldownMs": 6500, "range": 4, "fallbackPotency": 85},
+    {"nameId": 2123, "baseId": 1951, "actionId": 10, "initialDelayMs": 21000, "cooldownMs": 90000, "range": 40, "targetSelf": true},
+    {"nameId": 2126, "baseId": 1954, "actionId": 55, "initialDelayMs": 21000, "cooldownMs": 90000, "range": 40, "targetSelf": true}
+  ],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "combatProfiles": [
+    {"nameId": 2123, "baseId": 1951, "autoAttackId": 870, "intervalMs": 3000, "range": 3},
+    {"nameId": 2126, "baseId": 1954, "autoAttackId": 872, "intervalMs": 3000, "range": 3},
+    {"nameId": 2125, "baseId": 1953, "autoAttackId": 871, "intervalMs": 3000, "range": 3}
+  ]
 }

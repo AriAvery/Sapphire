@@ -176,6 +176,10 @@ bool Action::Action::init( uint16_t fallbackPotency, const ActionEntry* enemySki
   m_cooldownGroup = m_actionData->data().RecastGroup;
   m_range = m_actionData->data().SelectRange;
   m_effectRange = m_actionData->data().EffectRange;
+  // Lahabrea's five-second Shadow Flare has no radius in the 3.3 sheet,
+  // but a single cast hits the party throughout the last room.
+  if( m_id == 1377 && m_pSource->isBattleNpc() && m_pSource->getTerritoryTypeId() == 224 )
+    m_effectRange = 40;
   m_effectWidth = m_actionData->data().EffectWidth;
   m_castType = static_cast< Common::CastType >( m_actionData->data().EffectType );
   m_aspect = static_cast< Common::ActionAspect >( m_actionData->data().Element );
@@ -768,6 +772,8 @@ static bool isEncounterAnnouncement( const Entity::Chara& source, uint32_t actio
          // Graffias creates the pod and pool in the dungeon update. Tail Molt exposes the part.
          ( source.getTerritoryTypeId() == 169 && ( action == 698 || action == 702 || action == 704 ) ) ||
          ( source.getTerritoryTypeId() == 172 && ( action == 630 || action == 1040 || action == 1081 ) ) ||
+         ( action == 1151 && source.getTerritoryTypeId() == 217 ) ||
+         ( action == 1436 && source.getTerritoryTypeId() == 224 ) ||
          ( action == 644 && source.getTerritoryTypeId() == 206 ) ||
          ( source.getTerritoryTypeId() == 170 && ( action == 1107 || action == 1110 ) ) ||
          action == 645 || action == 653 || action == 654 || action == 655 || action == 1477 ||

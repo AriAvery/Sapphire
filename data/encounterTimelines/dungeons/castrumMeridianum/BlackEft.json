@@ -1,0 +1,91 @@
+{
+  "version": 31,
+  "key": "BlackEft",
+  "name": "The Black Eft",
+  "arena": {"type": "cylinder", "center": [11.78, 70.17, -38.64], "radius": 28, "height": 20},
+  "completion": {"type": "allRequiredDefeated"},
+  "linkParticipants": true,
+  "useEnemySkills": false,
+  "lockout": {"enabled": false, "delayMs": 15000, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "Npc4248226",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 4248226,
+      "hp": 65699,
+      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled"],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "Npc4332706",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline"},
+      "layoutId": 4332706,
+      "hp": 2778,
+      "flags": ["NoRoam"],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 3,
+      "name": "Npc4332707",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline"},
+      "layoutId": 4332707,
+      "hp": 2778,
+      "flags": ["NoRoam"],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 4,
+      "name": "Npc4332708",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline"},
+      "layoutId": 4332708,
+      "hp": 1389,
+      "flags": ["NoRoam", "AutoAttackDisabled"],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    }
+  ],
+  "eobjs": [],
+  "actions": [
+    {"nameId": 557, "baseId": 1882, "actionId": 1432, "initialDelayMs": 11800, "cooldownMs": 21400, "range": 40, "fallbackPotency": 145, "target": "randomPlayer"},
+    {"nameId": 557, "baseId": 1882, "actionId": 1431, "initialDelayMs": 1100, "cooldownMs": 4100, "range": 10, "fallbackPotency": 70},
+    {"nameId": 2113, "baseId": 1878, "actionId": 510, "initialDelayMs": 1300, "cooldownMs": 9500, "range": 4, "fallbackPotency": 75},
+    {"nameId": 2113, "baseId": 1878, "actionId": 511, "initialDelayMs": 5600, "cooldownMs": 9500, "range": 4, "fallbackPotency": 70},
+    {"nameId": 2106, "baseId": 1866, "actionId": 720, "initialDelayMs": 1000, "cooldownMs": 6200, "range": 4, "fallbackPotency": 85},
+    {"nameId": 2109, "baseId": 1869, "actionId": 968, "initialDelayMs": 500, "cooldownMs": 3700, "range": 30, "fallbackPotency": 60},
+    {"nameId": 2109, "baseId": 1869, "actionId": 1441, "initialDelayMs": 9500, "cooldownMs": 15000, "range": 30, "fallbackPotency": 90, "target": "randomPlayer"},
+    {"nameId": 2109, "baseId": 1869, "actionId": 1440, "initialDelayMs": 4800, "cooldownMs": 18000, "range": 25, "fallbackPotency": 85, "target": "randomPlayer"}
+  ],
+  "selectors": [],
+  "mechanics": {},
+  "combatProfiles": [
+    {"nameId": 557, "baseId": 1882, "autoAttackId": null, "intervalMs": 3000, "range": 3},
+    {"nameId": 2113, "baseId": 1878, "autoAttackId": 870, "intervalMs": 3000, "range": 3},
+    {"nameId": 2106, "baseId": 1866, "autoAttackId": 870, "intervalMs": 3000, "range": 3},
+    {"nameId": 2109, "baseId": 1869, "autoAttackId": null, "intervalMs": 3000, "range": 3}
+  ],
+  "waves": [
+    {"source": 4248226, "hpMax": 55, "actors": [4332706, 4332707, 4332708]}
+  ]
+}

@@ -61,6 +61,10 @@ namespace Sapphire::World::Tests
     if( !exact( 65792, 18, HIDE_HOTBAR | CONDITION_CUTSCENE, required & ~FADE_OUT ) ||
         !exact( 65792, 18, FADE_OUT | extra, required | extra ) ||
         !exact( 65792, 17, HIDE_HOTBAR, HIDE_HOTBAR ) ||
+        !exact( 65983, 21, HIDE_HOTBAR, required & ~FADE_OUT ) ||
+        !exact( 65983, 21, FADE_OUT | extra, required | extra ) ||
+        !exact( 65983, 20, FADE_OUT | CONDITION_CUTSCENE | HIDE_UI, required ) ||
+        !exact( 65983, 22, HIDE_HOTBAR, HIDE_HOTBAR ) ||
         !exact( 66086, 6, FADE_OUT | HIDE_HOTBAR | CONDITION_CUTSCENE | HIDE_UI, required | INVIS_ENPC ) ||
         !exact( 66086, 5, NONE, required ) || !exact( 66086, 7, NONE, HIDE_HOTBAR ) )
       return false;

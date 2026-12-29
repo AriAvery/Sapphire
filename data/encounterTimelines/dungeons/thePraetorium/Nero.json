@@ -5,7 +5,7 @@
   "arena": {"type": "cylinder", "center": [-168.63, -104.45, -0.2], "radius": 28, "height": 20},
   "completion": {"type": "allRequiredDefeated"},
   "linkParticipants": true,
-  "useEnemySkills": true,
+  "useEnemySkills": false,
   "lockout": {"enabled": false, "delayMs": 15000, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},
@@ -16,16 +16,44 @@
       "type": "bnpc",
       "binding": {"source": "definition", "activation": "initial"},
       "layoutId": 4305469,
-      "hp": 52500,
+      "hp": 125010,
       "flags": ["NoRoam"],
       "completionRole": "required",
       "triggers": [],
       "phases": [],
       "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "Npc4326208",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline"},
+      "layoutId": 4326208,
+      "hp": 833,
+      "flags": ["NoRoam"],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
     }
   ],
   "eobjs": [],
-  "actions": [],
+  "actions": [
+    {"nameId": 2135, "baseId": 1437, "actionId": 1152, "initialDelayMs": 2200, "cooldownMs": 9100, "range": 8, "fallbackPotency": 95, "hpMin": 65},
+    {"nameId": 2135, "baseId": 1437, "actionId": 1154, "initialDelayMs": 13500, "cooldownMs": 13200, "range": 8, "fallbackPotency": 95, "targetSelf": true},
+    {"nameId": 2135, "baseId": 1437, "actionId": 1155, "initialDelayMs": 20400, "cooldownMs": 26900, "range": 8, "fallbackPotency": 105},
+    {"nameId": 2135, "baseId": 1437, "actionId": 1157, "initialDelayMs": 1900, "cooldownMs": 22100, "range": 8, "fallbackPotency": 140, "hpMax": 35},
+    {"nameId": 2135, "baseId": 1437, "actionId": 1158, "initialDelayMs": 7200, "cooldownMs": 26000, "range": 30, "fallbackPotency": 135, "target": "randomPlayer", "hpMax": 20},
+    {"nameId": 2121, "baseId": 1973, "actionId": 1455, "initialDelayMs": 400, "cooldownMs": 6300, "range": 6, "fallbackPotency": 60}
+  ],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "combatProfiles": [
+    {"nameId": 2135, "baseId": 1437, "autoAttackId": 872, "intervalMs": 3000, "range": 3},
+    {"nameId": 2121, "baseId": 1973, "autoAttackId": 870, "intervalMs": 3000, "range": 3}
+  ],
+  "waves": [
+    {"source": 4305469, "hpMax": 65, "actors": [4326208]}
+  ]
 }

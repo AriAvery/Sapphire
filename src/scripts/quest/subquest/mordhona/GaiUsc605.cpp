@@ -230,11 +230,11 @@ public:
 
   void onWithinRange( World::Quest& quest, Entity::Player& player, uint32_t eventId, uint32_t param1, float x, float y, float z ) override
   {
-    if( param1 == Eventrange0 )
+    if( param1 == Eventrange0 && quest.getSeq() == Seq5 )
       Scene00014( quest, player );
-    else if( param1 == Eventrange1 )
+    else if( param1 == Eventrange1 && quest.getSeq() == Seq6 )
       Scene00021( quest, player );
-    else if( param1 == Eventrange2 )
+    else if( param1 == Eventrange2 && quest.getSeq() == Seq7 )
       Scene00027( quest, player );
   }
 
@@ -602,17 +602,38 @@ private:
 
   void Scene00027( World::Quest& quest, Entity::Player& player )
   {
-    eventMgr().playQuestScene( player, getId(), 27, HIDE_HOTBAR, bindSceneReturn( &GaiUsc605::Scene00027Return ) );
+    eventMgr().playQuestScene( player, getId(), 27, HIDE_HOTBAR );
+
+    auto event = player.getEvent( getId() );
+    if( !event )
+      return;
+
+    event->setSceneYieldCallback(
+      [ this ]( Entity::Player& player, uint8_t request, const std::vector< uint32_t >& args ) -> std::vector< uint32_t >
+      {
+        constexpr uint8_t dismountYield = 232;
+        if( request != dismountYield || !args.empty() || player.getCurrentMount() != Mount0 )
+          return {};
+
+        const auto activeQuest = player.getQuest( getId() );
+        auto scene = player.getEvent( getId() );
+        if( !activeQuest || activeQuest->getSeq() != Seq7 || !scene )
+          return {};
+
+        // Only the mounted branch requests Dismount. EventMgr resumes it after this callback.
+        player.setMount( 0 );
+        scene->setQuestEventReturnCallback( bindSceneReturn( &GaiUsc605::Scene00027Return ) );
+        return {};
+      } );
   }
 
   void Scene00027Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
-    if( player.getCurrentMount() == Mount0 )
-    {
-      eventMgr().sendEventNotice( player, getId(), 6, 0 );
-      quest.setSeq( Seq8 );
-      player.setMount( Mount0 );
-    }
+    if( quest.getSeq() != Seq7 || result.errorCode != Common::EVENT_SCENE_SUCCESS )
+      return;
+
+    eventMgr().sendEventNotice( player, getId(), 6, 0 );
+    quest.setSeq( Seq8 );
   }
 
   //////////////////////////////////////////////////////////////////////

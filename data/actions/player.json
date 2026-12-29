@@ -21181,7 +21181,7 @@
     "targetFilter": 0,
     "aggroModifier": 1.0,
     "statuses": {
-      "caster": [],
+      "caster": [{"id": 350, "duration": 12000, "maxDuration": 12000, "statusRefreshPolicy": 1, "flag": 32769, "modifiers": [{"modifier": "DamageTakenPercent", "value": -50}]}],
       "target": []
     }
   },
@@ -22015,7 +22015,7 @@
   },
   "1420": {
     "name": "attack",
-    "potency": 0,
+    "potency": 110,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,

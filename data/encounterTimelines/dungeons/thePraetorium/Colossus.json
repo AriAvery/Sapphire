@@ -5,7 +5,7 @@
   "arena": {"type": "cylinder", "center": [192.03, 75.97, -0.08], "radius": 28, "height": 20},
   "completion": {"type": "allRequiredDefeated"},
   "linkParticipants": true,
-  "useEnemySkills": true,
+  "useEnemySkills": false,
   "lockout": {"enabled": false, "delayMs": 15000, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},
@@ -16,7 +16,7 @@
       "type": "bnpc",
       "binding": {"source": "definition", "activation": "initial"},
       "layoutId": 4304853,
-      "hp": 46000,
+      "hp": 69450,
       "flags": ["NoRoam"],
       "completionRole": "required",
       "triggers": [],
@@ -25,7 +25,14 @@
     }
   ],
   "eobjs": [],
-  "actions": [],
+  "actions": [
+    {"nameId": 2134, "baseId": 1972, "actionId": 1367, "initialDelayMs": 6400, "cooldownMs": 10000, "range": 6, "fallbackPotency": 135},
+    {"nameId": 2134, "baseId": 1972, "actionId": 1370, "initialDelayMs": 9000, "cooldownMs": 16200, "range": 30, "fallbackPotency": 130, "target": "randomPlayer"},
+    {"nameId": 2134, "baseId": 1972, "actionId": 1372, "initialDelayMs": 14500, "cooldownMs": 25300, "range": 10, "fallbackPotency": 110}
+  ],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "combatProfiles": [
+    {"nameId": 2134, "baseId": 1972, "autoAttackId": 870, "intervalMs": 3000, "range": 3}
+  ]
 }

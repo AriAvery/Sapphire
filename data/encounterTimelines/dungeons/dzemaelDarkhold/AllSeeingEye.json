@@ -231,7 +231,7 @@
     {
       "nameId": 1397,
       "actionId": 512,
-      "initialDelayMs": 6000,
+      "initialDelayMs": 7400,
       "cooldownMs": 34000,
       "range": 6,
       "targetSelf": true
@@ -239,7 +239,7 @@
     {
       "nameId": 1397,
       "actionId": 513,
-      "initialDelayMs": 15500,
+      "initialDelayMs": 18400,
       "cooldownMs": 36500,
       "range": 6,
       "targetSelf": true
@@ -247,7 +247,7 @@
     {
       "nameId": 1397,
       "actionId": 951,
-      "initialDelayMs": 25500,
+      "initialDelayMs": 21600,
       "cooldownMs": 18700,
       "range": 30,
       "fallbackPotency": 1001,

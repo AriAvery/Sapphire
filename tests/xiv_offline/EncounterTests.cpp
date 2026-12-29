@@ -2309,6 +2309,162 @@ namespace Sapphire::World::Tests
             return failed( __LINE__ );
           Logger::info( "Haukke keys, parchment, lamp cancellation, relighting and wipe passed" );
         }
+        if( contentId == 15 && key == "MagitekArmor" )
+        {
+          for( int attempt = 0; attempt < 2; ++attempt )
+          {
+            auto armor = pFight->getBNpc( 4249676 );
+            if( !armor || armor->getHp() != 23890 || armor->getBNpcBaseId() != 2027 )
+              return failed( __LINE__ );
+            for( auto layout : { 4302686, 4302687, 4302689, 4302690 } )
+            {
+              auto gun = pFight->getBNpc( layout );
+              if( !gun || gun->getMaxHp() != 1389 || !gun->hasFlag( Entity::PassiveObject ) || gun->hateListGetHighest() )
+                return failed( __LINE__ );
+            }
+            pPlayer->setPos( armor->getPos(), false );
+            pFight->onEnterRange( pPlayer );
+            armor->aggro( pPlayer );
+            tick();
+            pFight->setStartTime( now );
+            dungeon.update( now += 19999 );
+            resolveActionResults( 1437 );
+            if( armor->getHp() != 23890 )
+              return failed( __LINE__ );
+            dungeon.update( ++now );
+            resolveActionResults( 1437 );
+            if( armor->getHp() != 20890 )
+              return failed( __LINE__ );
+            pFight->setStatus( EncounterStatus::FAIL );
+            tick();
+          }
+          Logger::info( "Castrum cannon timing, fixed damage and wipe passed" );
+        }
+        if( contentId == 15 && key == "Livia" )
+        {
+          auto livia = pFight->getBNpc( 4302710 );
+          if( !livia )
+            return failed( __LINE__ );
+          auto marked = makeCombatTarget( livia );
+          marked->setPos( livia->getPos(), false );
+          marked->resetHp();
+          livia->aggro( marked );
+          livia->setHp( livia->getMaxHp() * 7 / 10 );
+          tick();
+          // The soldiers already have a different target when Livia calls the order.
+          const uint32_t firstWave[] = { 4329200, 4329201, 4329205, 4329206 };
+          for( auto layout : firstWave )
+          {
+            auto soldier = pFight->getBNpc( layout );
+            if( !soldier || soldier->getMaxHp() != 2778 )
+              return failed( __LINE__ );
+            soldier->hateListUpdate( pPlayer, 5000 );
+            soldier->updateAggroTarget();
+            if( soldier->getTargetId() != pPlayer->getId() )
+              return failed( __LINE__ );
+          }
+          instance.pushActor( marked );
+          marked->addInRangeActor( livia );
+          livia->addInRangeActor( marked );
+          tick();
+          for( auto layout : firstWave )
+          {
+            auto soldier = pFight->getBNpc( layout );
+            if( soldier->getTargetId() != marked->getId() || soldier->hateListGetHighest() != marked ||
+                soldier->hateListGetValue( marked ) != soldier->hateListGetValue( pPlayer ) + 1 )
+              return failed( __LINE__ );
+          }
+          marked->removeInRangeActor( *livia );
+          livia->removeInRangeActor( *marked );
+          pFight->setStatus( EncounterStatus::FAIL );
+          instance.removeActor( marked );
+          tick();
+          if( pFight->getBNpc( firstWave[ 0 ] ) )
+            return failed( __LINE__ );
+          Logger::info( "Livia redirected four soldiers and reset after wipe" );
+        }
+        if( contentId == 16 && key == "Ultima" )
+        {
+          for( int attempt = 0; attempt < 2; ++attempt )
+          {
+            auto boss = pFight->getBNpc( 4305689 );
+            if( !boss || !boss->hasFlag( Entity::AutoAttackDisabled ) || !boss->hasStatusEffect( 350 ) ||
+                std::abs( boss->getModifier( Common::ParamModifier::DamageTakenPercent ) - 0.01f ) > 0.001f )
+              return failed( __LINE__ );
+            pPlayer->setPos( boss->getPos(), false );
+            pFight->onEnterRange( pPlayer );
+            boss->aggro( pPlayer );
+            tick();
+            pFight->setStartTime( now );
+            dungeon.update( now += 36999 );
+            if( !boss->hasFlag( Entity::AutoAttackDisabled ) || !boss->hasStatusEffect( 350 ) )
+              return failed( __LINE__ );
+            dungeon.update( ++now );
+            if( boss->hasFlag( Entity::AutoAttackDisabled ) || boss->hasStatusEffect( 350 ) ||
+                boss->getModifier( Common::ParamModifier::DamageTakenPercent ) != 1.f )
+              return failed( __LINE__ );
+            pFight->setStatus( EncounterStatus::FAIL );
+            tick();
+          }
+          Logger::info( "Ultima ward and auto-attack release at 37s on pull and retry passed" );
+        }
+        if( contentId == 16 && key == "Lahabrea" )
+        {
+          auto boss = pFight->getBNpc( 4305720 );
+          if( !boss || pFight->getBNpc( 4335326 ) || pFight->getBNpc( 4331588 ) )
+            return failed( __LINE__ );
+          std::vector< Entity::PlayerPtr > party;
+          for( int i = 0; i < 3; ++i )
+          {
+            auto victim = makeCombatTarget( boss );
+            victim->setId( 0x10000010 + i );
+            victim->setPos( boss->getPos() + Common::Vector3{ 0, 0, ( i - 1 ) * 9.f }, false );
+            victim->resetHp();
+            instance.pushActor( victim );
+            boss->aggro( victim );
+            party.push_back( victim );
+          }
+          tick();
+          auto pitch = pFight->getBNpc( 4331588 );
+          auto light = pFight->getBNpc( 4335326 );
+          if( !pitch || !light || light->getBNpcBaseId() != 2234 )
+            return failed( __LINE__ );
+          // Only the two helpers are in the test range scan. Spread the party
+          // beyond the circle diameter to distinguish three hits from a stack.
+          for( auto& victim : party )
+          {
+            victim->addInRangeActor( pitch );
+            pitch->addInRangeActor( victim );
+            victim->addInRangeActor( light );
+          }
+          tick();
+          const auto before = instance.getNextActionResultId();
+          dungeon.update( now += 3000 );
+          if( instance.getNextActionResultId() != before + 2 )
+            return failed( __LINE__ );
+          dungeon.update( now += 24800 );
+          resolveActionResults( 1391 );
+          for( auto& victim : party )
+            if( victim->getHp() != victim->getMaxHp() )
+              return failed( __LINE__ );
+          dungeon.update( now += 200 );
+          resolveActionResults( 1391 );
+          for( auto& victim : party )
+          {
+            if( victim->getHp() >= victim->getMaxHp() )
+              return failed( __LINE__ );
+            victim->removeInRangeActor( *pitch );
+            pitch->removeInRangeActor( *victim );
+            victim->removeInRangeActor( *light );
+          }
+          pFight->setStatus( EncounterStatus::FAIL );
+          for( auto& victim : party )
+            instance.removeActor( victim );
+          tick();
+          if( pFight->getBNpc( 4335326 ) || pFight->getBNpc( 4331588 ) )
+            return failed( __LINE__ );
+          Logger::info( "Lahabrea opening blessing, three separate pitch circles and reset passed" );
+        }
         if( contentId == 13 && key == "DeepCells" )
         {
           tick();
@@ -4778,6 +4934,15 @@ namespace Sapphire::World::Tests
           if( !exploded )
             for( auto layout : wave.layouts )
             {
+              if( contentId == 16 && ( layout == 4323731 || layout == 4311177 || layout == 4334406 ||
+                                        layout == 4311512 || layout == 4331588 || layout == 4335326 ) )
+              {
+                auto helper = pFight->getBNpc( layout );
+                if( !helper || !helper->isAlive() || !helper->hasFlag( Entity::Untargetable ) ||
+                    !helper->hateListGetHighest() || helper->getInvincibilityType() != Common::InvincibilityIgnoreDamage || pFight->isPriorityTarget( *helper ) )
+                  return failed( __LINE__ );
+                continue;
+              }
               if( contentId == 13 && layout >= 70001304 && layout <= 70001308 )
               {
                 // Both the ledge attackers and Void Pitch leave with their boss.

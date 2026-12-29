@@ -2,30 +2,70 @@
   "version": 31,
   "key": "Lahabrea",
   "name": "Lahabrea",
-  "arena": {"type": "cylinder", "center": [-718.24, -185.73, 479.26], "radius": 28, "height": 20},
+  "arena": {"type": "cylinder", "center": [-703.97, -185.65, 479.98], "radius": 28, "height": 20},
   "completion": {"type": "allRequiredDefeated"},
   "linkParticipants": true,
-  "useEnemySkills": true,
+  "useEnemySkills": false,
   "lockout": {"enabled": false, "delayMs": 15000, "entrances": [], "exits": []},
   "bgm": {},
   "lifecycle": {},
   "actors": [
     {
       "id": 1,
-      "name": "Npc4331588",
+      "name": "Npc4305720",
       "type": "bnpc",
       "binding": {"source": "definition", "activation": "initial"},
-      "layoutId": 4331588,
-      "hp": 43000,
-      "flags": ["NoRoam"],
+      "layoutId": 4305720,
+      "hp": 87673,
+      "flags": ["NoRoam", "AutoAttackDisabled"],
       "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "Npc4331588",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline"},
+      "layoutId": 4331588,
+      "hp": 1,
+      "flags": ["NoRoam", "Immobile", "Untargetable", "Invincible", "AutoAttackDisabled"],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 3,
+      "name": "Npc4335326",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline"},
+      "layoutId": 4335326,
+      "hp": 1,
+      "flags": ["NoRoam", "Immobile", "Untargetable", "Invincible", "AutoAttackDisabled"],
+      "completionRole": "supporting",
       "triggers": [],
       "phases": [],
       "subactors": []
     }
   ],
   "eobjs": [],
-  "actions": [],
+  "actions": [
+    {"nameId": 2183, "baseId": 2234, "actionId": 1436, "initialDelayMs": 2900, "cooldownMs": 30000, "range": 40, "targetSelf": true, "once": true},
+    {"nameId": 2143, "baseId": 1976, "actionId": 1376, "initialDelayMs": 1800, "cooldownMs": 12500, "range": 6, "fallbackPotency": 55},
+    {"nameId": 2143, "baseId": 1976, "actionId": 1374, "initialDelayMs": 1200, "cooldownMs": 3900, "range": 28, "fallbackPotency": 70},
+    {"nameId": 2143, "baseId": 1976, "actionId": 1377, "initialDelayMs": 37000, "cooldownMs": 45000, "range": 40, "fallbackPotency": 135, "targetSelf": true},
+    {"nameId": 2143, "baseId": 434, "actionId": 1391, "initialDelayMs": 28000, "cooldownMs": 20000, "range": 40, "fallbackPotency": 85, "target": "randomPlayer"}
+  ],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "combatProfiles": [
+    {"nameId": 2183, "baseId": 2234, "autoAttackId": null, "intervalMs": 3000, "range": 3},
+    {"nameId": 2143, "baseId": 1976, "autoAttackId": null, "intervalMs": 3000, "range": 3},
+    {"nameId": 2143, "baseId": 434, "autoAttackId": null, "intervalMs": 3000, "range": 3}
+  ],
+  "waves": [
+    {"source": 4305720, "hpMax": 100, "actors": [4331588, 4335326]}
+  ]
 }

@@ -1,6 +1,7 @@
 #include "StatusEffectMgr.h"
 
 #include "Actor/Chara.h"
+#include "Actor/BNpc.h"
 #include "Actor/CombatDamage.h"
 #include "Actor/Player.h"
 #include "StatusEffect/StatusEffect.h"
@@ -62,6 +63,15 @@ void StatusEffectMgr::applyTick( Entity::CharaPtr pSource, Entity::CharaPtr pTar
 
 void StatusEffectMgr::damage( Entity::CharaPtr pSource, Entity::CharaPtr pTarget, uint32_t amount )
 {
+  // Periodic damage bypasses ActionResultBuilder. Match Livia's armor
+  // and Ultima's opening ward without changing unrelated status effects.
+  if( pTarget->isBattleNpc() )
+  {
+    const auto layout = pTarget->getAsBNpc()->getLayoutId();
+    if( ( pTarget->getTerritoryTypeId() == 217 && layout == 4249676 ) ||
+        ( pTarget->getTerritoryTypeId() == 224 && layout == 4305689 && pTarget->hasStatusEffect( 350 ) ) )
+      amount /= 100;
+  }
   int32_t aggro = Sapphire::Math::CalcStats::calcAggro( *pSource, amount, 1.0f );
   Entity::applyCombatDamage( *pTarget, pSource, amount, aggro, true, true );
 }

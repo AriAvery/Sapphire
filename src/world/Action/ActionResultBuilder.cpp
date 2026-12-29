@@ -264,6 +264,9 @@ void ActionResultBuilder::damage( Entity::CharaPtr& effectTarget, Entity::CharaP
       taken *= 2.f - damagingTarget->getModifier( Common::ParamModifier::BluntResistancePercent );
     if( attackType == static_cast< int8_t >( Common::ActionType::Slashing ) )
       taken *= 2.f - damagingTarget->getModifier( Common::ParamModifier::SlashingResistancePercent );
+    // Armored Livia takes chip damage from ordinary hits. Cannonfire is a fixed result.
+    if( damagingTarget->getTerritoryTypeId() == 217 && damagingTarget->getAsBNpc()->getLayoutId() == 4249676 )
+      taken *= 0.01f;
     amount = static_cast< uint32_t >( amount * std::max( 0.f, taken ) );
   }
   if( attackType == static_cast< int8_t >( Common::ActionType::Magical ) )

@@ -1439,6 +1439,100 @@ bool Tests::testRegionalQuests()
       return failed( hunt.id, __LINE__ );
   }
 
+  // Cid's magitek armor: scene 27 waits for the zero-argument Dismount yield
+  // 232 before returning, and only a successful return after dismounting advances.
+  {
+    auto gai = scripts.getScript< ScriptAPI::QuestScript >( 66541 );
+    if( !gai )
+      return failed( 66541, __LINE__ );
+    auto enterGai = [ & ] {
+      events.eventStart( *pPlayer, pPlayer->getId(), 66541, Event::EventHandler::WithinRange, 0, 4322858 );
+      gai->onWithinRange( quest, *pPlayer, 66541, 4322858, 0, 0, 0 );
+      return pPlayer->getEvent( 66541 ) && pPlayer->getEvent( 66541 )->acceptsReturn( 27 );
+    };
+
+    // An unarmed return and an unrelated yield request must not dismount or advance.
+    quest = Quest( static_cast< uint16_t >( 66541 ), 7, 0 );
+    pPlayer->setMount( 14 );
+    if( !enterGai() )
+      return failed( 66541, __LINE__ );
+    events.handleReturnEventScene( *pPlayer, 66541, 27, 0, 0, {} );
+    if( quest.getSeq() != 7 || pPlayer->getCurrentMount() != 14 )
+      return failed( 66541, __LINE__ );
+    if( !enterGai() )
+      return failed( 66541, __LINE__ );
+    events.handleYieldEventScene( *pPlayer, 66541, 27, 233, 0, {} );
+    if( pPlayer->getCurrentMount() != 14 )
+      return failed( 66541, __LINE__ );
+    events.handleReturnEventScene( *pPlayer, 66541, 27, 0, 0, {} );
+    if( quest.getSeq() != 7 || pPlayer->getCurrentMount() != 14 )
+      return failed( 66541, __LINE__ );
+
+    // The yield must not dismount or credit at the wrong step or on another mount.
+    quest = Quest( static_cast< uint16_t >( 66541 ), 7, 0 );
+    pPlayer->setMount( 14 );
+    if( !enterGai() )
+      return failed( 66541, __LINE__ );
+    quest.setSeq( 6 );
+    events.handleYieldEventScene( *pPlayer, 66541, 27, 232, 0, {} );
+    events.handleReturnEventScene( *pPlayer, 66541, 27, 0, 0, {} );
+    if( quest.getSeq() != 6 || pPlayer->getCurrentMount() != 14 )
+      return failed( 66541, __LINE__ );
+    quest = Quest( static_cast< uint16_t >( 66541 ), 7, 0 );
+    pPlayer->setMount( 5 );
+    if( !enterGai() )
+      return failed( 66541, __LINE__ );
+    events.handleYieldEventScene( *pPlayer, 66541, 27, 232, 0, {} );
+    events.handleReturnEventScene( *pPlayer, 66541, 27, 0, 0, {} );
+    if( quest.getSeq() != 7 || pPlayer->getCurrentMount() != 5 )
+      return failed( 66541, __LINE__ );
+
+    // A valid yield dismounts 14 before the automatic resume and return advances.
+    quest = Quest( static_cast< uint16_t >( 66541 ), 7, 0 );
+    pPlayer->setMount( 14 );
+    if( !enterGai() )
+      return failed( 66541, __LINE__ );
+    events.handleYieldEventScene( *pPlayer, 66541, 27, 232, 0, {} );
+    if( pPlayer->getCurrentMount() )
+      return failed( 66541, __LINE__ );
+    events.handleReturnEventScene( *pPlayer, 66541, 27, 0, 0, {} );
+    if( quest.getSeq() != 8 || pPlayer->getCurrentMount() )
+      return failed( 66541, __LINE__ );
+
+    // Cancelling after the dismount must not credit. Wedge remounts and re-entry works.
+    quest = Quest( static_cast< uint16_t >( 66541 ), 7, 0 );
+    pPlayer->setMount( 14 );
+    if( !enterGai() )
+      return failed( 66541, __LINE__ );
+    events.handleYieldEventScene( *pPlayer, 66541, 27, 232, 0, {} );
+    if( pPlayer->getCurrentMount() )
+      return failed( 66541, __LINE__ );
+    events.handleReturnEventScene( *pPlayer, 66541, 27, Common::EVENT_SCENE_ERROR_USER_CANCEL, 0, {} );
+    if( quest.getSeq() != 7 || pPlayer->getCurrentMount() )
+      return failed( 66541, __LINE__ );
+    if( !speak( 66541, 1006559, 30, 0 ) || pPlayer->getCurrentMount() != 14 )
+      return failed( 66541, __LINE__ );
+    if( !enterGai() )
+      return failed( 66541, __LINE__ );
+    events.handleYieldEventScene( *pPlayer, 66541, 27, 232, 0, {} );
+    if( pPlayer->getCurrentMount() )
+      return failed( 66541, __LINE__ );
+    events.handleReturnEventScene( *pPlayer, 66541, 27, 0, 0, {} );
+    if( quest.getSeq() != 8 || pPlayer->getCurrentMount() )
+      return failed( 66541, __LINE__ );
+
+    // Wedge's next scene is 34, then /welcome advances the journal.
+    if( !speak( 66541, 1006559, 34, 0 ) || quest.getSeq() != 9 )
+      return failed( 66541, __LINE__ );
+    events.eventStart( *pPlayer, 1006561, 66541, Event::EventHandler::Emote, 0, 41 );
+    gai->onEmote( quest, 1006561, 41, *pPlayer );
+    if( !pPlayer->getEvent( 66541 ) || !pPlayer->getEvent( 66541 )->acceptsReturn( 42 ) )
+      return failed( 66541, __LINE__ );
+    events.handleReturnEventScene( *pPlayer, 66541, 42, 0, 0, {} );
+    if( quest.getSeq() != 10 )
+      return failed( 66541, __LINE__ );
+  }
+
   Logger::info( "{} regional quest offers, travel ranges, emotes, stealth, ambush items, action hits, hunt credit and delivery cancellation passed", tested );
   return true;
 }

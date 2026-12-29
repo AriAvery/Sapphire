@@ -4,8 +4,8 @@
     {"encounter": "Colossus", "sequence": 2, "destination": [-162, -104.45, 0], "checkpoint": [-162, -104.45, 0]},
     {"encounter": "Nero", "sequence": 3, "destination": [-562, -268, 220], "checkpoint": [-562, -268, 220]},
     {"encounter": "Gaius", "sequence": 4, "destination": [-773, -399.93, -600], "checkpoint": [-773, -399.93, -600]},
-    {"encounter": "Ultima", "sequence": 5},
-    {"encounter": "UltimaReborn", "sequence": 6, "destination": [-711, -185.73, 479], "checkpoint": [-711, -185.73, 479]},
+    {"encounter": "Ultima", "sequence": 5, "destination": [-711, -185.73, 479], "checkpoint": [-711, -185.73, 479]},
+    {"encounter": "UltimaReborn", "sequence": 6},
     {"encounter": "Lahabrea", "sequence": 7}
   ],
   "treasure": []

@@ -328,11 +328,27 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
   }
   else if( content == 11 )
     pulls = { { "ChudoYudo", 4000969 }, { "Koshchei", 4240164 }, { "Isgebind", 4001014 } };
+  else if( content == 15 )
+  {
+    if( !clearPack( "Searchlights", { 4324045, 4324046, 4248341 } ) )
+      return false;
+    pulls = { { "BlackEft", 4248226 }, { "Vanguard", 4248840 }, { "Rubricatus", 4249473 },
+              { "MagitekArmor", 4249676 }, { "Livia", 4302710 } };
+  }
+  else if( content == 16 )
+  {
+    if( !clearPack( "Cohort", { 4325116, 4325120, 4325119 } ) )
+      return false;
+    pulls = { { "Colossus", 4304853 }, { "Nero", 4305469 }, { "Gaius", 4305650 },
+              { "Ultima", 4305689 }, { "UltimaReborn", 4305719 }, { "Lahabrea", 4305720 } };
+  }
   else
     pulls = { { "FirstCoeurl", 3642541 }, { "SecondCoeurl", 3642543 }, { "Graffias", 3446839 } };
   for( const auto& pull : pulls )
   {
     auto fight = area.getEncounter( pull.key );
+    if( !fight )
+      return false;
     auto boss = fight->getBNpc( pull.layout );
     if( !boss )
       return false;
@@ -364,7 +380,8 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
     std::set< uint32_t > vigilCannons;
     std::set< uint32_t > shieldCrystals;
     std::set< uint32_t > ledgeSlaves, eyeAdds;
-    std::map< uint32_t, unsigned > valeOpener;
+    std::map< uint32_t, unsigned > valeOpener, imperialOpener;
+    bool magitekField = false;
     Action::ActionPtr lastDust;
     unsigned dustStart = 0;
     bool dustPair = false, cleansed = false, germinate = false;
@@ -395,6 +412,21 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
       return false;
     if( content == 1 && !checkSpawnHp( boss, pull.layout == 3446839 ? 10948 : 6545 ) )
       return false;
+    if( content == 15 )
+    {
+      const auto hp = pull.layout == 4248226 ? 65699u : pull.layout == 4248840 || pull.layout == 4249473 ? 87590u :
+                      pull.layout == 4249676 ? 23890u : 131399u;
+      if( !checkSpawnHp( boss, hp ) )
+        return false;
+    }
+    else if( content == 16 )
+    {
+      const auto hp = pull.layout == 4304853 ? 69450u : pull.layout == 4305469 ? 125010u :
+                      pull.layout == 4305650 ? 157679u : pull.layout == 4305689 ? 262798u :
+                      pull.layout == 4305719 ? 175208u : 87673u;
+      if( !checkSpawnHp( boss, hp ) )
+        return false;
+    }
     std::map< uint32_t, Entity::BNpcPtr > adds;
     const auto firstBird = fight->getBNpc( 4102269 );
     bool whistled = false, bangToss = false;
@@ -402,7 +434,8 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
     // Soulstone recovery and Aiatar's healing can extend these minimum-level pulls.
     const bool qarnBoss = pull.layout == 4002742 || pull.layout == 4002814 || pull.layout == 4003478;
     const bool cutterBoss = pull.layout == 4272307 || pull.layout == 4090078 || pull.layout == 4090098;
-    const unsigned limit = ( content == 13 || content == 5 || content == 20007 ) ? 720000 :
+    const unsigned limit = ( content == 15 || content == 16 ) ? 1200000 :
+                           ( content == 13 || content == 5 || content == 20007 ) ? 720000 :
                            ( content == 20002 || content == 20003 || content == 11 || pull.layout == 3977791 || qarnBoss || cutterBoss ) ? 480000 : 240000;
     unsigned firstPair = 0, soloVerges = 0;
     bool secondPair = false, clap = false, grit = false, rockslide = false, pulse = false, vergeLine = false;
@@ -499,10 +532,12 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
         }
       std::vector< Entity::BNpcPtr > mobs;
       for( auto& [ id, mob ] : area.getBNpcs() )
-        // Isgebind and Dzemael's bosses can move or cast beyond the simulated
-        // player's 40-yalm update radius. Keep ticking the encounter actors.
+        // Long-duty bosses and respawning wave adds can move or cast beyond
+        // the simulated player's 40-yalm update radius. Keep ticking them.
         if( mob->isAlive() && ( Common::Util::distance( mob->getPos(), owner->getPos() ) < 40.f ||
-            ( ( content == 11 || content == 13 || content == 20007 ) && fight->getBNpc( mob->getLayoutId() ) == mob ) ) )
+            ( ( content == 11 || content == 13 || content == 20007 ) && fight->getBNpc( mob->getLayoutId() ) == mob ) ||
+            ( ( content == 15 || content == 16 ) &&
+              ( fight->getBNpc( mob->getLayoutId() ) == mob || fight->isSpawnedParticipant( *mob ) ) ) ) )
           mobs.push_back( mob );
       for( auto& mob : mobs )
       {
@@ -528,6 +563,9 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
             return false;
           adds[ mob->getId() ] = mob;
         }
+        if( ( content == 15 || content == 16 ) && mob != boss &&
+            ( fight->isSpawnedParticipant( *mob ) || fight->getBNpc( mob->getLayoutId() ) == mob ) )
+          adds[ mob->getLayoutId() ] = mob;
         if( !owner->isInRangeSet( mob ) )
         {
           owner->addInRangeActor( mob );
@@ -607,10 +645,11 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
       }
       const auto here = owner->getPos();
       auto target = boss;
-      if( content == 20002 || content == 20003 || content == 9 || content == 12 || content == 13 || content == 5 )
+      if( content == 20002 || content == 20003 || content == 9 || content == 12 || content == 13 || content == 5 ||
+          content == 15 || content == 16 )
       {
         for( const auto& [ layout, enemy ] : adds )
-          if( ( ( content != 13 && content != 5 ) || ( enemy->isAlive() && !enemy->hasFlag( Entity::Untargetable ) ) ) &&
+          if( ( ( content != 13 && content != 5 && content != 15 && content != 16 ) || ( enemy->isAlive() && !enemy->hasFlag( Entity::Untargetable ) ) ) &&
               ( fight->isPriorityTarget( *enemy ) ||
                 ( !target->isAlive() && enemy->isAlive() ) ) )
           {
@@ -717,6 +756,13 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
       // Simulate the client's steps out of Landslide. Standing still in a
       // server-only test would let the leader ignore client-side knockback.
       auto line = boss->getCurrentAction();
+      if( content == 15 || content == 16 )
+      {
+        magitekField |= boss->hasStatusEffect( 350 );
+        for( const auto& member : mobs )
+          if( auto cast = member->getCurrentAction(); cast && fight->getBNpc( member->getLayoutId() ) == member )
+            imperialOpener.emplace( cast->getId(), elapsed );
+      }
       if( content == 5 && line )
       {
         valeOpener.emplace( line->getId(), elapsed );
@@ -734,7 +780,7 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
         {
           const auto id = line->getId();
           cursedGaze |= id == 512 && elapsed >= 6000 && elapsed <= 9000;
-          dreadGaze |= id == 513 && elapsed >= 15500 && elapsed <= 19000;
+          dreadGaze |= id == 513 && elapsed >= 18400 && elapsed <= 22000;
           doubleSmash |= id == 1125;
           elbowDrop |= id == 1124;
           if( id == 958 && line != previousDesolation )
@@ -990,7 +1036,8 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
         actions.handleTargetedAction( *owner, 75, target->getId(), 0 );
       }
       tanked |= elapsed >= 8000 && ( boss->hateListGetHighest() == tank ||
-                ( content == 20007 && boss->hateListGetHighest() && boss->hateListGetHighest() == find( FIRST_COMPANION_ID + 3 ) ) );
+                ( ( content == 20007 || content == 15 || content == 16 ) && boss->hateListGetHighest() &&
+                  boss->hateListGetHighest() == find( FIRST_COMPANION_ID + 3 ) ) );
       poison |= tank->hasStatusEffect( 18 ) || owner->hasStatusEffect( 18 );
       sealed |= fight->isLocked();
       if( auto pod = area.getActiveBNpcByLayoutId( 3656521 ) )
@@ -1022,9 +1069,10 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
                          owner->getBoundEncounterId(), boss->getBoundEncounterId() );
     }
     Logger::info( "{} party {} {}ms clear={} tanked={} sealed={} poison={} web={} adds={}/{} boss HP={} owner={} tank={}",
-                  content == 20007 ? "Full" : "Light", pull.key, elapsed, clear, tanked, sealed, poison, web, killed.size(), adds.size(), boss->getHp(),
-                  owner->getHp(), tank->getHp() );
+                  ( content == 20007 || content == 15 || content == 16 ) ? "Full" : "Light", pull.key, elapsed, clear,
+                  tanked, sealed, poison, web, killed.size(), adds.size(), boss->getHp(), owner->getHp(), tank->getHp() );
     const bool lockout = pull.layout != 3633689 && content != 20002 && content != 20003 && content != 20007 &&
+                         content != 15 && content != 16 &&
                          ( content != 9 || pull.layout == 4002742 || pull.layout == 4002814 || pull.layout == 4003478 );
     if( !clear || ( ( lockout || content != 9 ) && elapsed > 9000 && !tanked ) ||
         ( lockout && elapsed > 18000 && !sealed ) )
@@ -1055,6 +1103,33 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
                        area.getDirectorVar( 0 ), area.getDirectorVar( 1 ) );
         return false;
       }
+    }
+    else if( content == 15 || content == 16 )
+    {
+      const auto sequence = &pull == &pulls.back() ? 255 : &pull - pulls.data() + ( content == 15 ? 1 : 2 );
+      const auto opened = [ & ]( uint32_t action, unsigned earliest, unsigned latest ) {
+        const auto start = imperialOpener.find( action );
+        return start != imperialOpener.end() && start->second >= earliest && start->second <= latest;
+      };
+      // The stationary Bits must be reachable by the party on both waves.
+      // An out-of-bounds Bit used to stall the fight at the second spawn.
+      if( pull.layout == 4305719 )
+        for( auto layout : { 4311184, 70001601, 70001602, 70001603, 70001604, 70001605 } )
+          if( !killed.count( layout ) || adds.at( layout )->getMaxHp() != 1111 )
+            return false;
+      if( area.getDirectorVar( 0 ) != sequence ||
+          ( pull.layout == 4248226 && !opened( 1432, 11800, 16000 ) ) ||
+          ( pull.layout == 4248840 && !opened( 1433, 22000, 28000 ) ) ||
+          ( pull.layout == 4249473 && ( !magitekField || !imperialOpener.count( 1427 ) ) ) ||
+          ( pull.layout == 4249676 && ( elapsed < 90000 || elapsed > 130000 ) ) ||
+          ( pull.layout == 4302710 && !imperialOpener.count( 1149 ) ) ||
+          ( pull.layout == 4304853 && !opened( 1370, 9000, 15000 ) ) ||
+          ( pull.layout == 4305650 && !imperialOpener.count( 1197 ) ) ||
+          ( pull.layout == 4305689 && !opened( 1421, 6000, 12000 ) ) ||
+          ( pull.layout == 4305719 && ( !opened( 1421, 14600, 21000 ) || !imperialOpener.count( 1191 ) ||
+                                        !opened( 1190, 84200, 88000 ) || !imperialOpener.count( 1193 ) ) ) ||
+          ( pull.layout == 4305720 && !imperialOpener.count( 1377 ) ) )
+        return false;
     }
     else if( content == 20007 )
     {
@@ -1440,8 +1515,8 @@ bool OfflinePartyTest::testLightParty( uint32_t content, bool testFall, bool tes
   owner->setLookAt( Common::CharaLook::Race, 1 );
   owner->setLookAt( Common::CharaLook::Tribe, 1 );
   owner->setClassJob( Common::ClassJob::Lancer );
-  const bool full = content == 20007;
-  owner->setLevel( full ? 49 : content == 1 ? 24 : content == 6 ? 28 : content == 8 ? 32 :
+  const bool full = content == 20007 || content == 15 || content == 16;
+  owner->setLevel( content == 15 || content == 16 ? 50 : full ? 49 : content == 1 ? 24 : content == 6 ? 28 : content == 8 ? 32 :
                    content == 20002 ? 34 : content == 20003 ? 44 : content == 20005 ? 50 : content == 9 ? 35 :
                    content == 12 ? 38 : content == 11 ? 41 : content == 13 ? 44 : content == 5 ? 47 : 20 );
   owner->setTp( 1000 );
@@ -2112,6 +2187,12 @@ bool OfflinePartyTest::run( const Common::Vector3& start )
     if( !testAdventurerGear() )
     {
       Logger::error( "Visitor gear validation failed" );
+      return false;
+    }
+    Common::Service< Common::Random::RNGMgr >::ref().getRNGEngine()->seed( 16901 );
+    if( !testLightParty( 15 ) || !testLightParty( 16 ) )
+    {
+      Logger::error( "Castrum Meridianum or Praetorium party run failed" );
       return false;
     }
   }

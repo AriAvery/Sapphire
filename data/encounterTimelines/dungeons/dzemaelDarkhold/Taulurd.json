@@ -160,7 +160,7 @@
     {
       "nameId": 1415,
       "actionId": 1122,
-      "initialDelayMs": 28000,
+      "initialDelayMs": 27000,
       "cooldownMs": 18800,
       "range": 3,
       "fallbackPotency": 115
@@ -176,7 +176,7 @@
     },
     {
       "nameId": 1415,
-      "initialDelayMs": 6400,
+      "initialDelayMs": 5500,
       "cooldownMs": 9500,
       "range": 6,
       "fallbackPotency": 155,
