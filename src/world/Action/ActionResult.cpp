@@ -42,6 +42,7 @@ ActionResult::ActionResult( Entity::CharaPtr source, Entity::CharaPtr target ) :
   m_result.Arg1 = 0;
   m_result.Arg2 = 0;
   m_result.Value = 0;
+  m_result.Padding = 0;
   m_result.Flag = static_cast< uint8_t >( ActionResultFlag::None );
   m_result.Type = CalcResultType::TypeNone;
 

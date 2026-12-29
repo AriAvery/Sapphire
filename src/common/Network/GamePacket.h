@@ -8,6 +8,7 @@
 
 #include <cstring>
 #include <memory>
+#include <type_traits>
 #include <Util/Util.h>
 
 #include "CommonNetwork.h"
@@ -198,6 +199,30 @@ namespace Sapphire::Network::Packets
 
   };
 
+  namespace WorldPackets::Server
+  {
+    struct FFXIVIpcActionResult;
+    struct FFXIVIpcActionResult1;
+  }
+
+  // Action results end in one zero word without further segment alignment.
+  template< typename T >
+  constexpr size_t ipcBodySize()
+  {
+    using namespace WorldPackets::Server;
+    if constexpr( std::is_same_v< T, FFXIVIpcActionResult > || std::is_same_v< T, FFXIVIpcActionResult1 > )
+    {
+      return sizeof( T ) + sizeof( uint32_t );
+    }
+    return sizeof( T );
+  }
+
+  template< typename T >
+  constexpr size_t ipcSegmentSize( size_t size )
+  {
+    return ipcBodySize< T >() == sizeof( T ) ? size + ( size % 8 ) : size;
+  }
+
   template< typename T, typename T1 >
   class FFXIVIpcPacket :
     public FFXIVIpcPacketBase< T1 >, public FFXIVPacketBase
@@ -233,12 +258,12 @@ namespace Sapphire::Network::Packets
       memset( &m_ipcHdr, 0, ipcHdrSize );
       m_ipcHdr.type = static_cast< WorldPackets::Server::ServerZoneIpcType >( m_data._ServerIpcType );
 
-      m_alignedSize = m_segHdr.size + ( m_segHdr.size % 8 );
+      m_alignedSize = ipcSegmentSize< T >( m_segHdr.size );
     }
 
     size_t getContentSize() override
     {
-      return sizeof( FFXIVARR_IPC_HEADER ) + sizeof( T );
+      return sizeof( FFXIVARR_IPC_HEADER ) + ipcBodySize< T >();
     }
 
     std::vector< uint8_t > getContent() override
@@ -255,7 +280,7 @@ namespace Sapphire::Network::Packets
       auto ipcHeaderSize = sizeof( FFXIVARR_IPC_HEADER );
       auto dataSize = sizeof( m_data );
 
-      std::vector< uint8_t > data( segmentHeaderSize + ipcHeaderSize + dataSize );
+      std::vector< uint8_t > data( segmentHeaderSize + ipcHeaderSize + ipcBodySize< T >() );
 
       memcpy( &data[ 0 ], &m_segHdr, segmentHeaderSize );
       memcpy( &data[ segmentHeaderSize ], &m_ipcHdr, ipcHeaderSize );
@@ -291,8 +316,8 @@ namespace Sapphire::Network::Packets
       // The IPC type itself.
       m_ipcHdr.type = static_cast< WorldPackets::Server::ServerZoneIpcType >( m_data._ServerIpcType );
       m_ipcHdr.timestamp = Common::Util::getTimeSeconds();
-      m_segHdr.size = sizeof( T ) + sizeof( FFXIVARR_IPC_HEADER ) + sizeof( FFXIVARR_PACKET_SEGMENT_HEADER );
-      m_alignedSize = m_segHdr.size + ( m_segHdr.size % 8 );
+      m_segHdr.size = sizeof( FFXIVARR_PACKET_SEGMENT_HEADER ) + getContentSize();
+      m_alignedSize = ipcSegmentSize< T >( m_segHdr.size );
     };
 
   protected:

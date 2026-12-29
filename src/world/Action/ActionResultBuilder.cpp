@@ -503,6 +503,12 @@ std::shared_ptr< FFXIVPacketBase > ActionResultBuilder::createActionResultPacket
       for( auto& result : actorResultList )
       {
         const auto& effect = result->getCalcResultParam();
+        if( effect.Type == Common::CalcResultType::TypeMount )
+        {
+          actionResult->setMountKey( static_cast< uint16_t >( effect.Value ) );
+          actionResult->addTargetEffect( effect );
+          continue;
+        }
         const bool directHeal = isDirectHpRecovery( effect.Type, effect.Flag );
         if( !directHeal && result->getTarget() == m_sourceChara &&
             effect.Type != Common::CalcResultType::TypeSetStatusMe )

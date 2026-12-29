@@ -50,6 +50,13 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
       setDisplayType( Common::ActionEffectDisplayType::ShowItemName );
     }
 
+    void setMountKey( uint16_t mountId )
+    {
+      m_data.ActionKey = mountId;
+      m_data.ActionKind = Common::ActionKind::ACTION_KIND_MOUNT;
+      m_data.LockTime = 0.1f;
+    }
+
     void setActionId( uint16_t actionId )
     {
       m_data.Action = actionId;

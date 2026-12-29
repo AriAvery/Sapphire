@@ -4,9 +4,8 @@
 #include <Manager/PlayerMgr.h>
 #include <Manager/MgrUtil.h>
 
-#include <Network/GameConnection.h>
-#include <Network/CommonActorControl.h>
-#include <Network/PacketWrappers/ActorControlSelfPacket.h>
+#include <Network/GamePacket.h>
+#include <Network/PacketDef/Zone/ServerZoneDef.h>
 
 #include <Service.h>
 #include <Util/UtilMath.h>
@@ -17,7 +16,6 @@
 using namespace Sapphire;
 using namespace Sapphire::Network::Packets;
 using namespace Sapphire::Network::Packets::WorldPackets::Server;
-using namespace Sapphire::Network::ActorControl;
 using namespace Sapphire::World::Action;
 using namespace Sapphire::World::Manager;
 
@@ -48,9 +46,10 @@ void MountAction::start()
 
   data.Action = static_cast< uint16_t >( m_id );
   data.ActionKind = m_actionKind;
+  data.ActionKey = m_mountId;
   data.CastTime = m_castTimeMs / 1000.f;
-  data.Target = static_cast< uint32_t >( m_targetId );
-  data.BallistaEntityId = 0xE0000000;
+  data.Target = player->getId();
+  data.BallistaEntityId = Common::INVALID_GAME_OBJECT_ID;
 
   auto pos = m_pSource->getPos();
   data.TargetPos[ 0 ] = Common::Util::floatToUInt16( pos.x );
@@ -59,9 +58,6 @@ void MountAction::start()
   data.Dir = m_pSource->getRot();
   server().queueForPlayers( m_pSource->getInRangePlayerIds( true ), castPacket );
   player->setCondition( Common::PlayerCondition::Casting );
-
-  auto actionStartPkt = makeActorControlSelf( m_pSource->getId(), ActorControlType::ActionStart, getActionKind(), getId(), m_recastTimeMs / 10 );
-  server().queueForPlayer( m_pSource->getAsPlayer()->getCharacterId(), actionStartPkt );
 }
 
 void MountAction::execute()
