@@ -654,6 +654,7 @@ namespace Sapphire::Entity
     // Player Battle Handling
     //////////////////////////////////////////////////////////////////////////////////////////////////////
     void resetEnemyLetters();
+    void sendCallForHelp( uint32_t callerId, const std::vector< uint32_t >& helpers );
 
     // The target ranking uses absolute enmity. The attacker list uses percentages.
     struct EnmityDisplay
@@ -996,7 +997,8 @@ namespace Sapphire::Entity
 
     static constexpr uint8_t LetterCount = 26;
     uint8_t m_nextLetter{};
-    uint8_t m_lettersUsed{};
+    std::array< uint32_t, LetterCount > m_enemyLetters{};
+    uint8_t assignEnemyLetter( uint32_t enemyId, uint8_t& slotsLeft );
     std::map< uint32_t, uint8_t > m_actorIdTohateSlotMap;
     EnmityDisplay m_enmityDisplay;
 

@@ -796,28 +796,31 @@ void BNpc::hateListAdd( const CharaPtr& pChara, int32_t hateAmount )
     }
 
     // Linked enemies acquire the puller without starting another link search.
+    const auto pPlayer = pChara->getAsPlayer();
     auto addEntry = [&]( BNpc& enemy, int32_t amount )
     {
       auto entry = std::make_shared< HateListEntry >();
       entry->m_hateAmount = amount;
       entry->m_pChara = pChara;
       enemy.m_hateList.emplace( pChara->getId(), entry );
-      if( auto pPlayer = pChara->getAsPlayer() )
+      if( pPlayer )
       {
         pPlayer->onMobAggro( enemy );
         World::Manager::PlayerMgr::sendDebug( *pPlayer, "New Aggro: {}, Aggro gained: {}", amount, amount );
       }
     };
 
-    addEntry( *this, hateAmount );
-    if( m_hateList.size() != 1 || !m_pInfo || !m_pInfo->LinkGroup || !m_pInfo->LinkRange ||
+    if( !m_hateList.empty() || !m_pInfo || !m_pInfo->LinkGroup || !m_pInfo->LinkRange ||
         !getEnemyType() || hasFlag( Untargetable | Invisible | PassiveObject ) )
+    {
+      addEntry( *this, hateAmount );
       return;
+    }
 
     std::vector< std::pair< float, BNpcPtr > > links;
     for( const auto& other : m_inRangeBNpc )
     {
-      if( !other || !other->m_pInfo || other->m_pInfo->LinkGroup != m_pInfo->LinkGroup ||
+      if( !other || other.get() == this || !other->m_pInfo || other->m_pInfo->LinkGroup != m_pInfo->LinkGroup ||
           other->getTerritoryId() != getTerritoryId() || other->getBoundEncounterId() != getBoundEncounterId() ||
           other->getFateId() != getFateId() || !other->getEnemyType() || !other->isAlive() ||
           ( other->getState() != BNpcState::Idle && other->getState() != BNpcState::Roaming ) ||
@@ -833,6 +836,29 @@ void BNpc::hateListAdd( const CharaPtr& pChara, int32_t hateAmount )
     } );
     if( m_pInfo->LinkCountLimit && links.size() > m_pInfo->LinkCountLimit )
       links.resize( m_pInfo->LinkCountLimit );
+
+    if( pPlayer && !links.empty() )
+    {
+      std::vector< uint32_t > helpers;
+      helpers.reserve( links.size() );
+      for( const auto& link : links )
+      {
+        helpers.push_back( link.second->getId() );
+      }
+      pPlayer->sendCallForHelp( getId(), helpers );
+      if( const auto party = pPlayer->getPartyId() )
+      {
+        for( const auto& member : m_inRangePlayers )
+        {
+          if( member != pPlayer && member->getPartyId() == party )
+          {
+            member->sendCallForHelp( getId(), helpers );
+          }
+        }
+      }
+    }
+
+    addEntry( *this, hateAmount );
     for( const auto& [ distance, other ] : links )
     {
       addEntry( *other, 1 );

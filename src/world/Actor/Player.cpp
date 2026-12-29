@@ -1320,9 +1320,15 @@ void Player::resetEnemyLetters()
     removeCondition( PlayerCondition::InCombat );
     Network::Util::Packet::sendActorControl( *this, getId(), SetBattle, 0 );
   }
-  for( uint8_t i = 0; i < m_lettersUsed; ++i )
-    Network::Util::Packet::sendActorControl( *this, getId(), SetHateLetter, i, Common::INVALID_GAME_OBJECT_ID );
-  m_nextLetter = m_lettersUsed = 0;
+  for( uint8_t i = 0; i < LetterCount; ++i )
+  {
+    if( m_enemyLetters[ i ] )
+    {
+      Network::Util::Packet::sendActorControl( *this, getId(), SetHateLetter, i, Common::INVALID_GAME_OBJECT_ID );
+    }
+  }
+  m_enemyLetters = {};
+  m_nextLetter = 0;
   m_actorIdTohateSlotMap.clear();
   m_enmityDisplay = {};
 }
@@ -1397,18 +1403,45 @@ void Player::hateListLetterUpdate( const BNpc& bnpc )
   auto pos = m_actorIdTohateSlotMap.find( bnpc.getId() );
   if( pos == m_actorIdTohateSlotMap.end() || pos->second < LetterCount )
     return;
-  for( uint8_t i = 0; i < LetterCount; ++i )
+  auto slotsLeft = LetterCount;
+  pos->second = assignEnemyLetter( bnpc.getId(), slotsLeft );
+}
+
+uint8_t Player::assignEnemyLetter( uint32_t enemyId, uint8_t& slotsLeft )
+{
+  // A party member can see the letter before entering the enemy's hate list.
+  const auto it = std::find( m_enemyLetters.begin(), m_enemyLetters.end(), enemyId );
+  if( it != m_enemyLetters.end() )
   {
+    return static_cast< uint8_t >( it - m_enemyLetters.begin() );
+  }
+
+  while( slotsLeft )
+  {
+    --slotsLeft;
     const auto slot = m_nextLetter;
     m_nextLetter = ( slot + 1 ) % LetterCount;
-    if( std::any_of( m_actorIdTohateSlotMap.begin(), m_actorIdTohateSlotMap.end(),
-                     [ slot ]( const auto& entry ) { return entry.second == slot; } ) )
+    if( m_actorIdTohateSlotMap.count( m_enemyLetters[ slot ] ) )
+    {
       continue;
-    pos->second = slot;
-    m_lettersUsed = std::max< uint8_t >( m_lettersUsed, slot + 1 );
-    Network::Util::Packet::sendActorControl( *this, getId(), SetHateLetter, slot, bnpc.getId() );
-    return;
+    }
+    m_enemyLetters[ slot ] = enemyId;
+    Network::Util::Packet::sendActorControl( *this, getId(), SetHateLetter, slot, enemyId );
+    return slot;
   }
+  return LetterCount;
+}
+
+void Player::sendCallForHelp( uint32_t callerId, const std::vector< uint32_t >& helpers )
+{
+  // Scan A..Z at most once so a large group cannot overwrite its own letters.
+  auto slotsLeft = LetterCount;
+  assignEnemyLetter( callerId, slotsLeft );
+  for( auto id : helpers )
+  {
+    assignEnemyLetter( id, slotsLeft );
+  }
+  Network::Util::Packet::sendActorControlSelf( *this, getId(), CallForHelp, callerId, static_cast< uint32_t >( helpers.size() ) );
 }
 
 bool Player::isLogin() const

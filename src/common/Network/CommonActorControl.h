@@ -34,6 +34,7 @@ namespace Sapphire::Network::ActorControl
 
     LevelUpEffect = 0x0A,
 
+    CallForHelp = 0x0B,
     ExpChainMsg = 0x0C,
     ResetPhysicalBonus = 0x1C,
     SetPhysicalBonus = 0x1D,
