@@ -70,6 +70,10 @@ namespace Sapphire::World::Action
     bool isComboAction() const;
 
     uint8_t getActionKind() const;
+    virtual uint32_t getActionKey() const
+    {
+      return getId();
+    }
     void setActionKind( uint8_t actionKind );
 
     uint64_t getCastTimeRest() const;
@@ -193,6 +197,8 @@ namespace Sapphire::World::Action
     virtual void onStart();
 
   protected:
+
+    void sendCastInterrupt() const;
 
     bool primaryCostCheck( bool subtractCosts );
     bool secondaryCostCheck( bool subtractCosts );

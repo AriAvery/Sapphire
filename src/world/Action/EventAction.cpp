@@ -36,6 +36,7 @@ Action::EventAction::EventAction( Entity::CharaPtr pActor, uint32_t eventId, uin
   m_additional = additional;
   m_eventId = eventId;
   m_id = action;
+  m_actionKind = ActionKind::ACTION_KIND_EVENT_ACTION;
   auto& exdData = Common::Service< Data::ExdData >::ref();
   m_castTimeMs = exdData.getRow< Excel::EventAction >( action )->data().Time * 1000; // TODO: Add security checks.
   m_onActionFinishClb = std::move( finishRef );
@@ -120,19 +121,14 @@ void Action::EventAction::interrupt()
   try
   {
     auto& eventMgr = Common::Service< World::Manager::EventMgr >::ref();
-    auto control = makeActorControl( m_pSource->getId(), ActorControlType::CastInterrupt, 0x219, 0x04, m_id );
+    sendCastInterrupt();
 
-    if( m_pSource->isPlayer() )
+    if( auto player = m_pSource->getAsPlayer() )
     {
-      auto control1 = makeActorControlSelf( m_pSource->getId(), ActorControlType::SetRollbackFlag, m_eventId );
-
-      server().queueForPlayers( m_pSource->getInRangePlayerIds( true ), control );
-      server().queueForPlayers( m_pSource->getInRangePlayerIds( true ), control1 );
-
-      eventMgr.eventFinish( *m_pSource->getAsPlayer(), m_eventId, 1 );
+      auto rollback = makeActorControlSelf( player->getId(), ActorControlType::SetRollbackFlag, m_eventId );
+      server().queueForPlayer( player->getCharacterId(), rollback );
+      eventMgr.eventFinish( *player, m_eventId, 1 );
     }
-    else
-      server().queueForPlayers( m_pSource->getInRangePlayerIds(), control );
 
     if( m_onActionInterruptClb )
       m_onActionInterruptClb( *m_pSource->getAsPlayer(), m_eventId, m_additional );

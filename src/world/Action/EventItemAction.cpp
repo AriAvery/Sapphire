@@ -102,8 +102,9 @@ bool EventItemAction::init()
     return false;
 
   m_castTimeMs = static_cast< uint32_t >( m_eventItemAction->data().CastTime * 1000 );
-  m_recastTimeMs = static_cast< uint32_t >( actionInfoPtr->data().RecastTime * 100 );
-  m_cooldownGroup = actionInfoPtr->data().RecastGroup;
+  constexpr uint8_t EventItemGroup = 64;
+  m_recastTimeMs = 5000;
+  m_cooldownGroup = EventItemGroup;
   m_id = m_eventItemAction->data().Action;
   return true;
 }

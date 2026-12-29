@@ -12,6 +12,11 @@ namespace Sapphire::World::Action
                  std::shared_ptr< Excel::ExcelStruct< Excel::Action > > actionData );
     virtual ~MountAction() = default;
 
+    uint32_t getActionKey() const override
+    {
+      return m_mountId;
+    }
+
     bool preCheck() override;
 
     void start() override;

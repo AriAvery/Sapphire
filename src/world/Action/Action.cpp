@@ -707,7 +707,21 @@ void Action::Action::start()
   m_castTimeRestMs = m_castTimeMs;
 
   auto player = m_pSource->getAsPlayer();
-  
+  if( player )
+  {
+    if( getId() != 3613 && player->hasStatusEffect( Astrologian::Wheel ) )
+      player->removeSingleStatusEffectById( Astrologian::Wheel );
+    // EXD groups are one-based. Group zero has no recast slot.
+    if( getId() == 143 && traitLevel( *player, ClassJob::Thaumaturge ) >= 16 &&
+        Common::Service< Common::Random::RNGMgr >::ref().getRandGenerator< int >( 1, 100 ).next() <= 15 )
+      m_recastTimeMs = 0;
+    if( m_cooldownGroup && m_recastTimeMs )
+      player->setRecastGroup( m_cooldownGroup - 1, static_cast< float >( m_recastTimeMs ) / 1000.f );
+
+    Network::Util::Packet::sendActorControlSelf( *player, player->getId(), ActorControlType::ActionStart,
+                                                 getActionKind(), getActionKey(), m_recastTimeMs / 10 );
+  }
+
   if( hasCastTime() )
   {
     if( !m_castOrigin && isDirectional( m_castType ) )
@@ -732,23 +746,6 @@ void Action::Action::start()
 
     if( player )
       player->setCondition( PlayerCondition::Casting );
-  }
-  
-  if( player )
-  {
-    if( getId() != 3613 && player->hasStatusEffect( Astrologian::Wheel ) )
-      player->removeSingleStatusEffectById( Astrologian::Wheel );
-    // EXD groups are one-based. Group zero has no recast slot.
-    if( getId() == 143 && traitLevel( *player, ClassJob::Thaumaturge ) >= 16 &&
-        Common::Service< Common::Random::RNGMgr >::ref().getRandGenerator< int >( 1, 100 ).next() <= 15 )
-      m_recastTimeMs = 0;
-    if( m_cooldownGroup && m_recastTimeMs )
-      player->setRecastGroup( m_cooldownGroup - 1, static_cast< float >( m_recastTimeMs ) / 1000.f );
-
-    // ActionStart resolves the slot from the action kind and ID on the client.
-    auto pPacket = makeActorControlSelf( player->getId(), ActorControlType::ActionStart, getActionKind(),
-                                         getId(), m_recastTimeMs / 10 );
-    server().queueForPlayer( player->getCharacterId(), pPacket );
   }
 
   onStart();
@@ -828,20 +825,28 @@ void Action::Action::interrupt()
 
   if( hasCastTime() && ( !m_castOrigin || m_castActorId ) )
   {
-    uint8_t interruptEffect = 0;
-    if( m_interruptType == ActionInterruptType::DamageInterrupt )
-      interruptEffect = 1;
-
-    // Note: When cast interrupt from taking too much damage, set the last value to 1.
-    // This enables the cast interrupt effect.
-    // todo: use the correct interrupt effect for players locked out
-    auto control = makeActorControl( getCastActorId(), ActorControlType::CastInterrupt, 0x219, 1, m_id, interruptEffect );
-
-    server().queueForPlayers( m_pSource->getInRangePlayerIds( true ), control );
+    sendCastInterrupt();
   }
 
   onInterrupt();
   addInterruptTickCount();
+}
+
+void Action::Action::sendCastInterrupt() const
+{
+  enum Message : uint32_t
+  {
+    CancelAction = 537,
+    CancelSpell = 538,
+    InterruptAction = 540,
+    InterruptSpell = 541
+  };
+
+  const bool hit = m_interruptType == ActionInterruptType::DamageInterrupt;
+  const auto message = hit ? ( isSpell() ? InterruptSpell : InterruptAction )
+                           : ( isSpell() ? CancelSpell : CancelAction );
+  Network::Util::Packet::sendActorControl( m_pSource->getInRangePlayerIds( m_pSource->isPlayer() ), getCastActorId(),
+                                           ActorControlType::CastInterrupt, message, getActionKind(), getActionKey(), hit );
 }
 
 void Action::Action::onInterrupt()
