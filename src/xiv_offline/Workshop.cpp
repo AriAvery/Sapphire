@@ -892,6 +892,7 @@ namespace Sapphire::World::Workshop
         return;
     }
     repair( player, true, self, slot == UINT32_MAX ? static_cast< uint32_t >( Common::SoulCrystal ) : slot );
+    Network::Util::Packet::sendActorControlSelf( player, player.getId(), Network::ActorControl::UpdateRepairUI );
   }
 
   void openGatheringLog( Entity::Player& player )

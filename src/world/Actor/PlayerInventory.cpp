@@ -281,7 +281,7 @@ void Player::equipItem( Common::GearSetSlot equipSlotId, Item& item, bool sendUp
   if( sendUpdate )
   {
     Network::Util::Packet::sendEquip( *this );
-    Network::Util::Packet::sendActorControl( *this, getId(), SetItemLevel, getItemLevel() );
+    Network::Util::Packet::sendActorControlSelf( *this, getId(), SetItemLevel, getItemLevel() );
     Network::Util::Packet::sendBaseParams( *this );
     Network::Util::Packet::sendHudParam( *this );
   }
@@ -301,7 +301,7 @@ void Player::unequipItem( Common::GearSetSlot equipSlotId, Item& item, bool send
   if( sendUpdate )
   {
     Network::Util::Packet::sendEquip( *this );
-    Network::Util::Packet::sendActorControl( *this, getId(), SetItemLevel, getItemLevel() );
+    Network::Util::Packet::sendActorControlSelf( *this, getId(), SetItemLevel, getItemLevel() );
     Network::Util::Packet::sendBaseParams( *this );
     Network::Util::Packet::sendHudParam( *this );
   }
@@ -549,6 +549,9 @@ void Player::gainSpiritbond( World::Spiritbond::Activity source, unsigned conten
     getModifier( Common::ParamModifier::IncreasedSpiritbondGain ), 0.f, 100.f ) ) +
                     World::FcBonuses::value( *this, World::FcBonuses::Spiritbond );
 
+  constexpr unsigned fullSpiritbond = 10000;
+  bool newlyBound = false;
+  bool materiaReady = false;
   for( uint16_t slot = 0; slot < Common::SoulCrystal; ++slot )
   {
     auto piece = getItemAt( Common::GearSet0, slot );
@@ -556,7 +559,7 @@ void Player::gainSpiritbond( World::Spiritbond::Activity source, unsigned conten
       continue;
 
     const auto spiritbond = piece->getSpiritbond();
-    if( spiritbond >= 10000 )
+    if( spiritbond >= fullSpiritbond )
       continue;
 
     unsigned melds = 0;
@@ -569,10 +572,21 @@ void Player::gainSpiritbond( World::Spiritbond::Activity source, unsigned conten
     if( !amount )
       continue;
 
-    piece->setSpiritbond( static_cast< uint16_t >( std::min( 10000u,
-      static_cast< unsigned >( spiritbond ) + amount ) ) );
+    const auto updated = std::min( fullSpiritbond, static_cast< unsigned >( spiritbond ) + amount );
+    piece->setSpiritbond( static_cast< uint16_t >( updated ) );
+    newlyBound |= spiritbond == 0;
+    materiaReady |= updated == fullSpiritbond;
     writeItem( piece );
     sendItemChange( *this, Common::GearSet0, slot, *piece );
+  }
+
+  if( newlyBound )
+  {
+    Network::Util::Packet::sendActorControlSelf( *this, getId(), PlaySoulbindEffect );
+  }
+  if( materiaReady )
+  {
+    Network::Util::Packet::sendActorControl( getInRangePlayerIds( true ), getId(), PlayMateriaReadyEffect );
   }
 }
 
@@ -1329,7 +1343,7 @@ bool Player::applyGearSet( uint32_t contextId, const uint16_t ( &storage )[ Soul
   calculateStats();
   calculateItemLevel();
   Network::Util::Packet::sendEquip( *this );
-  Network::Util::Packet::sendActorControl( *this, getId(), SetItemLevel, getItemLevel() );
+  Network::Util::Packet::sendActorControlSelf( *this, getId(), SetItemLevel, getItemLevel() );
   Network::Util::Packet::sendBaseParams( *this );
   Network::Util::Packet::sendHudParam( *this );
   sendStatusEffectUpdate();

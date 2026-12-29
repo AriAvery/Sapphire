@@ -88,6 +88,8 @@ namespace Sapphire::Network::ActorControl
     SetFallDamage = 0x2D,
 
     SetTarget = 0x32,
+    PlayMateriaReadyEffect = 0x34,
+    PlaySoulbindEffect = 0x35,
     ToggleNameHidden = 0x36, // header(playerId, srcId), param0 == 0 ? hidden : visible
 
     SetSubTarget = 0x3A,
@@ -100,6 +102,7 @@ namespace Sapphire::Network::ActorControl
     RaiseAnimation = 0x51,
     TreasureScreenMsg = 0x57,
     SetOwnerId = 0x59,
+    UpdateRepairUI = 0x5B,
     ItemRepairMsg = 0x5C,
     BluActionLearn = 0x63, // Displays "Action Learned!" animation. Only used for visual, doesn't actually unlock it. param1: actionId. param2: 0 = text only, 1 = text+animation. Verification needed
 
