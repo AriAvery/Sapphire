@@ -134,6 +134,10 @@ namespace Sapphire::World
 
 namespace Sapphire::World::BattleLeve
 {
+  using namespace Network::ActorControl;
+  using Network::Util::Packet::sendActorControl;
+  using Network::Util::Packet::sendActorControlSelf;
+
   namespace
   {
     struct Target
@@ -287,14 +291,13 @@ namespace Sapphire::World::BattleLeve
 
     void showLeveStart( Entity::Player& player, const Trial& trial )
     {
-      using Network::Util::Packet::sendActorControl;
       const auto viewers = player.getInRangePlayerIds();
       if( viewers.empty() )
       {
         return;
       }
 
-      sendActorControl( viewers, player.getId(), Network::ActorControl::SetContentId, player.getDirectorId() );
+      sendActorControl( viewers, player.getId(), SetContentId, player.getDirectorId() );
 
       auto& exd = Common::Service< Data::ExdData >::ref();
       const auto leve = exd.getRow< Excel::Leve >( trial.id );
@@ -308,7 +311,7 @@ namespace Sapphire::World::BattleLeve
       const auto card = leve->data().PlateDesignVfx;
       if( frame && card && exd.getRow< Excel::LeveVfx >( frame ) && exd.getRow< Excel::LeveVfx >( card ) )
       {
-        sendActorControl( viewers, player.getId(), Network::ActorControl::LeveStartAnim, frame, card );
+        sendActorControl( viewers, player.getId(), LeveStartAnim, frame, card );
       }
     }
 
@@ -316,7 +319,6 @@ namespace Sapphire::World::BattleLeve
     // repeated ready signal must never extend the timer or respawn actors.
     void sync( Entity::Player& player, Attempt& attempt )
     {
-      using Network::Util::Packet::sendActorControlSelf;
       if( attempt.complete )
       {
         attempt.director.sendDirectorVars( player );
@@ -329,16 +331,17 @@ namespace Sapphire::World::BattleLeve
       {
         showLeveStart( player, trial );
         if( !trial.route.empty() )
-          sendActorControlSelf( player, player.getId(), 0x6B, trial.route.front() );
+        {
+          sendActorControlSelf( player, player.getId(), AddDirectorMarker, trial.route.front() );
+        }
         Common::Service< Manager::EventMgr >::ref().sendNotice( player, DirectorId, GameStart,
           { 1, 1, attempt.startEpoch, trial.seconds } );
       }
       updateObjectives( player, attempt );
       if( first )
         logMessage( player, 1357, { trial.id } );
-      sendActorControlSelf( player, player.getId(), Network::ActorControl::DirectorUpdate,
-                            DirectorId, 2, trial.seconds, attempt.startEpoch );
-      sendActorControlSelf( player, player.getId(), 0x68, attempt.difficulty );
+      sendActorControlSelf( player, player.getId(), DirectorUpdate, DirectorId, 2, trial.seconds, attempt.startEpoch );
+      sendActorControlSelf( player, player.getId(), SetLeveDifficulty, attempt.difficulty );
       if( auto zone = attempt.zone.lock() )
       {
         if( first && trial.wantedLayout )
@@ -638,8 +641,7 @@ namespace Sapphire::World::BattleLeve
       auto& active = attempts.emplace( player.getId(), std::move( attempt ) ).first->second;
       player.setDirectorId( DirectorId );
       player.setDirectorInitialized( false );
-      Network::Util::Packet::sendActorControlSelf( player, player.getId(), Network::ActorControl::DirectorInit,
-                                                  DirectorId, trial.id );
+      sendActorControlSelf( player, player.getId(), DirectorInit, DirectorId, trial.id );
       slot.sequence = LeveEntry::Active;
       slot.clearClass = active.startingClass;
       slot.flags = 0;
@@ -804,7 +806,6 @@ namespace Sapphire::World::BattleLeve
 
   void handleJournal( Entity::Player& player, uint32_t command, uint32_t id, uint32_t difficulty )
   {
-    using namespace Network::ActorControl;
     if( !Common::isOfflineSession() || !player.isLoadingComplete() )
       return;
     auto& journal = player.getLeveJournal();
@@ -870,7 +871,9 @@ namespace Sapphire::World::BattleLeve
         for( auto& weak : attempt.enemies )
           lower( weak.lock() );
         if( player.isDirectorInitialized() )
-          Network::Util::Packet::sendActorControlSelf( player, player.getId(), 0x68, difficulty );
+        {
+          sendActorControlSelf( player, player.getId(), SetLeveDifficulty, difficulty );
+        }
         updateObjectives( player, attempt );
         break;
       }
@@ -1256,7 +1259,7 @@ namespace Sapphire::World::BattleLeve
       else
       {
         if( slot->sequence == LeveEntry::Failed )
-          handleJournal( player, Network::ActorControl::RETRY_GUILDLEVE, trial.id, 0 );
+          handleJournal( player, RETRY_GUILDLEVE, trial.id, 0 );
         initiate( player, trial, 0, Common::Util::getTimeMs() );
       }
       return true;
@@ -1281,11 +1284,12 @@ namespace Sapphire::World::BattleLeve
     {
       if( player.isDirectorInitialized() )
       {
-        Network::Util::Packet::sendActorControl( player.getInRangePlayerIds(), player.getId(), Network::ActorControl::SetContentId, 0 );
+        sendActorControl( player.getInRangePlayerIds(), player.getId(), SetContentId, 0 );
         if( !attempt.trial->route.empty() )
         {
-          Network::Util::Packet::sendActorControlSelf( player, player.getId(), 0x6C,
-            attempt.guide.markedDestination ? attempt.trial->route.back() : attempt.trial->route.front() );
+          const auto& route = attempt.trial->route;
+          const auto marker = attempt.guide.markedDestination ? route.back() : route.front();
+          sendActorControlSelf( player, player.getId(), RemoveDirectorMarker, marker );
         }
       }
       attempt.director.sendDirectorClear( player );
@@ -1598,8 +1602,8 @@ namespace Sapphire::World::BattleLeve
     {
       guide.started = true;
       guide.markedDestination = true;
-      Network::Util::Packet::sendActorControlSelf( player, player.getId(), 0x6C, attempt.trial->route.front() );
-      Network::Util::Packet::sendActorControlSelf( player, player.getId(), 0x6B, attempt.trial->route.back() );
+      sendActorControlSelf( player, player.getId(), RemoveDirectorMarker, attempt.trial->route.front() );
+      sendActorControlSelf( player, player.getId(), AddDirectorMarker, attempt.trial->route.back() );
       updateObjectives( player, attempt );
     }
     logMessage( player, 1821, { escort->getBNpcNameId(), player.getId() } );
