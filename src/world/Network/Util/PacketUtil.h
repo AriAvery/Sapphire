@@ -13,6 +13,15 @@ namespace Sapphire::Network::Util::Packet
   void sendOnlineStatus( Entity::Player& player );
   void sendBaseParams( Entity::Player& player );
   void sendHudParam( Entity::Chara& player );
+
+  enum class ActionCostResource : uint32_t
+  {
+    Hp = 1,
+    Mp = 3,
+    Tp = 5
+  };
+
+  void sendActionCost( Entity::Chara& source, ActionCostResource resource, uint32_t remaining );
   void sendStatusUpdate( Entity::Player& player );
 
   void sendHuntingLog( Entity::Player& player );

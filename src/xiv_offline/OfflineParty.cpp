@@ -135,7 +135,9 @@ namespace Sapphire::World::OfflinePartyDetail
     if( pActor )
     {
       while( !pActor->getStatusEffectMap().empty() )
-        pActor->removeStatusEffect( pActor->getStatusEffectMap().begin()->first, false );
+      {
+        pActor->removeStatusEffect( pActor->getStatusEffectMap().begin()->first, Entity::StatusRemoval::Silent );
+      }
     }
   }
 

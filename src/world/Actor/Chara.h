@@ -14,6 +14,14 @@
 
 namespace Sapphire::Entity
 {
+  enum class StatusRemoval : uint8_t
+  {
+    BySource,
+    ById,
+    Expired,
+    Silent
+  };
+
   // todo: probably macro/template operators for enums
   enum DirtyFlag : uint32_t
   {
@@ -143,13 +151,14 @@ namespace Sapphire::Entity
     /// Status effect functions
     void addStatusEffect( StatusEffect::StatusEffectPtr pEffect );
 
-    std::map< uint8_t, StatusEffect::StatusEffectPtr >::iterator removeStatusEffect( uint8_t effectSlotId, bool updateStatus = true );
+    std::map< uint8_t, StatusEffect::StatusEffectPtr >::iterator removeStatusEffect(
+      uint8_t effectSlotId, StatusRemoval removal = StatusRemoval::BySource );
 
     void replaceSingleStatusEffect( uint32_t slotId, StatusEffect::StatusEffectPtr pStatus );
 
     void replaceSingleStatusEffectById( uint32_t id, StatusEffect::StatusEffectPtr pStatus );
 
-    void removeSingleStatusEffectById( uint32_t id );
+    void removeSingleStatusEffectById( uint32_t id, uint32_t sourceId = Common::INVALID_GAME_OBJECT_ID );
 
     void removeStatusEffectById( std::vector< uint32_t > ids );
 

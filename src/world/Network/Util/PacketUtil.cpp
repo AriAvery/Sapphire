@@ -78,6 +78,12 @@ void Util::Packet::sendBaseParams( Entity::Player& player )
   server().queueForPlayer( player.getCharacterId(), statPacket );
 }
 
+void Util::Packet::sendActionCost( Entity::Chara& source, ActionCostResource resource, uint32_t remaining )
+{
+  sendActorControl( source.getInRangePlayerIds( true ), source.getId(), ActorControl::ActionCost,
+                    static_cast< uint32_t >( resource ), remaining );
+}
+
 void Util::Packet::sendHudParam( Entity::Chara& source )
 {
   if( source.isPlayer() )

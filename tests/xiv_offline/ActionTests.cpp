@@ -2,6 +2,7 @@
 #include "SimulationClock.h"
 #include <Network/PacketWrappers/ActorCastPacket.h>
 #include <Network/PacketWrappers/DefeatPacket.h>
+#include <Network/PacketWrappers/StatusLossPacket.h>
 
 #include <algorithm>
 #include <cmath>
@@ -1815,6 +1816,19 @@ namespace
 
 bool Tests::testActionRules( Entity::Player& player, Entity::BNpc& target )
 {
+  const auto statusLoss = [&]( uint16_t parameter, uint32_t expected, uint32_t source )
+  {
+    auto packet = Network::Packets::WorldPackets::Server::makeStatusLoss( target.getId(), 50, parameter, source );
+    const auto& data = packet->data();
+    return packet->getSourceActor() == target.getId() && packet->ipcType() == 0x142 &&
+           data.category == 21 && data.param1 == 50 && data.param2 == expected && data.param3 == source && !data.param4;
+  };
+  if( !statusLoss( 30, 30, 0 ) || !statusLoss( 0x8000, 0xffff8000, player.getId() ) ||
+      !statusLoss( 0xffff, 0xffffffff, Common::INVALID_GAME_OBJECT_ID ) )
+  {
+    return false;
+  }
+
   for( const auto killer : { player.getId(), uint32_t{ 0x1fff0000 } } )
     for( const bool periodic : { false, true } )
     {
