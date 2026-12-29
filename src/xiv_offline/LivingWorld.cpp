@@ -430,7 +430,7 @@ namespace
 
   void timeline( Entity::Player& owner, Traveller& t, uint16_t motion )
   {
-    Network::Util::Packet::sendActorControl( owner, t.pActor->getId(), Network::ActorControl::PlayActionTimeline, motion );
+    Network::Util::Packet::sendActorControl( owner, t.pActor->getId(), Network::ActorControl::PlayCharacterActionTimeline, motion );
   }
 
   void endPause( Entity::Player& owner, Traveller& t )

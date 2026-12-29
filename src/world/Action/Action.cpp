@@ -1212,7 +1212,7 @@ namespace
         const auto viewers = rock->getInRangePlayerIds();
         // m0092 mon_sp001..003 carry the debris and sound. The separate
         // BNpcState update changes which parts stay visible after the effect.
-        Network::Util::Packet::sendActorControl( viewers, rock->getId(), PlayActionTimeline, 1713 + HowlingEye::modelState( hp ) - 26 );
+        Network::Util::Packet::sendActorControl( viewers, rock->getId(), PlayCharacterActionTimeline, 1713 + HowlingEye::modelState( hp ) - 26 );
         Network::Util::Packet::sendActorControl( viewers, rock->getId(), SetBNpcState, HowlingEye::modelState( next ) );
       }
       rock->takeDamage( hp - next, false );

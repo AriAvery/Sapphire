@@ -94,8 +94,6 @@ namespace Sapphire::Entity
 
     void despawn( PlayerPtr pTarget ) override;
 
-    void playSharedGroupTimeline( uint32_t flag, uint32_t animationFlag );
-
     void setHousingLink( uint32_t housingLink );
 
     uint32_t getHousingLink() const;

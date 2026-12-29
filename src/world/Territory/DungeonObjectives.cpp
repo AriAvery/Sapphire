@@ -1114,7 +1114,7 @@ namespace Sapphire::World
     };
     auto play = []( const Entity::BNpcPtr& actor, uint32_t timeline ) {
       Network::Util::Packet::sendActorControl( actor->getInRangePlayerIds(), actor->getId(),
-                                               Network::ActorControl::PlayActionTimeline, timeline );
+                                               Network::ActorControl::PlayCharacterActionTimeline, timeline );
     };
 
     switch( worm.phase )
@@ -1444,7 +1444,7 @@ namespace Sapphire::World
           {
             wyvern->setState( Entity::BNpcState::Retreat );
             Network::Util::Packet::sendActorControl( wyvern->getInRangePlayerIds(), wyvern->getId(),
-                                                     Network::ActorControl::PlayActionTimeline, 1827 );
+                                                     Network::ActorControl::PlayCharacterActionTimeline, 1827 );
             it->second = now + 4500; // m0163/mon_sp002 runs for 135 frames.
             ++it;
             continue;
@@ -1809,7 +1809,7 @@ namespace Sapphire::World
         boss->setRot( std::atan2( dir.x, dir.z ) );
         boss->warpTo( origin );
         Network::Util::Packet::sendActorControl( boss->getInRangePlayerIds(), boss->getId(),
-                                                 Network::ActorControl::PlayActionTimeline, 4610 );
+                                                 Network::ActorControl::PlayCharacterActionTimeline, 4610 );
         flight.phase = Phase::Cauterize;
         flight.due = now + 500;
         break;
@@ -3175,7 +3175,7 @@ namespace Sapphire::World
 
     const auto play = [&]( uint32_t timeline ) {
       Network::Util::Packet::sendActorControl( boss->getInRangePlayerIds(), boss->getId(),
-                                               Network::ActorControl::PlayActionTimeline, timeline );
+                                               Network::ActorControl::PlayCharacterActionTimeline, timeline );
     };
     switch( eye.phase )
     {

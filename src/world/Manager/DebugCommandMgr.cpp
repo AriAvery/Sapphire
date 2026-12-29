@@ -1369,7 +1369,6 @@ void DebugCommandMgr::instance( char* data, Entity::Player& player, std::shared_
     }
 
     obj->setAnimation( state2 );
-    //obj->playSharedGroupTimeline( state1, state2 );
   }
   else if( subCommand == "objstate" )
   {
@@ -1584,7 +1583,6 @@ void DebugCommandMgr::questBattle( char* data, Entity::Player& player, std::shar
     }
 
     obj->setAnimation( state2 );
-    //obj->playSharedGroupTimeline( state1, state2 );
   }
   else if( subCommand == "seq" )
   {
