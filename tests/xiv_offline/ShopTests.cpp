@@ -474,12 +474,15 @@ namespace Sapphire::World::Tests
     struct Unlock { uint32_t id, layout, content, scene; };
     for( const auto& [ id, layout, content, scene ] : std::initializer_list< Unlock >{
            { 66300, 4253259, 9, 2 }, { 66457, 4295447, 12, 4 },
-           { 66550, 4323577, 5, 2 }, { 66406, 4260169, 10, 2 } } )
+           { 66550, 4323577, 5, 2 }, { 66406, 4260169, 10, 2 },
+           { 66233, 4155099, 7, 1 } } )
     {
       quest = Quest( static_cast< uint16_t >( id ), 255, 0 );
       auto& duties = player->getDutyProgress();
       duties.onQuest( *player, quest );
-      if( duties.isUnlocked( content ) || !talk( id, layout, scene ) )
+      DutyProgress before;
+      before.restore( *player );
+      if( duties.isUnlocked( content ) || before.isUnlocked( content ) || !talk( id, layout, scene ) )
         return false;
       events.handleReturnEventScene( *player, id, scene, 0, 2, { 1, 0 } );
       DutyProgress restored;
@@ -487,8 +490,10 @@ namespace Sapphire::World::Tests
       if( !player->isQuestCompleted( id ) || !duties.isUnlocked( content ) || duties.isCleared( content ) ||
           !restored.isUnlocked( content ) || restored.isCleared( content ) )
         return false;
+      if( id == 66233 && ( duties.isUnlocked( 21 ) || restored.isUnlocked( 21 ) ) )
+        return false;
     }
-    Logger::info( "Carpenter delivery and four optional dungeon unlocks passed" );
+    Logger::info( "Carpenter delivery and five optional dungeon unlocks passed" );
     return true;
   }
 

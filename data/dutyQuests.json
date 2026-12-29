@@ -28,6 +28,7 @@
   { "questId": 66337, "instanceContentId": 6, "unlockSeq": 2, "clearSeq": 3, "exitPopRange": 4332869 },
   { "questId": 66368, "instanceContentId": 8, "unlockSeq": 3, "clearSeq": 4 },
   { "questId": 66300, "instanceContentId": 9, "unlockSeq": 0, "clearSeq": 0 },
+  { "questId": 66233, "instanceContentId": 7, "unlockSeq": 0, "clearSeq": 0 },
   { "questId": 66457, "instanceContentId": 12, "unlockSeq": 0, "clearSeq": 0 },
   { "questId": 66515, "instanceContentId": 13, "unlockSeq": 0, "clearSeq": 0 },
   { "questId": 66550, "instanceContentId": 5, "unlockSeq": 0, "clearSeq": 0 },
