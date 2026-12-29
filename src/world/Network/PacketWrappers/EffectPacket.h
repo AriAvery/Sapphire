@@ -11,11 +11,11 @@
 namespace Sapphire::Network::Packets::WorldPackets::Server
 {
 
-  class EffectPacket : public ZoneChannelPacket< FFXIVIpcActionResult, FFXIVIpcActionResult::WireSize >
+  class EffectPacket : public ZoneChannelPacket< FFXIVIpcActionResult >
   {
   public:
     EffectPacket( uint64_t sourceId, uint32_t mainTarget, uint32_t actionId ) :
-      ZoneChannelPacket< FFXIVIpcActionResult, FFXIVIpcActionResult::WireSize >( static_cast< uint32_t >( sourceId ), mainTarget )
+      ZoneChannelPacket< FFXIVIpcActionResult >( static_cast< uint32_t >( sourceId ), mainTarget )
     {
       m_data.Flag = 0;
       m_data.ActionKey = actionId;

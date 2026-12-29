@@ -118,6 +118,9 @@ namespace Sapphire::Network::Packets
   template< int T >
   struct FFXIVIpcBasePacket
   {
+    // Zero uses the native body size and the usual segment alignment.
+    static constexpr size_t WireSize = 0;
+
     /** Creates a constant representing the IPC type */
     enum
     {
