@@ -718,6 +718,10 @@ void Player::sendInventory()
   ZoneInventoryPackets packets( getId(), getNextInventorySequence() );
   auto& world = Common::Service< World::WorldServer >::ref();
   world.queueForPlayer( getCharacterId(), packets.message );
+  for( uint32_t slot = 0; slot < m_desynthesisSkills.size(); ++slot )
+  {
+    Network::Util::Packet::sendActorControlSelf( *this, getId(), SetDesynthesisSkill, slot, m_desynthesisSkills[ slot ] );
+  }
   world.queueForPlayer( getCharacterId(), packets.handIn );
   world.queueForPlayer( getCharacterId(), packets.equipment );
   world.queueForPlayer( getCharacterId(), packets.batch );
