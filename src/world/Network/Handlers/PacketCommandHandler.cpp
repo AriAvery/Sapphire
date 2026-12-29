@@ -632,15 +632,28 @@ void Sapphire::Network::GameConnection::commandHandler( const Packets::FFXIVARR_
       }
       break;
     }
-    case PacketCommand::POSE_EMOTE_CONFIG: // change pose
-    case PacketCommand::POSE_EMOTE_WORK: // reapply pose
+    case PacketCommand::POSE_EMOTE_CONFIG:
+    case PacketCommand::POSE_EMOTE_WORK:
+    case PacketCommand::POSE_EMOTE_CANCEL:
     {
-      player.setPose( static_cast< uint8_t >( data.Arg1 ) );
-      Network::Util::Packet::sendActorControl( player.getInRangePlayerIds( true ), player.getId(), SetPose, data.Arg0, data.Arg1 );
-      break;
-    }
-    case PacketCommand::POSE_EMOTE_CANCEL: // cancel pose
-    {
+      if( inPacket.data.size() != sizeof( FFXIVARR_IPC_HEADER ) + sizeof( FFXIVIpcClientTrigger ) )
+      {
+        break;
+      }
+
+      if( data.Id == PacketCommand::POSE_EMOTE_CONFIG )
+      {
+        player.setPosePreference( data.Arg0, data.Arg1 );
+      }
+      else if( data.Id == PacketCommand::POSE_EMOTE_CANCEL )
+      {
+        player.setPose( 0 );
+      }
+      else if( player.setActivePose( data.Arg0, data.Arg1 ) )
+      {
+        // The sender has already played this pose locally.
+        Network::Util::Packet::sendActorControl( player.getInRangePlayerIds(), player.getId(), SetPose, data.Arg0, data.Arg1 );
+      }
       break;
     }
     case PacketCommand::RAISE_CANCEL:
