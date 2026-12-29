@@ -1477,7 +1477,13 @@ void Player::addTitle( uint16_t titleId )
   uint8_t value;
   Util::valueToFlagByteIndexValue( titleId, value, index );
 
+  if( !titleId || index >= m_titleList.size() || ( m_titleList[ index ] & value ) != 0 )
+  {
+    return;
+  }
+
   m_titleList[ index ] |= value;
+  Network::Util::Packet::sendActorControl( *this, getId(), TitleGained, titleId );
 }
 
 void Player::setTitle( uint16_t titleId )
