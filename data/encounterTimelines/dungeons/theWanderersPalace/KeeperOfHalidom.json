@@ -37,7 +37,7 @@
         "activation": "initial"
       },
       "layoutId": 4084017,
-      "hp": 15000,
+      "hp": 55004,
       "flags": [
         "NoRoam"
       ],
@@ -47,5 +47,15 @@
       "subactors": []
     }
   ],
-  "actions": []
+  "actions": [
+    {"nameId": 1548, "baseId": 1052, "actionId": 950, "initialDelayMs": 11400, "cooldownMs": 38000, "range": 20, "targetSelf": true},
+    {"nameId": 1548, "baseId": 1052, "actionId": 942, "initialDelayMs": 14500, "cooldownMs": 38000, "range": 20, "targetSelf": true},
+    {"nameId": 1548, "baseId": 1052, "actionId": 575, "initialDelayMs": 7300, "cooldownMs": 32100, "range": 4, "fallbackPotency": 125},
+    {"nameId": 1548, "baseId": 1052, "actionId": 1090, "initialDelayMs": 23800, "cooldownMs": 38000, "range": 6, "targetSelf": true},
+    {"nameId": 1548, "baseId": 1052, "actionId": 941, "initialDelayMs": 31100, "cooldownMs": 38000, "range": 25, "target": "randomPlayer"}
+  ],
+  "useEnemySkills": false,
+  "combatProfiles": [
+    {"nameId": 1548, "baseId": 1052, "autoAttackId": 870, "intervalMs": 3000, "range": 3}
+  ]
 }

@@ -18,6 +18,7 @@
 #include <Script/NativeScriptMgr.h>
 #include <Script/ScriptMgr.h>
 #include <Service.h>
+#include <Navi/NaviProvider.h>
 #include <StatusEffect/StatusEffect.h>
 #include <WorldServer.h>
 #include <Territory/InstanceObjectCache.h>
@@ -1288,6 +1289,25 @@ bool Tests::testRegionalQuests()
       if( !mob || mob->getQuestTriggerId() != site.range || !pPlayer->getEvent( id ) ||
           !pPlayer->getEvent( id )->acceptsReturn( site.scene ) )
         return failed( id, __LINE__ );
+      if( site.layout == 3949791 )
+      {
+        auto navi = area->getNaviProvider();
+        if( !navi || !navi->isAgentNavigable( mob->getAgentId() ) )
+          return failed( id, __LINE__ );
+        const Common::Vector3 center{ -118.355f, 56.3261f, 411.165f };
+        const Common::Vector3 approach{ -119.f, 55.0456f, 409.f };
+        auto withinCenter = [ & ]( const Common::Vector3& pos ) {
+          const float dx = pos.x - center.x;
+          const float dz = pos.z - center.z;
+          return dx * dx + dz * dz <= 3.21f * 3.21f;
+        };
+        const auto agent = navi->getAgentPos( mob->getAgentId() );
+        const auto home = mob->getSpawnPos();
+        if( !withinCenter( agent ) || !withinCenter( home ) ||
+            !navi->visible( approach, agent ) || !navi->visible( approach, home ) ||
+            !navi->isPointReachable( approach, agent ) || !navi->isPointReachable( approach, home ) )
+          return failed( id, __LINE__ );
+      }
       events.handleReturnEventScene( *pPlayer, id, site.scene, 0, 0, {} );
       if( pPlayer->getEvent( id ) || pPlayer->isOccupiedByEvent() )
         return failed( id, __LINE__ );

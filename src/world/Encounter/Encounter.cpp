@@ -105,6 +105,7 @@ namespace Sapphire::World::Encounter
     m_consumeCast.reset();
     m_nextActionUpdate = 0;
     m_ledgeStart = 0;
+    m_amdaporCast.reset();
     m_selfDestructs.clear();
     m_detonationTime = 0;
     m_detonationCast.reset();
@@ -1132,7 +1133,7 @@ namespace Sapphire::World::Encounter
     if( !crystalVeil )
       pSource->setInvincibilityType( Common::InvincibilityStayAlive );
     // Praetorium helpers must inherit a live pull target, even at full boss HP.
-    const bool openingHelpers = m_pTeri->getTerritoryTypeId() == 224 && wave.hpMax == 100;
+    const bool openingHelpers = ( m_pTeri->getTerritoryTypeId() == 224 || wave.source == 3995506 ) && wave.hpMax == 100;
     if( pSource->getHpPercent() > wave.hpMax || ( ( wave.holdSource || openingHelpers ) && !pSource->hateListGetHighest() ) )
       return;
     auto pTarget = pSource->hateListGetHighest();
@@ -1599,6 +1600,40 @@ namespace Sapphire::World::Encounter
     m_chorusTarget.reset();
   }
 
+  void Encounter::updateAmdapor()
+  {
+    auto cast = m_amdaporCast;
+    auto source = cast ? cast->getSourceChara() : nullptr;
+    if( source && source->isAlive() && source->getCurrentAction() == cast )
+      return;
+    m_amdaporCast.reset();
+    const bool completed = source && source->isAlive() && !cast->isInterrupted();
+    if( auto boss = getBNpc( 3995259 ); boss && boss->hasFlag( Entity::Untargetable ) )
+    {
+      // A quick kill can remove the priest before Void Call finishes.
+      auto priest = getBNpc( 4270171 );
+      if( !completed && priest && priest->isAlive() )
+        return;
+      boss->removeFlag( Entity::Untargetable | Entity::Invisible | Entity::Immobile );
+      if( priest && priest->hateListGetHighest() )
+        engageAdd( *boss, priest->hateListGetHighest() );
+    }
+    else if( completed && cast->getId() == 1047 )
+    {
+      // Repel moves the wall and all three lane origins down the bridge.
+      for( auto layout : { 3995506u, 4265066u, 4306240u, 4306242u } )
+        if( auto part = getBNpc( layout ) )
+        {
+          auto next = part->getPos();
+          next.z = std::min( next.z + 3.f, -140.f );
+          part->setPos( next, false );
+          part->sendPositionUpdate( Common::Util::getTimeMs() );
+        }
+    }
+    else if( completed && cast->getId() == 1074 && !getBNpc( 4248828 ) )
+      spawnParticipant( 4248828, 0, 0, 0, nullptr, 0.f, source->getAsBNpc()->hateListGetHighest() );
+  }
+
   void Encounter::updateActions( uint64_t time )
   {
     if( m_definition.actions.empty() || time < m_nextActionUpdate )
@@ -1630,7 +1665,10 @@ namespace Sapphire::World::Encounter
       updateCuttersCry( time );
     const bool praetorium = m_pTeri->getTerritoryTypeId() == 224;
     const bool castrum = m_pTeri->getTerritoryTypeId() == 217;
-    m_nextActionUpdate = time + ( navel || howlingEye || tamTara || copperbellSprites || totoRak || haukke || brayflox || qarn || cuttersCry || stoneVigil || darkhold || castrum || praetorium ? 100 : 500 );
+    const bool palace = m_pTeri->getTerritoryTypeId() == 159;
+    const bool amdapor = m_pTeri->getTerritoryTypeId() == 167;
+    const bool pharos = m_pTeri->getTerritoryTypeId() == 160;
+    m_nextActionUpdate = time + ( pharos || amdapor || palace || navel || howlingEye || tamTara || copperbellSprites || totoRak || haukke || brayflox || qarn || cuttersCry || stoneVigil || darkhold || castrum || praetorium ? 100 : 500 );
     std::set< uint32_t > processed;
     auto& actionMgr = Common::Service< World::Manager::ActionMgr >::ref();
     for( const auto& [ id, pPlayer ] : m_pTeri->getPlayers() )
@@ -1650,6 +1688,8 @@ namespace Sapphire::World::Encounter
             // The dragon outside Koshchei's window casts Snowfall but can
             // only be driven away by its matching Bertha.
             ( pEnemy->hasFlag( Entity::Untargetable ) &&
+              !( pharos && pEnemy->getBNpcBaseId() == 434 ) &&
+              !( amdapor && pEnemy->getBNpcBaseId() == 410 ) &&
               // The invisible Ultima and Lahabrea helpers cast independently of their bosses.
               !( praetorium && ( pEnemy->getLayoutId() == 4323731 || pEnemy->getLayoutId() == 4311177 ||
                                  pEnemy->getLayoutId() == 4334406 || pEnemy->getLayoutId() == 4311512 ||
@@ -1667,6 +1707,10 @@ namespace Sapphire::World::Encounter
         // Invisible helpers and stationary bits can lose the tank they inherited.
         // Follow the boss's live threat list for the entire mechanic.
         Entity::BNpcPtr owner;
+        if( pharos && pEnemy->getBNpcBaseId() == 434 )
+          owner = getBNpc( 4378133 );
+        if( amdapor && pEnemy->getBNpcBaseId() == 410 )
+          owner = getBNpc( 3995506 );
         if( praetorium && ( pEnemy->hasFlag( Entity::Untargetable ) || pEnemy->getBNpcBaseId() == 2037 ) )
           owner = getBNpc( m_definition.participants.front().layoutId );
         auto pHighest = ( owner ? owner : pEnemy )->hateListGetHighest();
@@ -1696,6 +1740,9 @@ namespace Sapphire::World::Encounter
           }
           if( rule.baseId && rule.baseId != pEnemy->getBNpcBaseId() )
             continue;
+          if( amdapor && pEnemy->getBNpcBaseId() == 410 &&
+              ( pEnemy->getLayoutId() == 4265066 ) != ( rule.rotation.front() == 1045 ) )
+            continue;
           // A supporting part can outlive its wave. Only its actual parent
           // may use the skill, and its initial delay starts at exposure.
           if( rule.requiresPart )
@@ -1715,11 +1762,30 @@ namespace Sapphire::World::Encounter
           if( !state.due )
           {
             state.due = time + rule.initialDelayMs.value_or( rule.once ? 0u : rule.cooldownMs / 2 );
+            // Breaking an egg arms Flying Frenzy. Undisturbed eggs never trigger it.
+            if( pharos && rule.rotation.front() == 1489 )
+              state.due = UINT64_MAX;
             if( darkhold && pEnemy->getBNpcBaseId() == 1545 )
               state.due += ( pEnemy->getLayoutId() - 70001304 ) * 1200;
           }
           if( time < state.due )
             continue;
+          if( pharos && pEnemy->getBNpcBaseId() == 2292 )
+          {
+            const auto action = rule.rotation.front();
+            if( pEnemy->hasStatusEffect( 412 ) != ( action == 1494 || action == 1495 ) )
+              continue;
+          }
+          if( palace )
+          {
+            const auto action = rule.rotation[ state.index ];
+            // Whetstone replaces a regular slash with the sharpened strike.
+            if( ( action == 419 || action == 945 ) && ( action == 945 ) != pEnemy->hasStatusEffect( 211 ) )
+              continue;
+            // Only a lethal hit triggers Rancor Release, even below one percent.
+            if( pEnemy->getBNpcBaseId() == 931 && ( action == 949 ) != ( pEnemy->getHp() == 1 ) )
+              continue;
+          }
           const auto inRange = [ & ]( const auto& pActor ) {
             return Common::Util::distance( pEnemy->getPos(), pActor->getPos() ) <=
                    rule.range + pEnemy->getRadius() + pActor->getRadius();
@@ -1747,6 +1813,31 @@ namespace Sapphire::World::Encounter
             }
 
             auto targetId = rule.targetSelf ? pEnemy->getId() : pTarget->getId();
+            if( amdapor && actionId == 1080 )
+            {
+              // First awaken the megalith, then the smaller stone statue.
+              const auto layout = getBNpc( 4270134 ) ? 4270132u : 4270134u;
+              auto statue = getBNpc( layout );
+              if( !statue )
+                statue = spawnParticipant( layout, 0, 0, 0, nullptr, 0.f, pHighest );
+              if( !statue )
+                continue;
+              // The new actor is not in the caster's range set until the next
+              // territory update. Send this instantaneous visual to the actual
+              // spawn so a failed target lookup cannot awaken both statues.
+              Action::ActionResultBuilder revive( pEnemy, actionId, 0.f, m_pTeri->getNextActionResultId(), 0 );
+              revive.setMainTarget( statue->getId() );
+              revive.sendActionResults( { statue } );
+              state.due = UINT64_MAX;
+              break;
+            }
+            if( palace && actionId == 949 )
+            {
+              auto king = getBNpc( 4084028 );
+              if( !king || !king->isAlive() )
+                continue;
+              targetId = king->getId();
+            }
             if( castrum && actionId == 120 && pEnemy->getBNpcBaseId() == 2280 )
             {
               // The Medicus can heal Rubricatus or a wounded cohort member.
@@ -1768,6 +1859,38 @@ namespace Sapphire::World::Encounter
                 actionMgr.handleTargetedAction( *pEnemy, actionId, targetId, 0, rule.fallbackPotency, effects );
             if( !castStarted )
               continue;
+
+            if( pharos && actionId == 1493 )
+            {
+              pEnemy->setFlag( Entity::AutoAttackDisabled | Entity::Immobile );
+              // The generic Hover status locks actions. Zu must still cast Storm and Alight.
+              auto hover = StatusEffect::make_StatusEffect( 412, pEnemy, pEnemy, 0, 3000 );
+              hover->setFlag( static_cast< uint32_t >( Common::StatusEffectFlag::BuffCategory ) |
+                              static_cast< uint32_t >( Common::StatusEffectFlag::RemoveOnDeath ) );
+              pEnemy->addStatusEffect( hover );
+              // Anchor the volley to the actual Climb, even when a ground cast delayed it.
+              for( size_t i = 0; i < rules->second.size(); ++i )
+              {
+                auto id = rules->second[ i ].rotation.front();
+                if( id == 1494 || id == 1495 )
+                  m_actionStates[ ( static_cast< uint64_t >( pEnemy->getId() ) << 32 ) | i ].due =
+                    time + ( id == 1494 ? 6800 : 13700 );
+              }
+            }
+            if( pharos && actionId == 1495 )
+            {
+              pEnemy->removeSingleStatusEffectById( 412 );
+              pEnemy->removeFlag( Entity::AutoAttackDisabled | Entity::Immobile );
+            }
+            if( amdapor && ( actionId == 1082 || actionId == 1047 || actionId == 1074 ) )
+              m_amdaporCast = pEnemy->getCurrentAction();
+            if( amdapor && actionId == 1047 )
+            {
+              // Murder Hole resumes six seconds after the three-second Repel cast.
+              for( size_t i = 0; i < rules->second.size(); ++i )
+                if( rules->second[ i ].rotation.front() == 1044 )
+                  m_actionStates[ ( static_cast< uint64_t >( pEnemy->getId() ) << 32 ) | i ].due = time + 9000;
+            }
 
             // Sea of Pitch lands in a cluster of simultaneous four-yalm
             // circles. Snapshot up to three distinct living combatants.
@@ -1833,7 +1956,9 @@ namespace Sapphire::World::Encounter
             const bool mortalRay = qarn && pEnemy->getBNpcBaseId() == 1753 && actionId == 934;
             // Chudo-Yudo chains Rake and Lion's Breath every 4.8s despite the 6s sheet recast.
             const bool chudo = stoneVigil && pEnemy->getLayoutId() == 4000969 && ( actionId == 901 || actionId == 902 );
-            const uint32_t recastMs = manorAdd || mortalRay || chudo ? 0 : pAction->data().RecastTime * 100;
+            // The King uses Whetstone twice inside its shared 60s recast.
+            const bool whetstone = palace && actionId == 420;
+            const uint32_t recastMs = manorAdd || mortalRay || chudo || whetstone ? 0 : pAction->data().RecastTime * 100;
             if( rule.once )
               state.due = UINT64_MAX;
             else if( navel && rule.afterWave && recastMs < rule.cooldownMs )
@@ -1928,8 +2053,52 @@ namespace Sapphire::World::Encounter
         continue;
       }
       it = m_selfDestructs.erase( it );
+      if( source && cast->getId() == 1545 && m_pTeri->getTerritoryTypeId() == 160 )
+      {
+        if( auto zu = getBNpc( 4378134 ); zu && zu->isAlive() )
+        {
+          if( source->isAlive() && !cast->isInterrupted() )
+          {
+            const auto egg = source->getAsBNpc()->getLayoutId();
+            // Each extra chick layout follows its egg by four slots in s1d4.
+            const auto chick = egg == 4391499 ? 4391497u : egg == 4391501 ? 4391498u : egg + 4;
+            spawnParticipant( chick, 0, 0, 0, &source->getPos(), 0.f, zu->hateListGetHighest() );
+          }
+          else if( !source->isAlive() )
+          {
+            // The broken egg signals Brood Rage to Zu without interrupting her current cast.
+            Action::ActionResultBuilder rage( source, 1544, 0.f, m_pTeri->getNextActionResultId(), 0 );
+            rage.setMainTarget( zu->getId() );
+            rage.sendActionResults( { zu } );
+            const auto& rules = m_definition.actions.at( zu->getBNpcNameId() );
+            for( size_t i = 0; i < rules.size(); ++i )
+              if( rules[ i ].rotation.front() == 1489 )
+                m_actionStates[ ( static_cast< uint64_t >( zu->getId() ) << 32 ) | i ].due = currTime + 3500;
+          }
+        }
+      }
       if( source && source->isAlive() && !cast->isInterrupted() )
       {
+        if( cast->getId() == 949 && m_pTeri->getTerritoryTypeId() == 159 )
+        {
+          source->setInvincibilityType( Common::InvincibilityNone );
+          if( auto king = getBNpc( 4084028 ); king && king->isAlive() )
+          {
+            if( auto stacks = king->getStatusEffectById( 351 ) )
+            {
+              stacks->setParam( stacks->getParam() + 1 );
+              king->sendStatusEffectUpdate();
+            }
+            else
+            {
+              auto rancor = StatusEffect::make_StatusEffect( 351, king, king, 0, 3000 );
+              rancor->setFlag( static_cast< uint32_t >( Common::StatusEffectFlag::BuffCategory ) |
+                               static_cast< uint32_t >( Common::StatusEffectFlag::RemoveOnDeath ) );
+              rancor->setParam( 1 );
+              king->addStatusEffect( rancor );
+            }
+          }
+        }
         // Granite Sepulchre has no area of effect. Only the prisoner is hit
         // when the gaol finishes casting before the party can break it.
         if( cast->getId() == 1477 && getBNpc( m_prisonLayout ) == source )
@@ -1954,6 +2123,33 @@ namespace Sapphire::World::Encounter
         releaseCaptive();
     }
     updateBoundary( currTime );
+    if( m_pTeri->getTerritoryTypeId() == 167 )
+      updateAmdapor();
+    if( m_pTeri->getTerritoryTypeId() == 160 && ( m_definition.key == "SymondTheUnsinkable" || m_definition.key == "Siren" ) )
+    {
+      const bool siren = m_definition.key == "Siren";
+      auto boss = getBNpc( siren ? 4378135 : 4378133 );
+      auto helper = getBNpc( siren ? 70001730 : 70001728 );
+      if( boss && boss->isAlive() && helper && helper->isAlive() )
+      {
+        auto& actions = Common::Service< World::Manager::ActionMgr >::ref();
+        for( const auto& target : boss->getHateList() )
+        {
+          if( !target || !target->isAlive() || target->getTerritoryId() != m_pTeri->getGuId() )
+            continue;
+          if( auto effect = target->getStatusEffectById( siren ? 370 : 374 ) )
+          {
+            if( siren && target->getHp() == target->getMaxHp() )
+              target->removeSingleStatusEffectById( 370 );
+            else if( siren ? currTime + 250 >= effect->getStartTimeMs() + effect->getDuration() : effect->getParam() >= 3 )
+            {
+              if( actions.handleTargetedAction( *helper, siren ? 1675 : 1500, target->getId(), 0 ) )
+                target->removeSingleStatusEffectById( siren ? 370 : 374 );
+            }
+          }
+        }
+      }
+    }
     if( !m_jump.actor )
     {
       updateWaves( currTime );

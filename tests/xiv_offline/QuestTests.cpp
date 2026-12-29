@@ -2960,6 +2960,136 @@ namespace Sapphire::World::Tests
     return mgr.removeTerritoryInstance( pZone->getGuId() );
   }
 
+  static bool testEarlyCityTalk()
+  {
+    auto& events = Common::Service< Manager::EventMgr >::ref();
+    auto& scripts = Common::Service< Scripting::ScriptMgr >::ref();
+    auto player = Entity::make_Player();
+    player->setId( 0x1000000a );
+    player->setClassJob( Common::ClassJob::Gladiator );
+    player->setLevel( 1 );
+    player->setConnected( true );
+    auto talk = [&]( uint32_t layout, uint32_t handler, uint32_t expected, uint16_t scene ) {
+      auto npc = Common::Service< Data::ExdData >::ref().getRow< Excel::Level >( layout );
+      if( !npc )
+        return false;
+      const auto& row = npc->data();
+      auto zone = Common::Service< Manager::TerritoryMgr >::ref().getTerritoryByTypeId( row.TerritoryType );
+      if( !zone )
+        return false;
+      player->setTerritoryTypeId( row.TerritoryType );
+      player->setTerritoryId( zone->getGuId() );
+      player->setPos( { row.TransX, row.TransY, row.TransZ }, false );
+      events.eventStart( *player, layout, handler, Event::EventHandler::Talk, 0, 0 );
+      if( !scripts.onTalk( *player, layout, handler ) )
+        return false;
+      events.checkEvent( *player, handler );
+      auto event = player->getEvent( expected );
+      if( !event || event->getActorId() != layout || !event->acceptsReturn( scene ) )
+        return false;
+      events.handleReturnEventScene( *player, expected, scene, 0, 1, { 0 } );
+      return !player->getEventCount() && !player->isOccupiedByEvent() && player->getTerritoryId() == zone->getGuId();
+    };
+    if( !talk( 4665779, 131162, 591264, 0 ) || player->isQuestCompleted( 66749 ) )
+      return false;
+    player->updateQuestsCompleted( 66749 );
+    if( !talk( 4665779, 131162, 131162, 0 ) )
+      return false;
+    for( auto layout : { 3642867, 1141249, 4082176, 5582997 } )
+      if( !talk( layout, 720905, 720905, 3 ) )
+        return false;
+    player->setRewardFlag( static_cast< Common::UnlockEntry >( 3 ) );
+    if( !talk( 3642867, 720905, 720905, 0 ) || !talk( 2539960, 393222, 393222, 2 ) ||
+        !talk( 1140471, 393220, 393220, 2 ) || !talk( 2367401, 393221, 393221, 2 ) )
+      return false;
+    player->setRewardFlag( static_cast< Common::UnlockEntry >( 5 ) );
+    return talk( 2539960, 393222, 393222, 4 ) && !player->isQuestCompleted( 66223 );
+  }
+
+  static bool testFantasticVoyage()
+  {
+    constexpr uint32_t id = 65925, giver = 2464941;
+    auto& events = Common::Service< Manager::EventMgr >::ref();
+    auto& scripts = Common::Service< Scripting::ScriptMgr >::ref();
+    auto player = Entity::make_Player();
+    player->setId( 0x1000000a );
+    player->setClassJob( Common::ClassJob::Gladiator );
+    player->setLevel( 10 );
+    player->initInventory();
+    player->setConnected( true );
+    auto zone = Common::Service< Manager::TerritoryMgr >::ref().getTerritoryByTypeId( 141 );
+    if( !zone )
+      return false;
+    player->setTerritoryTypeId( 141 );
+    player->setTerritoryId( zone->getGuId() );
+    player->getQuestByIndex( 0 ) = World::Quest( id - 65536, 255, 0 );
+    auto prompt = [&]() {
+      events.eventStart( *player, giver, id, Event::EventHandler::Talk, 0, 0 );
+      if( !scripts.onTalk( *player, giver, id ) )
+        return false;
+      events.handleReturnEventScene( *player, id, 1, 0, 1, { 1 } );
+      return player->getEvent( id ) && player->getEvent( id )->acceptsReturn( 2 );
+    };
+    if( !prompt() )
+      return false;
+    events.handleReturnEventScene( *player, id, 2, Common::EVENT_SCENE_ERROR_USER_CANCEL, 0, {} );
+    if( !player->hasQuest( id ) || player->getItemAt( Common::Bag0, 0 ) || player->getItemAt( Common::ArmoryLegs, 0 ) || !prompt() )
+      return false;
+    const auto xp = player->getCurrentExp();
+    const auto gil = player->getCurrency( Common::CurrencyType::Gil );
+    for( int i = 0; i < 2; ++i )
+      events.handleReturnEventScene( *player, id, 2, 0, 2, { 1, 0 } );
+    auto legs = player->getItemAt( Common::ArmoryLegs, 0 );
+    if( !legs )
+      legs = player->getItemAt( Common::Bag0, 0 );
+    const bool passed = legs && legs->getId() == 3311 && player->isQuestCompleted( id ) &&
+        !player->hasQuest( id ) && !player->getEventCount() && player->getCurrentExp() > xp &&
+        player->getCurrency( Common::CurrencyType::Gil ) == gil + OfflineRules::scale( 122, OfflineRules::get().questGil );
+    // Keep the unassigned test inventory empty for subsequent shop fixtures.
+    auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
+    for( auto item : { legs, player->getItemAt( Common::Currency, 0 ) } )
+      if( item )
+        db.directExecute( "DELETE FROM charaglobalitem WHERE CharacterId = 0 AND catalogId = " +
+                          std::to_string( item->getId() ) + " AND itemId = " + std::to_string( item->getUId() ) );
+    return passed;
+  }
+
+  static bool testPugilistHuntDialogue()
+  {
+    constexpr uint32_t id = 66069, hamon = 3947222;
+    auto& events = Common::Service< Manager::EventMgr >::ref();
+    auto& scripts = Common::Service< Scripting::ScriptMgr >::ref();
+    auto player = Entity::make_Player();
+    player->setId( 0x1000000a );
+    player->setClassJob( Common::ClassJob::Pugilist );
+    player->setLevel( 1 );
+    auto zone = Common::Service< Manager::TerritoryMgr >::ref().getTerritoryByTypeId( 130 );
+    if( !zone )
+      return false;
+    player->setTerritoryTypeId( 130 );
+    player->setTerritoryId( zone->getGuId() );
+    auto& quest = player->getQuestByIndex( 0 );
+    quest = World::Quest( id - 65536, 1, 0 );
+    auto talk = [&]( uint16_t scene ) {
+      events.eventStart( *player, hamon, id, Event::EventHandler::Talk, 0, 0 );
+      return scripts.onTalk( *player, hamon, id ) && player->getEvent( id ) && player->getEvent( id )->acceptsReturn( scene );
+    };
+    if( !talk( 2 ) )
+      return false;
+    events.handleReturnEventScene( *player, id, 2, 0, 1, { 1 } );
+    if( player->getEventCount() || quest.getSeq() != 2 )
+      return false;
+    // On return from the hunt, Hamon explains the Hunting Log before the reward window.
+    quest.setSeq( 255 );
+    if( !talk( 3 ) )
+      return false;
+    events.handleReturnEventScene( *player, id, 3, 0, 0, {} );
+    if( !player->getEvent( id ) || !player->getEvent( id )->acceptsReturn( 4 ) )
+      return false;
+    events.handleReturnEventScene( *player, id, 4, Common::EVENT_SCENE_ERROR_USER_CANCEL, 0, {} );
+    return !player->getEventCount() && quest.getSeq() == 255 && !player->isQuestCompleted( id );
+  }
+
   static bool testLavenderBedsFerries()
   {
     constexpr uint32_t quest = 66748, cityFerry = 131158, shroudFerry = 131150, picker = 0x140001;
@@ -3487,6 +3617,24 @@ namespace Sapphire::World::Tests
     }
     Logger::info( "All three Grand Company assignment yields and officer event releases passed" );
 
+    if( !testEarlyCityTalk() )
+    {
+      Logger::error( "Early city NPC dialogue or unlock transition failed" );
+      return false;
+    }
+    Logger::info( "Ivory Sparrow, retainer vocate and levemete dialogue and unlock transitions passed" );
+    if( !testFantasticVoyage() )
+    {
+      Logger::error( "Fantastic Voyage turn-in failed" );
+      return false;
+    }
+    Logger::info( "Fantastic Voyage cancellation, default trousers, EXP, gil and duplicate reply passed" );
+    if( !testPugilistHuntDialogue() )
+    {
+      Logger::error( "Way of the Pugilist hunt dialogue failed" );
+      return false;
+    }
+    Logger::info( "Way of the Pugilist assignment, post-hunt dialogue and reward cancellation passed" );
     if( !testLavenderBedsFerries() )
     {
       Logger::error( "Lavender Beds ferry unlock or ward transfer failed" );

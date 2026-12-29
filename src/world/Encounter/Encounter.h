@@ -453,6 +453,8 @@ namespace Sapphire::World::Encounter
     uint32_t m_consumedName{ 0 };
     Action::ActionPtr m_consumeCast;
     Action::ActionPtr m_pheromones;
+    Action::ActionPtr m_amdaporCast;
+    void updateAmdapor();
     uint64_t m_reinforcementsAt{ 0 };
     std::weak_ptr< Entity::Chara > m_chorusTarget;
     uint64_t m_chorusAt{ 0 };

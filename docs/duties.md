@@ -152,6 +152,45 @@ Firebomb leaves a four-yalm hazard at the selected player's original position. M
 
 The two multi-floor duties use a reduced boss route. A completed encounter with a destination transfers living party members and sets the shortcut checkpoint. Exit appears after the last fight. The routes skip vehicle travel and some intervening packs. See the [progression audit](arr-progression.md) for verification limits.
 
+#### Pharos Sirius (normal)
+
+Duty 17 uses the existing shortcut and four arenas. Max HP and action IDs come from 13 public FF Logs reports from 2019 to 2021. Ten reports with separate, sustained fights supplied the timing sample. Start times below count from the boss's first combat event. The timings are representative of those runs. Add HP gates, positions, potencies and effect tuning are approximations.
+
+- [Symond](https://www.fflogs.com/reports/4LzkvpP29AyYWbcH#fight=12) has 58,032 HP. Piercing Thrust starts at 7.9 s, Corrupting Shot at 13.8 s, Crystalline Shot with two showers around 19.9 s and Giga Slash at 44.5 s. Three hound waves support him.
+- [Zu](https://www.fflogs.com/reports/4LzkvpP29AyYWbcH#fight=17) has 53,559 HP. Breath Wing starts at 9 s. Climb starts around 28.2 s, followed by three Sonic Storms spaced 2.4 s apart and Alight. Intact eggs take 15 s to hatch. Breaking an incubating egg enables Flying Frenzy.
+- [Tyrant](https://www.fflogs.com/reports/TYa6GfLQXFnAg9pm#fight=54) has 25,502 HP. Aero Blast starts around 11 s. Whipcrack and four sailors follow. Bombination appeared in one of ten pulls, so the timeline schedules it once.
+- [Siren](https://www.fflogs.com/reports/TYa6GfLQXFnAg9pm#fight=55) has 76,533 HP. Deathly Verse opens around 18.9 s, Song of Torment around 32 s and Lunatic Voice around 49.6 s. Cadenza and Lunge alternate every 47.4 s in the model. The archives also show repeated Cadenza and Lunge-first pulls. Full healing clears Siren Song.
+
+The party simulation uses the shortcut. PharosPacks supplies combat profiles for existing corridor spawns. Dormant layouts, the complete climb, corridor hazards, exact flight and charge movement and Divide's extra spawns remain outside this route.
+
+#### Amdapor Keep (normal)
+
+We timed 33 boss fights in 11 distinct public FF Logs runs from August 2019 through July 2021. Duplicates and boss pulls shorter than 15 seconds were excluded from timing estimates. Two shorter boss pulls also show the priest starting [Void Fire II](https://www.fflogs.com/reports/2LQ6bHDXMJygjfPp#fight=8) in the preceding phase. Some reports include earlier corridor packs. Times below start at the first event involving the boss and refer to cast starts for actions with a cast bar.
+
+| Fight | Max HP | Observations and implementation |
+|---|---:|---|
+| [Psycheflayer](https://www.fflogs.com/reports/GhbrKzQ8gC3XwZB2#fight=37) | 55,004 | The 26,668 HP priest casts Thunder and Void Fire, then Void Call near half HP. Psycheflayer starts with Water, Void Thunder III near 10s, Mind Melt near 17s and Canker near 27s. Reanimate awakens a 1,389,000 HP Megalith Marionette and a 5,167 HP Stone Marionette. [Plaincracker and Rockslide](https://www.fflogs.com/reports/A7yK1LpFbPgrf9zt#fight=4) can overlap the boss rotation. |
+| [Demon Wall](https://www.fflogs.com/reports/TRdMZGQxLt9acYjq#fight=6) | 52,004 | Murder Hole about every 3.1s. Center Liquefy around 6s, both side lanes around 10s, then a second pair around 20s and 24s. Repel starts around 31s. The next center lane follows about 12s later. The three 2,778 HP helpers are untargetable. The archived runs show no hornets. |
+| [Anantaboga](https://www.fflogs.com/reports/czXPCDL3y8hxVBrW#fight=94) | 81,395 | Rear Tail Drive, frontal The Look and Rotten Breath, then a seven-second Imminent Catastrophe cast near 40s. A 4,132 HP Dark Helot can cast Terror Eye after the blast. |
+
+The corridor profiles cover twelve existing enemy types. The three staff-wielding Lunatic Followers have 3,013 HP. [The other recorded enemies](https://www.fflogs.com/reports/GhbrKzQ8gC3XwZB2#fight=37), including Soul Collectors, have 8,611 HP. The linked casters open with Void Call, then Thunder after about 9.7s and roughly every 3.4s. The linked caster script also schedules Void Thunder III if the caster survives.
+
+The reports establish the observed skill set and HP for these actors. They do not establish exact patch 3.3 behavior. The implementation estimates damage, status durations, activation thresholds, wall travel and repeats beyond the recorded kills. The short route still uses the existing checkpoints. The early priest kill path reveals Psycheflayer even if the party interrupts the summon.
+
+#### The Wanderer's Palace (normal)
+
+The four-player route uses the shortcut and three boss arenas. Eleven distinct public FF Logs runs from 2020 and 2021 supplied 33 fights before the Endwalker stat changes. We excluded a duplicate and a very short run. Times below are relative to the pull and refer to cast starts for actions with a cast bar.
+
+| Fight | Max HP | Observed sequence |
+|---|---:|---|
+| [Keeper of Halidom](https://www.fflogs.com/reports/2GPZrzpnt3FdHQgk#fight=51) | 55,004 | Beatdown near 7.3s, Inhale at 11.4s, Goobbue's Grief at 14.5s, Moldy Sneeze at 23.8s and Moldy Phlegm near 31.1s. Grief poisons nearby players. Both mold attacks can reduce healing received. |
+| [Giant Bavarois](https://www.fflogs.com/reports/4LzkvpP29AyYWbcH#fight=53) | 48,892 | Fire starts at 8.8s and repeats every 11.2s. White, green and purple adds have 1,833 HP each. Surviving adds start Blizzard, Aero or Thunder around 22s. Amorphic Flail appeared once late in the fight. |
+| [Tonberry King](https://www.fflogs.com/reports/4LzkvpP29AyYWbcH#fight=55) | 65,644 | Lateral Slash near 5.8s and 13.9s. Whetstone at 18.9s and 38.9s precedes Sharpened Knife by about 7.1s. Everyone's Grudge starts near 29.9s and repeats after about 30s. |
+
+Tonberries have 611 HP. At 1 HP they cast Rancor Release on the King before dying. Everyone's Grudge consumes the accumulated stacks on cast completion. Compare a [hit without Rancor](https://www.fflogs.com/reports/b948BQYP2RLtTjk7#fight=41) with the [one-stack hit](https://www.fflogs.com/reports/2GPZrzpnt3FdHQgk#fight=56) and [two releases together](https://www.fflogs.com/reports/XzxfcdwtbLVRg9P8#fight=43). The first stack raises potency to five times the base. Additional stacks use the same estimated increment.
+
+These reports cover later versions of the original encounters. The exact patch 3.3 schedule, longer repeats, wave thresholds, extra Tonberry positions, potency and some status durations are estimates. The route still skips the intervening packs.
+
 #### Castrum Meridianum and the Praetorium before patch 6.1
 
 The level 50 routes use eight party members. For each territory we compared 19 public reports from before the Endwalker stat changes. Seventeen Castrum reports and thirteen Praetorium reports contain casts. The others supply damage or HP observations only. These are later runs of the original duties. They do not establish exact patch 3.3 timings.
@@ -234,7 +273,9 @@ In the Eyes of Gods and Men, The Heretic among Us and History Repeating use simp
 
 The [Guardian pull](https://www.youtube.com/watch?v=q4GS1N9pMcI&t=265s) shows the body and Soulstone together. The [break and recovery](https://www.youtube.com/watch?v=aCcyJnOBxCE&t=446s) suggest a 20-second opening. The stone returns on recovery if the Guardian survives. Check the chest model while turning and after a second break.
 
-Fort of Fear and Shadows Uncast provide independent paths to [Dzemael](https://ffxiv.consolegameswiki.com/wiki/Dzemael_Darkhold). The client layout lacks stationary boss spawns, so the encounter uses local layouts for bosses and helpers (70001301–70001308 and 70001310–70001317) and the 3.3 model rows. Stay on a terminal for four seconds. Bring the Eye into the active light and break Batraal's crystals.
+Fort of Fear and Shadows Uncast provide independent paths to [Dzemael](https://ffxiv.consolegameswiki.com/wiki/Dzemael_Darkhold). The client layout lacks stationary boss spawns, so the encounter uses local layouts for bosses and helpers (70001301–70001308 and 70001310–70001317) and the 3.3 model rows. Bring the Eye into the active light and break Batraal's crystals.
+
+Stand in a [blue circle](https://www.youtube.com/watch?v=9XGi77azcCU&t=47s) until it disappears. Leaving it empty resets the countdown. The offline timer is fixed at four seconds. As in the [pre-rework route](https://www.icy-veins.com/ffxiv/dzemael-darkhold-dungeon-guide), I opens the optional cell, III and IV open the Grand Hall and VIII and IX disable the final field. Complete each pair in either order. The blue circles and light effects have no floating labels. The [patrol and ordinary enemies](https://www.youtube.com/watch?v=N7_SdZiZfY8&t=103s) keep their names. Defeated corridor enemies stay dead through a retreat or wipe, and door progress is independent of pack clears.
 
 In the normal Howling Eye (20003), Garuda uses the 3.3 departure and return timelines 1415 and 1416. The [first return](https://www.youtube.com/watch?v=9ymKk7cRciQ&t=63s) comes from the north and the [second return](https://www.youtube.com/watch?v=Jz1o5zXvXPc&t=151s) comes from the south. The opener uses Friction, Downburst and Wicked Wheel, with Slipstream delayed until at least 32.2 seconds. [Archived Normal casts](https://www.fflogs.com/reports/BdYr9NjV81QMK7zT#fight=53) distinguish the pre-Blast radial Mistral Song (667) from the later cone (660). Both early returns use 667 as an approximation. The first two waves send six and eight Razor Plumes from Garuda toward the pillars. An eight-plume wave comes from the rim when she returns to the center. Surviving plumes use Featherlance. The HP gates of 80%, 60%, 50% and 43%, wave timings and the three-second [Slipstream stun](https://ffxiv.consolegameswiki.com/wiki/The_Howling_Eye) duration are estimates.
 

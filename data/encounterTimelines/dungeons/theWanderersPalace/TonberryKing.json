@@ -37,7 +37,7 @@
         "activation": "initial"
       },
       "layoutId": 4084028,
-      "hp": 20000,
+      "hp": 65644,
       "flags": [
         "NoRoam"
       ],
@@ -52,23 +52,145 @@
       "type": "bnpc",
       "binding": {
         "source": "definition",
-        "activation": "initial",
-        "position": [
-          76.0,
-          6.05,
-          -448.69
-        ]
+        "activation": "timeline"
       },
       "layoutId": 4087552,
-      "hp": 2100,
+      "hp": 611,
       "flags": [
-        "NoRoam"
+        "NoRoam",
+        "StayAlive"
       ],
-      "completionRole": "required",
+      "completionRole": "supporting",
       "triggers": [],
       "phases": [],
-      "subactors": []
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 3,
+      "name": "TonberryKing3",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70001001,
+      "hp": 611,
+      "flags": [
+        "NoRoam",
+        "StayAlive"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 4,
+      "name": "TonberryKing4",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70001002,
+      "hp": 611,
+      "flags": [
+        "NoRoam",
+        "StayAlive"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 5,
+      "name": "TonberryKing5",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70001003,
+      "hp": 611,
+      "flags": [
+        "NoRoam",
+        "StayAlive"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 6,
+      "name": "TonberryKing6",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70001004,
+      "hp": 611,
+      "flags": [
+        "NoRoam",
+        "StayAlive"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 7,
+      "name": "TonberryKing7",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70001005,
+      "hp": 611,
+      "flags": [
+        "NoRoam",
+        "StayAlive"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
     }
   ],
-  "actions": []
+  "actions": [
+    {"nameId": 1547, "baseId": 884, "actionId": 947, "initialDelayMs": 29900, "cooldownMs": 30000, "range": 50, "fallbackPotency": 45},
+    {"nameId": 1547, "baseId": 884, "actionId": 420, "initialDelayMs": 18900, "cooldownMs": 45600, "range": 50, "targetSelf": true},
+    {"nameId": 1547, "baseId": 884, "actionId": 420, "initialDelayMs": 38900, "cooldownMs": 45600, "range": 50, "targetSelf": true},
+    {"nameId": 1547, "baseId": 884, "actionId": 945, "initialDelayMs": 26000, "cooldownMs": 45600, "range": 3, "fallbackPotency": 155},
+    {"nameId": 1547, "baseId": 884, "actionId": 945, "initialDelayMs": 46000, "cooldownMs": 45600, "range": 3, "fallbackPotency": 155},
+    {"nameId": 1547, "baseId": 884, "actionId": 419, "initialDelayMs": 5800, "cooldownMs": 45600, "range": 4, "fallbackPotency": 95, "once": true},
+    {"nameId": 1547, "baseId": 884, "actionId": 419, "initialDelayMs": 13900, "cooldownMs": 45600, "range": 4, "fallbackPotency": 95, "once": true},
+    {"nameId": 1547, "baseId": 884, "actionId": 419, "initialDelayMs": 34600, "cooldownMs": 45600, "range": 4, "fallbackPotency": 95},
+    {"nameId": 1547, "baseId": 884, "actionId": 419, "initialDelayMs": 48100, "cooldownMs": 45600, "range": 4, "fallbackPotency": 95},
+    {"nameId": 1547, "baseId": 884, "actionId": 419, "initialDelayMs": 56200, "cooldownMs": 45600, "range": 4, "fallbackPotency": 95},
+    {"nameId": 1550, "baseId": 931, "actionId": 949, "initialDelayMs": 0, "cooldownMs": 1000, "range": 50, "targetSelf": true, "selfDestruct": true, "hpMax": 1},
+    {"nameId": 1550, "baseId": 931, "actionId": 948, "initialDelayMs": 1000, "cooldownMs": 2100, "range": 3, "fallbackPotency": 65},
+    {"nameId": 1550, "baseId": 931, "actionId": 1392, "initialDelayMs": 9000, "cooldownMs": 30000, "range": 25, "fallbackPotency": 80, "target": "randomPlayer"}
+  ],
+  "useEnemySkills": false,
+  "combatProfiles": [
+    {"nameId": 1547, "baseId": 884, "autoAttackId": 871, "intervalMs": 3000, "range": 3},
+    {"nameId": 1550, "baseId": 931, "autoAttackId": 871, "intervalMs": 3000, "range": 3}
+  ],
+  "waves": [
+    {"source": 4084028, "hpMax": 85, "actors": [4087552]},
+    {"source": 4084028, "hpMax": 60, "actors": [70001001]},
+    {"source": 4084028, "hpMax": 30, "actors": [70001002, 70001003]},
+    {"source": 4084028, "hpMax": 15, "actors": [70001004, 70001005]}
+  ]
 }

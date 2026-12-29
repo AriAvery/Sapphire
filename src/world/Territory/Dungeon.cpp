@@ -199,7 +199,6 @@ namespace Sapphire::World
   void Dungeon::beginStep()
   {
     m_used.clear();
-    m_terminalSince.clear();
     if( m_step == m_steps.size() )
     {
       if( auto pExit = m_instance.getEObjByName( "Exit" ) )
@@ -448,6 +447,9 @@ namespace Sapphire::World
   {
     if( m_step >= m_steps.size() || m_used.count( name ) )
       return false;
+    // The side cell can still be opened after the party unlocks the Grand Hall.
+    if( m_instance.getInstanceContentId() == 13 && name == "MagitekterminalI" )
+      return !m_completed.count( "CellGate" );
     const auto& objects = m_steps[ m_step ].objects;
     return std::find( objects.begin(), objects.end(), name ) != objects.end();
   }

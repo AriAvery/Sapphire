@@ -1761,6 +1761,106 @@ namespace Sapphire::World::Tests
       return !enemy->isAlive() && ( !pack->getBNpc( first ) || !pack->getBNpc( first )->isAlive() ) &&
              pack->getBNpc( last ) == survivor && survivor->isAlive() && pack->getStatus() != EncounterStatus::SUCCESS;
     };
+    if( contentId == 13 )
+    {
+      tick();
+      auto patrol = instance.getActiveBNpcByLayoutId( 4000401 );
+      if( !patrol || patrol->getMaxHp() != 645000 || !patrol->hasStatusEffect( 325 ) || patrol->getBNpcBaseId() != 1540 ||
+          instance.getActiveBNpcByLayoutId( 70001301 ) )
+        return failed( __LINE__ );
+      const auto origin = patrol->getPos();
+      for( int i = 0; i < 300 && patrol->hasStatusEffect( 325 ); ++i )
+        tick();
+      if( patrol->hasStatusEffect( 325 ) || patrol->getInvincibilityType() != Common::InvincibilityStayAlive ||
+          Common::Util::distance( origin, patrol->getPos() ) < 20.f )
+        return failed( __LINE__ );
+
+      const Common::Vector3 crystal{ 112.013f, -3.877f, 176.042f };
+      auto tank = makeCombatTarget( patrol );
+      tank->setClassJob( Common::ClassJob::Marauder );
+      tank->setLevel( 46 );
+      equipAdventurer( *tank, {} );
+      tank->setPos( crystal, false );
+      instance.pushActor( tank );
+      tank->resetHp();
+      patrol->addInRangeActor( tank );
+      auto pulse = [&]( float offset, unsigned damage ) {
+        tank->setPos( crystal + Common::Vector3{ offset, 0.f, 0.f }, false );
+        tick();
+        const auto before = tank->getHp();
+        const auto used = Common::Service< Manager::ActionMgr >::ref().handleTargetedAction(
+          *patrol, 1114, patrol->getId(), 0, 1001 );
+        resolveActionResults( 1114 );
+        Logger::info( "Eyes on Me at {} yalms, HP {} -> {}", offset, before, tank->getHp() );
+        return used && before > damage && before - tank->getHp() == damage;
+      };
+      if( !pulse( 8.9f, 101 ) || !tank->hasStatusEffect( 322 ) ||
+          std::abs( tank->getModifier( Common::ParamModifier::DamageTakenPercent ) - 0.2f ) > 0.001f )
+        return failed( __LINE__ );
+      if( !pulse( 9.1f, 1001 ) || tank->hasStatusEffect( 322 ) )
+        return failed( __LINE__ );
+      patrol->onActionHostile( tank, 10 );
+      patrol->aggro( tank );
+      tank->resetHp();
+      tank->setPos( crystal, false );
+      // Let the patrol itself fire the next pulse as it crosses the tank.
+      for( int i = 0; i < 105; ++i )
+        tick();
+      resolveActionResults( 1114 );
+      if( tank->getMaxHp() - tank->getHp() != 101 || !patrol->hasStatusEffect( 325 ) || patrol->hateListGetHighest() ||
+          patrol->getInvincibilityType() != Common::InvincibilityIgnoreDamage )
+        return failed( __LINE__ );
+      tank->setPos( origin, false );
+      tick();
+      patrol->removeInRangeActor( *tank );
+      instance.removeActor( tank );
+      // Cross the entrance crystal, turn at the end and come back.
+      bool turned = false;
+      for( int i = 0; i < 200 && !( turned && patrol->getPos().x > 40.f ); ++i )
+      {
+        now += 900;
+        tick();
+        turned |= patrol->getPos().x < 5.f;
+      }
+      if( !turned || patrol->getPos().x <= 40.f || patrol->hasStatusEffect( 325 ) )
+        return failed( __LINE__ );
+      // Entry pads are lit immediately, even before a pull. The last two are behind Taulurd.
+      for( auto pad : { "MagitekterminalI", "MagitekterminalIII", "MagitekterminalIV" } )
+      {
+        auto object = instance.getEObjByName( pad );
+        if( !object || object->getPermissionInvisibility() || object->getAnimation() != 3 || !dungeon.isCurrentObjective( pad ) )
+          return failed( __LINE__ );
+      }
+      if( !gateMatches( "CellGate", true ) || !gateMatches( "Grandhallgate", true ) ||
+          !gateMatches( "HoldGate", true ) || !instance.getEObjByName( "MagitekterminalVIII" )->getPermissionInvisibility() )
+        return failed( __LINE__ );
+      instance.pushActor( pPlayer );
+      if( !splitPull( "DeepCells", 4000416, 4000475 ) || !splitPull( "GrandHall", 4000470, 4333773 ) )
+        return failed( __LINE__ );
+    }
+    auto holdPad = [&]( const std::string& key ) {
+      auto pad = instance.getEObjByName( key );
+      if( !pad || pad->getPermissionInvisibility() || pad->getAnimation() != 3 )
+        return false;
+      pPlayer->setPos( pad->getPos(), false );
+      dungeon.interact( *pPlayer, *pad );
+      tick();
+      if( pad->getAnimation() != 12 || !dungeon.isCurrentObjective( key ) )
+        return false;
+      now += 3000;
+      pPlayer->setPos( pad->getPos() + Common::Vector3{ 5, 0, 0 }, false );
+      tick();
+      if( pad->getAnimation() != 3 )
+        return false;
+      pPlayer->setPos( pad->getPos(), false );
+      tick();
+      now += 3800;
+      tick();
+      if( pad->getAnimation() != 12 || pad->getPermissionInvisibility() )
+        return false;
+      tick();
+      return pad->getAnimation() == 4 && pad->getPermissionInvisibility() == 7 && !dungeon.isCurrentObjective( key );
+    };
     uint8_t manorFlags = 0;
     for( const auto& step : route.at( "steps" ) )
     {
@@ -1891,7 +1991,22 @@ namespace Sapphire::World::Tests
             if( !dungeon.isCurrentObjective( key ) || instance.getEObjByName( key )->getPermissionInvisibility() )
               return failed( __LINE__ );
           }
-          use( key );
+          if( contentId == 13 && key.find( "Magitekterminal" ) == 0 )
+          {
+            if( key == "MagitekterminalVIII" && !splitPull( "LastHold", 4002652, 4002663 ) )
+              return failed( __LINE__ );
+            if( !holdPad( key ) || !gateMatches( gates.front(), key == step.at( "objects" ).front() ) )
+              return failed( __LINE__ );
+            if( key == "MagitekterminalIV" )
+            {
+              if( !gateMatches( "CellGate", true ) || !holdPad( "MagitekterminalI" ) ||
+                  !gateMatches( "CellGate", false ) || !gateMatches( "Grandhallgate", false ) )
+                return failed( __LINE__ );
+              Logger::info( "Darkhold split pulls, interrupted countdown, Grand Hall and optional cell passed" );
+            }
+          }
+          else
+            use( key );
           if( name == "brayflox" )
           {
             const auto flags = key == "RunstopHeadgate" ? 1 : key == "RunstopGutgate" ? 3 : 7;
@@ -2340,6 +2455,84 @@ namespace Sapphire::World::Tests
           }
           Logger::info( "Castrum cannon timing, fixed damage and wipe passed" );
         }
+        if( contentId == 14 && key == "Psycheflayer" )
+        {
+          auto boss = pFight->getBNpc( 3995259 );
+          auto priest = pFight->getBNpc( 4270171 );
+          if( !boss || !priest || !boss->hasFlag( Entity::Untargetable ) || !boss->hasFlag( Entity::Invisible ) ||
+              priest->getHp() != 26668 || boss->getHp() != 55004 )
+            return failed( __LINE__ );
+          pPlayer->setPos( priest->getPos(), false );
+          pFight->onEnterRange( pPlayer );
+          priest->aggro( pPlayer );
+          tick();
+          if( !boss->hasFlag( Entity::Untargetable ) )
+            return failed( __LINE__ );
+          priest->takeDamage( priest->getHp(), false );
+          tick();
+          if( boss->hasFlag( Entity::Invisible | Entity::Untargetable ) || pFight->getStatus() == EncounterStatus::SUCCESS )
+            return failed( __LINE__ );
+          pFight->setStatus( EncounterStatus::FAIL );
+          tick();
+          boss = pFight->getBNpc( 3995259 );
+          priest = pFight->getBNpc( 4270171 );
+          if( !boss || !priest || !boss->hasFlag( Entity::Untargetable ) || priest->getHp() != 26668 )
+            return failed( __LINE__ );
+          Logger::info( "Amdapor priest burst kill, Psycheflayer reveal and wipe passed" );
+        }
+        if( contentId == 10 && key == "GiantBavarois" )
+        {
+          // A light party can kill the entire wave before its first elemental cast.
+          // Keep the adds alive here to check each spell and the wipe cleanup.
+          auto giant = pFight->getBNpc( 4084019 );
+          if( !giant )
+            return failed( __LINE__ );
+          pPlayer->setPos( giant->getPos(), false );
+          instance.pushActor( pPlayer );
+          pFight->onEnterRange( pPlayer );
+          giant->aggro( pPlayer );
+          tick();
+          if( pFight->getBNpc( 4084020 ) )
+            return failed( __LINE__ );
+          giant->setHp( giant->getMaxHp() * 85 / 100 );
+          tick();
+          const auto spawn = now;
+          const std::map< uint32_t, uint32_t > spells{ { 4084020, 1395 }, { 4084021, 1397 }, { 4084023, 1396 } };
+          for( const auto& [ layout, spell ] : spells )
+          {
+            auto add = pFight->getBNpc( layout );
+            if( !add || add->getHp() != 1833 || add->getAutoAttackId() != 872 )
+              return failed( __LINE__ );
+            pPlayer->addInRangeActor( add );
+            add->addInRangeActor( pPlayer );
+          }
+          std::set< uint32_t > seen;
+          while( now - spawn < 12000 )
+          {
+            tick();
+            for( const auto& [ layout, spell ] : spells )
+            {
+              auto add = pFight->getBNpc( layout );
+              if( !add )
+                return failed( __LINE__ );
+              if( auto cast = add->getCurrentAction() )
+              {
+                if( now - spawn < 10500 || cast->getId() != spell || cast->getCastTime() != 1000 )
+                  return failed( __LINE__ );
+                seen.insert( layout );
+              }
+            }
+          }
+          if( seen.size() != spells.size() )
+            return failed( __LINE__ );
+          pFight->setStatus( EncounterStatus::FAIL );
+          instance.removeActor( pPlayer );
+          tick();
+          for( const auto& [ layout, spell ] : spells )
+            if( pFight->getBNpc( layout ) )
+              return failed( __LINE__ );
+          Logger::info( "Bavarois wave, Blizzard, Aero, Thunder and wipe passed" );
+        }
         if( contentId == 15 && key == "Livia" )
         {
           auto livia = pFight->getBNpc( 4302710 );
@@ -2465,70 +2658,8 @@ namespace Sapphire::World::Tests
             return failed( __LINE__ );
           Logger::info( "Lahabrea opening blessing, three separate pitch circles and reset passed" );
         }
-        if( contentId == 13 && key == "DeepCells" )
-        {
-          tick();
-          auto patrol = instance.getActiveBNpcByLayoutId( 4000401 );
-          if( !patrol || patrol->getMaxHp() != 645000 || !patrol->hasStatusEffect( 325 ) || patrol->getBNpcBaseId() != 1540 ||
-              instance.getActiveBNpcByLayoutId( 70001301 ) )
-            return failed( __LINE__ );
-          const auto origin = patrol->getPos();
-          for( int i = 0; i < 300 && patrol->hasStatusEffect( 325 ); ++i )
-            tick();
-          if( patrol->hasStatusEffect( 325 ) || patrol->getInvincibilityType() != Common::InvincibilityStayAlive ||
-              Common::Util::distance( origin, patrol->getPos() ) < 20.f )
-            return failed( __LINE__ );
-
-          const Common::Vector3 crystal{ 112.013f, -3.877f, 176.042f };
-          auto tank = makeCombatTarget( patrol );
-          tank->setClassJob( Common::ClassJob::Marauder );
-          tank->setLevel( 46 );
-          equipAdventurer( *tank, {} );
-          tank->setPos( crystal, false );
-          instance.pushActor( tank );
-          tank->resetHp();
-          patrol->addInRangeActor( tank );
-          auto pulse = [&]( float offset, unsigned damage ) {
-            tank->setPos( crystal + Common::Vector3{ offset, 0.f, 0.f }, false );
-            tick();
-            const auto before = tank->getHp();
-            const auto used = Common::Service< Manager::ActionMgr >::ref().handleTargetedAction(
-              *patrol, 1114, patrol->getId(), 0, 1001 );
-            resolveActionResults( 1114 );
-            Logger::info( "Eyes on Me at {} yalms, HP {} -> {}", offset, before, tank->getHp() );
-            return used && before > damage && before - tank->getHp() == damage;
-          };
-          if( !pulse( 8.9f, 101 ) || !tank->hasStatusEffect( 322 ) ||
-              std::abs( tank->getModifier( Common::ParamModifier::DamageTakenPercent ) - 0.2f ) > 0.001f )
-            return failed( __LINE__ );
-          if( !pulse( 9.1f, 1001 ) || tank->hasStatusEffect( 322 ) )
-            return failed( __LINE__ );
-          patrol->onActionHostile( tank, 10 );
-          patrol->aggro( tank );
-          tank->resetHp();
-          tank->setPos( crystal, false );
-          // Let the patrol itself fire the next pulse as it crosses the tank.
-          for( int i = 0; i < 105; ++i )
-            tick();
-          resolveActionResults( 1114 );
-          if( tank->getMaxHp() - tank->getHp() != 101 || !patrol->hasStatusEffect( 325 ) || patrol->hateListGetHighest() ||
-              patrol->getInvincibilityType() != Common::InvincibilityIgnoreDamage )
-            return failed( __LINE__ );
-          tank->setPos( origin, false );
-          tick();
-          patrol->removeInRangeActor( *tank );
-          instance.removeActor( tank );
-          // Cross the entrance crystal, turn at the end and come back.
-          bool turned = false;
-          for( int i = 0; i < 200 && !( turned && patrol->getPos().x > 40.f ); ++i )
-          {
-            now += 900;
-            tick();
-            turned |= patrol->getPos().x < 5.f;
-          }
-          if( !turned || patrol->getPos().x <= 40.f || patrol->hasStatusEffect( 325 ) )
-            return failed( __LINE__ );
-        }
+        if( contentId == 13 && key == "Taulurd" && !splitPull( "Deepvoid", 4002230, 4321741 ) )
+          return failed( __LINE__ );
         if( contentId == 13 && key == "AllSeeingEye" )
         {
           tick();
@@ -2548,7 +2679,6 @@ namespace Sapphire::World::Tests
             return true;
           };
           pPlayer->setPos( boss->getPos(), false );
-          instance.pushActor( pPlayer );
           pFight->onEnterRange( pPlayer );
           boss->aggro( pPlayer );
           tick();
@@ -4934,6 +5064,14 @@ namespace Sapphire::World::Tests
           if( !exploded )
             for( auto layout : wave.layouts )
             {
+              if( contentId == 14 && key == "DemonWall" )
+              {
+                auto lane = pFight->getBNpc( layout );
+                if( !lane || lane->getHp() != 2778 || !lane->hasFlag( Entity::Untargetable ) ||
+                    lane->getInvincibilityType() != Common::InvincibilityIgnoreDamage || pFight->isPriorityTarget( *lane ) )
+                  return failed( __LINE__ );
+                continue;
+              }
               if( contentId == 16 && ( layout == 4323731 || layout == 4311177 || layout == 4334406 ||
                                         layout == 4311512 || layout == 4331588 || layout == 4335326 ) )
               {
@@ -5507,7 +5645,7 @@ namespace Sapphire::World::Tests
     {
       auto mage = instance.getActiveBNpcByLayoutId( 3995253 );
       auto melee = instance.getActiveBNpcByLayoutId( 3995255 );
-      if( !mage || !melee || mage->getAutoAttackId() )
+      if( !mage || !melee || mage->getAutoAttackId() || mage->getMaxHp() != 3013 || melee->getMaxHp() != 8611 )
         return fail( __LINE__ );
       auto target = makeCombatTarget( mage );
       target->setPos( mage->getPos(), false );
@@ -5522,9 +5660,20 @@ namespace Sapphire::World::Tests
         return fail( __LINE__ );
       cast->execute();
       auto add = instance.getActiveBNpcByLayoutId( layout );
-      if( !add || add->getBNpcNameId() != 1685 || add->hateListGetHighest() != target )
+      if( !add || add->getBNpcNameId() != 1685 || add->getMaxHp() != 8611 || add->getAutoAttackId() != 1461 ||
+          add->hateListGetHighest() != target )
         return fail( __LINE__ );
       Logger::info( "Amdapor Keep linked caster and completed Void Call passed" );
+    }
+    else if( contentId == 17 )
+    {
+      for( auto layout : { 4392947u, 4579878u, 4375393u } )
+      {
+        auto mob = instance.getActiveBNpcByLayoutId( layout );
+        if( !mob || mob->getMaxHp() != 10332 || mob->getAutoAttackId() != ( layout == 4392947 ? 872 : 870 ) )
+          return fail( __LINE__ );
+      }
+      Logger::info( "Pharos Sirius entrance pack HP and attacks passed" );
     }
     return true;
   }
@@ -5935,7 +6084,7 @@ namespace Sapphire::World::Tests
             return false;
           }
         }
-        if( contentId == 12 || contentId == 14 || contentId == 5 )
+        if( contentId == 12 || contentId == 14 || contentId == 5 || contentId == 17 )
         {
           auto traps = mgr.createInstanceContent( id );
           if( !traps || !testDungeonEnemies( *traps->getAsInstanceContent(), contentId ) )

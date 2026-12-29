@@ -37,7 +37,7 @@
         "activation": "initial"
       },
       "layoutId": 4378133,
-      "hp": 15000,
+      "hp": 58032,
       "flags": [
         "NoRoam"
       ],
@@ -52,18 +52,251 @@
       "type": "bnpc",
       "binding": {
         "source": "definition",
-        "activation": "initial"
+        "activation": "timeline"
       },
       "layoutId": 4391449,
-      "hp": 2100,
+      "hp": 1916,
       "flags": [
         "NoRoam"
       ],
-      "completionRole": "required",
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 3,
+      "name": "SymondTheUnsinkable3",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70001701,
+      "hp": 1916,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 4,
+      "name": "SymondTheUnsinkable4",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70001702,
+      "hp": 1916,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 5,
+      "name": "SymondTheUnsinkable5",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70001703,
+      "hp": 1916,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 6,
+      "name": "SymondTheUnsinkable6",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70001704,
+      "hp": 1916,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 7,
+      "name": "SymondTheUnsinkable7",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70001705,
+      "hp": 1916,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 8,
+      "name": "SymondTheUnsinkable8",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70001706,
+      "hp": 1916,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 9,
+      "name": "SymondTheUnsinkable9",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70001707,
+      "hp": 1916,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 10,
+      "name": "SymondTheUnsinkable10",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70001708,
+      "hp": 1916,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 11,
+      "name": "SymondTheUnsinkable11",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70001709,
+      "hp": 1916,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 12,
+      "name": "SymondTheUnsinkable12",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70001728,
+      "hp": 2778,
+      "flags": [
+        "NoRoam",
+        "Untargetable",
+        "AutoAttackDisabled",
+        "Immobile"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 13,
+      "name": "SymondTheUnsinkable13",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70001729,
+      "hp": 2778,
+      "flags": [
+        "NoRoam",
+        "Untargetable",
+        "AutoAttackDisabled",
+        "Immobile"
+      ],
+      "completionRole": "supporting",
       "triggers": [],
       "phases": [],
       "subactors": []
     }
   ],
-  "actions": []
+  "actions": [
+    {"nameId": 2154, "baseId": 434, "actionId": 1542, "initialDelayMs": 19900, "cooldownMs": 44600, "range": 50, "fallbackPotency": 110, "target": "randomPlayer"},
+    {"nameId": 2259, "baseId": 2299, "actionId": 1498, "initialDelayMs": 13800, "cooldownMs": 27300, "range": 30, "targetSelf": true},
+    {"nameId": 2259, "baseId": 2299, "actionId": 1501, "initialDelayMs": 19900, "cooldownMs": 44600, "range": 30, "targetSelf": true},
+    {"nameId": 2259, "baseId": 2299, "actionId": 1502, "initialDelayMs": 44500, "cooldownMs": 31500, "range": 20, "fallbackPotency": 155, "targetSelf": true},
+    {"nameId": 2259, "baseId": 2299, "actionId": 1527, "initialDelayMs": 7900, "cooldownMs": 9400, "range": 6, "fallbackPotency": 115},
+    {"nameId": 2260, "baseId": 2300, "actionId": 1499, "initialDelayMs": 6100, "cooldownMs": 21300, "range": 30, "target": "randomPlayer"}
+  ],
+  "useEnemySkills": false,
+  "combatProfiles": [
+    {"nameId": 2259, "baseId": 2299, "autoAttackId": 870, "intervalMs": 3000, "range": 3},
+    {"nameId": 2260, "baseId": 2300, "autoAttackId": 870, "intervalMs": 3000, "range": 3},
+    {"nameId": 2154, "baseId": 434, "autoAttackId": null, "intervalMs": 3000, "range": 3}
+  ],
+  "waves": [
+    {"source": 4378133, "hpMax": 99, "actors": [70001728, 70001729]},
+    {"source": 4378133, "hpMax": 85, "actors": [4391449, 70001701]},
+    {"source": 4378133, "hpMax": 55, "actors": [70001702, 70001703, 70001704, 70001705]},
+    {"source": 4378133, "hpMax": 30, "actors": [70001706, 70001707, 70001708, 70001709]}
+  ]
 }

@@ -2,6 +2,7 @@
 #include <Territory/InstanceContent.h>
 #include <Territory/Dungeon.h>
 #include <Actor/EventObject.h>
+#include <Encounter/Encounter.h>
 
 using namespace Sapphire;
 
@@ -97,12 +98,15 @@ public:
     pEObj->addCollisionBox( { 41.813019, 37.019650, -29.969271 }, -0.000000, 5.200000, 7.721681, 0.300000 );
 
 
+    instance.registerEncounterDefinition( World::Encounter::EncounterDefinition::load( "dungeons/pharosSirius/PharosPacks" ),
+                                          instance.getAsInstanceContent() )->init();
     instance.getDungeon().load( "pharosSirius" );
   }
 
   void onUpdate( InstanceContent& instance, uint64_t tickCount ) override
   {
-
+    if( instance.getState() == InstanceContentState::DutyInProgress )
+      instance.getEncounter( "PharosPacks" )->update( tickCount );
   }
 
   void onTalk( InstanceContent& instance, Entity::Player& player, Entity::EventObject& eobj, uint32_t eventId ) override

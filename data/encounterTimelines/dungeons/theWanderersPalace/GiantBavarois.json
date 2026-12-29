@@ -37,7 +37,7 @@
         "activation": "initial"
       },
       "layoutId": 4084019,
-      "hp": 17500,
+      "hp": 48892,
       "flags": [
         "NoRoam"
       ],
@@ -52,17 +52,18 @@
       "type": "bnpc",
       "binding": {
         "source": "definition",
-        "activation": "initial"
+        "activation": "timeline"
       },
       "layoutId": 4084020,
-      "hp": 2100,
+      "hp": 1833,
       "flags": [
         "NoRoam"
       ],
-      "completionRole": "required",
+      "completionRole": "supporting",
       "triggers": [],
       "phases": [],
-      "subactors": []
+      "subactors": [],
+      "priorityTarget": true
     },
     {
       "id": 3,
@@ -70,18 +71,54 @@
       "type": "bnpc",
       "binding": {
         "source": "definition",
-        "activation": "initial"
+        "activation": "timeline"
       },
       "layoutId": 4084021,
-      "hp": 2100,
+      "hp": 1833,
       "flags": [
         "NoRoam"
       ],
-      "completionRole": "required",
+      "completionRole": "supporting",
       "triggers": [],
       "phases": [],
-      "subactors": []
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 4,
+      "name": "GiantBavarois4",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4084023,
+      "hp": 1833,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
     }
   ],
-  "actions": []
+  "actions": [
+    {"nameId": 1549, "baseId": 1053, "actionId": 1394, "initialDelayMs": 8800, "cooldownMs": 11200, "range": 25, "fallbackPotency": 130},
+    {"nameId": 1549, "baseId": 1053, "actionId": 943, "initialDelayMs": 0, "cooldownMs": 15500, "range": 5, "fallbackPotency": 120, "targetSelf": true, "hpMax": 20},
+    {"nameId": 1551, "baseId": 1054, "actionId": 1395, "initialDelayMs": 11100, "cooldownMs": 12000, "range": 25, "target": "randomPlayer"},
+    {"nameId": 1552, "baseId": 1055, "actionId": 1397, "initialDelayMs": 10900, "cooldownMs": 12000, "range": 25, "target": "randomPlayer"},
+    {"nameId": 1554, "baseId": 1057, "actionId": 1396, "initialDelayMs": 10700, "cooldownMs": 12000, "range": 25, "target": "randomPlayer"}
+  ],
+  "useEnemySkills": false,
+  "combatProfiles": [
+    {"nameId": 1549, "baseId": 1053, "autoAttackId": 872, "intervalMs": 3000, "range": 3},
+    {"nameId": 1551, "baseId": 1054, "autoAttackId": 872, "intervalMs": 3000, "range": 3},
+    {"nameId": 1552, "baseId": 1055, "autoAttackId": 872, "intervalMs": 3000, "range": 3},
+    {"nameId": 1554, "baseId": 1057, "autoAttackId": 872, "intervalMs": 3000, "range": 3}
+  ],
+  "waves": [
+    {"source": 4084019, "hpMax": 85, "actors": [4084020, 4084021, 4084023]}
+  ]
 }

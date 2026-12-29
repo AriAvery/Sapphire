@@ -129,6 +129,11 @@ std::shared_ptr< Excel::ExcelStruct< Excel::Action > > Action::Action::getAction
   return m_actionData;
 }
 
+static bool isTailDrive( const Entity::Chara& source, uint32_t action )
+{
+  return action == 1073 && source.isBattleNpc() && source.getTerritoryTypeId() == 167;
+}
+
 bool Action::Action::init( uint16_t fallbackPotency, const ActionEntry* enemySkill )
 {
   // The client may send the shared button or its current replacement.
@@ -353,6 +358,9 @@ bool Action::Action::init( uint16_t fallbackPotency, const ActionEntry* enemySki
     const auto offset = m_pos - m_pSource->getPos();
     if( directional && std::hypot( offset.x, offset.z ) > 0.001f )
       m_rot = std::atan2( offset.x, offset.z );
+    // Tail Drive is aimed behind the dragon. Keep its threat target in front.
+    if( isTailDrive( *m_pSource, getId() ) )
+      m_rot = std::atan2( -std::sin( m_rot ), -std::cos( m_rot ) );
     // Landslide uses the chosen player only to aim. The omen and effect
     // both begin under Titan, even if the player moves during the cast.
     if( getId() == 650 )
@@ -742,7 +750,8 @@ void Action::Action::start()
             npc->setNaviIsPathing( false );
           }
         }
-        npc->setRot( m_rot );
+        if( !isTailDrive( *npc, getId() ) )
+          npc->setRot( m_rot );
         npc->sendPositionUpdate( m_startTime );
       }
     }
@@ -770,6 +779,9 @@ static bool isEncounterAnnouncement( const Entity::Chara& source, uint32_t actio
          // Graffias creates the pod and pool in the dungeon update. Tail Molt exposes the part.
          ( source.getTerritoryTypeId() == 169 && ( action == 698 || action == 702 || action == 704 ) ) ||
          ( source.getTerritoryTypeId() == 172 && ( action == 630 || action == 1040 || action == 1081 ) ) ||
+         ( source.getTerritoryTypeId() == 160 &&
+           ( action == 1493 || action == 1495 || action == 1501 || action == 1545 || action == 1666 ) ) ||
+         ( action == 949 && source.getTerritoryTypeId() == 159 ) ||
          ( action == 1151 && source.getTerritoryTypeId() == 217 ) ||
          ( action == 1436 && source.getTerritoryTypeId() == 224 ) ||
          ( action == 644 && source.getTerritoryTypeId() == 206 ) ||
@@ -1436,6 +1448,18 @@ void Action::Action::buildActionResults()
     m_pSource->removeSingleStatusEffectById( m_lutEntry.potencyStatus );
   }
 
+  if( m_pSource->isBattleNpc() && m_pSource->getTerritoryTypeId() == 159 )
+  {
+    if( getId() == 945 )
+      m_pSource->removeSingleStatusEffectById( 211 );
+    // Everyone's Grudge snapshots Rancor on completion, including releases during the cast.
+    if( getId() == 947 )
+      if( auto stacks = m_pSource->getStatusEffectById( 351 ) )
+      {
+        potency *= 1 + 4 * stacks->getParam();
+        m_pSource->removeSingleStatusEffectById( 351 );
+      }
+  }
   bool reassembled = false;
   if( auto player = m_pSource->getAsPlayer(); player && Machinist::shot( getId() ) )
     reassembled = Machinist::fire( *player, getId(), m_lutEntry, m_targetId, potency );
@@ -1650,6 +1674,18 @@ void Action::Action::applyStatusEffect( Entity::CharaPtr& target, const StatusEn
       pExisting = pEffect;
       break;
     }
+  }
+
+  if( status.id == 374 && m_pSource->isBattleNpc() && m_pSource->getTerritoryTypeId() == 160 )
+  {
+    // Hound spits and Symond's shot build one shared crystal stack.
+    const auto stacks = std::min< uint8_t >( 3, pExisting ? pExisting->getParam() + 1 : 1 );
+    if( pExisting )
+      m_actionResultBuilder->replaceStatusEffect( pExisting, target, status.id, status.duration, stacks,
+                                                  status.modifiers, status.flag, false, status.groundAOE );
+    else
+      m_actionResultBuilder->applyStatusEffect( target, status.id, status.duration, stacks, status.modifiers, status.flag );
+    return;
   }
 
   if( ( status.id == 302 || status.id == 303 ) && m_pSource->isBattleNpc() )
@@ -2162,6 +2198,11 @@ bool Action::Action::snapshotAffectedActors( std::vector< Entity::CharaPtr >& ac
     if( !preFilterActor( *actor ) || ( gaze && !actor->getAsChara()->isFacingTarget( *m_pSource, 0.f ) ) )
       continue;
 
+    // Deathly Cadenza leaves a safe pocket under Siren.
+    if( id == 1487 && m_pSource->getTerritoryTypeId() == 160 &&
+        Common::Util::distance( actor->getPos(), m_pSource->getPos() ) < 5.f )
+      continue;
+
     bool snapshotActor = true;
     for( const auto& filter : m_actorFilters )
     {
@@ -2288,9 +2329,10 @@ void Action::Action::addDefaultActorFilters()
   }
   auto aim = m_pos;
   const auto distance = std::hypot( aim.x - origin.x, aim.z - origin.z );
-  const auto heading = ( m_castOrigin || getId() == 650 ) ? m_rot : m_pSource->getRot();
+  const bool tailDrive = isTailDrive( *m_pSource, getId() );
+  const auto heading = ( m_castOrigin || getId() == 650 || tailDrive ) ? m_rot : m_pSource->getRot();
   Common::Vector3 direction{ std::sin( heading ), 0.f, std::cos( heading ) };
-  if( distance > 0.001f )
+  if( !tailDrive && distance > 0.001f )
   {
     direction.x = ( aim.x - origin.x ) / distance;
     direction.z = ( aim.z - origin.z ) / distance;

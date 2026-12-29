@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <Common.h>
 #include <Exd/ExdData.h>
 #include <Service.h>
@@ -271,6 +272,10 @@ bool QuestMgr::prepareQuestRewards( Entity::Player& player, uint16_t questId, ui
       break;
     }
   }
+  // Fantastic Voyage has no selection prompt in 3.3. Include Hempen Sarouel in the inventory preflight.
+  if( 65536u + questId == 65925 && std::none_of( std::begin( reward.OptionalItem ), std::end( reward.OptionalItem ),
+                                                []( uint32_t item ) { return item != 0; } ) )
+    items.emplace( 3311, 1 );
   if( !player.canReceiveItems( items ) )
   {
     PlayerMgr::sendServerNotice( player, "Make room in your inventory and try turning in the quest again." );

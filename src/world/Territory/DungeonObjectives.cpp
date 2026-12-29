@@ -205,6 +205,17 @@ namespace Sapphire::World
   {
     constexpr float veilRadius = 9.f;
     constexpr unsigned firstRoomLight = 3;
+    constexpr const char* darkholdTerminals[] = {
+      "MagitekterminalI", "MagitekterminalIII", "MagitekterminalIV", "MagitekterminalVIII", "MagitekterminalIX"
+    };
+
+    void setTerminal( Entity::EventObject& terminal, uint8_t state )
+    {
+      // The create-object packet carries the animation for players entering range later.
+      terminal.setAnimation( state );
+      terminal.setState( state );
+    }
+
     const Common::Vector3 crystalCenters[] = {
       { 36.031f, 8.079f, 207.278f }, { 112.013f, -3.877f, 176.042f }, { 139.627f, -10.727f, 108.323f },
       { 70.248f, -14.328f, 84.181f }, { 51.078f, -11.770f, 112.065f }, { 17.957f, -15.966f, 88.484f },
@@ -272,8 +283,28 @@ namespace Sapphire::World
       }
     }
     if( m_instance.getInstanceContentId() == 13 )
+    {
+      for( auto name : darkholdTerminals )
+      {
+        auto terminal = m_instance.getEObjByName( name );
+        terminal->toggleNameHidden( true );
+        terminal->setHideMask( 7 );
+        setTerminal( *terminal, 3 ); // vf_tarmn1_on
+      }
+      for( auto name : { "CellGate", "Grandhallgate", "HoldGate" } )
+      {
+        auto gate = m_instance.getEObjByName( name );
+        gate->toggleNameHidden( true );
+        gate->setHideMask( 7 );
+        gate->setBarrier( true );
+      }
+      m_instance.getEObjByName( "HoldGate" )->setAnimation( 1 ); // vf_baria_on
       for( unsigned i = 0; i < std::size( crystalCenters ); ++i )
+      {
         setCrystal( m_instance, i, i <= firstRoomLight );
+        m_instance.getEObjByName( i ? "sgvf_r1r1_b0173_" + std::to_string( i ) : "sgvf_r1r1_b0173" )->toggleNameHidden( true );
+      }
+    }
     if( m_instance.getInstanceContentId() == 8 )
     {
       for( const auto* name : { "RunstopHeadgate", "RunstopGutgate", "RunstopBackgate", "LongstopHeadgate", "LongstopGutgate" } )
@@ -545,6 +576,9 @@ namespace Sapphire::World
   {
     const auto& name = object.getName();
     const auto content = m_instance.getInstanceContentId();
+    // Only standing in a circle can complete it. A Talk packet can arrive from seven yalms away.
+    if( content == 13 && name.find( "Magitekterminal" ) == 0 )
+      return true;
     if( content == 8 )
     {
       if( !isCurrentObjective( name ) )
@@ -2735,30 +2769,69 @@ namespace Sapphire::World
   {
     if( m_step >= m_steps.size() || m_instance.getState() != InstanceContentState::DutyInProgress )
       return;
-    for( const auto& name : m_steps[ m_step ].objects )
+    auto notify = [&]( uint32_t message, const Entity::EventObject& terminal ) {
+      for( const auto& [ id, player ] : m_instance.getPlayers() )
+        if( player && m_instance.isPlayerBound( id ) )
+          m_instance.sendEventLogMessage( *player, m_instance, message, { terminal.getBaseId() } );
+    };
+    for( const std::string name : darkholdTerminals )
     {
-      if( name.find( "Magitekterminal" ) != 0 || !isCurrentObjective( name ) )
+      if( !isCurrentObjective( name ) )
         continue;
       auto terminal = m_instance.getEObjByName( name );
+      const bool cell = name == "MagitekterminalI";
+      const bool hall = name == "MagitekterminalIII" || name == "MagitekterminalIV";
+      auto& hinted = cell ? m_darkhold.cellHint : hall ? m_darkhold.hallHint : m_darkhold.holdHint;
       bool occupied = false;
       for( const auto& [ id, player ] : m_instance.getPlayers() )
       {
         if( !player || !player->isAlive() || !m_instance.isPlayerBound( id ) ||
-            Common::Util::distance( player->getPos(), terminal->getPos() ) > 3.5f )
+            player->getTerritoryId() != m_instance.getGuId() )
+          continue;
+        if( !hinted && Common::Util::distance( player->getPos(), terminal->getPos() ) <= 24.f )
+        {
+          Manager::PlayerMgr::sendServerNotice( *player, cell ?
+            "Stand in the blue circle to open the optional cell." : hall ?
+            "Stand in both blue circles, III and IV, to open the Grand Hall gate. You can do them one at a time." :
+            "Stand in both blue circles, VIII and IX, to deactivate the magitek field. You can do them one at a time." );
+          hinted = true;
+        }
+        if( !onPanel( player->getPos(), terminal->getPos(), 3.5f ) )
           continue;
         occupied = true;
         auto [ it, started ] = m_terminalSince.emplace( name, now );
         if( started )
-          terminal->setState( 12 );
+        {
+          setTerminal( *terminal, 12 ); // vf_tarmn2_on
+          notify( 2079, *terminal );
+        }
         if( now >= it->second + 4000 )
         {
-          interact( *player, *terminal );
-          return; // A completed set can change the active step.
+          m_terminalSince.erase( it );
+          setTerminal( *terminal, 4 ); // vf_tarmn1_of
+          terminal->setHidden( true );
+          notify( 2086, *terminal );
+          if( cell )
+            openGate( "CellGate" );
+          else
+          {
+            m_used.insert( name );
+            if( m_used.size() != m_steps[ m_step ].objects.size() )
+              break;
+            if( !hall )
+              m_instance.getEObjByName( "HoldGate" )->setAnimation( 2 );
+            finishStep();
+          }
+          notify( 2084, *terminal );
+          return;
         }
         break;
       }
       if( !occupied && m_terminalSince.erase( name ) )
-        terminal->setState( 3 );
+      {
+        setTerminal( *terminal, 3 );
+        notify( 2080, *terminal );
+      }
     }
   }
 

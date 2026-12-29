@@ -516,7 +516,7 @@ void BNpc::setModelPartState( uint8_t index, PartState state, uint32_t target )
 
 void BNpc::spawn( PlayerPtr pTarget )
 {
-  if( getBNpcNameId() == 1801 && hasFlag( Invisible ) )
+  if( ( getBNpcNameId() == 1801 || ( getTerritoryTypeId() == 167 && getLayoutId() == 3995259 ) ) && hasFlag( Invisible ) )
     return;
   if( !pTarget->canSpawnGroup( 1 + m_subActors.size() ) )
     return;
@@ -564,19 +564,17 @@ bool BNpc::moveTo( const Vector3& pos, float targetReachedDist )
   if( targetReachedDist == std::numeric_limits< float >::max() )
     targetReachedDist = getNaviTargetReachedDistance();
 
-  if( getAgentId() == -1 )
-    return Common::Util::distance2D( m_pos.x, m_pos.z, pos.x, pos.z ) <= targetReachedDist &&
-           std::fabs( m_pos.y - pos.y ) <= yThreshold;
-
   auto& teriMgr = Common::Service< World::Manager::TerritoryMgr >::ref();
   auto pZone = teriMgr.getTerritoryByGuId( getTerritoryId() );
+  auto pNaviProvider = pZone ? pZone->getNaviProvider() : nullptr;
 
-  auto pNaviProvider = pZone->getNaviProvider();
-
-  if( !pNaviProvider )
+  // Without a usable agent, measure arrival from the actor. getAgentPos
+  // returns the world origin for an inactive slot.
+  if( !pNaviProvider || !pNaviProvider->isAgentNavigable( getAgentId() ) )
   {
-    Logger::error( "No NaviProvider for zone#{0} - {1}", pZone->getGuId(), pZone->getInternalName() );
-    return false;
+    setNaviIsPathing( false );
+    return Common::Util::distance2D( m_pos.x, m_pos.z, pos.x, pos.z ) <= targetReachedDist &&
+           std::fabs( m_pos.y - pos.y ) <= yThreshold;
   }
 
   auto pos1 = pNaviProvider->getAgentPos( getAgentId() );
@@ -671,7 +669,7 @@ void BNpc::warpTo( const Common::Vector3& destination )
 
 void BNpc::sendPositionUpdate( uint64_t tickCount )
 {
-  if( getBNpcNameId() == 1801 && hasFlag( Invisible ) )
+  if( ( getBNpcNameId() == 1801 || ( getTerritoryTypeId() == 167 && getLayoutId() == 3995259 ) ) && hasFlag( Invisible ) )
     return;
   if( ( tickCount - m_lastPosUpdate ) <= 333 )
     return;
@@ -1263,8 +1261,6 @@ void BNpc::checkAggro()
     return;
 
   auto pNavi = pTeri->getNaviProvider();
-  if( !pNavi )
-    return;
 
   const bool isInstance = pTeri->getAsInstanceContent() != nullptr;
   auto calculateAdjustedRange = [ this, isInstance ]( float baseRange, const CharaPtr& target ) -> float {
@@ -1282,10 +1278,10 @@ void BNpc::checkAggro()
     if( target->isPlayer() && target->hasStatusEffect( 614 ) && !getRank() &&
         getLevel() < target->getEffectiveLevel() + 10 )
       return false;
-    if( !pNavi->visible( getPos(), target->getPos(), target->getId() ) )
+    if( pNavi && !pNavi->visible( getPos(), target->getPos(), target->getId() ) )
       return false;
     return Common::Util::distance( getPos(), target->getPos() ) <= getCombatRange() + target->getRadius() ||
-           ( !hasFlag( Immobile ) && pNavi->isPointReachable( getPos(), target->getPos() ) );
+           ( pNavi && !hasFlag( Immobile ) && pNavi->isPointReachable( getPos(), target->getPos() ) );
   };
 
   for( uint32_t i = 0; i < 2; ++i )
@@ -1582,9 +1578,10 @@ void BNpc::resetFlags( uint32_t flags )
 
   const auto changed = m_flags ^ flags;
   m_flags = flags;
-  // Titan's paired warp timelines keep the same actor throughout the jump.
-  // Only viewers who arrived mid-flight are missing the actor at landing.
-  if( ( changed & Invisible ) && getBNpcNameId() == 1801 && !hasFlag( Invisible ) )
+  // Publish Psycheflayer after Void Call. For Titan only viewers who
+  // arrived mid-flight are missing the actor at landing.
+  if( ( changed & Invisible ) && !hasFlag( Invisible ) &&
+      ( getBNpcNameId() == 1801 || ( getTerritoryTypeId() == 167 && getLayoutId() == 3995259 ) ) )
   {
     for( const auto& viewer : m_inRangePlayers )
       if( !viewer->hasSpawnedActor( getId() ) )

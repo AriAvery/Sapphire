@@ -257,6 +257,8 @@ namespace Sapphire::World::BattleLeve
     constexpr uint32_t BentbranchTrial = 546;
     constexpr uint32_t TierneyAssignment = 393217;
     constexpr uint32_t TierneyActor = 1672782;
+    constexpr uint32_t CostaAssignment = 393236;
+    constexpr uint32_t CostaActor = 3999029;
     constexpr uint32_t BentbranchQuest = 65756;
     constexpr uint8_t GameStart = 0, GameResult = 1;
 
@@ -1051,8 +1053,7 @@ namespace Sapphire::World::BattleLeve
   bool openAssignment( Entity::Player& player, uint64_t actorId, uint32_t eventId )
   {
     const auto actor = static_cast< uint32_t >( actorId );
-    if( !Common::isOfflineSession() ||
-        !( ( eventId == TierneyAssignment && actor == TierneyActor ) || ( eventId == 393236 && actor == 3999029 ) ) )
+    if( !Common::isOfflineSession() )
       return false;
     auto event = player.getEvent( eventId );
     if( !event || event->getActorId() != actorId || event->getEventType() != Event::EventHandler::Talk )
@@ -1062,17 +1063,31 @@ namespace Sapphire::World::BattleLeve
     auto assignment = exd.getRow< Excel::GuildleveAssignment >( eventId );
     if( !npc || !assignment || player.getTerritoryTypeId() != npc->data().TerritoryType )
       return false;
+    // The handler must be listed on this layout's ENpcBase so the levemete
+    // scene never opens from an unrelated actor.
+    auto base = exd.getRow< Excel::ENpcBase >( npc->data().BaseId );
+    if( !base || std::none_of( std::begin( base->data().EventHandler ), std::end( base->data().EventHandler ),
+                              [eventId]( const auto& handler ) { return handler.EventHandler == eventId; } ) )
+      return false;
+
     const Common::Vector3 position{ npc->data().TransX, npc->data().TransY, npc->data().TransZ };
     const auto quest = assignment->data().UnlockQuest;
-    if( !player.isQuestCompleted( quest ) )
-    {
-      if( !showTrialGuide( player ) )
-        reply( player, "Complete the local trial to unlock battlecraft leves." );
-      return true;
-    }
     if( Common::Util::distance( player.getPos(), position ) > 10.f )
     {
       reply( player, "Move closer to the levemete to browse levequests." );
+      return true;
+    }
+    auto& events = Common::Service< Manager::EventMgr >::ref();
+    if( !player.isQuestCompleted( quest ) )
+    {
+      // The client has distinct dialogue before the levequest unlock and before the local trial.
+      if( !showTrialGuide( player ) )
+        events.playScene( player, eventId, player.hasReward( LevequestUnlock ) ? 4 : 2, HIDE_HOTBAR );
+      return true;
+    }
+    if( !( ( eventId == TierneyAssignment && actor == TierneyActor ) || ( eventId == CostaAssignment && actor == CostaActor ) ) )
+    {
+      reply( player, "This levemete's menu is unavailable offline. Use !leve to see available battlecraft leves." );
       return true;
     }
     if( attempts.count( player.getId() ) )
@@ -1083,7 +1098,6 @@ namespace Sapphire::World::BattleLeve
 
     // GuildleveAssignment scene 0 owns the category menu and the list. It
     // yields once per page and again for each Accept, until the player exits.
-    auto& events = Common::Service< Manager::EventMgr >::ref();
     // A declined return or a relog leaves a completed entry pending here.
     for( const auto& trial : trials() )
     {
