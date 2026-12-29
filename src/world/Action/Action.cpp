@@ -67,7 +67,7 @@ using namespace Sapphire::Network::Packets::WorldPackets::Server;
 using namespace Sapphire::Network::ActorControl;
 using namespace Sapphire::World;
 using namespace Sapphire::World::Manager;
-
+using Sapphire::World::Action::RequestFailure;
 
 namespace
 {
@@ -1719,8 +1719,6 @@ void Action::Action::handleStatusEffects()
   }
 }
 
-using Sapphire::World::Action::RequestFailure;
-
 static bool failRequest( RequestFailure* failure, RequestFailure reason )
 {
   if( failure )
@@ -1921,7 +1919,7 @@ bool Action::Action::preCheck( RequestFailure* failure )
   }
   if( ( Ninja::sign( getId() ) || Ninja::result( getId() ) ) && player->getRecastGroup( Ninja::MudraSlot ) > 0.f )
   {
-    return false;
+    return failRequest( failure, RequestFailure::RecastActive );
   }
   if( m_requestId && !m_pTarget && m_castType == CastType::SingleTarget && m_canTargetHostile &&
       !m_canTargetSelf && !hasClientsideTarget() && !m_actionData->data().SelectGround )
@@ -1939,6 +1937,10 @@ bool Action::Action::preCheck( RequestFailure* failure )
   if( getId() == 158 )
   {
     return failRequest( failure, RequestFailure::InsufficientHp );
+  }
+  if( getId() == 162 ) // Flare uses a separate all-MP cost.
+  {
+    return failRequest( failure, RequestFailure::InsufficientMp );
   }
   switch( m_primaryCostType )
   {

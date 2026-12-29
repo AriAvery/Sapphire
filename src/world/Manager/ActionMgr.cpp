@@ -12,6 +12,7 @@
 #include "Actor/Player.h"
 #include "Actor/BNpc.h"
 
+#include <cmath>
 #include <Service.h>
 #include <Exd/ExdData.h>
 
@@ -184,9 +185,25 @@ bool ActionMgr::bootstrapAction( Entity::Chara& src, Action::ActionPtr currentAc
     if( src.isPlayer() && currentAction->getRequestId() && currentAction->getActionKind() == Common::ACTION_KIND_NORMAL )
     {
       auto player = src.getAsPlayer();
+      uint32_t elapsed = 0;
+      uint32_t maximum = 0;
+      const auto group = actionData->data().RecastGroup;
+      const auto& durations = player->getRecastGroupsMax();
+      // Two zero times clear this group on the client, even when an earlier request owns it.
+      if( group && group <= durations.size() )
+      {
+        const auto remaining = player->getRecastGroup( group - 1 );
+        if( remaining > 0.f )
+        {
+          failure = Action::RequestFailure::RecastActive;
+          const auto duration = durations[ group - 1 ];
+          elapsed = static_cast< uint32_t >( std::lround( ( duration - remaining ) * 100.f ) );
+          maximum = static_cast< uint32_t >( std::lround( duration * 100.f ) );
+        }
+      }
       Network::Util::Packet::sendActorControlSelf( *player, src.getId(), Network::ActorControl::ActionError,
                                                    static_cast< uint32_t >( failure ), currentAction->getActionKind(),
-                                                   currentAction->getId(), 0, 0, currentAction->getRequestId() );
+                                                   currentAction->getId(), elapsed, maximum, currentAction->getRequestId() );
       Network::Util::Packet::sendCondition( *player );
     }
     else

@@ -22,7 +22,8 @@ namespace Sapphire::World::Action
     InsufficientTp = 569,
     Unavailable = 572,
     ConditionDenied = 579,
-    StatusDenied = 581
+    StatusDenied = 581,
+    RecastActive = 582
   };
 
   class Action
