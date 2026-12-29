@@ -45,7 +45,7 @@ namespace
 
   void sendCommand( Player& player, uint32_t change, BattleBuddy::Command stance, uint32_t id )
   {
-    Network::Util::Packet::sendActorControlSelf( player, player.getId(), BuddyCommand, change, stance, 1, id );
+    Network::Util::Packet::sendActorControlSelf( player, player.getId(), ReceiveBuddyCommand, change, stance, 1, id );
   }
 
   unsigned lineCost( unsigned level ) { return level * ( level + 1 ) / 2; }
@@ -136,7 +136,7 @@ void BattleBuddy::sync( Player& player, bool change ) const
 {
   const auto now = Common::Util::getTimeMs();
   const auto time = active() && m_expiresAt > now ? ( m_expiresAt - now ) / 10 : 0;
-  Network::Util::Packet::sendActorControlSelf( player, player.getId(), CompanionUnlock, active(), change,
+  Network::Util::Packet::sendActorControlSelf( player, player.getId(), UpdateBuddyStatus, active(), change,
         static_cast< uint32_t >( time ), m_progress.exp, m_progress.rank, m_progress.points() );
 }
 
@@ -177,7 +177,8 @@ void BattleBuddy::onKill( Player& player, const BNpc& enemy, uint32_t baseExp, u
   const auto gained = World::withMonsterBonus( baseExp, buddyBonus );
   if( !m_progress.gain( gained ) )
     return;
-  Network::Util::Packet::sendActorControlSelf( player, player.getId(), 0xFB, m_actorId, gained, buddyBonus, enemy.getId() );
+  Network::Util::Packet::sendActorControlSelf( player, player.getId(), LogExperienceGain,
+                                               m_actorId, gained, buddyBonus, enemy.getId() );
   sync( player, false );
 }
 
@@ -299,7 +300,7 @@ void BattleBuddy::spawn( Player& player, Territory& zone, uint64_t now )
   sendCommand( player, UINT32_MAX, m_stance, m_actorId );
   zone.pushActor( bird );
   bird->setDisplayFlags( 0 );
-  Network::Util::Packet::sendActorControl( bird->getInRangePlayerIds(), m_actorId, 0x24, 1, 142 );
+  Network::Util::Packet::sendActorControl( bird->getInRangePlayerIds(), m_actorId, PlaySpawnTimeline, 1, 142 );
   Network::Util::Packet::sendActorControl( bird->getInRangePlayerIds(), m_actorId, ToggleNameHidden, 1 );
   Common::Service< PartyMgr >::ref().refreshBuddy( player );
 }
@@ -329,10 +330,14 @@ void BattleBuddy::leave( Player& player, Territory& zone )
 void BattleBuddy::withdraw( Player& player )
 {
   if( active() )
-    Network::Util::Packet::sendActorControl( player, m_actorId, CompanionMsg1, 1 );
+  {
+    Network::Util::Packet::sendActorControl( player, m_actorId, WithdrawFromBattle, 1 );
+  }
   else
-    Network::Util::Packet::sendActorControlSelf( player, player.getId(), CompanionMsg2 );
-  Network::Util::Packet::sendActorControlSelf( player, player.getId(), CompanionUnlock, 0, 1, 0,
+  {
+    Network::Util::Packet::sendActorControlSelf( player, player.getId(), LogCompanionWithdrawal );
+  }
+  Network::Util::Packet::sendActorControlSelf( player, player.getId(), UpdateBuddyStatus, 0, 1, 0,
                                                m_progress.exp, m_progress.rank, m_progress.points() );
   sendCommand( player, UINT32_MAX, Withdraw, m_actorId );
   m_expiresAt = 0;

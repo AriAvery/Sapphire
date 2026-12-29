@@ -129,7 +129,7 @@ void SummonedPet::hotbar( Player& owner ) const
 {
   if( isVirtual( owner ) )
     return;
-  Packet::sendActorControlSelf( owner, owner.getId(), Network::ActorControl::ShowPetHotbar,
+  Packet::sendActorControlSelf( owner, owner.getId(), Network::ActorControl::SetPet,
                                 m_kind, m_motion, m_response, m_tactics );
 }
 
@@ -162,14 +162,17 @@ void SummonedPet::spawn( Player& owner, Territory& zone )
   pet->setFlag( NoRoam );
   if( turret() ) pet->setFlag( Immobile );
   pet->setDisplayFlags( 0x28 );
-  // quest_instanced_battle_full5, 0x107 binds the pet before Create and Appear.
+  // Bind the pet to its owner before the spawn packets.
   if( !isVirtual( owner ) )
-    Packet::sendActorControlSelf( owner, owner.getId(), 0x107, owner.getId(), m_kind, m_actor, 1 );
+  {
+    Packet::sendActorControlSelf( owner, owner.getId(), Network::ActorControl::SetPetEntityId,
+                                  owner.getId(), m_kind, m_actor, 1 );
+  }
   Packet::sendHudParam( *pet );
   if( !turret() ) hotbar( owner );
   zone.pushActor( pet );
   pet->setDisplayFlags( 0 );
-  Packet::sendActorControl( pet->getInRangePlayerIds(), m_actor, 0x24, 1, 142 );
+  Packet::sendActorControl( pet->getInRangePlayerIds(), m_actor, Network::ActorControl::PlaySpawnTimeline, 1, 142 );
   Packet::sendActorControl( pet->getInRangePlayerIds(), m_actor, Network::ActorControl::ToggleNameHidden, 1 );
   m_nextSkill = Common::Util::getTimeMs() + 700;
 }
@@ -201,7 +204,10 @@ void SummonedPet::leave( Player& owner, Territory& zone )
   m_target = Common::INVALID_GAME_OBJECT_ID64;
   m_pending = 0;
   if( !isVirtual( owner ) )
-    Packet::sendActorControlSelf( owner, owner.getId(), 0x107, owner.getId(), m_kind, m_actor, 1 );
+  {
+    Packet::sendActorControlSelf( owner, owner.getId(), Network::ActorControl::SetPetEntityId,
+                                  owner.getId(), m_kind, m_actor, 1 );
+  }
   if( turret() ) *this = {};
 }
 
