@@ -12,6 +12,7 @@
 #include <Manager/PlayerMgr.h>
 #include <Manager/ShopMgr.h>
 #include <Logging/Logger.h>
+#include <Network/CommonActorControl.h>
 #include <Network/Util/PacketUtil.h>
 #include <Service.h>
 #include <Util/Util.h>
@@ -866,6 +867,7 @@ namespace Sapphire::World::Workshop
         return;
     }
     repair( player, true, self, slot == UINT32_MAX ? static_cast< uint32_t >( Common::SoulCrystal ) : slot );
+    Network::Util::Packet::sendActorControlSelf( player, player.getId(), Network::ActorControl::UpdateRepairUI );
   }
 
   void openGatheringLog( Entity::Player& player )
