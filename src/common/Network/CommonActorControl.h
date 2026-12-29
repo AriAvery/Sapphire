@@ -73,9 +73,10 @@ namespace Sapphire::Network::ActorControl
 
     Flee = 0x1B,
 
-    Unk3 = 0x20,                  // Animation related?
-
-    CombatIndicationShow = 0x22,
+    SetDying = 0x20,
+    SetPartyBuff = 0x21,
+    CreateLockon = 0x22,
+    SetChanneling = 0x23,
 
     SpawnEffect = 0x25,
     ToggleInvisible = 0x26,

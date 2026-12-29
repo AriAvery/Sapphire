@@ -1197,18 +1197,15 @@ namespace Sapphire::World
     auto helper = fight->getBNpc( 5778003 );
     auto& phase = m_tioman;
     const bool active = boss && helper && boss->isAlive() && fight->getStatus() == Encounter::EncounterStatus::ACTIVE;
-    auto marker = [&]( uint32_t id, uint32_t icon ) {
+    auto marker = [&]( uint32_t id, uint32_t icon )
+    {
       for( const auto& [ key, player ] : m_instance.getPlayers() )
-        Network::Util::Packet::sendActorControl( *player, id, icon ? Network::ActorControl::CombatIndicationShow : 0x24, icon );
-    };
-    auto clearMeteors = [&] {
-      for( auto id : phase.meteors )
-        marker( id, 0 );
-      phase.meteors.clear();
+      {
+        Network::Util::Packet::sendActorControl( *player, id, Network::ActorControl::CreateLockon, icon );
+      }
     };
     if( !active || phase.bossId != boss->getId() )
     {
-      clearMeteors();
       phase = {};
       if( !active )
         return;
@@ -1256,7 +1253,6 @@ namespace Sapphire::World
         current->interrupt();
         boss->setCurrentAction( nullptr );
       }
-      clearMeteors();
       phase = {};
       phase.bossId = boss->getId();
       phase.wings = true;
@@ -1360,7 +1356,7 @@ namespace Sapphire::World
       for( const auto& player : party )
         if( std::find( phase.meteors.begin(), phase.meteors.end(), player->getId() ) != phase.meteors.end() )
           impact( 4999, player->getPos(), 320 );
-      clearMeteors();
+      phase.meteors.clear();
       phase.impactAt = 0;
     }
 
