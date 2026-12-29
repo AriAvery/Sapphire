@@ -302,12 +302,11 @@ namespace Sapphire::Network::ActorControl
 
     GilTrailMsg = 0x211,
 
-    HuntingLogRankUnlock = 0x21D,
-    HuntingLogEntryUpdate = 0x21E,
-    HuntingLogSectionFinish = 0x21F,
-    HuntingLogRankFinish = 0x220,
-
-
+    UnlockHuntingLogRank = 0x21D, // Base class ID and displayed rank.
+    UpdateHuntingLogEntry = 0x21E, // MonsterNote row, target slot and cumulative kill count.
+    CompleteHuntingLogEntry = 0x21F, // MonsterNote row and base class or Grand Company ID.
+    CompleteHuntingLogRank = 0x220, // Log category and zero-based rank.
+    UnlockGrandCompanyHuntingLogRank = 0x221, // Grand Company ID and displayed rank.
 
     SetConfigFlags = 0x260,
     ToggleWireframeRendering = 0x261,
