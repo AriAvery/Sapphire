@@ -331,7 +331,7 @@ void BattleBuddy::withdraw( Player& player )
   if( active() )
     Network::Util::Packet::sendActorControl( player, m_actorId, CompanionMsg1, 1 );
   else
-    Network::Util::Packet::sendActorControl( player, player.getId(), CompanionMsg2 );
+    Network::Util::Packet::sendActorControlSelf( player, player.getId(), CompanionMsg2 );
   Network::Util::Packet::sendActorControlSelf( player, player.getId(), CompanionUnlock, 0, 1, 0,
                                                m_progress.exp, m_progress.rank, m_progress.points() );
   sendCommand( player, UINT32_MAX, Withdraw, m_actorId );

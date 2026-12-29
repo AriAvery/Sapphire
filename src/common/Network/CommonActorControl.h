@@ -181,6 +181,7 @@ namespace Sapphire::Network::ActorControl
     ToggleCompanion = 0x10E,
     LearnCompanion = 0x10F,
     ActorFateOut1 = 0x110,
+    SetBuddyStain = 0x112,
 
     Emote = 0x122,
     EmoteInterrupt = 0x123,

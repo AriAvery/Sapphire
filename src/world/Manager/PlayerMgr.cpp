@@ -394,7 +394,7 @@ void PlayerMgr::sendZoneInSetup( Sapphire::Entity::Player& player )
   if( player.isLogin() )
   {
     Network::Util::Packet::sendChangeClass( player );
-    Network::Util::Packet::sendActorControl( player, player.getId(), 0x112, 0x24 ); // unknown
+    Network::Util::Packet::sendActorControlSelf( player, player.getId(), SetBuddyStain, 0x24 );
     Network::Util::Packet::sendContentAttainFlags( player );
     player.clearSoldItems();
   }
