@@ -3,6 +3,7 @@
 #include <Common.h>
 #include <array>
 #include "ActorControlSelfPacket.h"
+#include <Network/CommonActorControl.h>
 #include <Network/PacketContainer.h>
 #include <Network/PacketDef/Zone/ServerZoneDef.h>
 
@@ -15,10 +16,13 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
     constexpr uint32_t items[] = { 10308, 10309, 10310, 10311, 10307 };
     std::array< std::shared_ptr< ActorControlSelfPacket >, std::size( items ) + 2 > packets;
     for( uint32_t slot = 0; slot < std::size( items ); ++slot )
-      packets[ slot ] = makeActorControlSelf( actor, 0x17A, slot, items[ slot ] );
-    // Both trailing controls were present in every captured login.
+    {
+      packets[ slot ] = makeActorControlSelf( actor, ActorControl::SetCurrencyAmount, slot, items[ slot ] );
+    }
     for( uint32_t i = 0; i < 2; ++i )
-      packets[ std::size( items ) + i ] = makeActorControlSelf( actor, 0x17B, i );
+    {
+      packets[ std::size( items ) + i ] = makeActorControlSelf( actor, ActorControl::SetCurrencyLimitCounter, i );
+    }
     return packets;
   }
 

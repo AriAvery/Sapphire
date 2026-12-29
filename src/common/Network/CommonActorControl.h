@@ -209,33 +209,43 @@ namespace Sapphire::Network::ActorControl
     FishingReachMsg = 0x147,
     FishingFailMsg = 0x148,
 
-    MateriaConvertMsg = 0x15E,
-    MeldSuccessMsg = 0x15F,
-    MeldFailMsg = 0x160,
-    MeldModeToggle = 0x161,
+    ConvertMateria = 0x15E,
+    MeldMateriaSuccess = 0x15F,
+    MeldMateriaFailed = 0x160,
+    BeginMateriaMeld = 0x161,
+    EndMateriaMeld = 0x162,
+    PlayMateriaMeldAnimation = 0x163,
+    OpenMateriaMeldRequest = 0x164,
+    CloseMateriaMeldRequest = 0x165,
+    LogMateriaMeldClassChange = 0x166,
+    MateriaMeldRequestError = 0x167,
 
-    AetherRestoreMsg = 0x163,
+    DyeItem = 0x168,
+    ReceiveTomestoneCounter = 0x169,
+    SetItemCompanyCrest = 0x16A,
+    SetCompanyCrests = 0x16B,
+    RemoveMateria = 0x16C,
+    CastGlamour = 0x16D,
+    DispelGlamour = 0x16E,
 
-    DyeMsg = 0x168,
+    SetDesynthesisSkill = 0x16F,
+    SetDesynthesisSuccessRate = 0x170,
 
-    ToggleCrestMsg = 0x16A,
-    ToggleBulkCrestMsg = 0x16B,
-    MateriaRemoveMsg = 0x16C,
-    GlamourCastMsg = 0x16D,
-    GlamourRemoveMsg = 0x16E,
+    ReceiveCompanyChestStorageLock = 0x172,
+    FailCompanyChestStorageLock = 0x173,
+    RetryCompanyChestLoad = 0x174,
+    RetryCompanyChestLock = 0x175,
+    RetryCompanyChestUnlock = 0x176,
+    CloseCompanyChest = 0x177,
+    CancelFcChestRequest = 0x178,
 
-    RelicInfuseMsg = 0x179,
+    InfuseRelic = 0x179,
+    SetCurrencyAmount = 0x17A,
+    SetCurrencyLimitCounter = 0x17B,
 
-
-    /*!
-     * Sent as result of an aetherial reduction.
-     * param1 = Reduced item ID + 500 000 (idk what this 500 000 is but it's always here no matter what)
-     * param2 = First result item id (+ 1 000 000 if HQ)
-     * param3 = First result item quantity
-     * param4 = (Optional) Second result item id (+ 1 000 000 if HQ)
-     * param5 = (Optional) Second result item quantity
-     */ 
-    AetherReductionDlg = 0x17D,
+    UpdateAetherialReductionDialog = 0x17C,
+    ShowAetherialReductionResult = 0x17D,
+    NotifyEventItemDiscarded = 0x17E,
 
     PlayActionTimeline = 0x197,
     /*!
