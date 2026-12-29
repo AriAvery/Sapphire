@@ -94,9 +94,10 @@ namespace Sapphire::Network::ActorControl
 
     SetSubTarget = 0x3A,
 
-    LimitbreakStart = 0x47,
-    LimitbreakPartyStart = 0x48,
+    LimitBreakCastStart = 0x47,
+    LimitBreakCastEnd = 0x48,
     BubbleText = 0x49, // param0 index into Balloon exd sheet
+    LimitBreakCastCancel = 0x4A,
 
     DamageEffect = 0x50,
     RaiseAnimation = 0x51,

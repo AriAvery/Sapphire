@@ -1674,7 +1674,7 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
     uint16_t Unknown4;
   };
 
-  struct FFXIVIpcNotifyFindContentStatus : FFXIVIpcBasePacket< NotifyFindContentStatus >
+  struct alignas( 8 ) FFXIVIpcNotifyFindContentStatus : FFXIVIpcBasePacket< NotifyFindContentStatus >
   {
     uint16_t territoryType;
     uint16_t padding;

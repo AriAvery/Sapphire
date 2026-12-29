@@ -681,7 +681,7 @@ bool Action::Action::beginLimitBreak()
   if( !gauge->reserve( player->getId(), m_resultId ) )
     return false;
   m_limitTier = static_cast< uint8_t >( gauge->level() );
-  duty->sendLimitBreakCast( *gauge, player->getId(), getId(), true );
+  duty->sendLimitBreakCast( *gauge, player->getId(), getId(), InstanceContent::LimitBreakStage::Start );
   return true;
 }
 
@@ -693,8 +693,11 @@ bool Action::Action::endLimitBreak( bool spend )
   if( !gauge || !gauge->release( player->getId(), m_resultId, spend ) )
     return false;
   if( spend )
+  {
     duty->syncLimitBreak( *gauge );
-  duty->sendLimitBreakCast( *gauge, player->getId(), getId(), false );
+  }
+  using Stage = InstanceContent::LimitBreakStage;
+  duty->sendLimitBreakCast( *gauge, player->getId(), getId(), spend ? Stage::End : Stage::Cancel );
   return true;
 }
 

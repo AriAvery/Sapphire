@@ -641,13 +641,29 @@ void Sapphire::InstanceContent::syncLimitBreak( const World::PartyLimitBreak& ga
       server.queueForPlayer( player->getCharacterId(), makeActorControlSelf( id, LimitBreakGauge, gauge.bars, gauge.amount, buildType ) );
 }
 
-void Sapphire::InstanceContent::sendLimitBreakCast( const World::PartyLimitBreak& gauge, uint32_t caster, uint32_t action, bool start )
+void Sapphire::InstanceContent::sendLimitBreakCast( const World::PartyLimitBreak& gauge, uint32_t caster, uint32_t action,
+                                                     LimitBreakStage stage )
 {
   for( const auto& [ id, player ] : m_playerMap )
-    if( gauge.members.count( id ) )
-      for( auto member : gauge.members )
-        Network::Util::Packet::sendActorControl( *player, member, start ? LimitbreakStart : LimitbreakPartyStart,
-                                                 action, member == caster ? 0 : 1 );
+  {
+    if( !gauge.members.count( id ) )
+    {
+      continue;
+    }
+
+    // Cancellation resets the party gauge display once. It has no per-member reaction.
+    if( stage == LimitBreakStage::Cancel )
+    {
+      Network::Util::Packet::sendActorControl( *player, caster, LimitBreakCastCancel, action );
+      continue;
+    }
+
+    for( auto member : gauge.members )
+    {
+      Network::Util::Packet::sendActorControl( *player, member, stage == LimitBreakStage::Start ? LimitBreakCastStart : LimitBreakCastEnd,
+                                               action, member == caster ? 0 : 1 );
+    }
+  }
 }
 
 void Sapphire::InstanceContent::updateLimitBreaks( uint64_t now )

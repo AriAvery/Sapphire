@@ -239,9 +239,16 @@ namespace Sapphire
     void setControllerEncounter( World::Encounter::EncounterPtr pEncounter );
     World::Encounter::EncounterPtr getControllerEncounter();
     World::Dungeon& getDungeon();
+    enum class LimitBreakStage
+    {
+      Start,
+      End,
+      Cancel
+    };
+
     World::PartyLimitBreak* getLimitBreak( const Entity::Player& player );
     void syncLimitBreak( const World::PartyLimitBreak& gauge, uint32_t buildType = 0 );
-    void sendLimitBreakCast( const World::PartyLimitBreak& gauge, uint32_t caster, uint32_t action, bool start );
+    void sendLimitBreakCast( const World::PartyLimitBreak& gauge, uint32_t caster, uint32_t action, LimitBreakStage stage );
     const World::Dungeon* getActiveDungeon() const { return m_pDungeon.get(); }
 
   private:
