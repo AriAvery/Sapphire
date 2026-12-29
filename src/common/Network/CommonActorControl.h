@@ -83,6 +83,7 @@ namespace Sapphire::Network::ActorControl
     SetRewardFlag = 0x29,
 
     UpdateUiExp = 0x2B,
+    LogHpRecovery = 0x2C,
     SetFallDamage = 0x2D,
 
     SetTarget = 0x32,

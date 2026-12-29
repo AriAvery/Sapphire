@@ -25,6 +25,7 @@
 #include "Actor/Player.h"
 #include "StatusEffect/StatusEffect.h"
 
+#include <Network/CommonActorControl.h>
 #include "Network/Util/PacketUtil.h"
 
 #include "Script/ScriptMgr.h"
@@ -374,7 +375,13 @@ void ActionResult::execute()
       {
         // Mercy Stroke rewards the actual killing blow after absorption and invulnerability.
         if( m_damageAction == 36 && !m_target->isAlive() && m_source->isAlive() )
-          m_source->heal( m_source->getMaxHp() / 5 );
+        {
+          const auto recovery = m_source->getMaxHp() / 5;
+          m_source->heal( recovery, false );
+          Network::Util::Packet::sendActorControl( m_source->getInRangePlayerIds( true ), m_source->getId(),
+                                                   Network::ActorControl::LogHpRecovery, m_damageAction, recovery );
+          Network::Util::Packet::sendHudParam( *m_source );
+        }
         if( m_result.Arg0 >= 1 && m_result.Arg0 <= 3 && m_source->hasStatusEffect( DarkKnight::Weapon ) )
           DarkKnight::restore( *m_source, 3 );
         if( auto fire = Arcanist::owned( *m_source, *m_target, 861 ) )
