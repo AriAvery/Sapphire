@@ -399,6 +399,8 @@ void PlayerMgr::sendZoneInSetup( Sapphire::Entity::Player& player )
     player.clearSoldItems();
   }
 
+  // Public zones use a single copy. Clear the previous selection before loading the new zone.
+  Network::Util::Packet::sendActorControlSelf( player, player.getId(), SetPublicInstanceIndex, 0 );
   housingMgr.sendLandFlags( player );
 
   Network::Util::Packet::sendInitZone( player );

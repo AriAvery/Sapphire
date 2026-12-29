@@ -131,7 +131,8 @@ namespace Sapphire::Network::ActorControl
     ActionLearnMsg1 = 0x87,
 
     SetRollbackFlag = 0x8A,
-    MoveType = 0x8E, // 1 == pvp, 0 == normal
+    MoveType = 0x8E,
+    SetImmediateActionPacket = 0x8F,
 
     DailyQuestSeed = 0x90, // param1 = the daily quest seed
 
@@ -267,6 +268,7 @@ namespace Sapphire::Network::ActorControl
 
     LogMsg = 0x205,                 // LogMessage?
     AchievementObtainMsg = 0x206,
+    SetPartyMemberOnlineStatus = 0x207,
 
     SetItemLevel = 0x209,
 
@@ -313,6 +315,7 @@ namespace Sapphire::Network::ActorControl
 
     SetCycleTimes = 0x38B,
 
+    SetPublicInstanceIndex = 0x38D,
     ToggleOrchestrionUnlock = 0x396,
 
     EventBattleDialog = 0x39C,

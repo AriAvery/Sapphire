@@ -4,6 +4,7 @@
 #include <Exd/ExdData.h>
 
 #include <Manager/MgrUtil.h>
+#include <Manager/PartyMgr.h>
 #include <Manager/TerritoryMgr.h>
 
 #include <Actor/BNpc.h>
@@ -47,6 +48,10 @@ void Util::Packet::sendOnlineStatus( Entity::Player& player )
   auto statusPacket = makeZonePacket< FFXIVIpcSetOnlineStatus >( player.getId() );
   statusPacket->data().onlineStatusFlags = player.getFullOnlineStatusMask();
   server().queueForPlayer( player.getCharacterId(), statusPacket );
+  if( player.getPartyId() )
+  {
+    Common::Service< PartyMgr >::ref().sendMemberOnlineStatus( player );
+  }
 
   server().queueForPlayers( player.getInRangePlayerIds( true ),
                             makeActorControl( player.getId(), SetStatusIcon, static_cast< uint8_t >( player.getOnlineStatus() ) ) );
@@ -389,7 +394,13 @@ void Util::Packet::sendInitZone( Entity::Player& player )
   auto packet = makeInitZone( player, teri );
   if( packet->data().LayerSetId )
     Logger::info( "InitZone territory {} story layer {}", packet->data().TerritoryType, packet->data().LayerSetId );
-  server().queueForPlayer( player.getCharacterId(), packet );
+  const auto id = player.getId();
+  const bool enteringDuty = ( packet->data().Flag & InitZonePacket::EnterDuty ) != 0;
+  server().queueForPlayer( player.getCharacterId(), {
+    packet,
+    makeActorControlSelf( id, ActorControl::MoveType, enteringDuty ? 1u : 0u ),
+    makeActorControlSelf( id, SetImmediateActionPacket, 1 )
+  } );
 }
 
 void Util::Packet::sendDailyQuests( Entity::Player& player )

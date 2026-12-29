@@ -10,6 +10,13 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
   class InitZonePacket : public ZoneChannelPacket< FFXIVIpcInitZone >
   {
   public:
+    enum Flag : uint8_t
+    {
+      Login = 0x01,
+      EnterDuty = 0x02,
+      DutyTransfer = 0x0A
+    };
+
     InitZonePacket( Entity::Player& player, Territory& territory ) : ZoneChannelPacket< FFXIVIpcInitZone >( player.getId(), player.getId() )
     {
       initialize( player, territory );
@@ -25,7 +32,7 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
       // Duty and solo-battle entries in the captures use 0x0A or 0x2A with
       // 40-byte movement. Keep the shared bits and preserve normal login flags.
       const bool instance = territory.getAsInstanceContent() || territory.getAsQuestBattle();
-      m_data.Flag = player.isLogin() ? 1 : instance ? 0x0A : 0;
+      m_data.Flag = player.isLogin() ? Login : instance ? DutyTransfer : 0;
       m_data.FestivalEid0 = territory.getCurrentFestival().first;
       m_data.FestivalPid0 = territory.getCurrentFestival().second;
       m_data.LayerSetId = World::QuestRequirements::storyLayerSet( player, m_data.TerritoryType );
