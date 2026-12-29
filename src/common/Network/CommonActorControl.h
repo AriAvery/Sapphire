@@ -370,14 +370,9 @@ namespace Sapphire::Network::ActorControl
      */
     RemoveInteriorHousingItem = 0x3F1,
 
-    /*!
-     * param1 = identity shit
-     *          u16 1 - container id
-     *          u16 2 - plot id
-     * param2 = item shit
-     *          u16 1 - slot
-     */
-    HousingItemMoveConfirm = 0x3F9,
+    // Both move results identify the block and storage in Arg0, and the slot within that storage in Arg1.
+    HousingObjectMoveFailed = 0x3F5,
+    HousingObjectMoveSuccess = 0x3F9,
     OpenEstateSettingsUI = 0x3FF,
     HideAdditionalChambersDoor = 0x400,
 

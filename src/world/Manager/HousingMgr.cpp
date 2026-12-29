@@ -1273,108 +1273,57 @@ void HousingMgr::sendInternalEstateInventoryBatch( Entity::Player& player, bool 
 
 void HousingMgr::reqMoveHousingItem( Entity::Player& player, Common::LandIdent ident, uint8_t slot, Common::Vector3 pos, float rot )
 {
-  auto landSetId = toLandSetId( ident.territoryTypeId, ident.wardNum );
+  auto& territories = Common::Service< TerritoryMgr >::ref();
+  auto zone = territories.getTerritoryByGuId( player.getTerritoryId() );
+  auto room = std::dynamic_pointer_cast< Territory::Housing::HousingInteriorTerritory >( zone );
+  auto ward = std::dynamic_pointer_cast< HousingZone >( territories.getTerritoryByGuId(
+    toLandSetId( ident.territoryTypeId, ident.wardNum ) ) );
 
-  auto& teriMgr = Common::Service< TerritoryMgr >::ref();
-  auto pTeri = teriMgr.getTerritoryByGuId( landSetId );
-  auto hZone = std::dynamic_pointer_cast< HousingZone >( pTeri );
-  auto land = hZone->getLand( static_cast< uint8_t >( ident.landId ) );
+  // The request uses an absolute furniture index. Both replies use a slot within a single page.
+  constexpr auto pageSize = Territory::Housing::HousingInteriorTerritory::ItemsPerPage;
+  const auto storage = room ? m_internalPlacedItemContainers.at( slot / pageSize )
+                            : Common::InventoryType::HousingExteriorPlacedItems;
+  const auto index = static_cast< uint8_t >( room ? slot % pageSize : slot );
+  const auto block = static_cast< uint8_t >( ident.landId );
+  const auto location = ( static_cast< uint32_t >( block ) << 16 ) | storage;
 
-  if( !land || !hasPermission( player, *land, 0 ) )
+  auto land = ward ? ward->getLand( block ) : nullptr;
+  const auto current = room ? room->getLandIdent() : ident;
+  const bool inEstate = room ? current.landId == ident.landId && current.wardNum == ident.wardNum &&
+                               current.territoryTypeId == ident.territoryTypeId
+                             : zone == ward;
+
+  Inventory::HousingItemPtr item;
+  if( land && inEstate && storage <= Common::InventoryType::HousingInteriorPlacedItems4 && hasPermission( player, *land, 0 ) )
+  {
+    auto& inventory = getEstateInventory( room ? current : land->getLandIdent() );
+    auto it = inventory.find( storage );
+    if( it != inventory.end() && it->second && index < it->second->getMaxSize() )
+    {
+      item = std::dynamic_pointer_cast< Inventory::HousingItem >( it->second->getItem( index ) );
+    }
+  }
+
+  if( !item )
+  {
+    Network::Util::Packet::sendActorControlSelf( player, player.getId(), ActorControl::HousingObjectMoveFailed, location, index );
     return;
-
-  auto pZone = teriMgr.getTerritoryByGuId( player.getTerritoryId() );
-
-  // todo: what happens when either of these fail? how does the server let the client know that the moment failed
-  // as is, if it does fail, the client will be locked and unable to move any item until reentering the territory
-  if( auto terri = std::dynamic_pointer_cast< Territory::Housing::HousingInteriorTerritory >( pZone ) )
-  {
-    moveInternalItem( player, ident, *terri, slot, pos, rot );
   }
-  else if( auto terri = std::dynamic_pointer_cast< HousingZone >( pZone ) )
-  {
-    moveExternalItem( player, ident, slot, *terri, pos, rot );
-  }
-}
-
-bool HousingMgr::moveInternalItem( Entity::Player& player, Common::LandIdent ident, Territory::Housing::HousingInteriorTerritory& terri, uint8_t slot,
-                                   Common::Vector3 pos, float rot )
-{
-  auto& server = Common::Service< World::WorldServer >::ref();
-
-  auto containerIdx = static_cast< uint16_t >( slot / 50 );
-  auto slotIdx = slot % 50;
-
-  uint16_t containerId = 0;
-  try
-  {
-    containerId = m_internalPlacedItemContainers.at( containerIdx );
-  }
-  catch( const std::out_of_range& )
-  {
-    return false;
-  }
-
-  auto& containers = getEstateInventory( ident );
-
-  auto it = containers.find( containerId );
-  if( it == containers.end() )
-    return false;
-
-  auto container = it->second;
-
-  auto item = std::dynamic_pointer_cast< Inventory::HousingItem >( container->getItem( static_cast< uint8_t >( slotIdx ) ) );
-  if( !item )
-    return false;
 
   item->setPos( pos );
   item->setRot( rot );
+  Common::Service< InventoryMgr >::ref().updateHousingItemPosition( item );
 
-  // save
-  auto& invMgr = Common::Service< InventoryMgr >::ref();
-  invMgr.updateHousingItemPosition( item );
+  if( room )
+  {
+    room->updateHousingObjectPosition( player, storage, index, *item );
+  }
+  else
+  {
+    ward->updateYardObjectPos( player, slot, block, *item );
+  }
 
-  terri.updateHousingObjectPosition( player, slot, item->getPos(), static_cast< uint16_t >( item->getRot() ) );
-
-  // send confirmation to player
-  uint32_t param1 = static_cast< uint32_t >( ( ident.landId << 16 ) | containerId );
-
-  Network::Util::Packet::sendActorControlSelf( player, player.getId(), ActorControl::HousingItemMoveConfirm, param1, slotIdx );
-
-  return true;
-}
-
-bool HousingMgr::moveExternalItem( Entity::Player& player, Common::LandIdent ident, uint8_t slot, HousingZone& terri, Common::Vector3 pos, float rot )
-{
-  auto& server = Common::Service< World::WorldServer >::ref();
-
-  auto land = terri.getLand( static_cast< uint8_t >( ident.landId ) );
-  if( !land || !hasPermission( player, *land, 0 ) )
-    return false;
-
-  auto& containers = getEstateInventory( ident );
-  auto it = containers.find( Common::InventoryType::HousingExteriorPlacedItems );
-  if( it == containers.end() )
-    return false;
-
-  auto container = it->second;
-
-  auto item = std::dynamic_pointer_cast< Inventory::HousingItem >( container->getItem( slot ) );
-  if( !item )
-    return false;
-
-  item->setPos( pos );
-  item->setRot( rot );
-
-  auto& invMgr = Common::Service< InventoryMgr >::ref();
-  invMgr.updateHousingItemPosition( item );
-
-  terri.updateYardObjectPos( player, slot, static_cast< uint16_t >( ident.landId ), *item );
-
-  uint32_t param1 = static_cast< uint32_t >( ( ident.landId << 16 ) | Common::InventoryType::HousingExteriorPlacedItems );
-  Network::Util::Packet::sendActorControlSelf( player, player.getId(), ActorControl::HousingItemMoveConfirm, param1, slot );
-
-  return true;
+  Network::Util::Packet::sendActorControlSelf( player, player.getId(), ActorControl::HousingObjectMoveSuccess, location, index );
 }
 
 void HousingMgr::reqRemoveHousingItem( Entity::Player& player, uint16_t plot, uint16_t containerId, uint8_t slot, bool sendToStoreroom )

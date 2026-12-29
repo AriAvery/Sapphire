@@ -8,6 +8,8 @@ namespace Sapphire::World::Territory::Housing
   class HousingInteriorTerritory : public Sapphire::Territory
   {
   public:
+    static constexpr uint8_t ItemsPerPage = 50;
+
     HousingInteriorTerritory( Common::LandIdent ident, uint16_t territoryTypeId,
                               uint32_t guId,
                               const std::string& internalName,
@@ -26,7 +28,7 @@ namespace Sapphire::World::Territory::Housing
     void spawnHousingObject( uint8_t containerIdx, uint16_t slot, uint16_t containerType,
                              Inventory::HousingItemPtr item );
     void updateHousingObjectPosition(
-      Entity::Player& sourcePlayer, uint16_t slot, Sapphire::Common::Vector3 pos, uint16_t rot );
+      Entity::Player& sourcePlayer, uint16_t storage, uint8_t index, const Inventory::HousingItem& item );
     void removeHousingObject( uint16_t slot );
 
   private:

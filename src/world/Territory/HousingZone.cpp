@@ -1,3 +1,5 @@
+#include <cstring>
+
 #include <Common.h>
 #include <Logging/Logger.h>
 #include <Util/Util.h>
@@ -402,26 +404,26 @@ void Sapphire::HousingZone::updateYardObjectPos( Entity::Player& sourcePlayer, u
 
   auto& obj = m_yardObjects[ offset ];
 
-  obj.dir = Util::floatToUInt16( item.getRot() );
-  obj.pos[ 0 ] = Util::floatToUInt16( item.getPos().x );
-  obj.pos[ 1 ] = Util::floatToUInt16( item.getPos().y );
-  obj.pos[ 2 ] = Util::floatToUInt16( item.getPos().z );
+  const auto pos = item.getPos();
+  obj.dir = Util::floatToUInt16Rot( item.getRot() );
+  obj.pos[ 0 ] = Util::floatToUInt16( pos.x );
+  obj.pos[ 1 ] = Util::floatToUInt16( pos.y );
+  obj.pos[ 2 ] = Util::floatToUInt16( pos.z );
 
   for( const auto& player : m_playerMap )
   {
-    // don't send it from the origin player, it already has the position from the move request
     if( player.second->getId() == sourcePlayer.getId() )
+    {
       continue;
+    }
 
     auto packet = makeZonePacket< FFXIVIpcHousingObjectTransform >( player.second->getId() );
 
-    packet->data().Dir = Util::floatToUInt16( item.getRot() );
-    packet->data().Pos[ 0 ] = Util::floatToUInt16( item.getPos().x );
-    packet->data().Pos[ 1 ] = Util::floatToUInt16( item.getPos().y );
-    packet->data().Pos[ 2 ] = Util::floatToUInt16( item.getPos().z );
-
-    packet->data().UserData1 = static_cast< uint8_t >( landId );
-    packet->data().UserData2 = static_cast< uint8_t >( slot );
+    auto& data = packet->data();
+    data.Dir = obj.dir;
+    data.BlockOrStorage = landId;
+    data.ContainerIndex = static_cast< uint8_t >( slot );
+    std::memcpy( data.Pos, obj.pos, sizeof( obj.pos ) );
 
     server.queueForPlayer( player.second->getCharacterId(), packet );
   }

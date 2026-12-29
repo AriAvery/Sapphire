@@ -215,39 +215,6 @@ namespace Sapphire::World::Manager
                              bool sendToStoreroom );
 
     /*!
-     * @brief Processes the movement of an item placed in a HousingZone
-     *
-     * This function assumes that the player has permission to move the item.
-     *
-     * @param player The player who placed the item
-     * @param ident The ident of the land that the item belongs to
-     * @param containerIdx The index of the container
-     * @param slot The slot of the item
-     * @param pos The new position
-     * @param rot The new rotation
-     * @return true if moved successfully
-     */
-    bool moveExternalItem( Entity::Player& player, Common::LandIdent ident, uint8_t slot,
-                           Sapphire::HousingZone& terri, Common::Vector3 pos, float rot );
-
-    /*!
-     * @brief Processes the movement of an item placed inside a HousingInteriorTerritory
-     *
-     * This function assumes that the player has permission to move the item.
-     *
-     * @param player The player who placed the item
-     * @param ident The ident of the land that the item belongs to
-     * @param slot The index of the container
-     * @param slotIdx The slot of the item
-     * @param pos The new position
-     * @param rot The new rotation
-     * @return true if moved successfully
-     */
-    bool moveInternalItem( Entity::Player& player, Common::LandIdent ident,
-                           Territory::Housing::HousingInteriorTerritory& terri, uint8_t slot,
-                           Common::Vector3 pos, float rot );
-
-    /*!
      * @brief Processes the spawning and linking of a newly placed housing item for external items
      * @param player The player who is placing the item
      * @param item The item that we're placing

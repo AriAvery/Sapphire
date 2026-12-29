@@ -1926,8 +1926,7 @@ struct FFXIVIpcEorzeaTimeOffset : FFXIVIpcBasePacket< TimeOffset >
   struct FFXIVIpcHousingObjectTransform : FFXIVIpcBasePacket< HousingObjectTransform >
   {
     uint16_t Dir;
-    uint8_t UserData1;
-    uint8_t UserData2;
+    uint16_t BlockOrStorage;
     uint8_t ContainerIndex;
     uint8_t __padding1;
     uint16_t Pos[3];

@@ -1,3 +1,5 @@
+#include <cstring>
+
 #include <Common.h>
 #include <Logging/Logger.h>
 #include <Util/Util.h>
@@ -182,7 +184,7 @@ void Sapphire::World::Territory::Housing::HousingInteriorTerritory::spawnHousing
   auto& server = Common::Service< World::WorldServer >::ref();
   auto& housingMgr = Common::Service< Manager::HousingMgr >::ref();
 
-  auto offset = ( containerIdx * 50 ) + slot;
+  auto offset = ( containerIdx * ItemsPerPage ) + slot;
   auto obj = housingMgr.getYardObjectForItem( item );
 
   m_housingObjects[ static_cast< size_t >( offset ) ] = obj;
@@ -204,38 +206,32 @@ void Sapphire::World::Territory::Housing::HousingInteriorTerritory::spawnHousing
   }
 }
 
-void Sapphire::World::Territory::Housing::HousingInteriorTerritory::updateHousingObjectPosition( Entity::Player& sourcePlayer,
-                                                                                                 uint16_t slot,
-                                                                                                 Common::Vector3 pos,
-                                                                                                 uint16_t rot )
+void Sapphire::World::Territory::Housing::HousingInteriorTerritory::updateHousingObjectPosition(
+  Entity::Player& sourcePlayer, uint16_t storage, uint8_t index, const Inventory::HousingItem& item )
 {
   auto& server = Common::Service< World::WorldServer >::ref();
-  auto& obj = m_housingObjects[ slot ];
-
+  const auto page = storage - Common::InventoryType::HousingInteriorPlacedItems1;
+  auto& obj = m_housingObjects[ page * ItemsPerPage + index ];
+  const auto pos = item.getPos();
   obj.pos[ 0 ] = Util::floatToUInt16( pos.x );
   obj.pos[ 1 ] = Util::floatToUInt16( pos.y );
   obj.pos[ 2 ] = Util::floatToUInt16( pos.z );
-  obj.dir = Util::floatToUInt16Rot( rot );
-
-  // todo: how does this update on other clients?
+  obj.dir = Util::floatToUInt16Rot( item.getRot() );
 
   for( const auto& player : m_playerMap )
   {
     if( player.second->getId() == sourcePlayer.getId() )
+    {
       continue;
+    }
 
-    auto moveObjPkt = makeZonePacket< FFXIVIpcHousingObjectTransform >( player.second->getId() );
-
-    moveObjPkt->data().Dir = static_cast< uint16_t >( obj.dir );
-    moveObjPkt->data().Pos[ 0 ] = obj.pos[ 0 ];
-    moveObjPkt->data().Pos[ 1 ] = obj.pos[ 1 ];
-    moveObjPkt->data().Pos[ 2 ] = obj.pos[ 2 ];
-
-    // todo: how does this work when an item is in a slot >50 or u8 max? my guess is landid is the container index, but not sure...
-    moveObjPkt->data().ContainerIndex = static_cast< uint8_t >( slot % 50 );
-    moveObjPkt->data().UserData2 = slot / 50;
-
-    server.queueForPlayer( player.second->getCharacterId(), moveObjPkt );
+    auto packet = makeZonePacket< FFXIVIpcHousingObjectTransform >( player.second->getId() );
+    auto& data = packet->data();
+    data.Dir = obj.dir;
+    data.BlockOrStorage = storage;
+    data.ContainerIndex = index;
+    std::memcpy( data.Pos, obj.pos, sizeof( obj.pos ) );
+    server.queueForPlayer( player.second->getCharacterId(), packet );
   }
 }
 
