@@ -129,7 +129,7 @@
         "spawnEvent": "Wave3"
       },
       "layoutId": 5039764,
-      "hp": 4816,
+      "hp": 0,
       "flags": [
         "NoRoam",
         "NoDeaggro"

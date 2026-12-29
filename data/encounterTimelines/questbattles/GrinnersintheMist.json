@@ -110,7 +110,7 @@
         "spawnEvent": "Wave3"
       },
       "layoutId": 5045696,
-      "hp": 8211,
+      "hp": 0,
       "flags": [
         "NoRoam",
         "NoDeaggro"
@@ -129,7 +129,7 @@
         "spawnEvent": "Wave4"
       },
       "layoutId": 5045697,
-      "hp": 1557,
+      "hp": 0,
       "flags": [
         "NoRoam",
         "NoDeaggro"
@@ -148,7 +148,7 @@
         "spawnEvent": "Wave4"
       },
       "layoutId": 5045705,
-      "hp": 1557,
+      "hp": 0,
       "flags": [
         "NoRoam",
         "NoDeaggro"

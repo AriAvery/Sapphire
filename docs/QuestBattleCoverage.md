@@ -6,6 +6,8 @@ The local QuestBattle and Level sheets determine layout IDs and positions. NPC n
 
 New encounters model combat groups, selected interactions and quest progression. Their wave triggers, protection rules, healing, movement and phase timing need in-client validation. Scripted cinematics, optional dialogue, special gauges and non-combat failures cannot be recovered from combat records alone.
 
+The standard-gear Rogue simulations failed all five runs per duty with the imported HP values in Slave to the Code, Grinners in the Mist and Cloying Victory. These duties keep the recorded abilities but use level-based HP for one, three and five enemies respectively. All 15 runs then cleared. Use the XIV_QUEST_SIMULATION_TEST_ONLY test mode to repeat the combat and quest checks.
+
 ## Scope and limits
 
 Of 104 existing timelines reviewed, 90 changed and 14 retained their existing rules. The updated timelines have 750 HP assignments, 50 corrected names and 1,050 added ambient action rules. The 36 new duties add 606 actor placements and 631 ambient rules. These counts refer to placements and rules, so repeated enemies and abilities can occur more than once.
@@ -115,10 +117,10 @@ The isolated Release suite with `XIV_QUEST_BATTLE_TEST_ONLY=1` exercised all 146
 | 89 | Guardian of Eorzea | [1](https://www.fflogs.com/reports/KCr6dPq41DhZbALB#fight=211) [2](https://www.fflogs.com/reports/rTR3NZy4avB1gKw2#fight=37) | 2 | 2 | 5 | 5 casts |
 | 90 | Stray into the Shadows | [1](https://www.fflogs.com/reports/PXzVmH1aBKwDYTNc#fight=66) [2](https://www.fflogs.com/reports/abBRHGhk73NgTfVt#fight=61) | 5 | 5 | 2 | 5 HP, 2 casts |
 | 91 | Stifled Screams | [1](https://www.fflogs.com/reports/3F6mYzq9dLH1DvrP#fight=6) [2](https://www.fflogs.com/reports/PXzVmH1aBKwDYTNc#fight=70) [3](https://www.fflogs.com/reports/cRdMxP3aGQZ1hVY6#fight=287) | 6 | 6 | 2 | 6 HP, 2 casts |
-| 92 | Slave to the Code | [1](https://www.fflogs.com/reports/FAJcXqmpt4VWMrzZ#fight=15) [2](https://www.fflogs.com/reports/PXzVmH1aBKwDYTNc#fight=74) [3](https://www.fflogs.com/reports/cRdMxP3aGQZ1hVY6#fight=293) | 6 | 6 | 8 | 6 HP, 8 casts |
-| 93 | Grinners in the Mist | [1](https://www.fflogs.com/reports/83bd4r6jV2nHXTGa#fight=3) [2](https://www.fflogs.com/reports/FAJcXqmpt4VWMrzZ#fight=19) [3](https://www.fflogs.com/reports/cRdMxP3aGQZ1hVY6#fight=298) | 7 | 7 | 12 | 7 HP, 2 names, 12 casts |
+| 92 | Slave to the Code | [1](https://www.fflogs.com/reports/FAJcXqmpt4VWMrzZ#fight=15) [2](https://www.fflogs.com/reports/PXzVmH1aBKwDYTNc#fight=74) [3](https://www.fflogs.com/reports/cRdMxP3aGQZ1hVY6#fight=293) | 6 | 6 | 8 | 5 HP, 8 casts |
+| 93 | Grinners in the Mist | [1](https://www.fflogs.com/reports/83bd4r6jV2nHXTGa#fight=3) [2](https://www.fflogs.com/reports/FAJcXqmpt4VWMrzZ#fight=19) [3](https://www.fflogs.com/reports/cRdMxP3aGQZ1hVY6#fight=298) | 7 | 7 | 12 | 4 HP, 2 names, 12 casts |
 | 94 | Sweet Sorrows | [1](https://www.fflogs.com/reports/3NhCaA976LmJF2vw#fight=8) [2](https://www.fflogs.com/reports/83bd4r6jV2nHXTGa#fight=5) | 6 | 6 | 6 | 2 names, 6 HP, 6 casts |
-| 95 | Cloying Victory | [1](https://www.fflogs.com/reports/83bd4r6jV2nHXTGa#fight=8) [2](https://www.fflogs.com/reports/vHfnMpBtRNVWbLX4#fight=99) | 9 | 9 | 19 | 9 HP, 1 names, 19 casts |
+| 95 | Cloying Victory | [1](https://www.fflogs.com/reports/83bd4r6jV2nHXTGa#fight=8) [2](https://www.fflogs.com/reports/vHfnMpBtRNVWbLX4#fight=99) | 9 | 9 | 19 | 4 HP, 1 names, 19 casts |
 | 96 | My First Mudra | [1](https://www.fflogs.com/reports/abBRHGhk73NgTfVt#fight=217) [2](https://www.fflogs.com/reports/vHfnMpBtRNVWbLX4#fight=106) | 6 | 6 | 4 | 6 HP, 4 casts |
 | 97 | Once Upon a Time in Doma | [1](https://www.fflogs.com/reports/dvWbqm4JRfCGZagF#fight=9) [2](https://www.fflogs.com/reports/xkrPaqT4HN9fgdLX#fight=338) | 5 | 5 | 17 | 5 HP, 17 casts |
 | 98 | Ninja Bathin' | [1](https://www.fflogs.com/reports/YWZPByGD8qMbNzKV#fight=10) [2](https://www.fflogs.com/reports/xkrPaqT4HN9fgdLX#fight=376) | 8 | 8 | 27 | 8 HP, 27 casts |

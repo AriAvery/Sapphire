@@ -34,7 +34,7 @@
         "spawnEvent": "Wave1"
       },
       "layoutId": 5072084,
-      "hp": 858,
+      "hp": 0,
       "flags": [
         "NoRoam",
         "NoDeaggro"
@@ -53,7 +53,7 @@
         "spawnEvent": "Wave1"
       },
       "layoutId": 5072088,
-      "hp": 624,
+      "hp": 0,
       "flags": [
         "NoRoam",
         "NoDeaggro"
@@ -72,7 +72,7 @@
         "spawnEvent": "Wave2"
       },
       "layoutId": 5072110,
-      "hp": 858,
+      "hp": 0,
       "flags": [
         "NoRoam",
         "NoDeaggro"
@@ -91,7 +91,7 @@
         "spawnEvent": "Wave2"
       },
       "layoutId": 5072115,
-      "hp": 702,
+      "hp": 0,
       "flags": [
         "NoRoam",
         "NoDeaggro"
@@ -186,7 +186,7 @@
         "spawnEvent": "Wave4"
       },
       "layoutId": 5072145,
-      "hp": 15966,
+      "hp": 0,
       "flags": [
         "NoRoam",
         "NoDeaggro"

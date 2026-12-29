@@ -93,6 +93,9 @@ namespace
     if( std::getenv( "XIV_QUEST_BATTLE_TEST_ONLY" ) )
       return testQuestBattles() && testJobUnlocks();
 
+    if( std::getenv( "XIV_QUEST_SIMULATION_TEST_ONLY" ) )
+      return simulateQuestBattles() && auditQuests();
+
     if( std::getenv( "XIV_POST_ARR_ONLY" ) )
       return testPostArr();
 
