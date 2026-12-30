@@ -208,7 +208,6 @@ void Sapphire::QuestBattle::onUpdate( uint64_t tickCount )
       break;
     }
   }
-  m_lastUpdate = tickCount;
 }
 
 void Sapphire::QuestBattle::onFinishLoading( Entity::Player& player )
