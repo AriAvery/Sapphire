@@ -14,6 +14,8 @@
 #include "PartyMgr.h"
 #include "xiv_offline/OfflineParty.h"
 #include "Notifications/PlayerEvents.h"
+#include "Notifications/InstanceEvents.h"
+#include "Territory/InstanceContent.h"
 #include "Notifications/SessionEvents.h"
 #include "WorldServer.h"
 #include "ChatChannelMgr.h"
@@ -33,6 +35,70 @@ using namespace Sapphire;
 using namespace Sapphire::World::Manager;
 using namespace Sapphire::Network::Packets;
 using namespace Sapphire::Network::Packets::WorldPackets::Server;
+
+void PartyMgr::formDutyParty( uint32_t instance, const std::vector< Entity::PlayerPtr >& members )
+{
+  // Keep existing parties intact. Only a group of solo applicants needs a new roster.
+  constexpr auto capacity = std::extent_v< decltype( FFXIVIpcUpdateParty::Member ) >;
+  if( !instance || members.size() < 2 || members.size() > capacity ||
+      std::any_of( members.begin(), members.end(), []( const auto& member ) { return !member || member->getPartyId(); } ) )
+  {
+    return;
+  }
+
+  auto party = getParty( createParty() );
+  party->DutyInstance = instance;
+  party->LeaderId = members.front()->getId();
+  party->PartyCount = static_cast< uint8_t >( members.size() );
+  auto& chat = Common::Service< ChatChannelMgr >::ref();
+  for( const auto& member : members )
+  {
+    party->MemberId.push_back( member->getId() );
+    member->setPartyId( party->PartyID );
+    const auto status = member->getId() == party->LeaderId ? Common::OnlineStatus::PartyLeader : Common::OnlineStatus::PartyMember;
+    member->addOnlineStatus( std::vector{ status } );
+    chat.addToChannel( party->ChatChannel, *member );
+  }
+  // onMoveZone sends the roster and status masks as each player arrives.
+}
+
+void PartyMgr::onDutyExit( const Notifications::InstancePlayerRemoved& event )
+{
+  auto party = getParty( event.player.getPartyId() );
+  if( party && party->DutyInstance && party->DutyInstance == event.instance.getGuId() )
+  {
+    leaveDutyParty( *party, event.player );
+  }
+}
+
+void PartyMgr::leaveDutyParty( Party& party, Entity::Player& player )
+{
+  removeMember( party, player.getAsPlayer() );
+  player.removeOnlineStatus( { Common::OnlineStatus::PartyMember, Common::OnlineStatus::PartyLeader } );
+  if( player.isConnected() )
+  {
+    auto& server = Common::Service< World::WorldServer >::ref();
+    server.queueForPlayer( player.getCharacterId(), makeZonePacket< FFXIVIpcUpdateParty >( player.getId() ) );
+  }
+
+  party.PartyCount = static_cast< uint8_t >( party.MemberId.size() );
+  if( party.MemberId.empty() )
+  {
+    removeParty( party.PartyID );
+    return;
+  }
+
+  if( party.LeaderId == player.getId() )
+  {
+    party.LeaderId = party.MemberId.front();
+    if( auto leader = getPartyLeader( party ) )
+    {
+      leader->removeOnlineStatus( Common::OnlineStatus::PartyMember );
+      leader->addOnlineStatus( std::vector{ Common::OnlineStatus::PartyLeader } );
+    }
+  }
+  sendPartyUpdate( party );
+}
 
 void PartyMgr::onJoin( Entity::Player& joiner, Entity::Player& inviter )
 {
@@ -76,7 +142,7 @@ void PartyMgr::onJoin( Entity::Player& joiner, Entity::Player& inviter )
     party = getParty( partyId );
 
     constexpr auto capacity = std::extent_v< decltype( FFXIVIpcUpdateParty::Member ) >;
-    if( !party || party->MemberId.size() >= capacity )
+    if( !party || party->DutyInstance || party->MemberId.size() >= capacity )
       return;
 
     inviteePlayer.setPartyId( partyId );
@@ -207,6 +273,11 @@ void PartyMgr::onMemberDisconnect( const Notifications::PlayerLoggedOut& event )
   auto& server = Common::Service< World::WorldServer >::ref();
   auto party = getParty( disconnectingPlayer.getPartyId() );
   assert( party );
+  if( party->DutyInstance )
+  {
+    leaveDutyParty( *party, disconnectingPlayer );
+    return;
+  }
   auto members = getPartyMembers( *party );
   auto pLeader = getPartyLeader( *party );
 

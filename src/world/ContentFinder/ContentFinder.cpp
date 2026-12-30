@@ -14,6 +14,7 @@
 #include "Territory/InstanceContent.h"
 
 #include "Manager/PlayerMgr.h"
+#include "Manager/PartyMgr.h"
 #include "Manager/TerritoryMgr.h"
 #include "Manager/WarpMgr.h"
 
@@ -472,6 +473,16 @@ void World::ContentFinder::enterInstance( QueuedContent& content )
       cancel( content, "The party could not enter this duty." );
       return;
     }
+  }
+
+  if( !Common::isOfflineSession() && !( content.m_flags & Undersized ) && content.m_players.size() > 1 )
+  {
+    std::vector< Entity::PlayerPtr > members;
+    for( const auto& queued : content.m_players )
+    {
+      members.push_back( playerMgr().findPlayer( queued->getEntityId() ) );
+    }
+    Service< PartyMgr >::ref().formDutyParty( pInstance->getGuId(), members );
   }
 
   auto& server = Service< WorldServer >::ref();

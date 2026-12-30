@@ -146,6 +146,7 @@ WorldServer::WorldServer( const std::string& configName ) :
   subscribeEvent( m_instanceEvents.directorVarUpdated, &Sapphire::Scripting::ScriptMgr::onInstanceDirectorVarUpdated );
 
   subscribeEvent( m_instanceEvents.playerRemoved, &Sapphire::Scripting::ScriptMgr::onInstancePlayerRemoved );
+  subscribeEvent( m_instanceEvents.playerRemoved, &PartyMgr::onDutyExit );
 
   subscribeEvent( m_instanceEvents.reset, &Sapphire::Scripting::ScriptMgr::onInstanceReset );
 

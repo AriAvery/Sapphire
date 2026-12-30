@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <string>
+#include <vector>
 #include <ForwardsZone.h>
 #include <array>
 #include <set>
@@ -46,6 +47,7 @@ namespace Sapphire::World::Manager
     uint64_t ChatChannel;
     uint32_t LeaderId;
     uint8_t PartyCount;
+    uint32_t DutyInstance{};
   };
 
   using PartyPtr = std::shared_ptr< Party >;
@@ -58,6 +60,8 @@ namespace Sapphire::World::Manager
   public:
     PartyMgr() = default;
     void updatePositions( uint64_t tick );
+    void formDutyParty( uint32_t instance, const std::vector< Entity::PlayerPtr >& members );
+    void onDutyExit( const Notifications::InstancePlayerRemoved& event );
 
     /// Perform required actions for events
     void onJoin( Entity::Player& joiner, Entity::Player& inviter );
@@ -94,6 +98,7 @@ namespace Sapphire::World::Manager
     uint64_t m_nextPositionUpdate = 0;
 
     uint64_t createParty();
+    void leaveDutyParty( Party& party, Entity::Player& player );
 
     void removeParty( uint64_t partyId );
 
