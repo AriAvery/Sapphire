@@ -1213,7 +1213,24 @@ namespace
     return !ItemMgr::isArmory( storage ) || ItemMgr::getCharaEquipSlotCategoryToArmoryId( item.getSlot() ) == storage;
   }
 
-  bool canEquip( Entity::Player& player, const Sapphire::Item& item, uint16_t slot, ClassJob destination )
+  enum class EquipError : uint32_t
+  {
+    None,
+    InvalidSource,
+    StorageFull,
+    WrongClass = 703,
+    LevelTooLow = 707,
+    ClassLocked = 714,
+    TwoHanded = 798
+  };
+
+  enum : uint32_t
+  {
+    PreviousGearSet = 100,
+    RecommendedGearSet = 254
+  };
+
+  EquipError checkEquip( Entity::Player& player, const Sapphire::Item& item, uint16_t slot, ClassJob destination )
   {
     static constexpr uint16_t armory[] = {
       ArmoryMain, ArmoryOff, ArmoryHead, ArmoryBody, ArmoryHand, ArmoryWaist, ArmoryLegs,
@@ -1222,31 +1239,60 @@ namespace
     if( slot >= std::size( armory ) ||
         ( ItemMgr::getCharaEquipSlotCategoryToArmoryId( item.getSlot() ) != armory[ slot ] &&
           !( slot == OffHand && item.getSlot() == MainOrOffHand ) ) )
-      return false;
+    {
+      return EquipError::InvalidSource;
+    }
 
     auto& exd = Common::Service< Data::ExdData >::ref();
     auto pItem = exd.getRow< Excel::Item >( item.getId() );
     if( !pItem )
-      return false;
+    {
+      return EquipError::InvalidSource;
+    }
     const auto& data = pItem->data();
     const auto job = static_cast< uint8_t >( destination );
     if( slot == MainHand || slot == SoulCrystal )
     {
       auto pClass = exd.getRow< Excel::ClassJob >( data.Class );
       if( !pClass || !data.Class || pClass->data().WorkIndex < 0 || pClass->data().WorkIndex >= Common::ARRSIZE_CLASSJOB )
-        return false;
+      {
+        return EquipError::InvalidSource;
+      }
       if( slot == SoulCrystal )
       {
         auto pCurrent = exd.getRow< Excel::ClassJob >( job );
         if( !pCurrent || pCurrent->data().MainClass != pClass->data().MainClass ||
             pClass->data().JobCrystalItemId != item.getId() )
-          return false;
+        {
+          return EquipError::InvalidSource;
+        }
       }
-      return player.getLevelForClass( static_cast< ClassJob >( data.Class ) ) >= data.EquipLevel;
+      destination = static_cast< ClassJob >( data.Class );
     }
-    auto pCategory = exd.getRow< Excel::ClassJobCategory >( data.CondClassJob );
-    return pCategory && job < std::size( pCategory->data().ClassJob ) && pCategory->data().ClassJob[ job ] &&
-           player.getLevelForClass( destination ) >= data.EquipLevel;
+    else
+    {
+      auto category = exd.getRow< Excel::ClassJobCategory >( data.CondClassJob );
+      if( !category || job >= std::size( category->data().ClassJob ) )
+      {
+        return EquipError::InvalidSource;
+      }
+      if( !category->data().ClassJob[ job ] )
+      {
+        return EquipError::WrongClass;
+      }
+    }
+
+    const auto level = player.getLevelForClass( destination );
+    if( !level && slot == MainHand && data.EquipLevel )
+    {
+      return EquipError::ClassLocked;
+    }
+    return level < data.EquipLevel ? EquipError::LevelTooLow : EquipError::None;
+  }
+
+  bool canEquip( Entity::Player& player, const Sapphire::Item& item, uint16_t slot, ClassJob destination )
+  {
+    return checkEquip( player, item, slot, destination ) == EquipError::None;
   }
 }// namespace
 
@@ -1275,6 +1321,33 @@ bool Player::changeMainHand( uint16_t tab, uint16_t index, bool preferArmory )
 bool Player::applyEquipment( std::optional< uint32_t > contextId, const uint16_t ( &storage )[ SoulCrystal + 1 ],
                              const int16_t ( &indices )[ SoulCrystal + 1 ], bool preferArmory )
 {
+  const auto reject = [ this, contextId ]( EquipError reason = EquipError::InvalidSource )
+  {
+    if( !contextId )
+    {
+      return false;
+    }
+    if( reason == EquipError::InvalidSource )
+    {
+      Network::Util::Packet::sendChat( *this, ChatType::SystemMessage,
+                                      "Unable to equip gear set. Check the items and available inventory space." );
+    }
+    else if( reason == EquipError::StorageFull )
+    {
+      Network::Util::Packet::sendActorControlSelf( *this, getId(), GearsetEquipStorageError, *contextId );
+    }
+    else
+    {
+      Network::Util::Packet::sendActorControlSelf( *this, getId(), GearsetEquipSlotError, *contextId, MainHand,
+                                                  static_cast< uint32_t >( reason ) );
+    }
+    return false;
+  };
+  if( contextId && *contextId > PreviousGearSet && *contextId != RecommendedGearSet )
+  {
+    return reject();
+  }
+
   // Resolve every source against the original inventory. In particular,
   // both ring slots can refer to items that are already equipped.
   std::array< ItemPtr, SoulCrystal + 1 > desired{};
@@ -1289,14 +1362,18 @@ bool Player::applyEquipment( std::optional< uint32_t > contextId, const uint16_t
 
     if( ( tab > Bag3 && tab != GearSet0 && !ItemMgr::isArmory( tab ) ) ||
         !isValidInventoryContainer( tab ) || index < 0 || index >= m_storageMap.at( tab )->getMaxSize() )
-      return false;
+    {
+      return reject();
+    }
 
     const InvSlotPair source{ tab, static_cast< int8_t >( index ) };
     desired[ slot ] = getItemAt( tab, index );
     if( !desired[ slot ] && tab == GearSet0 && index == slot )
       continue;
     if( !desired[ slot ] || !sources.insert( source ).second )
-      return false;
+    {
+      return reject();
+    }
     if( tab != GearSet0 )
       changes[ source ] = nullptr;
   }
@@ -1305,8 +1382,15 @@ bool Player::applyEquipment( std::optional< uint32_t > contextId, const uint16_t
   // before making any change to the actual character.
   auto& exd = Service< Data::ExdData >::ref();
   const auto& weapon = desired[ MainHand ];
-  if( !weapon || !canEquip( *this, *weapon, MainHand, getClass() ) )
-    return false;
+  if( !weapon )
+  {
+    return reject();
+  }
+  const auto mainError = checkEquip( *this, *weapon, MainHand, getClass() );
+  if( mainError != EquipError::None )
+  {
+    return reject( mainError );
+  }
   auto job = static_cast< ClassJob >( exd.getRow< Excel::Item >( weapon->getId() )->data().Class );
   if( auto crystal = desired[ SoulCrystal ] )
   {
@@ -1315,21 +1399,41 @@ bool Player::applyEquipment( std::optional< uint32_t > contextId, const uint16_t
     else if( storage[ SoulCrystal ] == GearSet0 && indices[ SoulCrystal ] == SoulCrystal )
       desired[ SoulCrystal ].reset();
     else
-      return false;
+    {
+      return reject();
+    }
   }
+  std::array< EquipError, SoulCrystal + 1 > errors{};
   for( uint16_t slot = OffHand; slot < SoulCrystal; ++slot )
   {
     if( !desired[ slot ] )
-      continue;
-    if( ( slot == OffHand && weapon->getSlot() == MainTwoHandedWeapon ) ||
-        !canEquip( *this, *desired[ slot ], slot, job ) )
     {
-      // A reference to the old slot cannot keep incompatible equipment
-      // through a class change. A bad external source invalidates the set.
-      if( storage[ slot ] != GearSet0 || indices[ slot ] != slot )
-        return false;
-      desired[ slot ].reset();
+      continue;
     }
+    auto error = checkEquip( *this, *desired[ slot ], slot, job );
+    // A blocked off hand takes precedence over class and level restrictions.
+    if( slot == OffHand && weapon->getSlot() == MainTwoHandedWeapon && error != EquipError::InvalidSource )
+    {
+      error = EquipError::TwoHanded;
+    }
+    if( error == EquipError::None )
+    {
+      continue;
+    }
+
+    // Saved and previous sets report skipped parts. Reserve their source
+    // slots so displaced equipment cannot overwrite the rejected items.
+    if( contextId && *contextId <= PreviousGearSet && error != EquipError::InvalidSource &&
+        desired[ slot ]->getStackSize() == 1 && fitsArmouryTab( *desired[ slot ], storage[ slot ] ) )
+    {
+      errors[ slot ] = error;
+      changes.erase( { storage[ slot ], static_cast< int8_t >( indices[ slot ] ) } );
+    }
+    else if( storage[ slot ] != GearSet0 || indices[ slot ] != slot )
+    {
+      return reject();
+    }
+    desired[ slot ].reset();
   }
 
   // Reserve destinations in the projected inventory. An item being equipped
@@ -1377,7 +1481,9 @@ bool Player::applyEquipment( std::optional< uint32_t > contextId, const uint16_t
     }
     if( ( !tab || !store( tab, old ) ) && !store( Bag0, old ) && !store( Bag1, old ) &&
         !store( Bag2, old ) && !store( Bag3, old ) )
-      return false;
+    {
+      return reject( EquipError::StorageFull );
+    }
   }
 
   GearSetChanges previous;
@@ -1404,6 +1510,15 @@ bool Player::applyEquipment( std::optional< uint32_t > contextId, const uint16_t
     GearSetPackets packets( *this, std::move( previous ) );
     for( const auto& clear : packets.clears )
       server().queueForPlayer( getCharacterId(), clear );
+    // The result consumes the failed-slot flags. Publish them only after the commit.
+    for( uint16_t slot = OffHand; slot < SoulCrystal; ++slot )
+    {
+      if( errors[ slot ] != EquipError::None )
+      {
+        Network::Util::Packet::sendActorControlSelf( *this, getId(), GearsetEquipSlotError, *contextId, slot,
+                                                    static_cast< uint32_t >( errors[ slot ] ) );
+      }
+    }
     Network::Util::Packet::sendActorControlSelf( *this, getId(), GearSetEquipMsg, *contextId );
     for( const auto& update : packets.updates )
       server().queueForPlayer( getCharacterId(), update );

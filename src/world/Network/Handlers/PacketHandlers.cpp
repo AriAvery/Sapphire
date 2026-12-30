@@ -792,8 +792,6 @@ void Sapphire::Network::GameConnection::gearSetEquip( const Packets::FFXIVARR_PA
   if( player.applyGearSet( set.contextId, set.storageId, set.containerIndex ) )
     return;
 
-  Network::Util::Packet::sendChat( player, Common::ChatType::SystemMessage,
-                                   "Unable to equip gear set. Check the items and available inventory space." );
   GearSetPackets rejected( player, {} );
   server().queueForPlayer( player.getCharacterId(), rejected.batch );
   player.sendGearInventory();

@@ -332,7 +332,9 @@ namespace Sapphire::Network::ActorControl
     ExamineError = 0x2BF,
 
     SetMaxGearSets = 0x320,
-    GearSetEquipMsg = 0x321,
+    GearSetEquipMsg = 0x321, // Gear set context.
+    GearsetEquipSlotError = 0x322, // Context, equipment slot, log message and message parameter.
+    GearsetEquipStorageError = 0x323, // Context of the set that ran out of storage.
 
     SetBait = 0x325, // param1: bait ID
 
