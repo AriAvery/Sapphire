@@ -1,4 +1,5 @@
 {
+  "scriptedDirector": true,
   "steps": [
     {
       "optional": [
@@ -12,7 +13,7 @@
       "open": [
         "Grandhallgate"
       ],
-      "sequence": 3,
+      "objectiveMask": 1,
       "checkpoint": [
         83,
         -10,
@@ -20,8 +21,7 @@
       ]
     },
     {
-      "encounter": "AllSeeingEye",
-      "sequence": 5
+      "encounter": "AllSeeingEye"
     },
     {
       "objects": [
@@ -43,7 +43,7 @@
         "Deepvoid"
       ],
       "encounter": "Taulurd",
-      "sequence": 8
+      "objectiveMask": 3
     },
     {
       "objects": [
@@ -71,7 +71,7 @@
       "open": [
         "HoldGate"
       ],
-      "sequence": 10,
+      "objectiveMask": 7,
       "checkpoint": [
         17,
         -16,
@@ -80,7 +80,7 @@
     },
     {
       "encounter": "Batraal",
-      "sequence": 12
+      "objectiveMask": 15
     }
   ],
   "treasure": [

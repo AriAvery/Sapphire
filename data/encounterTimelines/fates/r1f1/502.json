@@ -22,10 +22,10 @@
   "actors": [
     {
       "id": 1,
-      "name": "HordeShieldDragon",
+      "name": "Thrustaevis",
       "type": "bnpc",
       "binding": {"source": "definition", "activation": "timeline"},
-      "layoutId": 5607217,
+      "layoutId": 4298823,
       "onDefeat": [{"type": "advanceFate", "data": {"amount": 1}}],
       "hp": 1824,
       "flags": ["NoRoam"],
@@ -33,8 +33,8 @@
       "phases": [],
       "subactors": [],
       "level": 38,
-      "baseId": 3658,
-      "nameId": 3322
+      "baseId": 398,
+      "nameId": 657
     }
   ],
   "director": {
@@ -59,7 +59,7 @@
                 "type": "bNpcSpawner",
                 "startTime": 0,
                 "data": {
-                  "spawnActor": "HordeShieldDragon",
+                  "spawnActor": "Thrustaevis",
                   "count": 3,
                   "maxCount": 3,
                   "positions": [[283.84, 362.15, -625.782], [210.688, 361.425, -658.412], [205.782, 360.548, -666.506]]
@@ -74,5 +74,12 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 657, "baseId": 398, "actionId": 738, "initialDelayMs": 4000, "cooldownMs": 18000, "range": 25},
+    {"nameId": 657, "baseId": 398, "actionId": 737, "initialDelayMs": 8000, "cooldownMs": 11000, "range": 3}
+  ],
+  "combatProfiles": [
+    {"nameId": 657, "baseId": 398, "autoAttackId": 870, "range": 3, "intervalMs": 3000}
+  ]
 }

@@ -23,6 +23,7 @@ namespace Sapphire::World
   {
     constexpr size_t MaxLootEntries = 16;
     constexpr uint32_t RollTimeSeconds = 300;
+    constexpr uint64_t CofferFadeMs = 2300;
 
     float remainingSeconds( uint64_t deadline, uint64_t now )
     {
@@ -175,8 +176,17 @@ namespace Sapphire::World
     {
       if( treasureId && coffer.TreasureId != treasureId )
         continue;
+
+      // Coffers and event objects share the same slots on each client.
+      const auto index = player.getNextObjSpawnIndexForActorId( coffer.TreasureId );
+      if( !player.isObjSpawnIndexValid( index ) )
+      {
+        continue;
+      }
+
       auto pPacket = Network::Packets::makeZonePacket< Coffer >( coffer.TreasureId, player.getId() );
       pPacket->data() = coffer;
+      pPacket->data().Index = index;
       Common::Service< WorldServer >::ref().queueForPlayer( player.getCharacterId(), pPacket );
     }
   }
@@ -266,6 +276,15 @@ namespace Sapphire::World
   void Dungeon::fadeTreasure( uint32_t treasureId )
   {
     using namespace Network::Packets::WorldPackets::Server;
+    auto it = std::find_if( m_treasure.begin(), m_treasure.end(), [ treasureId ]( const Treasure& treasure ) {
+      return treasure.id == treasureId;
+    } );
+    if( it == m_treasure.end() || it->removeAt )
+    {
+      return;
+    }
+
+    it->removeAt = m_tickCount + CofferFadeMs;
     for( const auto& [ id, pPlayer ] : m_instance.getPlayers() )
     {
       if( !pPlayer || !pPlayer->isConnected() || !canRoll( *pPlayer ) )
@@ -289,6 +308,25 @@ namespace Sapphire::World
   void Dungeon::updateLoot( uint64_t tickCount )
   {
     m_tickCount = std::max( m_tickCount, tickCount );
+
+    // Leave the slot occupied while the client plays the fade.
+    for( auto& treasure : m_treasure )
+    {
+      if( !treasure.removeAt || m_tickCount < treasure.removeAt )
+      {
+        continue;
+      }
+
+      treasure.removeAt = 0;
+      for( const auto& [ id, pPlayer ] : m_instance.getPlayers() )
+      {
+        if( pPlayer && pPlayer->getTerritoryId() == m_instance.getGuId() )
+        {
+          pPlayer->freeObjSpawnIndexForActorId( treasure.id );
+        }
+      }
+    }
+
     // All items in a coffer have the same deadline. Opening another one never extends it.
     while( !m_drops.empty() && m_drops.front().expiresAt <= m_tickCount )
     {

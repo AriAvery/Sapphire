@@ -76,7 +76,7 @@
         "spawnEvent": "Wave1"
       },
       "layoutId": 4004491,
-      "hp": 0,
+      "hp": 2079,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -88,6 +88,14 @@
   "mechanics": {
     "duty": "QuestBattleObjectives"
   },
+  "ambientActions": [
+    {"nameId": 698, "baseId": 640, "actionId": 55, "initialDelayMs": 12000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 698, "baseId": 640, "actionId": 57, "initialDelayMs": 1000, "cooldownMs": 45000, "range": 30, "npcSkill": true, "targetSelf": true, "hpMax": 60},
+    {"nameId": 698, "baseId": 640, "actionId": 59, "initialDelayMs": 10500, "cooldownMs": 60000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 698, "baseId": 640, "actionId": 60, "initialDelayMs": 2000, "cooldownMs": 20000, "range": 30, "npcSkill": true, "targetSelf": true, "once": true},
+    {"nameId": 698, "baseId": 640, "actionId": 829, "initialDelayMs": 18000, "cooldownMs": 40000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 698, "baseId": 640, "actionId": 865, "initialDelayMs": 13500, "cooldownMs": 10500, "range": 3, "npcSkill": true, "targetSelf": true}
+  ],
   "director": {
     "name": "Duty",
     "phases": [

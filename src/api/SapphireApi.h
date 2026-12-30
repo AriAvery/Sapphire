@@ -22,10 +22,15 @@ namespace Sapphire::Api
 
     bool createAccount( const std::string& username, const std::string& pass, std::string& sId );
 
-    int32_t createCharacter( uint32_t accountId, const std::string& name,
-                             const std::string& infoJson, uint32_t gmRank );
+    struct CharacterIds
+    {
+      uint32_t entity;
+      uint64_t content;
+    };
+    CharacterIds createCharacter( uint32_t accountId, const std::string& name,
+                                  const std::string& infoJson, uint32_t gmRank );
 
-    void deleteCharacter( std::string name, uint32_t accountId );
+    bool deleteCharacter( const std::string& name, uint32_t accountId );
 
     bool insertSession( uint32_t accountId, std::string& sId );
 
@@ -35,7 +40,7 @@ namespace Sapphire::Api
 
     uint32_t getNextEntityId();
 
-    uint64_t getNextCharaId( bool allocate = false );
+    uint64_t getNextCharaId();
 
     int32_t checkSession( const std::string& sId );
 

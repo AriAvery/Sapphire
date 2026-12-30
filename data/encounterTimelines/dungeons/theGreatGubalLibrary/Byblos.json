@@ -1,0 +1,34 @@
+{
+  "version": 31,
+  "key": "Byblos",
+  "name": "Byblos",
+  "arena": {"type": "cylinder", "center": [178, -8, 33], "radius": 36, "height": 20},
+  "completion": {"type": "allRequiredDefeated"},
+  "linkParticipants": true,
+  "lockout": {"enabled": false, "delayMs": 15000, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "Byblos1",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 78003116,
+      "hp": 132000,
+      "flags": ["NoRoam"],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "actions": [
+    {"nameId": 3925, "actionId": 4159, "cooldownMs": 14000, "range": 8, "fallbackPotency": 125, "initialDelayMs": 4500, "targetSelf": true},
+    {"nameId": 3925, "actionId": 4163, "cooldownMs": 16000, "range": 100, "fallbackPotency": 125, "initialDelayMs": 8700, "target": "randomPlayer"},
+    {"nameId": 3925, "actionId": 4165, "cooldownMs": 18000, "range": 9, "fallbackPotency": 125, "initialDelayMs": 12900, "targetSelf": true}
+  ]
+}

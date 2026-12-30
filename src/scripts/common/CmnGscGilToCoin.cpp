@@ -19,12 +19,18 @@ public:
   {
     eventMgr().playScene( player, getId(), 0, 0,
                           [ & ]( Entity::Player& player, const Event::SceneResult& result ) {
-                            if (result.getResult(0) == 1 )
+                            if( result.numOfResults < 2 || result.results.size() < 2 || result.getResult( 0 ) != 1 )
+                              return;
+                            const auto coins = result.getResult( 1 );
+                            const auto before = player.getCurrency( Common::CurrencyType::Mgp );
+                            if( !coins || coins > player.getCurrency( Common::CurrencyType::Gil ) / 10 )
+                              return;
+                            player.commitChange( [&]( Db::Transaction& )
                             {
-                              auto curr = result.getResult( 1 );
-                              player.removeCurrency( Common::CurrencyType::Gil, curr * 10 );
-                              player.addCurrency( Common::CurrencyType::Mgp, curr );
-                            }
+                              player.removeCurrency( Common::CurrencyType::Gil, coins * 10 );
+                              player.addCurrency( Common::CurrencyType::Mgp, coins );
+                              return player.getCurrency( Common::CurrencyType::Mgp ) == before + coins;
+                            } );
                           } );
   }
 };

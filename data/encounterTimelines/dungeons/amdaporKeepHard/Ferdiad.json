@@ -1,0 +1,253 @@
+{
+  "version": 31,
+  "key": "Ferdiad",
+  "name": "Ferdiad",
+  "arena": {
+    "type": "cylinder",
+    "center": [
+      200,
+      0,
+      228
+    ],
+    "radius": 30,
+    "height": 14
+  },
+  "completion": {
+    "type": "allRequiredDefeated"
+  },
+  "linkParticipants": true,
+  "lockout": {
+    "enabled": false,
+    "delayMs": 15000,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "Ferdiad1",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial"
+      },
+      "layoutId": 70002926,
+      "hp": 51000,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "Ferdiad2",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70002927,
+      "hp": 2400,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 3,
+      "name": "Ferdiad3",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70002928,
+      "hp": 2400,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 4,
+      "name": "Ferdiad4",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70002929,
+      "hp": 2400,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 5,
+      "name": "Ferdiad5",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70002930,
+      "hp": 2100,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 6,
+      "name": "Ferdiad6",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70002931,
+      "hp": 2100,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 7,
+      "name": "Ferdiad7",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70002932,
+      "hp": 5700,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    }
+  ],
+  "actions": [
+    {
+      "nameId": 3280,
+      "actionId": 3181,
+      "cooldownMs": 11000,
+      "range": 40,
+      "fallbackPotency": 190,
+      "initialDelayMs": 4000
+    },
+    {
+      "nameId": 3280,
+      "actionId": 3182,
+      "cooldownMs": 23000,
+      "range": 40,
+      "fallbackPotency": 145,
+      "initialDelayMs": 11000,
+      "targetSelf": true
+    },
+    {
+      "nameId": 3280,
+      "actionId": 3184,
+      "cooldownMs": 18000,
+      "range": 40,
+      "fallbackPotency": 150,
+      "initialDelayMs": 8000,
+      "target": "randomPlayer",
+      "party": {
+        "response": "spread",
+        "radius": 6
+      }
+    },
+    {
+      "nameId": 3280,
+      "actionId": 3183,
+      "cooldownMs": 35000,
+      "range": 40,
+      "fallbackPotency": 200,
+      "initialDelayMs": 15000,
+      "targetSelf": true
+    },
+    {
+      "nameId": 3280,
+      "actionId": 3186,
+      "cooldownMs": 25000,
+      "range": 40,
+      "fallbackPotency": 175,
+      "initialDelayMs": 20000
+    }
+  ],
+  "waves": [
+    {
+      "hpMax": 75,
+      "actors": [
+        70002927,
+        70002928,
+        70002929
+      ],
+      "source": 70002926,
+      "protectors": [
+        70002927,
+        70002928,
+        70002929
+      ],
+      "holdSource": true
+    },
+    {
+      "hpMax": 50,
+      "actors": [
+        70002930,
+        70002931
+      ],
+      "source": 70002926
+    },
+    {
+      "hpMax": 25,
+      "actors": [
+        70002932
+      ],
+      "source": 70002926,
+      "protectors": [
+        70002932
+      ],
+      "holdSource": true
+    }
+  ]
+}

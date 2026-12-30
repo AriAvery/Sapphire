@@ -1,5 +1,6 @@
 #include <ScriptObject.h>
 #include <Territory/InstanceContent.h>
+#include <Territory/Dungeon.h>
 #include <Actor/EventObject.h>
 
 using namespace Sapphire;
@@ -115,37 +116,14 @@ public:
 
     pEObj = instance.addEObj( "Leatherbounddiary", 2005895, 0, 5896154, 4, { 253.342499f, -24.000000f, -16.578369f }, 1.000000f, 0.000000f, 0 ); 
 
-    pEObj = instance.addEObj( "Leatherbounddiary_1", 2005896, 0, 5896167, 4, { 252.532898f, -40.000000f, -78.517921f }, 1.000000f, 0.000000f, 0 ); 
-
-
-  }
-
-  void onUpdate( InstanceContent& instance, uint64_t tickCount ) override
-  {
-
+    pEObj = instance.addEObj( "Leatherbounddiary_1", 2005896, 0, 5896167, 4, { 252.532898f, -40.000000f, -78.517921f }, 1.000000f, 0.000000f, 0 );
+    instance.getDungeon().load( "theGreatGubalLibrary" );
   }
 
   void onTalk( InstanceContent& instance, Entity::Player& player, Entity::EventObject& eobj, uint32_t eventId ) override
   {
-
+    instance.getDungeon().interact( player, eobj );
   }
-
-  void onTalk( InstanceContent& instance, Entity::Player& player, uint32_t eventId, uint64_t actorId ) override
-  {
-
-  }
-
-  void onEnterTerritory( InstanceContent& instance, Entity::Player& player, uint32_t eventId, uint16_t param1,
-                         uint16_t param2 ) override
-  {
-
-  }
-
-  void onLeaveTerritory( InstanceContent& instance, Entity::Player& player ) override
-  {
-
-  }
-
 };
 
 EXPOSE_SCRIPT( TheGreatGubalLibrary );

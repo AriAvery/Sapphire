@@ -23,9 +23,10 @@ namespace Sapphire::World::JumboCactpot
     uint32_t claimedDraw = 0;
     uint32_t sold = 0; // Number sold for the requested drawing.
 
-    // Unix epoch began on Thursday. The first Saturday draw was two days and 19 hours later.
-    static constexpr int64_t kDrawEpoch = 2 * 86400 + 19 * 3600;
+    // Saturday at 19:00 UTC. Keep stored draw numbers relative to the first such Saturday.
+    static constexpr uint32_t kWeeklyOffset = 1377975600;
     static constexpr int64_t kWeek = 604800, kHour = 3600;
+    static constexpr int64_t kDrawEpoch = kWeeklyOffset % kWeek;
     static constexpr uint32_t kPrice = 100;
 
     static constexpr int64_t drawTime( uint32_t d ) { return kDrawEpoch + (int64_t)d * kWeek; }

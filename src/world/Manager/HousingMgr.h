@@ -5,6 +5,8 @@
 #include <unordered_map>
 #include <array>
 
+namespace Sapphire::Db { class Transaction; }
+
 namespace Sapphire::Data
 {
   using HousingZonePtr = std::shared_ptr< HousingZone >;
@@ -148,14 +150,11 @@ namespace Sapphire::World::Manager
      */
     ContainerIdToContainerMap& getEstateInventory( Common::LandIdent ident );
 
-    /**
-     * @brief Sets up inventories and spawns the base items for the house appearance
-     * @param land The house to update
-     */
-    bool initHouseModels( Entity::Player& player, LandPtr land, uint32_t presetCatalogId );
 
     bool reqPlaceHousingItem( Entity::Player& player, uint16_t landId, uint16_t containerId, int16_t slotId,
                               Common::Vector3 pos, float rotation );
+
+    void reqPlaceItemInStore( Entity::Player& player, uint16_t landId, uint16_t containerId, uint8_t slotId );
 
     /*!
      * @brief Returns the equivalent YardObject for a HousingItem
@@ -182,7 +181,12 @@ namespace Sapphire::World::Manager
     
   private:
 
-    Inventory::HousingItemPtr getHousingItemFromPlayer( Entity::Player& player, Common::InventoryType type, uint8_t slot );
+    bool initHouseModels( Db::Transaction& tx, Entity::Player& player, Common::LandIdent ident, uint32_t presetCatalogId );
+    static bool isOrdinaryFurnishing( uint32_t catalogId, bool outside );
+    bool depositItem( Entity::Player& player, uint16_t landId, uint16_t bag, uint8_t slot,
+                      const Common::Vector3* position, float rotation );
+    bool withdrawItem( Entity::Player& player, Common::LandIdent ident, ItemContainerPtr source,
+                       uint16_t slot, bool toStore, bool exterior );
 
     ItemContainerPtr getFreeEstateInventorySlot( Common::LandIdent ident,
                                                  Inventory::InventoryContainerPair& pair,
@@ -245,38 +249,6 @@ namespace Sapphire::World::Manager
                            Territory::Housing::HousingInteriorTerritory& terri, uint8_t slot,
                            Common::Vector3 pos, float rot );
 
-    /*!
-     * @brief Processes the spawning and linking of a newly placed housing item for external items
-     *        and indoor furnishings.
-     */
-    void placeItem( Entity::Player& player, Inventory::HousingItemPtr item, Common::LandIdent ident,
-                    const ItemContainerPtr& container, uint8_t slot );
-
-    static bool isOrdinaryFurnishing( uint32_t catalogId, bool outside );
-
-    /*!
-     * @brief Creates a house and saves the minimum amount required to persist a house through restarts.
-     *
-     * Any other changes will be covered by the usual saving logic and can be safely ignored here.
-     *
-     * @param house The house to create in the house table
-     */
-    void createHouse( HousePtr house ) const;
-
-    /*!
-     * @brief Deletes a house
-     *
-     * Any other changes will be covered by the usual saving logic and can be safely ignored here.
-     *
-     * @param house The house to create in the house table
-     */
-    void deleteHouse( HousePtr house ) const;
-
-    /*!
-     * @brief Gets the next available house id
-     * @return The next available house id
-     */
-    uint64_t getNextHouseId();
 
     /*!
      * @brief Loads all the land entries from the database and caches them to speed up housing territory init

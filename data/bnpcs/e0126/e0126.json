@@ -4,14 +4,14 @@
       "5888456": {
         "Behaviour": {"dropItem": 0, "moveAI": 0, "normalAI": 0, "routeId": 0, "serverPathId": 0, "territoryRange": 0, "wanderingRange": 6},
         "SenseInfo": {"Sense": [3, 0], "SenseRange": [80, 10], "senseRangeRate": 0.0, "territoryRange": 0},
-        "baseInfo": {"activeType": 0, "baseId": 4316, "bnpcRankId": 0, "boundInstanceId": 0, "customizeId": 221, "equipmentId": 565, "fateLayoutLabelId": 0, "groupId": 0, "instanceId": 5888456, "level": 52, "nameId": 2875, "position": [93.4283, 124.11, -361.172], "rotation": 0.0},
+        "baseInfo": {"activeType": 0, "baseId": 4316, "bnpcRankId": 0, "boundInstanceId": 0, "customizeId": 221, "equipmentId": 565, "fateLayoutLabelId": 0, "groupId": 0, "instanceId": 5888456, "level": 52, "nameId": 4116, "position": [93.4283, 124.11, -361.172], "rotation": 0.0},
         "linkData": {"linkCountLimit": 0, "linkFamily": 0, "linkGroup": 0, "linkOverride": 0, "linkParent": 0, "linkRange": 0, "linkReply": 0},
         "popInfo": {"horizontalPopRange": 0.0, "invalidRepop": 0, "nonpop": 1, "nonpopInitZone": 0, "popEvent": 0, "popInterval": 120, "popRate": 1, "popTimeEnd": 0, "popTimeStart": 0, "popWeather": 0, "repopId": 1, "verticalPopRange": 1.0}
       },
       "5888460": {
         "Behaviour": {"dropItem": 0, "moveAI": 0, "normalAI": 0, "routeId": 0, "serverPathId": 0, "territoryRange": 0, "wanderingRange": 6},
         "SenseInfo": {"Sense": [3, 0], "SenseRange": [80, 10], "senseRangeRate": 0.0, "territoryRange": 0},
-        "baseInfo": {"activeType": 0, "baseId": 4316, "bnpcRankId": 0, "boundInstanceId": 0, "customizeId": 221, "equipmentId": 565, "fateLayoutLabelId": 0, "groupId": 0, "instanceId": 5888460, "level": 52, "nameId": 2875, "position": [93.5815, 123.638, -357.3], "rotation": 0.0},
+        "baseInfo": {"activeType": 0, "baseId": 4316, "bnpcRankId": 0, "boundInstanceId": 0, "customizeId": 221, "equipmentId": 565, "fateLayoutLabelId": 0, "groupId": 0, "instanceId": 5888460, "level": 52, "nameId": 4116, "position": [93.5815, 123.638, -357.3], "rotation": 0.0},
         "linkData": {"linkCountLimit": 0, "linkFamily": 0, "linkGroup": 0, "linkOverride": 0, "linkParent": 0, "linkRange": 0, "linkReply": 0},
         "popInfo": {"horizontalPopRange": 0.0, "invalidRepop": 0, "nonpop": 1, "nonpopInitZone": 0, "popEvent": 0, "popInterval": 120, "popRate": 1, "popTimeEnd": 0, "popTimeStart": 0, "popWeather": 0, "repopId": 1, "verticalPopRange": 1.0}
       },
@@ -25,7 +25,7 @@
       "5888462": {
         "Behaviour": {"dropItem": 0, "moveAI": 0, "normalAI": 0, "routeId": 0, "serverPathId": 0, "territoryRange": 0, "wanderingRange": 6},
         "SenseInfo": {"Sense": [3, 0], "SenseRange": [80, 10], "senseRangeRate": 0.0, "territoryRange": 0},
-        "baseInfo": {"activeType": 0, "baseId": 4317, "bnpcRankId": 0, "boundInstanceId": 0, "customizeId": 222, "equipmentId": 566, "fateLayoutLabelId": 0, "groupId": 0, "instanceId": 5888462, "level": 52, "nameId": 4125, "position": [100.915, 123.112, -363.25], "rotation": 0.0},
+        "baseInfo": {"activeType": 0, "baseId": 4317, "bnpcRankId": 0, "boundInstanceId": 0, "customizeId": 222, "equipmentId": 566, "fateLayoutLabelId": 0, "groupId": 0, "instanceId": 5888462, "level": 52, "nameId": 4423, "position": [100.915, 123.112, -363.25], "rotation": 0.0},
         "linkData": {"linkCountLimit": 0, "linkFamily": 0, "linkGroup": 0, "linkOverride": 0, "linkParent": 0, "linkRange": 0, "linkReply": 0},
         "popInfo": {"horizontalPopRange": 0.0, "invalidRepop": 0, "nonpop": 1, "nonpopInitZone": 0, "popEvent": 0, "popInterval": 120, "popRate": 1, "popTimeEnd": 0, "popTimeStart": 0, "popWeather": 0, "repopId": 1, "verticalPopRange": 1.0}
       },
@@ -39,14 +39,14 @@
       "5888464": {
         "Behaviour": {"dropItem": 0, "moveAI": 0, "normalAI": 0, "routeId": 0, "serverPathId": 0, "territoryRange": 0, "wanderingRange": 6},
         "SenseInfo": {"Sense": [3, 0], "SenseRange": [80, 10], "senseRangeRate": 0.0, "territoryRange": 0},
-        "baseInfo": {"activeType": 0, "baseId": 4316, "bnpcRankId": 0, "boundInstanceId": 0, "customizeId": 221, "equipmentId": 565, "fateLayoutLabelId": 0, "groupId": 0, "instanceId": 5888464, "level": 52, "nameId": 2875, "position": [94.0, 124, -362], "rotation": 0.0},
+        "baseInfo": {"activeType": 0, "baseId": 4316, "bnpcRankId": 0, "boundInstanceId": 0, "customizeId": 221, "equipmentId": 565, "fateLayoutLabelId": 0, "groupId": 0, "instanceId": 5888464, "level": 52, "nameId": 4116, "position": [94.0, 124, -362], "rotation": 0.0},
         "linkData": {"linkCountLimit": 0, "linkFamily": 0, "linkGroup": 0, "linkOverride": 0, "linkParent": 0, "linkRange": 0, "linkReply": 0},
         "popInfo": {"horizontalPopRange": 0.0, "invalidRepop": 0, "nonpop": 1, "nonpopInitZone": 0, "popEvent": 0, "popInterval": 120, "popRate": 1, "popTimeEnd": 0, "popTimeStart": 0, "popWeather": 0, "repopId": 1, "verticalPopRange": 1.0}
       },
       "5888465": {
         "Behaviour": {"dropItem": 0, "moveAI": 0, "normalAI": 0, "routeId": 0, "serverPathId": 0, "territoryRange": 0, "wanderingRange": 6},
         "SenseInfo": {"Sense": [3, 0], "SenseRange": [80, 10], "senseRangeRate": 0.0, "territoryRange": 0},
-        "baseInfo": {"activeType": 0, "baseId": 4316, "bnpcRankId": 0, "boundInstanceId": 0, "customizeId": 221, "equipmentId": 565, "fateLayoutLabelId": 0, "groupId": 0, "instanceId": 5888465, "level": 52, "nameId": 2875, "position": [96.0, 124, -360], "rotation": 0.0},
+        "baseInfo": {"activeType": 0, "baseId": 4316, "bnpcRankId": 0, "boundInstanceId": 0, "customizeId": 221, "equipmentId": 565, "fateLayoutLabelId": 0, "groupId": 0, "instanceId": 5888465, "level": 52, "nameId": 4116, "position": [96.0, 124, -360], "rotation": 0.0},
         "linkData": {"linkCountLimit": 0, "linkFamily": 0, "linkGroup": 0, "linkOverride": 0, "linkParent": 0, "linkRange": 0, "linkReply": 0},
         "popInfo": {"horizontalPopRange": 0.0, "invalidRepop": 0, "nonpop": 1, "nonpopInitZone": 0, "popEvent": 0, "popInterval": 120, "popRate": 1, "popTimeEnd": 0, "popTimeStart": 0, "popWeather": 0, "repopId": 1, "verticalPopRange": 1.0}
       },

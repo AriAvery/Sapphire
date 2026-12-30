@@ -1,6 +1,6 @@
 # XIV Offline integration tests
 
-Run `test.cmd` in the XIV Offline checkout with the game and launcher closed. The script builds the optional `xiv_offline_tests` target, prepares the local database and supplies the same client data and scripts used by the world server. Navigation checks require the New Gridania and Central Shroud meshes (`f1t1` and `f1f1`). The runner writes its output to `local/xiv_offline_tests.out` in the launcher checkout.
+Run `test.cmd` in the XIV Offline checkout with the game and launcher closed. The script builds the optional `xiv_offline_tests` target, prepares the local database and supplies the same client data and scripts used by the world server. Navigation checks require New Gridania (`f1t1`), Central Shroud (`f1f1`) and Western Thanalan (`w1f1`), including `w1f1.visibility` for the enemy recovery check. If an older cache lacks sight data, run **Options > Build navigation**. To generate only the missing sight file, run `tools\\nav_export.exe "<game>\\sqpack" 2 --visibility w1f1` from `bin`. The runner writes its output to `local/xiv_offline_tests.out` in the launcher checkout.
 
 The executable links the production `world` library. Its [main function](main.cpp) starts the world, calls the suites and shuts it down. It exits with 0 for success, 1 for startup failure or 2 for a failed check.
 

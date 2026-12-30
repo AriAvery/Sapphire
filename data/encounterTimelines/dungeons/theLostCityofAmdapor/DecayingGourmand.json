@@ -30,14 +30,14 @@
   "actors": [
     {
       "id": 1,
-      "name": "DecayingGourmand1",
+      "name": "DecayingGourmand",
       "type": "bnpc",
       "binding": {
         "source": "definition",
         "activation": "initial"
       },
       "layoutId": 4577658,
-      "hp": 15000,
+      "hp": 73450,
       "flags": [
         "NoRoam"
       ],
@@ -45,7 +45,60 @@
       "triggers": [],
       "phases": [],
       "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "VoraciousMaw",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70002201,
+      "hp": 3111,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 3,
+      "name": "GourmandPhlegm",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4618278,
+      "hp": 1,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled",
+        "PassiveObject",
+        "Untargetable",
+        "Invincible"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
     }
   ],
-  "actions": []
+  "actions": [
+    {"nameId": 2556, "baseId": 2688, "actionId": 1845, "initialDelayMs": 10700, "cooldownMs": 25300, "range": 40, "target": "randomPlayer"},
+    {"nameId": 2556, "baseId": 2688, "actionId": 941, "initialDelayMs": 14000, "cooldownMs": 25300, "range": 50, "fallbackPotency": 115, "target": "randomPlayer"},
+    {"nameId": 2556, "baseId": 2688, "actionId": 1849, "initialDelayMs": 24000, "cooldownMs": 25300, "range": 40, "fallbackPotency": 65, "targetSelf": true},
+    {"nameId": 2556, "baseId": 2688, "actionId": 1847, "initialDelayMs": 11800, "cooldownMs": 20500, "range": 40, "fallbackPotency": 125},
+    {"nameId": 2556, "baseId": 2688, "actionId": 1848, "initialDelayMs": 70400, "cooldownMs": 32000, "range": 5, "fallbackPotency": 170, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 2556, "baseId": 2688, "autoAttackId": 870, "intervalMs": 3000, "range": 3}
+  ]
 }

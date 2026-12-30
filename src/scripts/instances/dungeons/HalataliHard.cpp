@@ -2,6 +2,7 @@
 #include <Territory/InstanceContent.h>
 #include <Territory/Dungeon.h>
 #include <Actor/EventObject.h>
+#include <Encounter/Encounter.h>
 
 using namespace Sapphire;
 
@@ -132,7 +133,7 @@ public:
 
     pEObj = instance.addEObj( "Shadowyorb_3", 2003645, 0, 4620914, 4, { 134.607193f, 6.240900f, 230.328094f }, 1.000000f, 0.000000f, 0 ); 
 
-    pEObj = instance.addEObj( "Thalsscepter", 2003646, 0, 4620915, 4, { -270.088409f, 17.593571f, 31.956100f }, 0.991760f, 0.000048f, 0 ); 
+    pEObj = instance.addEObj( "Thalsscepter", 2003646, 0, 4620915, 4, { -270.088409f, 19.074574f, 31.956100f }, 0.991760f, 0.000048f, 0 );
 
     pEObj = instance.addEObj( "unknown_32", 2003531, 4595904, 4620920, 4, { -21.241859f, -11.023320f, -136.299393f }, 1.000000f, 0.000000f, 0 ); 
 
@@ -142,11 +143,11 @@ public:
 
     pEObj = instance.addEObj( "unknown_2", 2003569, 4603298, 4634958, 4, { 148.951706f, 4.509544f, 224.628006f }, 1.000000f, 0.000000f, 0 ); 
 
-    pEObj = instance.addEObj( "Thalsscepter_1", 2003674, 0, 4675588, 4, { -271.908386f, 17.593571f, 6.173567f }, 0.991760f, 0.000048f, 0 ); 
+    pEObj = instance.addEObj( "Thalsscepter_1", 2003674, 0, 4675588, 4, { -271.908386f, 19.074574f, 6.173567f }, 0.991760f, 0.000048f, 0 );
 
-    pEObj = instance.addEObj( "Thalsscepter_2", 2003675, 0, 4675589, 4, { -244.251801f, 17.593571f, 30.251480f }, 0.991760f, 0.000048f, 0 ); 
+    pEObj = instance.addEObj( "Thalsscepter_2", 2003675, 0, 4675589, 4, { -244.251801f, 19.074574f, 30.251480f }, 0.991760f, 0.000048f, 0 );
 
-    pEObj = instance.addEObj( "Thalsscepter_3", 2003676, 0, 4675590, 4, { -246.038696f, 17.593571f, 4.371015f }, 0.991760f, 0.000048f, 0 ); 
+    pEObj = instance.addEObj( "Thalsscepter_3", 2003676, 0, 4675590, 4, { -246.038696f, 19.074574f, 4.371015f }, 0.991760f, 0.000048f, 0 );
 
     pEObj = instance.addEObj( "Entrance_1", 2000182, 4970117, 4970166, 5, { -243.015701f, 19.074579f, 10.923530f }, 1.000000f, 0.000000f, 0 ); 
     // States -> vf_lock_on (id: 11) vf_lock_of (id: 12) 
@@ -190,12 +191,17 @@ public:
     pEObj->addCollisionBox( { -50.078785, -7.756919, -115.087372 }, -1.062825, 7.438202, 3.967041, 0.743820 );
 
 
+    for( const auto* name : { "Thalsscepter", "Thalsscepter_1", "Thalsscepter_2", "Thalsscepter_3" } )
+      instance.getEObjByName( name )->setHidden( true );
+    instance.registerEncounterDefinition( World::Encounter::EncounterDefinition::load( "dungeons/halataliHard/HalataliHardPacks" ),
+                                          instance.getAsInstanceContent() )->init();
     instance.getDungeon().load( "halataliHard" );
   }
 
   void onUpdate( InstanceContent& instance, uint64_t tickCount ) override
   {
-
+    if( instance.getState() == InstanceContentState::DutyInProgress )
+      instance.getEncounter( "HalataliHardPacks" )->update( tickCount );
   }
 
   void onTalk( InstanceContent& instance, Entity::Player& player, Entity::EventObject& eobj, uint32_t eventId ) override

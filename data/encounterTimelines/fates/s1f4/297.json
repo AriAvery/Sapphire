@@ -8,7 +8,7 @@
     "count": 12,
     "item": 2000258,
     "graceSeconds": 60,
-    "dialogue": {"intro": 107, "request": 109, "empty": 108, "extra": 124, "complete": 125},
+    "dialogue": {"intro": 108, "request": 109, "empty": 107, "extra": 124, "complete": 125},
     "object": 2001223,
     "nodes": [
       {"layoutId": 4176142, "position": [247.394, 1.8486, 68.4998]},
@@ -105,5 +105,12 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 225, "baseId": 769, "actionId": 405, "initialDelayMs": 4000, "cooldownMs": 11300, "range": 25},
+    {"nameId": 225, "baseId": 769, "actionId": 407, "initialDelayMs": 9000, "cooldownMs": 18000, "range": 3, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 225, "baseId": 769, "autoAttackId": 870, "range": 3, "intervalMs": 3000}
+  ]
 }

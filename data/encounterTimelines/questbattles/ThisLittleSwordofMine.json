@@ -1,0 +1,150 @@
+{
+  "version": 31,
+  "key": "ThisLittleSwordofMine",
+  "name": "This Little Sword of Mine",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "SHINMAI",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5882353,
+      "hp": 13281,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "SOLKIZAGIL",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5886099,
+      "hp": 26563,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 3,
+      "name": "HOLY_SHIELD_1",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5886100,
+      "hp": 1106,
+      "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "HOLY_SHIELD_2",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5886101,
+      "hp": 1106,
+      "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "HOLY_SHIELD_3",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5886102,
+      "hp": 1106,
+      "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {"duty": "QuestBattleObjectives"},
+  "instanceOwned": true,
+  "ambientActions": [
+    {"nameId": 1808, "baseId": 4520, "actionId": 9, "initialDelayMs": 20300, "cooldownMs": 20700, "range": 4, "fallbackPotency": 65},
+    {"nameId": 1808, "baseId": 4520, "actionId": 11, "initialDelayMs": 22900, "cooldownMs": 25700, "range": 4, "fallbackPotency": 65},
+    {"nameId": 1808, "baseId": 4520, "actionId": 3539, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 1808, "baseId": 4520, "actionId": 17, "initialDelayMs": 8000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1808, "baseId": 4520, "actionId": 1291, "initialDelayMs": 18000, "cooldownMs": 40500, "range": 12, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1808, "baseId": 4520, "actionId": 4744, "initialDelayMs": 12500, "cooldownMs": 16000, "range": 40, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1808, "baseId": 4520, "actionId": 4745, "initialDelayMs": 19000, "cooldownMs": 40000, "range": 30, "npcSkill": true, "targetSelf": true, "once": true},
+    {"nameId": 4233, "baseId": 4521, "actionId": 20, "initialDelayMs": 12500, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4233, "baseId": 4521, "actionId": 30, "initialDelayMs": 5000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true, "hpMax": 25},
+    {"nameId": 4233, "baseId": 4521, "actionId": 1056, "initialDelayMs": 18000, "cooldownMs": 40000, "range": 30, "npcSkill": true, "targetSelf": true}
+  ],
+  "director": {
+    "name": "Duty",
+    "phases": [
+      {
+        "id": 1,
+        "name": "This Little Sword of Mine",
+        "onEnter": [
+          {
+            "type": "mechanic",
+            "startTime": 0,
+            "data": {"instance": "duty", "function": "formation", "args": {"event": "Wave1", "enemies": ["SHINMAI"], "allies": []}}
+          }
+        ],
+        "onExit": [],
+        "schedules": [],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["SHINMAI"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {"instance": "duty", "function": "formation", "args": {"event": "Wave2", "enemies": ["SOLKIZAGIL"], "allies": []}}
+              }
+            }
+          },
+          {
+            "id": 2,
+            "enabled": true,
+            "condition": "hpPctLessThan",
+            "paramData": {"sourceActor": "SOLKIZAGIL", "hp": 60},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {"event": "Wave3", "enemies": ["SOLKIZAGIL", "HOLY_SHIELD_1", "HOLY_SHIELD_2", "HOLY_SHIELD_3"], "allies": []}
+                }
+              }
+            }
+          },
+          {
+            "id": 3,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["SOLKIZAGIL", "HOLY_SHIELD_1", "HOLY_SHIELD_2", "HOLY_SHIELD_3"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"scene": 0, "protect": []}}}
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

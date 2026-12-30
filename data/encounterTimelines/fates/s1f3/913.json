@@ -5,7 +5,9 @@
   "arena": {"type": "cylinder", "center": [470.849, 11.5627, 369.681], "radius": 35.0, "height": 20.0},
   "completion": {"type": "defeatCount", "count": 1},
   "fate": {
-    "start": "immediate",
+    "start": "interaction",
+    "introDialogue": 264,
+    "startLayout": 4323554,
     "id": 913,
     "level": 30,
     "syncLevel": 35,
@@ -20,6 +22,22 @@
   "bgm": {},
   "lifecycle": {},
   "actors": [
+    {
+      "id": 2,
+      "name": "Chaperone",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial", "position": [464.849, 11.5627, 369.681]},
+      "layoutId": 4323554,
+      "level": 30,
+      "baseId": 1192,
+      "nameId": 4497,
+      "hp": 720,
+      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Invincible"],
+      "completionRole": "supporting",
+      "friendly": true,
+      "phases": [],
+      "subactors": []
+    },
     {
       "id": 1,
       "name": "MamoolJaMenace",
@@ -68,5 +86,8 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 1052, "baseId": 345, "actionId": 717, "initialDelayMs": 3500, "cooldownMs": 9500, "range": 3}
+  ]
 }

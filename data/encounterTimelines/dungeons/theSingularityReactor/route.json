@@ -1,0 +1,11 @@
+{
+  "steps": [
+    {"encounter": "Thordan"},
+    {"encounter": "HeavensWard"},
+    {"encounter": "Lances"},
+    {"encounter": "Hammers"},
+    {"encounter": "Mages"},
+    {"encounter": "FinalStand", "sequence": 1}
+  ],
+  "treasure": []
+}

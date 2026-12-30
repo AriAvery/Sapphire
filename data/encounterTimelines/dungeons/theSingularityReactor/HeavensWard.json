@@ -1,0 +1,60 @@
+{
+  "version": 31,
+  "key": "HeavensWard",
+  "name": "Ser Zephirin",
+  "arena": {"type": "cylinder", "center": [0, 0, -6], "radius": 24, "height": 20},
+  "completion": {"type": "allRequiredDefeated"},
+  "linkParticipants": true,
+  "lockout": {"enabled": false, "delayMs": 15000, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "HeavensWard1",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 78203502,
+      "hp": 21000,
+      "flags": ["NoRoam"],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "HeavensWard2",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 78203503,
+      "hp": 17500,
+      "flags": ["NoRoam"],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 3,
+      "name": "HeavensWard3",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 78203504,
+      "hp": 17500,
+      "flags": ["NoRoam"],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "actions": [
+    {"nameId": 3633, "actionId": 4205, "cooldownMs": 14000, "range": 80, "fallbackPotency": 100, "initialDelayMs": 4500, "targetSelf": true},
+    {"nameId": 3634, "actionId": 4208, "cooldownMs": 14000, "range": 100, "fallbackPotency": 100, "initialDelayMs": 6100, "target": "randomPlayer"},
+    {"nameId": 3635, "actionId": 4206, "cooldownMs": 14000, "range": 8, "fallbackPotency": 100, "initialDelayMs": 7700, "targetSelf": true}
+  ]
+}

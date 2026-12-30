@@ -295,7 +295,20 @@
     {"nameId": 4182, "actionId": 936, "range": 5, "cooldownMs": 12000, "initialDelayMs": 3500},
     {"nameId": 445, "actionId": 1874, "range": 25, "cooldownMs": 5000, "initialDelayMs": 3500},
     {"nameId": 445, "actionId": 4366, "range": 25, "cooldownMs": 12000, "initialDelayMs": 3500},
-    {"nameId": 4183, "actionId": 575, "range": 5, "cooldownMs": 12000, "initialDelayMs": 3500}
+    {"nameId": 4183, "actionId": 575, "range": 5, "cooldownMs": 12000, "initialDelayMs": 3500},
+    {"nameId": 4181, "baseId": 4343, "actionId": 974, "initialDelayMs": 1500, "cooldownMs": 16500, "range": 3, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4182, "baseId": 4344, "actionId": 937, "initialDelayMs": 9000, "cooldownMs": 26000, "range": 6, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4183, "baseId": 4345, "actionId": 580, "initialDelayMs": 3000, "cooldownMs": 19000, "range": 6, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1990, "baseId": 4341, "actionId": 12, "initialDelayMs": 18000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1990, "baseId": 4341, "actionId": 14, "initialDelayMs": 6000, "cooldownMs": 12500, "range": 5, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1990, "baseId": 4341, "actionId": 17, "initialDelayMs": 8000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1990, "baseId": 4341, "actionId": 19, "initialDelayMs": 19000, "cooldownMs": 68500, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1990, "baseId": 4341, "actionId": 21, "initialDelayMs": 12500, "cooldownMs": 26500, "range": 3, "npcSkill": true},
+    {"nameId": 1990, "baseId": 4341, "actionId": 1098, "initialDelayMs": 13500, "cooldownMs": 13500, "range": 3, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4184, "baseId": 4342, "actionId": 76, "initialDelayMs": 12500, "cooldownMs": 20000, "range": 3, "npcSkill": true},
+    {"nameId": 4184, "baseId": 4342, "actionId": 78, "initialDelayMs": 13500, "cooldownMs": 24500, "range": 3, "npcSkill": true},
+    {"nameId": 4184, "baseId": 4342, "actionId": 82, "initialDelayMs": 14500, "cooldownMs": 44500, "range": 3, "npcSkill": true},
+    {"nameId": 4184, "baseId": 4342, "actionId": 83, "initialDelayMs": 9000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true}
   ],
   "combatProfiles": [
     {"nameId": 1990, "autoAttackId": 870, "range": 3},

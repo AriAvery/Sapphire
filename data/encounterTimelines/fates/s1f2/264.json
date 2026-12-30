@@ -79,5 +79,10 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 368, "baseId": 752, "actionId": 554, "initialDelayMs": 4000, "cooldownMs": 15000, "range": 25},
+    {"nameId": 368, "baseId": 752, "actionId": 429, "initialDelayMs": 9000, "cooldownMs": 30000, "range": 25, "targetSelf": true},
+    {"nameId": 368, "baseId": 752, "actionId": 720, "initialDelayMs": 13500, "cooldownMs": 13000, "range": 6, "targetSelf": true}
+  ]
 }

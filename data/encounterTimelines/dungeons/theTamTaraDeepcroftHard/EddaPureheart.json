@@ -1,7 +1,7 @@
 {
   "version": 31,
   "key": "EddaPureheart",
-  "name": "Edda Pureheart",
+  "name": "Avere Bravearm",
   "arena": {
     "type": "cylinder",
     "center": [
@@ -9,13 +9,13 @@
       14.06,
       -12.04
     ],
-    "radius": 37,
+    "radius": 24,
     "height": 23
   },
   "completion": {
     "type": "allRequiredDefeated"
   },
-  "linkParticipants": true,
+  "linkParticipants": false,
   "lockout": {
     "enabled": false,
     "delayMs": 15000,
@@ -28,42 +28,33 @@
   "selectors": [],
   "mechanics": {},
   "actors": [
-    {
-      "id": 1,
-      "name": "EddaPureheart1",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 4753365,
-      "hp": 20000,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    },
-    {
-      "id": 2,
-      "name": "EddaPureheart2",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 4753366,
-      "hp": 4200,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    }
+    {"id": 1, "name": "AvereBravearm", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 4753366, "hp": 126676, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 2, "name": "EddaPureheart", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 4753365, "hp": 4000, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 3, "name": "Groom1", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4753801, "hp": 1166, "flags": ["NoRoam", "Immobile", "NoDeaggro", "AutoAttackDisabled"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true},
+    {"id": 4, "name": "Groom2", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4753802, "hp": 1166, "flags": ["NoRoam", "Immobile", "NoDeaggro", "AutoAttackDisabled"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true},
+    {"id": 5, "name": "Groom3", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4753803, "hp": 1166, "flags": ["NoRoam", "Immobile", "NoDeaggro", "AutoAttackDisabled"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true},
+    {"id": 6, "name": "Groom4", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4753804, "hp": 1166, "flags": ["NoRoam", "Immobile", "NoDeaggro", "AutoAttackDisabled"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true},
+    {"id": 7, "name": "Groom5", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4895750, "hp": 1166, "flags": ["NoRoam", "Immobile", "NoDeaggro", "AutoAttackDisabled"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true},
+    {"id": 8, "name": "Groom6", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4895751, "hp": 1166, "flags": ["NoRoam", "Immobile", "NoDeaggro", "AutoAttackDisabled"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true},
+    {"id": 9, "name": "Groom7", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4902926, "hp": 1166, "flags": ["NoRoam", "Immobile", "NoDeaggro", "AutoAttackDisabled"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true},
+    {"id": 10, "name": "Groom8", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4902927, "hp": 1166, "flags": ["NoRoam", "Immobile", "NoDeaggro", "AutoAttackDisabled"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true},
+    {"id": 11, "name": "Groom9", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4902928, "hp": 1166, "flags": ["NoRoam", "Immobile", "NoDeaggro", "AutoAttackDisabled"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true},
+    {"id": 12, "name": "Gargoyle1", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4753450, "hp": 2778, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 13, "name": "Gargoyle2", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4753789, "hp": 2778, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 14, "name": "Gargoyle3", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4753790, "hp": 2778, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 15, "name": "Gargoyle4", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4753791, "hp": 2778, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 16, "name": "Gargoyle5", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4753793, "hp": 2778, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 17, "name": "Gargoyle6", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4753794, "hp": 2778, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 18, "name": "Vodoriga1", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4753449, "hp": 2778, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 19, "name": "Vodoriga2", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4753795, "hp": 2778, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 20, "name": "Vodoriga3", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4753796, "hp": 2778, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 21, "name": "Vodoriga4", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4753797, "hp": 2778, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []}
   ],
-  "actions": []
+  "actions": [
+    {"nameId": 2860, "baseId": 3059, "actionId": 2403, "initialDelayMs": 4000, "cooldownMs": 10100, "range": 8, "fallbackPotency": 105, "targetSelf": true},
+    {"nameId": 2860, "baseId": 3059, "actionId": 2404, "initialDelayMs": 79000, "cooldownMs": 39800, "range": 50, "fallbackPotency": 150, "target": "randomPlayer"}
+  ],
+  "combatProfiles": [
+    {"nameId": 2860, "baseId": 3059, "autoAttackId": 872, "intervalMs": 3000, "range": 3}
+  ]
 }

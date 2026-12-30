@@ -9,13 +9,13 @@
       4,
       -239
     ],
-    "radius": 37,
+    "radius": 23,
     "height": 23
   },
   "completion": {
     "type": "allRequiredDefeated"
   },
-  "linkParticipants": true,
+  "linkParticipants": false,
   "lockout": {
     "enabled": false,
     "delayMs": 15000,
@@ -28,24 +28,27 @@
   "selectors": [],
   "mechanics": {},
   "actors": [
-    {
-      "id": 1,
-      "name": "CucaFera1",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 9250002,
-      "hp": 17500,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    }
+    {"id": 1, "name": "CucaFera", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 9250002, "hp": 175847, "flags": ["NoRoam", "Immobile"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 2, "name": "Bertha1", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 9250030, "hp": 1389000, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "friendly": true},
+    {"id": 3, "name": "Knight1", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 9250040, "hp": 40892, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "friendly": true},
+    {"id": 4, "name": "Sordes1", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 9250020, "hp": 5556, "flags": ["NoRoam", "NoDeaggro"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true},
+    {"id": 5, "name": "Bertha2", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 9250031, "hp": 1389000, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "friendly": true},
+    {"id": 6, "name": "Knight2", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 9250041, "hp": 40892, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "friendly": true},
+    {"id": 7, "name": "Sordes2", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 9250021, "hp": 5556, "flags": ["NoRoam", "NoDeaggro"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true},
+    {"id": 8, "name": "Bertha3", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 9250032, "hp": 1389000, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "friendly": true},
+    {"id": 9, "name": "Knight3", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 9250042, "hp": 40892, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "friendly": true},
+    {"id": 10, "name": "Paleoaevis3", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 9250022, "hp": 5556, "flags": ["NoRoam", "NoDeaggro"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true},
+    {"id": 11, "name": "Bertha4", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 9250033, "hp": 1389000, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "friendly": true},
+    {"id": 12, "name": "Knight4", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 9250043, "hp": 40892, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "friendly": true},
+    {"id": 13, "name": "Paleoaevis4", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 9250023, "hp": 5556, "flags": ["NoRoam", "NoDeaggro"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true}
   ],
-  "actions": []
+  "actions": [
+    {"nameId": 2777, "baseId": 3002, "actionId": 2306, "initialDelayMs": 13500, "cooldownMs": 20000, "range": 5, "fallbackPotency": 100, "targetSelf": true},
+    {"nameId": 2776, "baseId": 3001, "actionId": 2305, "initialDelayMs": 10800, "cooldownMs": 20000, "range": 25, "fallbackPotency": 115, "target": "randomPlayer"}
+  ],
+  "combatProfiles": [
+    {"nameId": 2775, "baseId": 3000, "autoAttackId": 872, "intervalMs": 3000, "range": 3},
+    {"nameId": 2776, "baseId": 3001, "autoAttackId": 870, "intervalMs": 3000, "range": 3},
+    {"nameId": 2777, "baseId": 3002, "autoAttackId": 872, "intervalMs": 3000, "range": 3}
+  ]
 }

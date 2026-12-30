@@ -179,9 +179,9 @@ void QuestMgr::onCompleteQuest( Entity::Player& player, uint16_t questId )
 {
   auto& server = Common::Service< World::WorldServer >::ref();
   auto questFinishPacket = makeZonePacket< FFXIVIpcQuestFinish >( player.getId() );
-  questFinishPacket->data().questId = questId;
-  questFinishPacket->data().flag1 = 1;
-  questFinishPacket->data().flag2 = 1;
+  questFinishPacket->data().bitIndex = questId;
+  questFinishPacket->data().completed = 1;
+  questFinishPacket->data().update = 1;
   server.queueForPlayer( player.getCharacterId(), questFinishPacket );
   sendQuestTracker( player );
   BattleLeve::onQuestChanged( player, questId, true );
@@ -332,7 +332,7 @@ bool QuestMgr::giveQuestRewards( Entity::Player& player, uint16_t questId, uint3
 void QuestMgr::sendQuestTracker( Entity::Player& player )
 {
   auto& server = Common::Service< World::WorldServer >::ref();
-  auto trackerPacket = makeZonePacket< FFXIVIpcQuestTracker >( player.getId() );
+  auto trackerPacket = makeZonePacket< FFXIVIpcTracking >( player.getId() );
 
   for( int32_t ii = 0; ii < 5; ii++ )
   {
@@ -340,8 +340,8 @@ void QuestMgr::sendQuestTracker( Entity::Player& player )
     if( tracked >= 0 && tracked < static_cast< int16_t >( player.getQuestArrayRef().size() ) &&
         player.getQuestByIndex( static_cast< uint8_t >( tracked ) ).getId() )
     {
-      trackerPacket->data().entry[ ii ].active = 1;
-      trackerPacket->data().entry[ ii ].questIndex = static_cast< uint8_t >( tracked );
+      trackerPacket->data().entries[ ii ].type = 1;
+      trackerPacket->data().entries[ ii ].index = static_cast< uint8_t >( tracked );
     }
   }
   server.queueForPlayer( player.getCharacterId(), trackerPacket );

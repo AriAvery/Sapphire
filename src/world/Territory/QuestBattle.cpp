@@ -157,8 +157,7 @@ void Sapphire::QuestBattle::onUpdate( uint64_t tickCount )
             { Common::ParamModifier::MissingHpRegen, support.missingHpRegen }
           };
           auto pEffect = StatusEffect::make_StatusEffect( support.statusId, m_pPlayer, m_pPlayer, 0, modifiers, 0, 3000 );
-          m_pPlayer->addStatusEffect( pEffect );
-          m_pDutySupport = pEffect;
+          addDutyEffect( pEffect );
         }
         pEncounter->start();
       }
@@ -209,7 +208,6 @@ void Sapphire::QuestBattle::onUpdate( uint64_t tickCount )
       break;
     }
   }
-  m_lastUpdate = tickCount;
 }
 
 void Sapphire::QuestBattle::onFinishLoading( Entity::Player& player )
@@ -317,7 +315,20 @@ Sapphire::Entity::EventObjectPtr Sapphire::QuestBattle::getEObjByName( const std
 
 void Sapphire::QuestBattle::onTalk( Sapphire::Entity::Player& player, uint32_t eventId, uint64_t actorId )
 {
-  // todo: handle exit (and maybe shortcut?) behaviour here
+  // Director-controlled objects share one event ID. Resolve the specific
+  // spawned actor and never fall back to another object on a stale click.
+  if( eventId == getDirectorId() )
+  {
+    for( const auto& [ name, object ] : m_eventObjectMap )
+    {
+      if( object->getId() != static_cast< uint32_t >( actorId ) )
+        continue;
+      if( auto handler = object->getOnTalkHandler() )
+        handler( player, object, getAsQuestBattle(), actorId );
+      return;
+    }
+    return;
+  }
 
   auto it = m_eventIdToObjectMap.find( eventId );
   if( it == m_eventIdToObjectMap.end() )
@@ -366,13 +377,23 @@ void Sapphire::QuestBattle::setTimeline( const std::string& path, uint16_t intro
   m_introScene = introScene;
 }
 
+void Sapphire::QuestBattle::addDutyEffect( const std::shared_ptr< StatusEffect::StatusEffect >& effect )
+{
+  if( !effect || !m_pPlayer || m_pPlayer->hasStatusEffect( effect->getId() ) )
+    return;
+
+  m_pPlayer->addStatusEffect( effect );
+  m_dutyEffects.emplace_back( effect );
+}
+
 void Sapphire::QuestBattle::stopTimeline()
 {
   // Never strip a pre-existing or replacement effect owned by another source.
-  if( auto pEffect = m_pDutySupport.lock(); m_pPlayer && pEffect &&
-      m_pPlayer->getStatusEffectById( pEffect->getId() ) == pEffect )
-    m_pPlayer->removeStatusEffect( pEffect->getSlot() );
-  m_pDutySupport.reset();
+  for( const auto& tracked : m_dutyEffects )
+    if( auto effect = tracked.lock(); m_pPlayer && effect &&
+        m_pPlayer->getStatusEffectById( effect->getId() ) == effect )
+      m_pPlayer->removeStatusEffect( effect->getSlot() );
+  m_dutyEffects.clear();
 
   if( m_timelinePath.empty() )
     return;

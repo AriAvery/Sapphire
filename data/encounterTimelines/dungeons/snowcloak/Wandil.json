@@ -9,13 +9,13 @@
       -2,
       -88
     ],
-    "radius": 36,
+    "radius": 23,
     "height": 20
   },
   "completion": {
     "type": "allRequiredDefeated"
   },
-  "linkParticipants": true,
+  "linkParticipants": false,
   "lockout": {
     "enabled": false,
     "delayMs": 15000,
@@ -28,183 +28,23 @@
   "selectors": [],
   "mechanics": {},
   "actors": [
-    {
-      "id": 1,
-      "name": "Wandil1",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 70002712,
-      "hp": 28200,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    },
-    {
-      "id": 2,
-      "name": "Wandil2",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "timeline"
-      },
-      "layoutId": 70002707,
-      "hp": 1020,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": [],
-      "priorityTarget": true
-    },
-    {
-      "id": 3,
-      "name": "Wandil3",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "timeline"
-      },
-      "layoutId": 70002708,
-      "hp": 1020,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": [],
-      "priorityTarget": true
-    },
-    {
-      "id": 4,
-      "name": "Wandil4",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "timeline"
-      },
-      "layoutId": 70002709,
-      "hp": 1120,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": [],
-      "priorityTarget": true
-    },
-    {
-      "id": 5,
-      "name": "Wandil5",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "timeline"
-      },
-      "layoutId": 70002710,
-      "hp": 1120,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": [],
-      "priorityTarget": true
-    },
-    {
-      "id": 6,
-      "name": "Wandil6",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "timeline"
-      },
-      "layoutId": 70002711,
-      "hp": 1120,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": [],
-      "priorityTarget": true
-    }
+    {"id": 1, "name": "Wandil", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002712, "hp": 105564, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 2, "name": "FrostBomb1", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002707, "hp": 3333, "flags": ["NoRoam", "NoDeaggro"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true},
+    {"id": 3, "name": "FrostBomb2", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002708, "hp": 3333, "flags": ["NoRoam", "NoDeaggro"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true},
+    {"id": 4, "name": "FrostBomb3", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002709, "hp": 3333, "flags": ["NoRoam", "NoDeaggro"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true},
+    {"id": 5, "name": "FrostBomb4", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002710, "hp": 3333, "flags": ["NoRoam", "NoDeaggro"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true},
+    {"id": 6, "name": "FrostBomb5", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002711, "hp": 3333, "flags": ["NoRoam", "NoDeaggro"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true},
+    {"id": 7, "name": "ColdWave1", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002750, "hp": 2778, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Invincible", "Untargetable", "Invisible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 8, "name": "ColdWave2", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002751, "hp": 2778, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Invincible", "Untargetable", "Invisible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 9, "name": "ColdWave3", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002752, "hp": 2778, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Invincible", "Untargetable", "Invisible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 10, "name": "ColdWave4", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002753, "hp": 2778, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Invincible", "Untargetable", "Invisible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 11, "name": "SnowDrift", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002755, "hp": 2778, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Invincible", "Untargetable", "Invisible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []}
   ],
   "actions": [
-    {
-      "nameId": 3038,
-      "actionId": 3079,
-      "cooldownMs": 14000,
-      "range": 80,
-      "fallbackPotency": 140,
-      "initialDelayMs": 6000,
-      "targetSelf": true
-    },
-    {
-      "nameId": 3038,
-      "actionId": 3082,
-      "cooldownMs": 19000,
-      "range": 3,
-      "fallbackPotency": 135,
-      "initialDelayMs": 10000,
-      "targetSelf": true
-    },
-    {
-      "nameId": 3038,
-      "actionId": 3084,
-      "cooldownMs": 10000,
-      "range": 8,
-      "fallbackPotency": 175,
-      "initialDelayMs": 3000
-    },
-    {
-      "nameId": 3038,
-      "actionId": 3083,
-      "cooldownMs": 22000,
-      "range": 3,
-      "fallbackPotency": 150,
-      "initialDelayMs": 15000,
-      "targetSelf": true
-    },
-    {
-      "nameId": 3039,
-      "actionId": 3085,
-      "cooldownMs": 14000,
-      "range": 80,
-      "fallbackPotency": 190,
-      "initialDelayMs": 8000,
-      "targetSelf": true
-    }
+    {"nameId": 3039, "baseId": 3337, "actionId": 3085, "initialDelayMs": 11300, "cooldownMs": 60000, "range": 80, "fallbackPotency": 170, "targetSelf": true}
   ],
-  "waves": [
-    {
-      "hpMax": 72,
-      "actors": [
-        70002707,
-        70002708
-      ],
-      "source": 70002712
-    },
-    {
-      "hpMax": 35,
-      "actors": [
-        70002709,
-        70002710,
-        70002711
-      ],
-      "source": 70002712
-    }
+  "combatProfiles": [
+    {"nameId": 3038, "baseId": 3335, "autoAttackId": 872, "intervalMs": 3000, "range": 3},
+    {"nameId": 3039, "baseId": 3337, "autoAttackId": 872, "intervalMs": 3000, "range": 3}
   ]
 }
