@@ -323,7 +323,7 @@ namespace Sapphire::Network::ActorControl
 
     SetBait = 0x325, // param1: bait ID
 
-    SetFestival = 0x386, // param1: festival.exd index
+    SetFestival = 0x386, // event 1, phase 1, event 2, phase 2
 
     SetCycleTimes = 0x38B,
     SetPublicInstanceIndex = 0x38D,

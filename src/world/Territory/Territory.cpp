@@ -275,7 +275,7 @@ void Territory::setCurrentFestival( uint16_t festivalId, uint16_t additionalFest
   {
     auto player = playerEntry.second;
 
-    auto enableFestival = makeActorControlSelf( player->getId(), SetFestival, festivalId, additionalFestivalId );
+    auto enableFestival = makeActorControlSelf( player->getId(), SetFestival, festivalId, 0, additionalFestivalId, 0 );
     server.queueForPlayer( playerEntry.second->getCharacterId(), enableFestival );
   }
 }
