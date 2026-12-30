@@ -740,7 +740,6 @@ void Sapphire::InstanceContent::onUpdate( uint64_t tickCount )
   if( m_state == InstanceContentState::DutyFinished && !m_completionSent )
     updateState( tickCount );
 
-  m_lastUpdate = tickCount;
 }
 
 void Sapphire::InstanceContent::onEventHandlerOrder( Entity::Player& player, uint32_t arg0, uint32_t arg1,
