@@ -344,6 +344,10 @@ void WorldServer::init( int32_t argc, char *argv[ ] ) try
   Common::Service< Common::Random::RNGMgr >::set( pRNGMgr );
   logInitStep( "RNGMgr set" );
 
+  // loadPlayers also restores equipped items, bags and currency.
+  auto pItemMgr = std::make_shared< Manager::ItemMgr >();
+  Common::Service< Manager::ItemMgr >::set( pItemMgr );
+
   auto pPlayerMgr = std::make_shared< Manager::PlayerMgr >();
   Logger::info( "Loading all players" );
   if( !pPlayerMgr->loadPlayers() )
@@ -516,7 +520,6 @@ void WorldServer::init( int32_t argc, char *argv[ ] ) try
   auto pShopMgr = std::make_shared< Manager::ShopMgr >();
   auto pInventoryMgr = std::make_shared< Manager::InventoryMgr >();
   auto pEventMgr = std::make_shared< Manager::EventMgr >();
-  auto pItemMgr = std::make_shared< Manager::ItemMgr >();
   auto pQuestMgr = std::make_shared< Manager::QuestMgr >();
   auto pPartyMgr = std::make_shared< Manager::PartyMgr >();
   auto pFriendMgr = std::make_shared< Manager::FriendListMgr >();
@@ -529,7 +532,6 @@ void WorldServer::init( int32_t argc, char *argv[ ] ) try
   Common::Service< Manager::ShopMgr >::set( pShopMgr );
   Common::Service< Manager::InventoryMgr >::set( pInventoryMgr );
   Common::Service< Manager::EventMgr >::set( pEventMgr );
-  Common::Service< Manager::ItemMgr >::set( pItemMgr );
   Common::Service< Manager::QuestMgr >::set( pQuestMgr );
   Common::Service< Manager::PartyMgr >::set( pPartyMgr );
   Common::Service< Manager::FriendListMgr >::set( pFriendMgr );
@@ -633,9 +635,15 @@ void WorldServer::shutdown()
     std::lock_guard< std::mutex > lock( m_sessionMutex );
     for( auto& [ id, session ] : m_sessionMapById )
     {
-      if( session )
+      if( !session )
+        continue;
+      try
       {
         session->close();
+      }
+      catch( const Mysql::Error& error )
+      {
+        Logger::error( "Final save failed for session {}: {}", id, error.what() );
       }
     }
     m_sessionMapByCharacterId.clear();
@@ -674,6 +682,11 @@ void WorldServer::updateSessions( uint32_t currTime )
       continue;
 
     auto& player = *session->getPlayer();
+    if( !session->isValid() )
+    {
+      sessionRemovalQueue.push( id );
+      continue;
+    }
 
     // if the player is in a zone, let the zone handler take care of his updates, else do it here.
     if( !player.isConnected() )
@@ -688,7 +701,6 @@ void WorldServer::updateSessions( uint32_t currTime )
       player.addOnlineStatus( Common::OnlineStatus::Offline );
 
       Logger::info( "[{0}] Session removal", session->getId() );
-      session->close();
       sessionRemovalQueue.push( session->getId() );
     }
   }
@@ -698,7 +710,19 @@ void WorldServer::updateSessions( uint32_t currTime )
     auto removalId = sessionRemovalQueue.front();
     sessionRemovalQueue.pop();
     if( auto session = getSession( removalId ) )
+    {
       removeSession( *session->getPlayer() );
+      try
+      {
+        session->close();
+      }
+      catch( const Mysql::Error& error )
+      {
+        Logger::error( "Logout save failed for {}: {}", removalId, error.what() );
+        m_sessionMapById[ removalId ] = session;
+        m_sessionMapByCharacterId[ session->getPlayer()->getCharacterId() ] = session;
+      }
+    }
   }
 }
 
@@ -795,7 +819,12 @@ void WorldServer::queueForPlayer( uint64_t characterId, Sapphire::Network::Packe
     return;
 
   auto pZoneCon = pSession->getZoneConnection();
-  if( pZoneCon )
+  if( !pZoneCon )
+    return;
+  auto player = pSession->getPlayer();
+  if( player && player->changing() )
+    player->afterCommit( [pZoneCon, pPacket] { pZoneCon->queueOutPacket( pPacket ); } );
+  else
     pZoneCon->queueOutPacket( pPacket );
 }
 
@@ -828,11 +857,18 @@ void WorldServer::queueForPlayer( uint64_t characterId,
     return;
 
   auto pZoneCon = pSession->getZoneConnection();
-  if( pZoneCon )
-    for( auto& packet : packets )
-    {
+  if( !pZoneCon )
+    return;
+  auto send = [pZoneCon, packets = std::move( packets )]
+  {
+    for( const auto& packet : packets )
       pZoneCon->queueOutPacket( packet );
-    }
+  };
+  auto player = pSession->getPlayer();
+  if( player && player->changing() )
+    player->afterCommit( std::move( send ) );
+  else
+    send();
 }
 
 void WorldServer::queueForPlayers( const std::set< uint64_t >& characterIds,

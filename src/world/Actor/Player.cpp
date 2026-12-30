@@ -14,6 +14,7 @@
 
 #include "Session.h"
 #include "Player.h"
+#include "PlayerChange.h"
 #include "BNpc.h"
 
 #include "Manager/TerritoryMgr.h"
@@ -176,6 +177,8 @@ Player::~Player() = default;
 
 void Player::unload()
 {
+  // Cached players must not carry a shop or dialogue into the next session.
+  m_eventHandlerMap.clear();
   // do one last update to db
   updateSql();
   // Cached players survive logout. Stop the meal clock after saving it.
@@ -187,8 +190,6 @@ void Player::unload()
   setLoadingComplete( false );
   // unset player for removal
   setMarkedForRemoval( false );
-
-  syncLastDBWrite();
 }
 
 // TODO: add a proper calculation based on race / job / level / gear

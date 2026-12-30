@@ -46,13 +46,13 @@ void Sapphire::Db::ZoneDbConnection::prepareStatements( Session& session )
                     "OTerritoryType = ?, OTerritoryId = ?, OPosX = ?, OPosY = ?, OPosZ = ?, OPosR = ?, "
                     "Class = ?, Status = ?, TotalPlayTime = ?, HomePoint = ?, FavoritePoint = ?, RestPoint = ?, "
                     "ActiveTitle = ?, TitleList = ?, Aetheryte = ?, HowTo = ?, Minions = ?, Mounts = ?, Orchestrion = ?, "
-                    "EquippedMannequin = ?, ConfigFlags = ?, QuestCompleteFlags = ?, OpeningSequence = ?, "
+                    "EquippedMannequin = ?, QuestCompleteFlags = ?, OpeningSequence = ?, "
                     "QuestTracking = ?, GrandCompany = ?, GrandCompanyRank = ?, Discovery = ?, GMRank = ?, EquipDisplayFlags = ?, Unlocks = ?, "
                     "CFPenaltyUntil = ?, Pose = ?, DutyUnlocks = ?, DutyClears = ?, ChocoboTaxiStands = ?, "
                     "LeveJournal = ?, LeveHistory = ?, LeveRefresh = ?, LeveAllowances = ?, BuddyName = ?, BuddyExp = ?, BuddyRank = ?, "
                     "BuddyCap = ?, BuddyDefender = ?, BuddyAttacker = ?, BuddyHealer = ?, "
                     "MealParam = ?, MealRemainingMs = ?, UPDATE_DATE = CURRENT_TIMESTAMP WHERE CharacterId = ?;",
-                    CONNECTION_ASYNC );
+                    CONNECTION_SYNC );
 
 
   prepareStatement( CHARA_SEL_MINIMAL,
@@ -139,11 +139,11 @@ void Sapphire::Db::ZoneDbConnection::prepareStatements( Session& session )
   prepareStatement( CHARA_SEARCHINFO_INS,
                     "INSERT INTO charainfosearch (CharacterId, UPDATE_DATE ) VALUES ( ?, NOW() );", CONNECTION_BOTH );
   prepareStatement( CHARA_SEARCHINFO_UP_SELECTCLASS,
-                    "UPDATE charainfosearch SET SelectClassId = ? WHERE CharacterId = ?;", CONNECTION_ASYNC );
+                    "UPDATE charainfosearch SET SelectClassId = ? WHERE CharacterId = ?;", CONNECTION_SYNC );
   prepareStatement( CHARA_SEARCHINFO_UP_SELECTREGION,
-                    "UPDATE charainfosearch SET SelectRegion = ? WHERE CharacterId = ?;", CONNECTION_ASYNC );
+                    "UPDATE charainfosearch SET SelectRegion = ? WHERE CharacterId = ?;", CONNECTION_SYNC );
   prepareStatement( CHARA_SEARCHINFO_UP_SEARCHCOMMENT,
-                    "UPDATE charainfosearch SET SearchComment = ? WHERE CharacterId = ?;", CONNECTION_ASYNC );
+                    "UPDATE charainfosearch SET SearchComment = ? WHERE CharacterId = ?;", CONNECTION_SYNC );
   prepareStatement( CHARA_SEL_SEARCHINFO, "SELECT * FROM charainfosearch WHERE CharacterId = ?;", CONNECTION_SYNC );
 
   /// QUEST INFO
@@ -155,7 +155,7 @@ void Sapphire::Db::ZoneDbConnection::prepareStatements( Session& session )
   prepareStatement( CHARA_QUEST_UP, "UPDATE charaquest SET Sequence = ?, Flags = ?, Variables_0 = ?, "
                                     "Variables_1 = ?, Variables_2 = ?, Variables_3 = ?, "
                                     "Variables_4 = ?, Variables_5 = ?, Variables_6 = ? "
-                                    "WHERE CharacterId = ? AND QuestId = ?;", CONNECTION_ASYNC );
+                                    "WHERE CharacterId = ? AND QuestId = ?;", CONNECTION_SYNC );
 
   prepareStatement( CHARA_QUEST_DEL, "DELETE FROM charaquest WHERE CharacterId = ? AND QuestId = ?;",
                     CONNECTION_SYNC );
@@ -168,7 +168,7 @@ void Sapphire::Db::ZoneDbConnection::prepareStatements( Session& session )
   prepareStatement( CHARA_CLASS_INS, "INSERT INTO characlass ( CharacterId, ClassIdx, Exp, Lvl, BorrowAction ) VALUES( ?,?,?,?,? );",
                     CONNECTION_BOTH );
   prepareStatement( CHARA_CLASS_UP, "UPDATE characlass SET Exp = ?, Lvl = ?, BorrowAction = ?, PhysicalBonus = ? WHERE CharacterId = ? AND ClassIdx = ?;",
-                    CONNECTION_ASYNC );
+                    CONNECTION_SYNC );
   prepareStatement( CHARA_CLASS_DEL, "DELETE FROM characlass WHERE CharacterId = ?;", CONNECTION_ASYNC );
 
   /// INVENTORY INFO
@@ -220,7 +220,7 @@ void Sapphire::Db::ZoneDbConnection::prepareStatements( Session& session )
                                               " Category_10 = ?,"
                                               " Category_11 = ?"
                                               " WHERE CharacterId = ?;",
-                    CONNECTION_ASYNC );
+                    CONNECTION_SYNC );
 
   /// CLASS INFO
   prepareStatement( CHARA_MONSTERNOTE_SEL, "SELECT Category_0, Category_1, Category_2, "
@@ -241,7 +241,7 @@ void Sapphire::Db::ZoneDbConnection::prepareStatements( Session& session )
                                          " ProgressData = ?,"
                                          " HistoryList = ?"
                                          " WHERE CharacterId = ?;",
-                    CONNECTION_ASYNC );
+                    CONNECTION_SYNC );
 
   prepareStatement( CHARA_ACHIEV_SEL, "SELECT UnlockList, ProgressData, HistoryList FROM charainfoachievement "
                                           "WHERE CharacterId = ?;",
@@ -258,7 +258,7 @@ void Sapphire::Db::ZoneDbConnection::prepareStatements( Session& session )
                                           " SET CharacterIdList = ?,"
                                           " InviteDataList = ?"
                                           " WHERE CharacterId = ?;",
-                    CONNECTION_ASYNC );
+                    CONNECTION_SYNC );
 
   prepareStatement( CHARA_FRIENDLIST_SEL, "SELECT CharacterIdList, InviteDataList FROM charainfofriendlist "
                                            "WHERE CharacterId = ?;",
@@ -273,7 +273,7 @@ void Sapphire::Db::ZoneDbConnection::prepareStatements( Session& session )
   prepareStatement( CHARA_BLACKLIST_UP, "UPDATE charainfoblacklist "
                                         " SET CharacterIdList = ?"
                                         " WHERE CharacterId = ?;",
-                    CONNECTION_ASYNC );
+                    CONNECTION_SYNC );
 
   prepareStatement( CHARA_BLACKLIST_SEL, "SELECT CharacterIdList FROM charainfoblacklist "
                                           " WHERE CharacterId = ?;",
@@ -518,7 +518,7 @@ void Sapphire::Db::ZoneDbConnection::prepareStatements( Session& session )
                     CONNECTION_SYNC );
 
   prepareStatement( ACCOUNT_INS,
-                    "INSERT INTO accounts (account_Id, account_name, account_pass, account_created) VALUE( ?, ?, ?, ? );",
+                    "INSERT INTO accounts (account_name, account_pass, account_created) VALUES (?, ?, ?);",
                     CONNECTION_SYNC );
 
   prepareStatement( CHARA_SEL_BY_ACCOUNT_ID,
@@ -528,5 +528,18 @@ void Sapphire::Db::ZoneDbConnection::prepareStatements( Session& session )
   prepareStatement( CHARA_SEL_BY_NAME,
                     "SELECT CharacterId FROM charainfo WHERE Name = ?;",
                     CONNECTION_SYNC );
+
+  prepareStatement( CHARA_LOCK_FOR_DELETE,
+                    "SELECT CharacterId FROM charainfo WHERE AccountId = ? AND BINARY Name = ? FOR UPDATE",
+                    CONNECTION_SYNC );
+
+  prepareStatement( CHARA_CAN_DELETE,
+                    "SELECT IS_FREE_LOCK(CONCAT(LEFT(DATABASE(),32), ':avatar:', ?)) "
+                    "AND NOT EXISTS (SELECT 1 FROM land WHERE OwnerId = ?) "
+                    "AND NOT EXISTS (SELECT 1 FROM fcmember WHERE FcMemberId = ?) "
+                    "AND NOT EXISTS (SELECT 1 FROM freecompany WHERE MasterCharacterId = ? OR RosterOwnerId = ?) "
+                    "AND NOT EXISTS (SELECT 1 FROM infolinkshell WHERE MasterCharacterId = ?) "
+                    "AND NOT EXISTS (SELECT 1 FROM houseiteminventory h JOIN charaglobalitem i ON i.itemId = h.ItemId "
+                    "WHERE i.CharacterId = ?)", CONNECTION_SYNC );
 
 }

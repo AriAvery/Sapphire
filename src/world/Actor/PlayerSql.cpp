@@ -18,6 +18,7 @@
 #include "Inventory/Item.h"
 #include "Inventory/ItemContainer.h"
 #include "Manager/ItemMgr.h"
+#include "PlayerChange.h"
 #include "Quest/Quest.h"
 #include "Quest/QuestRewards.h"
 #include <Util/Util.h>
@@ -169,6 +170,7 @@ bool Player::loadFromDb( uint64_t characterId, bool forLogin )
   if( !loadTribalJournal() || !loadActiveQuests() || !loadClassData() || !loadSearchInfo() || !loadHuntingLog() || !loadFriendList() || !loadBlacklist() || !loadAchievements() )
   {
     Logger::error( "chara#{0} data corrupt!", m_characterId );
+    return false;
   }
 
   m_questTracking.restore( questTracking.data(), questTracking.size(), [this]( auto slot ) {
@@ -198,9 +200,7 @@ bool Player::loadFromDb( uint64_t characterId, bool forLogin )
   if( m_hp == 0 )
     m_status = ActorStatus::Dead;
 
-  syncLastDBWrite();
-
-  return true;
+  return syncLastDBWrite();
 }
 
 bool Player::loadTribalJournal()
@@ -231,13 +231,12 @@ void Player::saveTribalJournal() const
 {
   if( !m_characterId )
     return;
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
   std::ostringstream ids;
   for( auto quest : m_tribalJournal.accepted )
     if( quest )
       ids << quest << ' ';
   const auto& rep = m_tribalJournal.reputation;
-  db.execute( fmt::format(
+  writePlayer( m_change, fmt::format(
     "REPLACE INTO charatribaljournal (CharacterId, ResetDay, Accepted, Amaljaa, Sylph, Kobold, Sahagin, Ixal, MorbidTurnInDay) "
     "VALUES ({}, {}, '{}', {}, {}, {}, {}, {}, {})", m_characterId, m_tribalJournal.day,
     ids.str(), rep[ 0 ], rep[ 1 ], rep[ 2 ], rep[ 3 ], rep[ 4 ], m_tribalJournal.morbidTurnInDay ) );
@@ -281,7 +280,10 @@ bool Player::loadActiveQuests()
 bool Player::loadAchievements()
 {
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  for( auto row : db.query( Db::ZoneDbStatements::CHARA_ACHIEV_SEL, m_characterId ) )
+  auto rows = db.query( Db::ZoneDbStatements::CHARA_ACHIEV_SEL, m_characterId );
+  if( rows.size() != 1 )
+    return false;
+  for( auto row : rows )
   {
     // progress data is a packed list of ( key, value ) uint32 pairs
     auto progressData = row.blob( "ProgressData" );
@@ -339,7 +341,7 @@ bool Player::loadClassData()
       std::memcpy( actions.data(), borrowAction.data(), std::min( borrowAction.size(), sizeof( actions ) ) );
   }
 
-  return true;
+  return getLevelForClass( getClass() ) != 0;
 }
 
 bool Player::loadSearchInfo()
@@ -392,54 +394,24 @@ bool Player::loadHuntingLog()
 
 void Player::updateSql()
 {
-  ////// Update player data
-  updateDbChara();
-
-  ////// Searchinfo
-  updateDbSearchInfo();
-
-  ////// QUESTS
-  updateDbAllQuests();
-
-  ////// Class
-  updateDbClass();
-
-  ////// MonterNote
-  updateDbMonsterNote();
-
-  ////// FriendList
-  updateDbFriendList();
-
-  ////// Blacklist
-  updateDbBlacklist();
-
-  ////// Achievement
-  updateDbAchievement();
-
-  ///// Store last write
-  syncLastDBWrite();
+  // Complete the snapshot before another save or a login can observe it.
+  commitChange( [&]( Db::Transaction& )
+  {
+    updateDbChara();
+    updateDbSearchInfo();
+    updateDbAllQuests();
+    updateDbClass();
+    updateDbMonsterNote();
+    updateDbFriendList();
+    updateDbBlacklist();
+    updateDbAchievement();
+    return true;
+  } );
 }
 
 void Player::updateDbChara() const
 {
-  auto& db = Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  /*"Hp 1, Mp 2, Tp 3, Gp 4, Mode 5, Mount 6, InvincibleGM 7, Voice 8, "
-  "Customize 9, ModelMainWeapon 10, ModelSubWeapon 11, ModelSystemWeapon 12, "
-  "ModelEquip 13, EmoteModeType 14, Language 15, IsNewGame 16, IsNewAdventurer 17, "
-  "TerritoryType 18, TerritoryId 19, PosX 20, PosY 21, PosZ 22, PosR 23, "
-  "OTerritoryType 24, OTerritoryId 25, OPosX 26, OPosY 27, OPosZ 28, OPosR 29, "
-  "Class 30, Status 31, TotalPlayTime 32, HomePoint 33, FavoritePoint 34, RestPoint 35, "
-  "ActiveTitle 36, TitleList 37, Achievement 38, Aetheryte 39, HowTo 40, Minions 41, Mounts 42, Orchestrion 43, "
-  "EquippedMannequin 44, ConfigFlags 45, QuestCompleteFlags 46, OpeningSequence 47, "
-  "QuestTracking 48, GrandCompany 49, GrandCompanyRank 50, Discovery 51, GMRank 52, Unlocks 53, "
-  "CFPenaltyUntil 54, Pose 55, DutyUnlocks 56, DutyClears 57, ChocoboTaxiStands 58, "
-  "LeveJournal 59, LeveHistory 60, LeveRefresh 61, LeveAllowances 62, BuddyName 63, buddy progress 64-69, "
-  "MealParam 70, MealRemainingMs 71, CharacterId 72"*/
 
-  const auto& unlocks = m_dutyProgress.unlocks();
-  const auto& clears = m_dutyProgress.clears();
-  const auto& buddy = m_battleBuddy.progress();
-  const auto meal = World::Action::ItemAction::saveMeal( *this );
   std::vector< uint8_t > customVec( sizeof( m_customize ) );
   std::memcpy( customVec.data(), m_customize, sizeof( m_customize ) );
 
@@ -467,7 +439,10 @@ void Player::updateDbChara() const
   std::vector< uint8_t > questCompleteVec( m_questCompleteFlags.size() );
   std::memcpy( questCompleteVec.data(), m_questCompleteFlags.data(), m_questCompleteFlags.size() );
 
-  auto questTrackerVec = m_questTracking.save();
+  const auto& dutyUnlocks = m_dutyProgress.unlocks();
+  const auto& dutyClears = m_dutyProgress.clears();
+  const auto& buddy = m_battleBuddy.progress();
+  const auto meal = World::Action::ItemAction::saveMeal( *this );
 
   std::vector< uint8_t > discoveryVec( m_discovery.size() );
   std::memcpy( discoveryVec.data(), m_discovery.data(), m_discovery.size() );
@@ -475,7 +450,7 @@ void Player::updateDbChara() const
   std::vector< uint8_t > unlockVec( m_unlocks.size() );
   std::memcpy( unlockVec.data(), m_unlocks.data(), m_unlocks.size() );
 
-  db.asyncExecute( Db::CHARA_UP,
+  writePlayer( m_change, Db::CHARA_UP,
               getHp(), // 1
               getMp(), // 2
               getTp(), // 3 TP
@@ -510,7 +485,7 @@ void Player::updateDbChara() const
               m_playTime, // 32
               m_homePoint, // 33
               std::vector< uint8_t >{ 0, 0, 0 }, // 34 FavoritePoint
-              getRestPoint(), // 35 RestPoint
+              getRestPoint(), // 35
               m_activeTitle, // 36 ActiveTitle
               std::move( titleListVec ), // 37
               std::move( aetheryteVec ), // 38
@@ -519,32 +494,30 @@ void Player::updateDbChara() const
               std::move( mountsVec ), // 41
               std::move( orchestrionVec ), // 42
               m_equippedMannequin, // 43 EquippedMannequin
-              0, // 44 DisplayFlags
-              std::move( questCompleteVec ), // 45
-              m_openingSequence, // 46
-              std::move( questTrackerVec ), // 47
-              m_gc, // 48
-              std::vector< uint8_t >{ m_gcRank[ 0 ], m_gcRank[ 1 ], m_gcRank[ 2 ] }, // 49 GrandCompanyRank
-              std::move( discoveryVec ), // 50
-              m_gmRank, // 51
-              m_configFlags, // 52
-              std::move( unlockVec ), // 53
-              m_cfPenaltyUntil, // 54
-              m_pose, // 55
-              std::vector< uint8_t >( unlocks.begin(), unlocks.end() ), // 56
-              std::vector< uint8_t >( clears.begin(), clears.end() ), // 57
-              std::vector< uint8_t >( m_chocoboTaxiStands.begin(), m_chocoboTaxiStands.end() ), // 58
-              m_leveJournal.saveSlots(), // 59
-              std::vector< uint8_t >( m_leveJournal.completed.begin(), m_leveJournal.completed.end() ), // 60
-              m_leveJournal.lastRefresh, m_leveJournal.allowances, // 61-62
-              m_buddyName, buddy.exp, buddy.rank, buddy.cap, // 63-66
-              buddy.skills[ 0 ], buddy.skills[ 1 ], buddy.skills[ 2 ], // 67-69
-              meal.param, meal.remainingMs, m_characterId ); // 70-72
+              std::move( questCompleteVec ),
+              m_openingSequence,
+              m_questTracking.save(),
+              m_gc,
+              std::vector< uint8_t >{ m_gcRank[ 0 ], m_gcRank[ 1 ], m_gcRank[ 2 ] },
+              std::move( discoveryVec ),
+              m_gmRank,
+              m_configFlags, // EquipDisplayFlags; leave the independent ConfigFlags column untouched.
+              std::move( unlockVec ),
+              m_cfPenaltyUntil,
+              m_pose,
+              std::vector< uint8_t >( dutyUnlocks.begin(), dutyUnlocks.end() ),
+              std::vector< uint8_t >( dutyClears.begin(), dutyClears.end() ),
+              std::vector< uint8_t >( m_chocoboTaxiStands.begin(), m_chocoboTaxiStands.end() ),
+              m_leveJournal.saveSlots(),
+              std::vector< uint8_t >( m_leveJournal.completed.begin(), m_leveJournal.completed.end() ),
+              m_leveJournal.lastRefresh, m_leveJournal.allowances,
+              m_buddyName, buddy.exp, buddy.rank, buddy.cap,
+              buddy.skills[ 0 ], buddy.skills[ 1 ], buddy.skills[ 2 ],
+              meal.param, meal.remainingMs, m_characterId );
 }
 
 void Player::updateDbClass() const
 {
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
   auto& exdData = Common::Service< Data::ExdData >::ref();
   uint8_t classJobIndex = exdData.getRow< Excel::ClassJob >( static_cast<uint8_t>( getClass() ) )->data().WorkIndex;
   auto& borrowAction = m_borrowActions[ classJobIndex ];
@@ -552,13 +525,13 @@ void Player::updateDbClass() const
   const auto& bonus = m_physicalBonuses[ classJobIndex ];
   std::vector< uint8_t > borrowActionVec( sizeof( borrowAction ) );
   std::memcpy( borrowActionVec.data(), borrowAction.data(), borrowActionVec.size() );
-  db.asyncExecute( Db::CHARA_CLASS_UP, getCurrentExp(), getLevel(), std::move( borrowActionVec ),
+
+  writePlayer( m_change, Db::CHARA_CLASS_UP, getCurrentExp(), getLevel(), std::move( borrowActionVec ),
                    std::vector< uint8_t >( bonus.begin(), bonus.end() ), m_characterId, classJobIndex );
 }
 
 void Player::updateDbMonsterNote()
 {
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
   // Category_0-11
   std::array< std::vector< uint8_t >, Common::ARRSIZE_MONSTERNOTE > categories;
   for( size_t i = 0; i < categories.size(); ++i )
@@ -570,7 +543,7 @@ void Player::updateDbMonsterNote()
     std::memcpy( &vector[ 1 ], reinterpret_cast< uint8_t* >( m_huntingLogEntries[ i ].entries ), 40 );
   }
 
-  db.asyncExecute( Db::CHARA_MONSTERNOTE_UP,
+  writePlayer( m_change, Db::CHARA_MONSTERNOTE_UP,
               std::move( categories[ 0 ] ), // Category_0
               std::move( categories[ 1 ] ),
               std::move( categories[ 2 ] ),
@@ -588,7 +561,6 @@ void Player::updateDbMonsterNote()
 
 void Player::updateDbFriendList()
 {
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
 
   std::vector< uint8_t > friendIds( 1600 );
   std::vector< uint8_t > inviteIds( 1600 );
@@ -596,24 +568,22 @@ void Player::updateDbFriendList()
   std::memcpy( friendIds.data(), m_friendList.data(), 1600 );
   std::memcpy( inviteIds.data(), m_friendInviteList.data(), 1600 );
 
-  db.asyncExecute( Db::CHARA_FRIENDLIST_UP, std::move( friendIds ), std::move( inviteIds ), m_characterId );
+  writePlayer( m_change, Db::CHARA_FRIENDLIST_UP, std::move( friendIds ), std::move( inviteIds ), m_characterId );
 }
 
 
 void Player::updateDbBlacklist()
 {
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
 
   std::vector< uint8_t > blIds( 1600 );
 
   std::memcpy( blIds.data(), m_blacklist.data(), 1600 );
 
-  db.asyncExecute( Db::CHARA_BLACKLIST_UP, std::move( blIds ), m_characterId );
+  writePlayer( m_change, Db::CHARA_BLACKLIST_UP, std::move( blIds ), m_characterId );
 }
 
 void Player::updateDbAchievement()
 {
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
 
   std::vector< uint32_t > flattenMap;
   flattenMap.reserve( m_achievementData.progressData.size() * 2 );
@@ -631,7 +601,7 @@ void Player::updateDbAchievement()
   std::memcpy( progressList.data(), flattenMap.data(), progressList.size() );
   std::memcpy( history.data(), m_achievementData.history.data(), history.size() );
 
-  db.asyncExecute( Db::CHARA_ACHIEV_UP, std::move( unlockList ), std::move( progressList ), std::move( history ), m_characterId );
+  writePlayer( m_change, Db::CHARA_ACHIEV_UP, std::move( unlockList ), std::move( progressList ), std::move( history ), m_characterId );
 }
 
 
@@ -646,23 +616,21 @@ void Player::insertDbClass( const uint8_t classJobIndex, uint8_t level ) const
 
 void Player::updateDbSearchInfo() const
 {
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  db.asyncExecute( Db::CHARA_SEARCHINFO_UP_SELECTCLASS, m_searchSelectClass, m_characterId );
+  writePlayer( m_change, Db::CHARA_SEARCHINFO_UP_SELECTCLASS, m_searchSelectClass, m_characterId );
 
-  db.asyncExecute( Db::CHARA_SEARCHINFO_UP_SELECTREGION, m_searchSelectRegion, m_characterId );
+  writePlayer( m_change, Db::CHARA_SEARCHINFO_UP_SELECTREGION, m_searchSelectRegion, m_characterId );
 
-  db.asyncExecute( Db::CHARA_SEARCHINFO_UP_SEARCHCOMMENT, std::string( m_searchMessage ), m_characterId );
+  writePlayer( m_change, Db::CHARA_SEARCHINFO_UP_SEARCHCOMMENT, std::string( m_searchMessage ), m_characterId );
 }
 
 void Player::updateDbAllQuests() const
 {
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
   for( int32_t i = 0; i < 30; i++ )
   {
     if( m_quests[ i ].getId() == 0 )
       continue;
 
-    db.asyncExecute( Db::CHARA_QUEST_UP,
+    writePlayer( m_change, Db::CHARA_QUEST_UP,
                 m_quests[ i ].getSeq(),
                 m_quests[ i ].getFlags(),
                 m_quests[ i ].getUI8A(),
@@ -680,8 +648,9 @@ void Player::updateDbAllQuests() const
 
 void Player::deleteDbQuest( uint16_t questId ) const
 {
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  db.execute( Db::CHARA_QUEST_DEL, m_characterId, questId );
+  // Finish deleting the old row before the next accepted quest reuses
+  // its slot. Separate database workers can otherwise reverse the writes.
+  writePlayer( m_change, Db::CHARA_QUEST_DEL, m_characterId, questId );
 }
 
 void Player::insertDbQuest( uint16_t questId, uint8_t index, uint8_t seq ) const

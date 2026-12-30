@@ -6,6 +6,7 @@
 #include <Util/SpawnIndexAllocator.h>
 #include <spdlog/fmt/fmt.h>
 #include <optional>
+#include <functional>
 
 #include "Chara.h"
 #include "BattleBuddy.h"
@@ -30,6 +31,9 @@ namespace Sapphire::World
   class OfflinePartyTest;
   namespace Spiritbond { enum class Activity; }
 }
+
+namespace Sapphire::Db { class Transaction; }
+namespace Sapphire::Entity { struct PlayerChange; }
 
 namespace Sapphire::Entity
 {
@@ -596,6 +600,13 @@ namespace Sapphire::Entity
     /*! generate the update sql based on update flags */
     void updateSql();
 
+    // A logical player operation has one commit point, including nested item grants.
+    bool commitChange( const std::function< bool( Db::Transaction& ) >& work );
+    bool changing() const { return m_change != nullptr; }
+    void afterCommit( std::function< void() > publish );
+    void changeStack( const ItemPtr& item, uint32_t quantity );
+    void changeSlot( const ItemContainerPtr& container, uint16_t slot, const ItemPtr& item );
+
     /*! initialize player data from db, by character id */
     bool loadFromDb( uint64_t characterId, bool forLogin );
 
@@ -930,6 +941,8 @@ namespace Sapphire::Entity
     std::array< uint64_t, 80 > m_recastEnd{};
     std::array< float, 80 > m_recastMax{};
 
+    PlayerChange* m_change = nullptr;
+    void flushInventory( Common::InventoryType type );
     InventoryMap m_storageMap;
 
     Common::Vector3 m_prevPos{};

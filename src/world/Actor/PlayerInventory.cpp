@@ -34,6 +34,7 @@
 #include "Manager/InventoryMgr.h"
 #include "Manager/RegistrationGil.h"
 #include "Manager/ItemMgr.h"
+#include "PlayerChange.h"
 #include "Manager/PlayerMgr.h"
 #include "Manager/MgrUtil.h"
 
@@ -810,7 +811,14 @@ uint32_t Player::getCrystal( CrystalType type )
 
 void Player::writeInventory( InventoryType type )
 {
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
+  if( m_change )
+    m_change->bags.insert( type );
+  else
+    flushInventory( type );
+}
+
+void Player::flushInventory( InventoryType type )
+{
 
   auto storage = m_storageMap[ type ];
 
@@ -834,8 +842,7 @@ void Player::writeInventory( InventoryType type )
   if( storage->isMultiStorage() )
     query += " AND storageId = " + std::to_string( static_cast< uint16_t >( type ) );
 
-  // Keep successive snapshots of the same bag in order when multiple rewards arrive.
-  db.execute( query );
+  writePlayer( m_change, query );
 }
 
 void Player::writeItem( ItemPtr pItem ) const
