@@ -237,14 +237,18 @@ namespace Sapphire::Network::ActorControl
      */ 
     AetherReductionDlg = 0x17D,
 
-    PlayActionTimeline = 0x197,
-    /*!
-     * param1 = state
-     * param2 = actorid
-     */
-    SetSharedGroupTimelineState = 0x199,
-    Unk6 = 0x19C,
-    PlaySharedGroupTimeline = 0x19D,
+    PlayCharacterActionTimeline = 0x197,
+    WarpEventResultAlias = 0x198, // Same exit result and landing index as 0xD0.
+
+    SetSharedGroupTimelineState = 0x199, // Timeline mask. A stand uses the third and fourth fields for its selector and layout ID.
+    PlaySharedGroupTimeline = 0x19A, // Timeline slot and seek time in milliseconds.
+    EndActionTimeline = 0x19B,
+    PlayActionTimeline = 0x19C,
+    SynchronizeSharedGroupTimelines = 0x19D, // Stored state and playback mask.
+
+    SetShow = 0x19E,
+    SetHide = 0x19F,
+    SetEventObjectUserData = 0x1A0,
 
     SetTitle = 0x1F4,
     TitleGained = 0x1F5,

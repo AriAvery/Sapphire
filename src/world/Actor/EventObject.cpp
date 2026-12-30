@@ -168,12 +168,6 @@ void EventObject::setState( uint8_t state )
   Network::Util::Packet::sendActorControl( getInRangePlayerIds(), getId(), SetSharedGroupTimelineState, state, getId() );
 }
 
-void EventObject::playSharedGroupTimeline( uint32_t flag, uint32_t animationFlag )
-{
-  Network::Util::Packet::sendActorControl( getInRangePlayerIds(), getId(), PlaySharedGroupTimeline, flag,
-                                           animationFlag );
-}
-
 void EventObject::setHousingLink( uint32_t housingLink )
 {
   m_housingLink = housingLink;
@@ -408,8 +402,10 @@ const std::vector< EventObjectCollision >& EventObject::getCollisionData() const
 void EventObject::setAnimation( uint32_t animation )
 {
   m_animation = animation;
-  // todo: first parameter doesn't seem to affect anything?
-  playSharedGroupTimeline( 0, animation );
+
+  // Keep the stored mask consistent with Args2 on CreateObject for later arrivals.
+  const auto mask = static_cast< uint16_t >( animation );
+  Network::Util::Packet::sendActorControl( getInRangePlayerIds(), getId(), SynchronizeSharedGroupTimelines, mask, mask );
 }
 
 uint32_t EventObject::getAnimation() const

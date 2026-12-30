@@ -1614,7 +1614,7 @@ namespace Sapphire::World::Encounter
       // On model 306, mon_sp011 (1440) blends back to idle mid-lift.
       // The paired warp timelines play the full leap and hold Titan offscreen.
       if( flight.takeoff == 654 )
-        control( Network::ActorControl::PlayActionTimeline, 4609 );
+        control( Network::ActorControl::PlayCharacterActionTimeline, 4609 );
       else
         actions.handleTargetedAction( *boss, flight.takeoff, boss->getId(), 0 );
       flight.takeoff = 0;
@@ -1639,7 +1639,7 @@ namespace Sapphire::World::Encounter
     // After the heart breaks, warp_end itself supplies the landing.
     if( flight.touchdownAt && flight.landing == 655 && !flight.revealQueued && time + 80 >= flight.touchdownAt )
     {
-      control( Network::ActorControl::PlayActionTimeline, 4610 );
+      control( Network::ActorControl::PlayCharacterActionTimeline, 4610 );
       flight.revealQueued = true;
     }
     if( flight.touchdownAt && time >= flight.touchdownAt )
