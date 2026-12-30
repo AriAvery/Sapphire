@@ -1,3 +1,4 @@
+#include <charconv>
 #include <cinttypes>
 
 #include <Common.h>
@@ -326,10 +327,21 @@ void DebugCommandMgr::set( char* data, Entity::Player& player, std::shared_ptr< 
   }
   else if( subCommand == "festival" )
   {
-    uint16_t festivalId;
-    uint16_t additionalId;
+    std::string first, second;
+    splitSubCommand( params, first, second );
+    const auto parseId = []( const std::string& value, uint16_t& id )
+    {
+      const auto end = value.data() + value.size();
+      const auto result = std::from_chars( value.data(), end, id );
+      return result.ec == std::errc{} && result.ptr == end;
+    };
 
-    sscanf( params.c_str(), "%hu %hu", &festivalId, &additionalId );
+    uint16_t festivalId = 0;
+    uint16_t additionalId = 0;
+    if( !parseId( first, festivalId ) || ( !second.empty() && !parseId( second, additionalId ) ) )
+    {
+      return;
+    }
 
     terriMgr.setCurrentFestival( festivalId, additionalId );
   }
