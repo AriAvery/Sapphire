@@ -54,7 +54,7 @@ Two more encounters use local combat adaptations because their original battle a
 
 ## FATE enemy combat
 
-The [actor and skill audit](capture-audit/fate-skills.csv) covers all 426 timelines. The review now includes 779 hostile skill assignments and the Storm Sergeant?s Overpower across 353 FATEs and 223 basic attack profiles across 216 FATEs. The two sets overlap. There are 359 events with explicit combat rules. Of the 67 without them, 30 have seasonal progression, four have static targets and 33 lack sufficient evidence for new mechanics. Each row represents a distinct hostile NPC name and base in a territory and FATE. The server applies the same profile to the initial spawn and its replacements. A profile changes the ordinary swing. Scheduled skills use a separate timer and an explicit base ID so they cannot leak to a different variant. The original unscoped rules for three events remain in place.
+The [actor and skill audit](capture-audit/fate-skills.csv) covers all 426 timelines. The review now includes 779 hostile skill assignments and the Storm Sergeant?s Overpower across 353 FATEs and 224 basic attack profiles across 217 FATEs. The two sets overlap. There are 359 events with explicit combat rules. Of the 67 without them, 30 have seasonal progression, four have static targets and 33 lack sufficient evidence for new mechanics. Each row represents a distinct hostile NPC name and base in a territory and FATE. The server applies the same profile to the initial spawn and its replacements. A profile changes the ordinary swing. Scheduled skills use a separate timer and an explicit base ID so they cannot leak to a different variant. The original unscoped rules for three events remain in place.
 
 ### Sources and confidence
 
