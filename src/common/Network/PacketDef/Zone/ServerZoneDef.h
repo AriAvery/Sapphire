@@ -633,6 +633,19 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
   };
   static_assert( sizeof( FFXIVIpcResting ) == 16 );
 
+  struct FFXIVIpcBallistaStart : FFXIVIpcBasePacket< BallistaStart >
+  {
+    uint8_t DataIndex;
+    uint8_t padding;
+    uint16_t PosX;
+    uint16_t PosY;
+    uint16_t PosZ;
+    uint16_t Dir;
+    uint16_t Radius;
+    uint32_t EntityId;
+  };
+  static_assert( sizeof( FFXIVIpcBallistaStart ) == 16 );
+
   struct FFXIVIpcRecastGroup : FFXIVIpcBasePacket< RecastGroup >
   {
     float Recast[80];

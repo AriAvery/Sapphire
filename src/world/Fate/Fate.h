@@ -44,6 +44,8 @@ namespace Sapphire::World
     uint32_t escortWaypoint{ 0 };
     uint32_t completed{ 0 };
     uint8_t progress{ 0 };
+    uint8_t defenseTotal{ 0 };
+    uint8_t defenseRemaining{ 0 };
     bool failed{ false };
     Common::FateStatus status{ Common::FateStatus::Inactive };
 
@@ -72,5 +74,6 @@ namespace Sapphire::World
     bool receiveItem( Entity::Player& player, uint32_t amount );
     void advance( uint32_t amount, uint64_t time );
     void setProgress( uint8_t percent );
+    void sendProgress() const;
   };
 }// namespace Sapphire::World

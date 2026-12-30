@@ -20,6 +20,8 @@ namespace Sapphire::World
   public:
     explicit Dungeon( InstanceContent& instance );
     void load( const std::string& name );
+    bool startCastrumGun( Entity::Player& player, uint32_t entityId );
+    bool fireCastrumGun( Entity::Player& player, const Common::Vector3& pos, uint32_t requestId );
     void meetPathfinder( Entity::Player& player );
     void update( uint64_t tickCount );
     bool finalEncounterActive() const;
@@ -65,6 +67,37 @@ namespace Sapphire::World
     bool ultimaDone() const { return m_ultima.done; }
 
   private:
+    struct Castrum {
+      uint64_t clock{};
+      std::array< uint64_t, 2 > pumpAt{};
+      Entity::BNpcPtr cid, wall, generator, craft;
+      std::array< Entity::BNpcPtr, 12 > formation{};
+      bool batteryStarted{};
+      std::set< uint32_t > shipViewers, pendingCrashViewers;
+      std::vector< Common::Vector3 > path;
+      size_t segment{}, point{};
+      uint64_t last{}, nextShot{}, nextCast{}, crash{};
+      unsigned shots{}, hits{};
+      Common::Vector3 origin{};
+    } m_castrum;
+    void updateCastrum( uint64_t now );
+    void fireCastrumBattery( Entity::Player& player, Entity::EventObject& object );
+    struct Artillery {
+      uint64_t now{};
+      uint32_t armorId{};
+      struct Loader {
+        uint32_t destination{};
+        uint64_t arrival{}, home{};
+        Common::Vector3 start{};
+      };
+      std::map< uint32_t, uint32_t > aims;
+      std::array< Loader, 2 > loaders{};
+      std::array< bool, 4 > loaded{};
+      std::array< uint64_t, 6 > restore{};
+    } m_artillery;
+    void updateCastrumArtillery( uint64_t now );
+    void loadCastrumMissile( Entity::Player& player, size_t side );
+
     struct Lift {
       struct Landing {
         Entity::EventObjectPtr gate, call, lever;
@@ -91,7 +124,6 @@ namespace Sapphire::World
       std::string skipIf;
       std::optional< Common::Vector3 > destination;
       std::optional< Common::Vector3 > checkpoint;
-      bool movePartyToCheckpoint{ false };
       std::optional< uint8_t > sequence;
     };
 

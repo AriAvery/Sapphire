@@ -914,6 +914,10 @@ namespace Sapphire::Entity
     void setPos( float x, float y, float z, bool broadcastUpdate = true, bool sendPacketToSelf = false ) override;
 
   private:
+    bool changeMainHand( uint16_t tab, uint16_t index, bool preferArmory );
+    bool applyEquipment( std::optional< uint32_t > gearSetContext, const uint16_t ( &storage )[ Common::SoulCrystal + 1 ],
+                         const int16_t ( &indices )[ Common::SoulCrystal + 1 ], bool preferArmory );
+
     using InventoryMap = std::map< uint16_t, ItemContainerPtr >;
 
     void applyConditions( const Condition& next );

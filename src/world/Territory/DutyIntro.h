@@ -18,9 +18,6 @@ namespace Sapphire::World
   {
     if( !finalStep )
     {
-      // These routes split the last confrontation into two encounters.
-      if( contentId == 15 && encounter == "MagitekArmor" )
-        return { 276, 151 };
       if( contentId == 38 && encounter == "Ascians" )
         return { 900, 173 };
       return {};

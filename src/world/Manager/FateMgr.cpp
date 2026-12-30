@@ -322,6 +322,12 @@ namespace Sapphire::World::Manager
       fate.finished = 0;
       fate.failed = false;
       fate.progress = 0;
+      fate.defenseTotal = 0;
+      if( !fate.config().escortPathId )
+        for( const auto& actor : fate.definition.participants )
+          if( actor.onDefeat.type == Encounter::FateDefeat::Type::Fail )
+            ++fate.defenseTotal;
+      fate.defenseRemaining = fate.defenseTotal;
       fate.completed = 0;
       fate.escortDeadline = 0;
       // The client must see CreateFate before the first timeline actor.
@@ -391,7 +397,7 @@ namespace Sapphire::World::Manager
           if( auto pNpc = fate.pEncounter->getBNpc( fate.config().startLayout ) )
             sendActorControlSelf( *pPlayer, id, UnregisterFateActor, pNpc->getId() );
         }
-        sendFateProgress( *pPlayer, fate.config().id, fate.progress );
+        sendFateProgress( *pPlayer, fate );
       }
     }
   }

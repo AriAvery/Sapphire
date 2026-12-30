@@ -1,5 +1,6 @@
 #include "FateSmokeTest.h"
 #include "LivingWorld.h"
+#include "AdventurerLife.h"
 #include "OfflineRules.h"
 
 #include <filesystem>
@@ -16,6 +17,7 @@
 #include <Event/EventDefs.h>
 #include <Manager/EventMgr.h>
 #include <Manager/FateMgr.h>
+#include <Manager/TaskMgr.h>
 #include <Manager/TerritoryMgr.h>
 #include <Service.h>
 #include <Network/CommonActorControl.h>
@@ -70,6 +72,16 @@ namespace Sapphire::World::Manager
 
   bool FateSmokeTest::run( Sapphire::Territory& territory )
   {
+    for( uint8_t job : { 1, 2, 3, 4, 5, 6, 7, 26, 29 } )
+    {
+      using AdventurerLife::canRoam;
+      if( canRoam( 141, job, 7, 5 ) != ( job == 1 || job == 2 || job == 7 ) ||
+          canRoam( 148, job, 14, 14 ) != ( job >= 4 && job <= 6 ) ||
+          canRoam( 134, job, 1, 0 ) != ( job == 3 || job == 26 || job == 29 ) ||
+          !canRoam( 148, job, 7, 15 ) || !canRoam( 141, job, 15, 5 ) || !canRoam( 155, job, 7, 5 ) )
+        return false;
+    }
+    Logger::info( "Regional visitor guilds, level 15 travel and higher-level pockets passed" );
     auto pMgr = territory.getFateMgr();
     auto definitionCount = []( const std::string& zone )
     {
@@ -348,8 +360,11 @@ namespace Sapphire::World::Manager
           auto pBoss = fate.pEncounter->getBNpc( layout );
           if( !pBoss || pBoss->getFateId() != id || !pBoss->isAlive() )
             return false;
-          if( defender && !pBoss->hateListHasActor( defender ) )
+          if( defender && ( !pBoss->hateListHasActor( defender ) || pBoss->hateListGetValue( defender ) != 1 ) )
+          {
+            Logger::error( "FATE {} initial boss enmity toward defense target is incorrect", id );
             return false;
+          }
           if( id == 331 )
           {
             auto sergeant = fate.pEncounter->getBNpc( fate.config().startLayout );
@@ -375,6 +390,103 @@ namespace Sapphire::World::Manager
                 enemies.push_back( npc );
             if( enemies.empty() )
               return false;
+            if( id == 344 && !wave )
+            {
+              // Fight one goblin while a different one casts Firecracker Shower.
+              auto observer = std::make_shared< TestPlayer >();
+              observer->setId( 0x10000129 );
+              observer->setTerritoryId( pZone->getGuId() );
+              observer->setTerritoryTypeId( area );
+              observer->setClassJob( Common::ClassJob::Gladiator );
+              observer->setLevel( 8 );
+              observer->setConnected( true );
+              observer->setLoadingComplete( true );
+              // The simulation restores the crowd agent's position. Spawn
+              // around the arena centre so the visitor joins even on an edge pull.
+              observer->setPos( fate.definition.position, false );
+              observer->addInRangeActor( enemies.front() );
+              VisitorRules visitors{ 0, 1, false };
+              LivingWorld::simulate( *observer, 1000, visitors );
+              auto visitor = LivingWorld::visitor( *observer, 0 );
+              auto fail = []( int line ) {
+                Logger::error( "Deface the Facts visitor damage failed at {}", line );
+                return false;
+              };
+              if( !visitor || enemies.size() < 2 )
+                return fail( __LINE__ );
+              // This synthetic visitor can roll a high-level tank. Dropping
+              // only the level to 8 leaves enough defence to absorb the
+              // entire hit. Test target eligibility without random armour.
+              visitor->setLevel( 8 );
+              for( uint16_t slot = Common::OffHand; slot < Common::SoulCrystal; ++slot )
+                if( auto item = visitor->getItemAt( Common::GearSet0, slot ) )
+                  item->setDurability( 0 );
+              visitor->calculateStats();
+              visitor->resetHp();
+              visitor->setPos( enemies.front()->getPos(), false );
+              LivingWorld::simulate( *observer, 4000, visitors );
+              auto caster = enemies[ 1 ];
+              if( visitor->getFateId() != id || !visitor->canResolveAction( *enemies.front() ) ||
+                  caster->canResolveAction( *visitor ) )
+                return fail( __LINE__ );
+              observer->addInRangeActor( caster );
+              if( !caster->canResolveAction( *visitor ) || visitor->canResolveAction( *caster ) ||
+                  caster->hateListHasActor( visitor ) )
+                return fail( __LINE__ );
+              auto shower = Action::make_Action( caster, 407, 0 );
+              shower->setTargetId( caster->getId() );
+              shower->setPos( caster->getPos() );
+              if( !shower->init( 0, AI::EnemySkills::catalogueEffect( 407 ) ) )
+                return fail( __LINE__ );
+              auto hit = [&] {
+                std::vector< Entity::CharaPtr > targets;
+                shower->snapshotAffectedActors( targets );
+                return std::find( targets.begin(), targets.end(), visitor ) != targets.end();
+              };
+              visitor->setPos( caster->getPos() + Common::Vector3{ 10.f, 0.f, 0.f }, false );
+              if( hit() )
+                return fail( __LINE__ );
+              visitor->setPos( caster->getPos() + Common::Vector3{ 1.f, 0.f, 0.f }, false );
+              if( !hit() )
+                return fail( __LINE__ );
+              const auto hp = visitor->getHp();
+              shower->setCastTime( 0 );
+              shower->start();
+              auto& tasks = Common::Service< TaskMgr >::ref();
+              const auto impact = Common::Util::getTimeMs();
+              tasks.update( impact );
+              tasks.update( impact + 3000 );
+              // Firecracker Shower applies Stun only. Bomb Toss deals damage around a targeted crate.
+              if( !visitor->hasStatusEffect( 2 ) || visitor->getHp() != hp )
+                return fail( __LINE__ );
+              auto crate = caster->hateListGetHighest();
+              if( !crate )
+                return fail( __LINE__ );
+              if( !caster->isInRangeSet( crate ) )
+                caster->addInRangeActor( crate );
+              auto bomb = Action::make_Action( caster, 405, 0 );
+              bomb->setTargetId( crate->getId() );
+              bomb->setPos( crate->getPos() );
+              if( !bomb->init( 0, AI::EnemySkills::catalogueEffect( 405 ) ) )
+                return fail( __LINE__ );
+              visitor->setPos( crate->getPos() + Common::Vector3{ 1.f, 0.f, 0.f }, false );
+              bomb->setCastTime( 0 );
+              bomb->start();
+              const auto thrown = Common::Util::getTimeMs();
+              tasks.update( thrown );
+              tasks.update( thrown + 3000 );
+              if( visitor->getHp() >= hp )
+              {
+                Logger::error( "Bomb Toss hit {} targets, interrupted {}, visitor hp {} -> {}, caster allowed {}",
+                               bomb->getHitCharas().size(), bomb->isInterrupted(), hp, visitor->getHp(),
+                               caster->canResolveAction( *visitor ) );
+                return fail( __LINE__ );
+              }
+              Logger::info( "Goblin stun and Bomb Toss hit another goblin's visitor for {} HP", hp - visitor->getHp() );
+              LivingWorld::logout( *observer );
+              if( caster->canResolveAction( *visitor ) )
+                return fail( __LINE__ );
+            }
             if( std::any_of( enemies.begin(), enemies.end(), [ & ]( const auto& npc )
             {
               auto action = fate.definition.actions.find( npc->getBNpcNameId() );
@@ -428,6 +540,99 @@ namespace Sapphire::World::Manager
               }
               Logger::info( "Copied Peistes wave {} has three reachable enemies fighting the Brass Blade", wave );
             }
+            if( id == 374 )
+            {
+              auto nav = pZone->getNaviProvider();
+              if( !nav || !defender || enemies.size() != 3 || fate.config().goal != 9 )
+                return false;
+              for( const auto& npc : enemies )
+                if( npc->getPos().x > defender->getPos().x - 20.f ||
+                    npc->getPos().z < defender->getPos().z + 20.f ||
+                    npc->hateListGetHighest() != defender ||
+                    !nav->isPointReachable( npc->getPos(), defender->getPos() ) )
+                  return false;
+              auto reached = [&]( const auto& npc ) {
+                return Common::Util::distance( npc->getPos(), defender->getPos() ) < 8.f;
+              };
+              for( uint64_t elapsed = 100; elapsed <= 20000; elapsed += 100 )
+              {
+                nav->update( 0.1f );
+                for( const auto& npc : enemies )
+                  npc->update( now + wave * 30000ULL + elapsed );
+                if( std::all_of( enemies.begin(), enemies.end(), reached ) )
+                  break;
+              }
+              if( !std::all_of( enemies.begin(), enemies.end(), reached ) )
+              {
+                Logger::error( "Wrecked Rats wave {} failed to reach the guard", wave + 1 );
+                return false;
+              }
+              Logger::info( "Wrecked Rats wave {} reached the guard from the southwest", wave + 1 );
+            }
+            if( id == 375 )
+            {
+              auto nav = pZone->getNaviProvider();
+              const auto center = fate.definition.position;
+              const auto radius = fate.definition.position2.x;
+              std::vector< Entity::BNpcPtr > guards;
+              for( auto layout : { 4104388u, 4106014u } )
+                if( auto guard = fate.pEncounter->getBNpc( layout ); guard && guard->isAlive() )
+                  guards.push_back( guard );
+              auto failed = [&]( int line ) {
+                Logger::error( "Survivor Rats wave {} failed at {}, first attacker z {}, guards {} first z {}",
+                               wave + 1, line, enemies.front()->getPos().z, guards.size(),
+                               guards.empty() ? 0.f : guards.front()->getPos().z );
+                return false;
+              };
+              if( !nav || enemies.size() != 4 || guards.size() + wave != 2 || fate.config().goal != 12 )
+                return failed( __LINE__ );
+              for( const auto& guard : guards )
+              {
+                if( guard->getBNpcType() != Common::BNpcType::Friendly ||
+                    ( !wave && guard->getPos().z <= center.z + radius ) ||
+                    std::count_if( enemies.begin(), enemies.end(), [&]( const auto& npc ) {
+                      return npc->hateListGetHighest() == guard && guard->hateListHasActor( npc ) &&
+                             nav->isPointReachable( npc->getPos(), guard->getPos() );
+                    } ) != enemies.size() / guards.size() )
+                  return failed( __LINE__ );
+              }
+              for( const auto& npc : enemies )
+                if( npc->getPos().z >= center.z - radius || !nav->isAgentNavigable( npc->getAgentId() ) )
+                  return failed( __LINE__ );
+
+              // Exercise actual controller movement, including the last wave
+              // after both guards have fallen, before the normal range checks.
+              auto reached = [&]( const auto& npc ) {
+                if( Common::Util::distance( npc->getPos(), center ) >= 28.f )
+                  return false;
+                if( wave || npc->getBNpcType() == Common::BNpcType::Friendly )
+                  return true;
+                auto target = npc->hateListGetHighest();
+                return target && Common::Util::distance( npc->getPos(), target->getPos() ) < 9.f;
+              };
+              for( uint64_t elapsed = 100; elapsed <= 20000; elapsed += 100 )
+              {
+                nav->update( 0.1f );
+                for( const auto& npc : enemies )
+                  npc->update( now + wave * 30000ULL + elapsed );
+                for( const auto& guard : guards )
+                  guard->update( now + wave * 30000ULL + elapsed );
+                if( std::all_of( enemies.begin(), enemies.end(), reached ) &&
+                    std::all_of( guards.begin(), guards.end(), reached ) )
+                  break;
+              }
+              if( !std::all_of( enemies.begin(), enemies.end(), reached ) ||
+                  !std::all_of( guards.begin(), guards.end(), reached ) )
+                return failed( __LINE__ );
+              if( !guards.empty() )
+              {
+                guards.front()->setHp( 0 );
+                pRotation->onDeath( *guards.front() );
+                if( fate.failed || fate.completed != 4 * wave )
+                  return failed( __LINE__ );
+              }
+              Logger::info( "Survivor Rats wave {} reached the battlefield, surviving guards = {}", wave + 1, guards.size() );
+            }
             for( const auto& npc : enemies )
             {
               if( defender && !npc->hateListHasActor( defender ) )
@@ -435,6 +640,24 @@ namespace Sapphire::World::Manager
               pPlayer->setPos( npc->getPos(), false );
               if( !npc->isAlive() || !fate.inRange( *pPlayer ) )
                 return false;
+              if( id == 344 )
+              {
+                auto guard = npc->hateListGetHighest();
+                if( !guard || guard->getId() != npc->getTargetId() || npc->hateListGetHighestValue() != 1 ||
+                    guard->getMaxHp() != 420 || fate.defenseRemaining != 3 )
+                  return false;
+                pPlayer->setFateId( id );
+                npc->onActionHostile( pPlayer, 5 );
+                if( npc->getTargetId() != pPlayer->getId() || npc->hateListGetHighest() != pPlayer )
+                {
+                  Logger::error( "Deface the Facts attacker did not switch to the player" );
+                  return false;
+                }
+                npc->deaggro( pPlayer );
+                pPlayer->setFateId( 0 );
+                if( npc->getTargetId() != guard->getId() )
+                  return false;
+              }
               pRotation->onDeath( *npc );
               pZone->removeActor( npc );
               if( fate.config().escortPathId && fate.completed == 1 )
@@ -490,12 +713,33 @@ namespace Sapphire::World::Manager
         if( defender )
         {
           pRotation->activate( fate, now );
-          auto guard = fate.pEncounter->getBNpc( defender->getLayoutId() );
-          if( !guard || !guard->isAlive() )
+          const auto total = fate.defenseTotal;
+          auto remaining = total;
+          auto counterMatches = [&] {
+            FateContextWorkPacket packet( pPlayer->getId(), id, fate.progress, fate.defenseTotal, fate.defenseRemaining );
+            return packet.data().work[ 1 ] == total && packet.data().work[ 2 ] == remaining &&
+                   packet.data().progress == 0;
+          };
+          if( !counterMatches() || ( id == 344 && total != 3 ) )
             return false;
-          pRotation->onDeath( *guard );
-          if( !fate.failed || fate.progress )
+          for( const auto& actor : fate.definition.participants )
+          {
+            if( actor.onDefeat.type != Encounter::FateDefeat::Type::Fail )
+              continue;
+            auto guard = fate.pEncounter->getBNpc( actor.layoutId );
+            if( !guard || !guard->isAlive() )
+              return false;
+            pRotation->onDeath( *guard );
+            pRotation->onDeath( *guard ); // Duplicate notification must not cost a second objective.
+            if( remaining )
+              --remaining;
+            if( !counterMatches() || fate.failed != ( remaining == 0 ) || fate.progress )
+              return false;
+          }
+          if( !fate.failed || remaining )
             return false;
+          if( id == 344 )
+            Logger::info( "Deface the Facts passed 3/3 through 0/3, player threat, fallback and objective HP" );
           pRotation->remove( fate );
         }
         if( pZone->getBNpcs().size() != count )
@@ -1456,7 +1700,10 @@ namespace Sapphire::World::Manager
     LivingWorld::simulate( *pPlayer, 1000, visitors );
     auto passer = LivingWorld::visitor( *pPlayer, 0 );
     if( !passer )
+    {
+      Logger::error( "No independent visitor spawned for the level sync test" );
       return false;
+    }
     // Place the encounter alongside the generated route so roster and navmesh
     // randomness cannot determine whether the traveller is inside the event.
     const auto center = boss.definition.position;
@@ -1469,7 +1716,12 @@ namespace Sapphire::World::Manager
     LivingWorld::simulate( *pPlayer, 4000, visitors );
     if( passer->getFateId() != 123 || passer->getEffectiveLevel() != boss.config().syncLevel ||
         !passer->canResolveAction( *sprite ) || pPlayer->getFateId() || boss.participants.count( passer->getId() ) )
+    {
+      Logger::error( "Visitor FATE {} level {} expected {}, target {}, observer {}, enrolled {}",
+                     passer->getFateId(), passer->getEffectiveLevel(), boss.config().syncLevel,
+                     passer->canResolveAction( *sprite ), pPlayer->getFateId(), boss.participants.count( passer->getId() ) );
       return false;
+    }
     // Damage taken during the fight survives unsync. Set HP after the initial regeneration tick.
     passer->setHp( passer->getMaxHp() * 3 / 4 );
     // Even queued actions must stop when the event ends.

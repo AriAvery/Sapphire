@@ -16,7 +16,7 @@
       "layoutId": 3977801,
       "hp": 650,
       "friendly": true,
-      "flags": ["NoRoam", "NoDeaggro", "AutoAttackDisabled"],
+      "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
       "subactors": []
@@ -109,6 +109,9 @@
   "eobjs": [],
   "selectors": [],
   "mechanics": {"duty": "QuestBattleObjectives"},
+  "combatProfiles": [
+    {"nameId": 944, "baseId": 628, "autoAttackId": 7, "range": 2, "intervalMs": 2500}
+  ],
   "ambientActions": [
     {"nameId": 923, "baseId": 627, "actionId": 75, "initialDelayMs": 1500, "cooldownMs": 10100, "range": 4, "fallbackPotency": 65},
     {"nameId": 923, "baseId": 627, "actionId": 76, "initialDelayMs": 4700, "cooldownMs": 9000, "range": 4, "fallbackPotency": 65},
@@ -135,7 +138,8 @@
                 "engage": {
                   "Freelancer1": ["player", "Bruce"],
                   "Freelancer2": ["player", "Bruce"],
-                  "Freelancer3": ["player", "Bruce"]
+                  "Freelancer3": ["player", "Bruce"],
+                  "Bruce": ["Freelancer1", "Freelancer2", "Freelancer3"]
                 }
               }
             }
@@ -202,7 +206,8 @@
                     "engage": {
                       "Freelancer4": ["player", "Bruce"],
                       "Freelancer5": ["player", "Bruce"],
-                      "Freelancer6": ["player", "Bruce"]
+                      "Freelancer6": ["player", "Bruce"],
+                      "Bruce": ["Freelancer4", "Freelancer5", "Freelancer6"]
                     }
                   }
                 }
@@ -222,7 +227,7 @@
                 "data": {
                   "instance": "duty",
                   "function": "wave",
-                  "args": {"event": "Captain", "engage": {"Captain": ["player", "Bruce"]}}
+                  "args": {"event": "Captain", "engage": {"Captain": ["player", "Bruce"], "Bruce": ["Captain"]}}
                 }
               }
             }
@@ -242,14 +247,30 @@
                 "Captain"
               ]
             },
-            "action": {
-              "type": "fireTimepoint",
-              "timepoint": {
+            "action": {"type": "transitionPhase", "phaseId": 2}
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "name": "Captain defeated",
+        "onEnter": [],
+        "onExit": [],
+        "triggers": [],
+        "schedules": [
+          {
+            "id": 1,
+            "name": "Victory",
+            "description": "Allow the captain to collapse before the victory scene",
+            "loopType": "none",
+            "loopCount": 0,
+            "timepoints": [
+              {
                 "type": "mechanic",
-                "startTime": 0,
-                "data": {"instance": "duty", "function": "finish", "args": {"scene": 7}}
+                "startTime": 2500,
+                "data": {"instance": "duty", "function": "finish", "args": {"scene": 7, "requireAlive": "Bruce"}}
               }
-            }
+            ]
           }
         ]
       }

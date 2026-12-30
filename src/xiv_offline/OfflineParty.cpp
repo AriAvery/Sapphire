@@ -1045,6 +1045,9 @@ namespace Sapphire::World::OfflinePartyDetail
         return actor.getAsBNpc()->getBuddyOwner().get() == &owner;
       if( auto master = actor.getAsBNpc()->getBuddyOwner(); master && OfflineParty::isCompanion( master->getId() ) )
         return isCombatActor( state, owner, *master ) && master->summon().actor( *master ).get() == &actor;
+      if( !incoming && actor.getAsBNpc()->getBNpcType() == Common::Friendly &&
+          actor.getAsBNpc()->hasFlag( Entity::PassiveObject ) )
+        return false;
       // Patrols and encounter helpers can cast without acquiring hate.
       // Only include them as incoming sources so party AoEs cannot pull them.
       return owner.isInRangeSet( actor.getAsBNpc() ) &&
@@ -2423,7 +2426,8 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
   obstacles.reserve( owner.m_inRangeBNpc.size() );
   for( const auto& pMob : owner.m_inRangeBNpc )
   {
-    if( !pMob || !pMob->isAlive() || pMob->getTerritoryId() != owner.getTerritoryId() )
+    if( !pMob || !pMob->isAlive() || pMob->getTerritoryId() != owner.getTerritoryId() ||
+        ( pMob->getBNpcType() == Common::Friendly && pMob->hasFlag( Entity::PassiveObject ) ) )
       continue;
     // A boss can expose a smaller target at its own position (Titan's heart).
     // Its inactive hitbox must not keep melee outside the exposed part.

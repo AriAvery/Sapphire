@@ -1358,6 +1358,9 @@ Sapphire::Entity::EventObjectPtr Sapphire::InstanceContent::getEObjById( uint32_
 
 void Sapphire::InstanceContent::onTalk( Sapphire::Entity::Player& player, uint32_t eventId, uint64_t actorId )
 {
+  if( getInstanceContentId() == 15 && eventId == getDirectorId() &&
+      getDungeon().startCastrumGun( player, static_cast< uint32_t >( actorId ) ) )
+    return;
   if( getInstanceContentId() == 60001 && Common::isOfflineSession() )
   {
     namespace P = World::Palace;

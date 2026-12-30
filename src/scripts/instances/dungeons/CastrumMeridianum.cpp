@@ -1,10 +1,13 @@
 #include <ScriptObject.h>
 #include <Territory/Dungeon.h>
 #include <Territory/InstanceContent.h>
+#include <Actor/BNpc.h>
 #include <Actor/EventObject.h>
 #include <Actor/Player.h>
 #include <Manager/EventMgr.h>
 #include <Util/UtilMath.h>
+
+#include <string>
 
 using namespace Sapphire;
 
@@ -48,8 +51,6 @@ public:
 
     pEObj = instance.addEObj( "unknown_8", 2000569, 4204871, 4248521, 4, { 1.863623f, 71.927399f, 89.175919f }, 1.000000f, 0.000000f, 0 ); 
 
-    pEObj = instance.addEObj( "Incendiary#37", 2000570, 0, 4248547, 4, { 109.141098f, 64.757690f, 62.367512f }, 0.991760f, 0.000048f, 0 ); 
-
     pEObj = instance.addEObj( "Unstablepaneling", 2000571, 3956106, 4248550, 4, { 95.737846f, 64.963051f, 103.147400f }, 1.000000f, 0.000000f, 0 ); 
 
     pEObj = instance.addEObj( "unknown_9", 2000573, 3149745, 4248553, 4, { 93.090912f, 66.531853f, 117.642097f }, 1.000000f, 0.000000f, 0 ); 
@@ -89,25 +90,33 @@ public:
 
     pEObj = instance.addEObj( "unknown_3", 2000588, 0, 4249692, 4, { 34.634392f, 71.755402f, -45.910198f }, 0.900000f, 1.543478f, 0 ); 
 
-    pEObj = instance.addEObj( "sgvf_w_lvd_b0118_1", 2000587, 4249693, 4249701, 4, { 36.526970f, 70.598427f, -46.207680f }, 1.000000f, 0.000000f, 0 ); 
+    pEObj = instance.addEObj( "sgvf_w_lvd_b0118_1", 2000587, 4249693, 4249701, 4, { 34.634392f, 71.755402f, -45.910198f }, 1.000000f, 1.543478f, 0 );
     // States -> vf_bextwall_on (id: 3) vf_bextwall_of (id: 4) 
-    pEObj->addCollisionBox( { 36.526970, 73.098427, -46.207680 }, -0.000000, 7.500000, 4.000000, 0.750000 );
+    pEObj->addCollisionBox( { 0.f, 2.5f, 0.f }, Common::Vector3{}, 7.5f, 4.f, 0.75f );
+    pEObj->setSpawnFlag( 1 );
+    pEObj->setHideMask( 7 );
 
-    pEObj = instance.addEObj( "sgvf_w_lvd_b0250", 2000593, 4249703, 4249706, 4, { -67.576859f, 70.350082f, -36.382999f }, 1.000000f, 0.000000f, 0 ); 
+    pEObj = instance.addEObj( "sgvf_w_lvd_b0250", 2000593, 4249703, 4249706, 4, { -72.778549f, 70.163177f, -38.339291f }, 1.000000f, 1.406840f, 0 );
     // States -> vf_bextwall_on (id: 3) vf_bextwall_of (id: 4) 
-    pEObj->addCollisionBox( { -67.576859, 72.850082, -36.382999 }, -0.000000, 15.000000, 4.000000, 0.750000 );
+    pEObj->addCollisionBox( { 0.f, 2.5f, 0.f }, Common::Vector3{}, 15.f, 4.f, 0.75f );
+    pEObj->setSpawnFlag( 1 );
+    pEObj->setHideMask( 7 );
 
     pEObj = instance.addEObj( "unknown_0", 2000594, 0, 4249707, 4, { -72.778549f, 70.163177f, -38.339291f }, 1.000000f, 1.406840f, 0 ); 
 
-    pEObj = instance.addEObj( "sgvf_w_lvd_b0118_2", 2000589, 4249713, 4249714, 4, { -5.998041f, 70.281548f, 58.349812f }, 1.000000f, 0.000000f, 0 ); 
+    pEObj = instance.addEObj( "sgvf_w_lvd_b0118_2", 2000589, 4249713, 4249714, 4, { -7.938801f, 70.550377f, 55.590679f }, 1.000000f, -0.213036f, 0 );
     // States -> vf_bextwall_on (id: 3) vf_bextwall_of (id: 4) 
-    pEObj->addCollisionBox( { -5.998041, 72.781548, 58.349812 }, -0.000000, 7.500000, 4.000000, 0.750000 );
+    pEObj->addCollisionBox( { 0.f, 2.5f, 0.f }, Common::Vector3{}, 7.5f, 4.f, 0.75f );
+    pEObj->setSpawnFlag( 1 );
+    pEObj->setHideMask( 7 );
 
     pEObj = instance.addEObj( "unknown_4", 2000590, 0, 4249716, 4, { -7.938801f, 70.550377f, 55.590679f }, 1.100000f, -0.213036f, 0 ); 
 
-    pEObj = instance.addEObj( "sgvf_w_lvd_b0118", 2000591, 4249720, 4249717, 4, { -25.465830f, 83.385536f, -254.529602f }, 1.000000f, 0.000000f, 0 ); 
+    pEObj = instance.addEObj( "sgvf_w_lvd_b0118", 2000591, 4249720, 4249717, 4, { -25.038260f, 81.798767f, -248.906296f }, 1.000000f, 0.000000f, 0 );
     // States -> vf_bextwall_on (id: 3) vf_bextwall_of (id: 4) 
-    pEObj->addCollisionBox( { -25.465830, 85.885536, -254.529602 }, -0.000000, 7.500000, 4.000000, 0.750000 );
+    pEObj->addCollisionBox( { 0.f, 2.5f, 0.f }, Common::Vector3{}, 7.5f, 4.f, 0.75f );
+    pEObj->setSpawnFlag( 1 );
+    pEObj->setHideMask( 7 );
 
     pEObj = instance.addEObj( "unknown_2", 2000592, 0, 4249719, 4, { -25.038260f, 81.798767f, -248.906296f }, 1.100000f, 0.000000f, 0 ); 
 
@@ -142,12 +151,6 @@ public:
     pEObj = instance.addEObj( "sgbg_w_emp_015_01a_2", 2000875, 4317262, 4317264, 4, { -45.087860f, 67.998833f, -39.263939f }, 1.000000f, 0.000000f, 0 ); 
     // States -> blue_on (id: 5) red_on (id: 6) light_off (id: 7) 
 
-    pEObj = instance.addEObj( "Incendiary#37_1", 2001113, 0, 4323049, 4, { 124.726898f, 64.689621f, 62.085869f }, 1.000000f, 0.000000f, 0 ); 
-
-    pEObj = instance.addEObj( "Imperialidentificationkey_1", 2000869, 0, 4323067, 4, { -7.280443f, 69.781212f, 27.170691f }, 1.000000f, 0.000000f, 0 ); 
-
-    pEObj = instance.addEObj( "Imperialidentificationkey", 2000870, 0, 4323068, 4, { -67.439163f, 81.798767f, -231.079102f }, 1.000000f, 0.000000f, 0 ); 
-
     pEObj = instance.addEObj( "unknown_21", 2001136, 4265914, 4328169, 4, { -18.308630f, 81.798767f, -204.730896f }, 1.000000f, 0.000000f, 0 ); 
     pEObj->addCollisionBox( { -18.308630, 89.293518, -204.730896 }, -0.000000, 12.247510, 8.244226, 0.972710 );
 
@@ -157,33 +160,60 @@ public:
 
     pEObj = instance.addEObj( "unknown_22", 2001160, 4200584, 4332661, 4, { 5.338250f, 70.502319f, -87.827461f }, 1.000000f, 0.000000f, 0 ); 
 
-    pEObj = instance.addEObj( "unknown_15", 2001206, 0, 4333775, 4, { 104.233803f, 66.103699f, 68.343483f }, 1.000000f, 0.000000f, 0 ); 
+    // The unnamed helpers above the pumps intercept Confirm before the panel.
+    // Keep them hidden so only the two actual interactions are selectable.
+    pEObj = instance.addEObj( "unknown_15", 2001206, 0, 4333775, 4, { 104.233803f, 66.103699f, 68.343483f }, 1.000000f, 0.000000f, 1 );
 
-    pEObj = instance.addEObj( "unknown_16", 2001205, 0, 4333776, 4, { 95.566910f, 66.188728f, 101.984398f }, 1.000000f, 0.000000f, 0 );
+    pEObj = instance.addEObj( "unknown_16", 2001205, 0, 4333776, 4, { 95.566910f, 66.188728f, 101.984398f }, 1.000000f, 0.000000f, 1 );
     instance.getDungeon().load( "castrumMeridianum" );
+
+    // Each battery has an interaction object and a separate cannon model.
+    for( auto layout : { 4308645u, 4308649u, 4308651u } )
+    {
+      auto cannon = instance.createBNpcFromLayoutIdNoPush( layout, 1, Common::Friendly );
+      if( !cannon )
+        throw std::runtime_error( "Missing Castrum anti-aircraft cannon model" );
+      cannon->resetFlags( Entity::PassiveObject | Entity::Untargetable | Entity::Invincible | Entity::AutoAttackDisabled );
+      cannon->setInvincibilityType( Common::InvincibilityIgnoreDamage );
+      instance.pushActor( cannon );
+    }
   }
 
   void onTalk( InstanceContent& instance, Entity::Player& player, Entity::EventObject& eobj, uint32_t eventId ) override
   {
     auto& dungeon = instance.getDungeon();
     const std::string name = eobj.getName();
-    // A cannon can be fired again. Complete a fresh interaction for every
-    // shot, and revalidate the object when a cast finishes or is cancelled.
-    if( name.find( "MarkXLIIIantiaircraftcannon" ) == 0 )
+    const bool missile = name == "Magitekmissile" || name == "Magitekmissile_1";
+    const bool bar = missile || name.find( "MarkXLIIIantiaircraftcannon" ) == 0 ||
+                     name.find( "Searchlightterminal" ) == 0 ||
+                     name.find( "Unstablepaneling" ) == 0 ||
+                     name.find( "Imperialidentificationkey" ) == 0 ||
+                     name.find( "Incendiary#37" ) == 0 ||
+                     name.find( "Magitekterminal" ) == 0;
+    if( !bar )
     {
-      if( !dungeon.isCurrentObjective( name ) || eobj.getPermissionInvisibility() ||
-          !instance.isPlayerBound( player.getId() ) || player.getTerritoryId() != instance.getGuId() ||
-          !player.isAlive() || player.hasAction() || Common::Util::distance( player.getPos(), eobj.getPos() ) > 7.f )
-        return;
-      eventMgr().eventActionStart( player, eventId, 24,
-        [ area = instance.getAsInstanceContent(), name ]( Entity::Player& user, uint32_t, uint64_t )
-        {
-          if( auto gun = area->getEObjByName( name ) )
-            area->getDungeon().interact( user, *gun );
-        }, nullptr, 0 );
+      // The disposal chute and shortcut resolve as passages before objectives.
+      dungeon.interact( player, eobj );
       return;
     }
-    dungeon.interact( player, eobj );
+    if( ( !missile && !dungeon.isCurrentObjective( name ) ) || eobj.getPermissionInvisibility() ||
+        !instance.isPlayerBound( player.getId() ) || player.getTerritoryId() != instance.getGuId() ||
+        !player.isAlive() || player.hasAction() || Common::Util::distance( player.getPos(), eobj.getPos() ) > 7.f )
+      return;
+
+    // Each player has one timed bar; the dungeon validates the object on completion.
+    eventMgr().eventActionStart( player, eventId, 24,
+      [ area = instance.getAsInstanceContent(), name, id = player.getId() ](
+        Entity::Player& user, uint32_t, uint64_t )
+      {
+        if( user.getId() != id || !area->isPlayerBound( id ) || user.getTerritoryId() != area->getGuId() ||
+            !user.isAlive() )
+          return;
+        auto object = area->getEObjByName( name );
+        if( !object )
+          return;
+        area->getDungeon().interact( user, *object );
+      }, nullptr, 0 );
   }
 };
 

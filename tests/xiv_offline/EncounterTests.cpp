@@ -1527,6 +1527,31 @@ namespace Sapphire::World::Tests
       if( name == "navel" || name == "theNavelHard" )
         Common::Service< Scripting::ScriptMgr >::ref().onInstanceUpdate( instance, now );
     };
+    // Check access while each set of gates is still in its actual duty state.
+    Common::Vector3 approach{ 257.3f, 87.f, -99.5f };
+    auto walkToCastrum = [&]( const std::string& object ) {
+      auto nav = instance.getNaviProvider();
+      if( !nav )
+        return false;
+      for( int i = 0; i < 60; ++i )
+        nav->update( 0.1f );
+      if( object == "Searchlightterminal_2" )
+        approach = { -11.41047f, 56.64697f, 205.5136f }; // disposal chute landing
+      const auto pos = instance.getEObjByName( object )->getPos();
+      for( float radius : { 0.f, 2.f, 4.f, 6.f } )
+        for( int i = 0; i < ( radius ? 12 : 1 ); ++i )
+        {
+          const float a = i * 0.523599f;
+          Common::Vector3 point{ pos.x + radius * std::cos( a ), pos.y, pos.z + radius * std::sin( a ) };
+          if( nav->isPointReachable( approach, point ) )
+          {
+            approach = point;
+            return true;
+          }
+        }
+      Logger::error( "Castrum walk blocked to {} from {}, {}, {}", object, approach.x, approach.y, approach.z );
+      return false;
+    };
     auto use = [ & ]( const std::string& key, bool cancel = false ) {
       auto pObject = instance.getEObjByName( key );
       pPlayer->setPos( pObject->getPos(), false );
@@ -1553,7 +1578,7 @@ namespace Sapphire::World::Tests
                                      pPlayer->getEvent( eventId )->getActorId() != pObject->getId() ) )
           throw std::runtime_error( "Copperbell cast lost its interaction target" );
         if( ( name != "tamtara" && name != "copperbell" && name != "totorak" && name != "haukke" &&
-              !( name == "castrumMeridianum" && key.find( "MarkXLIIIantiaircraftcannon" ) == 0 && cast->getCastTime() == 2000 ) &&
+              !( name == "castrumMeridianum" && key != "Disposalchute" && cast->getCastTime() == 2000 ) &&
               !( name == "stoneVigil" && key.find( "Bertha" ) == 0 && cast->getCastTime() == 2000 ) ) ||
             cast->getId() != 24 || !cast->getCastTime() || pObject->getPermissionInvisibility() )
           throw std::runtime_error( "Invalid dungeon interaction" );
@@ -2177,9 +2202,96 @@ namespace Sapphire::World::Tests
         return failed( __LINE__ );
       if( step.contains( "objects" ) )
       {
+        if( contentId == 15 && step.at( "objects" ).front() == "Unstablepaneling" )
+          for( const auto* helper : { "unknown_15", "unknown_16" } )
+            if( auto obj = instance.getEObjByName( helper ); obj && !obj->getPermissionInvisibility() )
+              return failed( __LINE__ );
+        if( contentId == 15 && step.value( "dropped", false ) &&
+            !instance.getEObjByName( step.at( "objects" ).front().get< std::string >() ) )
+          return failed( __LINE__ );
+        if( contentId == 15 && step.at( "objects" ).front() == "Searchlightterminal" )
+          for( const auto* pickup : { "Incendiary#37", "Incendiary#37_1", "Imperialidentificationkey_1", "Imperialidentificationkey" } )
+            if( instance.getEObjByName( pickup ) )
+              return failed( __LINE__ );
+        if( contentId == 15 && step.at( "objects" ).front() == "Searchlightterminal_4" )
+        {
+          tick();
+          for( uint32_t i = 0; i < 6; ++i )
+            for( auto layout : { 4249645u + i, 4317265u + i } )
+            {
+              auto actor = instance.getActiveBNpcByLayoutId( layout );
+              if( !actor || actor->getBNpcNameId() != ( i < 3 ? 297 : 2114 ) ||
+                  !actor->hasFlag( Entity::Untargetable ) || !actor->hasFlag( Entity::Immobile ) )
+                return failed( __LINE__ );
+            }
+          if( instance.getActiveBNpcByLayoutId( 4373183 ) || instance.getActiveBNpcByLayoutId( 4373184 ) )
+            return failed( __LINE__ );
+        }
         if( contentId == 15 && step.at( "objects" ).front() == "MarkXLIIIantiaircraftcannon" )
         {
+          tick();
+          for( uint32_t i = 0; i < 6; ++i )
+            if( instance.getActiveBNpcByLayoutId( 4249645 + i ) || instance.getActiveBNpcByLayoutId( 4317265 + i ) )
+              return failed( __LINE__ );
+          for( auto layout : { 4373183u, 4373184u } )
+          {
+            auto guard = instance.getActiveBNpcByLayoutId( layout );
+            if( !guard || guard->hasFlag( Entity::Untargetable ) || guard->getMaxHp() != 25835 )
+              return failed( __LINE__ );
+          }
+          for( const auto& key : step.at( "objects" ).get< std::vector< std::string > >() )
+            if( !walkToCastrum( key ) )
+              return failed( __LINE__ );
+          for( const auto& [ wall, marker ] : std::map< std::string, std::string >{
+                 { "sgvf_w_lvd_b0118_1", "unknown_3" }, { "sgvf_w_lvd_b0250", "unknown_0" },
+                 { "sgvf_w_lvd_b0118_2", "unknown_4" }, { "sgvf_w_lvd_b0118", "unknown_2" } } )
+          {
+            auto gate = instance.getEObjByName( wall );
+            auto effect = instance.getEObjByName( marker );
+            if( !gate || !effect || gate->getRot() != effect->getRot() ||
+                Common::Util::distance( gate->getPos(), effect->getPos() ) > 0.01f ||
+                gate->getCollisionData().size() != 1 || !gate->getCollisionData().front().m_useParentTransformation )
+              return failed( __LINE__ );
+          }
+          for( const auto& [ key, layout ] : std::map< std::string, uint32_t >{
+                 { "MarkXLIIIantiaircraftcannon", 4308645 }, { "MarkXLIIIantiaircraftcannon_1", 4308649 },
+                 { "MarkXLIIIantiaircraftcannon_2", 4308651 } } )
+          {
+            auto gun = instance.getActiveBNpcByLayoutId( layout );
+            if( !gun || gun->getBNpcBaseId() != 2244 || !gun->hasFlag( Entity::Untargetable ) ||
+                Common::Util::distance( gun->getPos(), instance.getEObjByName( key )->getPos() ) > 1.f )
+              return failed( __LINE__ );
+          }
+          auto craft = instance.getActiveBNpcByLayoutId( 4249660 );
+          if( !craft || craft->getMaxHp() != 2778 || !craft->hasFlag( Entity::Untargetable ) )
+            return failed( __LINE__ );
           const std::string gun = "MarkXLIIIantiaircraftcannon_1";
+          pPlayer->setPos( instance.getEObjByName( gun )->getPos(), false );
+          instance.pushActor( pPlayer );
+          pPlayer->setLoadingComplete( true );
+          const auto finishMovie = [&]() {
+            auto& events = Common::Service< Manager::EventMgr >::ref();
+            const auto director = instance.getDirectorId();
+            auto event = pPlayer->getEvent( director );
+            if( !event || !event->isCutscene() || !event->acceptsReturn( 3 ) )
+              return false;
+            // EventPlay consumes the scene arguments when serializing them.
+            auto params = event->getScenePlayParams()->getParams( 3 );
+            if( !params || !params->empty() )
+              return false;
+            events.handleReturnEventScene( *pPlayer, director, 3, 0, 1, { 0 } );
+            events.checkEvent( *pPlayer, director );
+            return !pPlayer->getEventCount();
+          };
+          tick();
+          if( !finishMovie() )
+            return failed( __LINE__ );
+          dungeon.update( now += 3000 );
+          if( pPlayer->getEventCount() )
+            return failed( __LINE__ );
+          auto mana = craft->getCurrentAction();
+          if( !mana || mana->getId() != 679 || mana->getTargetId() != pPlayer->getId() )
+            return failed( __LINE__ );
           use( gun, true );
           if( instance.getDirectorVar( 7 ) != 2 )
             return failed( __LINE__ );
@@ -2188,9 +2300,31 @@ namespace Sapphire::World::Tests
             if( !dungeon.isCurrentObjective( gun ) )
               return failed( __LINE__ );
             use( gun );
-            if( instance.getDirectorVar( 7 ) != ( shot == 5 ? 3 : 2 ) )
+            if( instance.getDirectorVar( 7 ) != 2 )
               return failed( __LINE__ );
           }
+          if( craft->getCurrentAction() )
+            return failed( __LINE__ );
+          pPlayer->setLoadingComplete( false );
+          dungeon.update( now += 2999 );
+          if( instance.getDirectorVar( 7 ) != 2 || pPlayer->getEventCount() )
+            return failed( __LINE__ );
+          dungeon.update( ++now );
+          pPlayer->setLoadingComplete( true );
+          tick();
+          if( !finishMovie() )
+            return failed( __LINE__ );
+          tick();
+          Logger::info( "Castrum formation, both door guards, ship approach and delayed impact scenes passed" );
+          if( pPlayer->getEventCount() || !instance.getActiveBNpcByLayoutId( 4373183 ) ||
+              !instance.getActiveBNpcByLayoutId( 4373184 ) )
+            return failed( __LINE__ );
+          pPlayer->setLoadingComplete( false );
+          instance.removeActor( pPlayer );
+          if( !instance.bindPlayer( pPlayer->getId() ) )
+            return failed( __LINE__ );
+          if( instance.getDirectorVar( 7 ) != 3 || instance.getActiveBNpcByLayoutId( 4249660 ) )
+            return failed( __LINE__ );
           for( const auto& key : step.at( "objects" ).get< std::vector< std::string > >() )
             if( !instance.getEObjByName( key )->getPermissionInvisibility() || dungeon.isCurrentObjective( key ) )
               return failed( __LINE__ );
@@ -2199,11 +2333,38 @@ namespace Sapphire::World::Tests
         const auto gates = step.value( "open", std::vector< std::string >{} );
         for( const auto& key : step.at( "objects" ).get< std::vector< std::string > >() )
         {
+          if( contentId == 15 && key == "Searchlightterminal_3" )
+          {
+            use( key );
+            if( !dungeon.isCurrentObjective( key ) )
+              return failed( __LINE__ );
+            for( int i = 0; i < 850; ++i )
+              tick();
+            auto cid = instance.getActiveBNpcByLayoutId( 4249164 );
+            if( !cid || NpcSpawnPacket( *cid, *pPlayer ).data().Mount.Id != 14 ||
+                instance.getActiveBNpcByLayoutId( 4249188 ) || instance.getEObjByName( "unknown_17" )->isCollisionEnabled() )
+              return failed( __LINE__ );
+          }
+          if( contentId == 15 && key == "Imperialidentificationkey" )
+          {
+            for( int i = 0; i < 1250 && instance.getDirectorVar( 7 ) == 1; ++i )
+              tick();
+            if( instance.getDirectorVar( 7 ) != 2 || instance.getActiveBNpcByLayoutId( 4312520 ) )
+              return failed( __LINE__ );
+          }
+          if( contentId == 15 && !walkToCastrum( key ) )
+            return failed( __LINE__ );
+          if( contentId == 15 && key != "Disposalchute" )
+          {
+            use( key, true );
+            if( !dungeon.isCurrentObjective( key ) || instance.getEObjByName( key )->getPermissionInvisibility() )
+              return failed( __LINE__ );
+          }
           if( name == "castrumMeridianum" && key == "Incendiary#37" )
           {
             use( "Unstablepaneling" );
-            if( !dungeon.isCurrentObjective( "Unstablepaneling" ) ||
-                instance.getEObjByName( "Unstablepaneling" )->getPermissionInvisibility() ||
+            if( dungeon.isCurrentObjective( "Unstablepaneling" ) ||
+                !instance.getEObjByName( "Unstablepaneling" )->getPermissionInvisibility() ||
                 instance.getDirectorVar( 6 ) )
               return failed( __LINE__ );
           }
@@ -2517,9 +2678,36 @@ namespace Sapphire::World::Tests
             if( instance.getEObjByName( key )->getPermissionInvisibility() != 7 )
               return failed( __LINE__ );
           }
+          if( contentId == 15 && key == "Searchlightterminal_4" )
+          {
+            tick();
+            if( instance.getDirectorVar( 9 ) != 1 || !dungeon.isCurrentObjective( "Searchlightterminal_5" ) ||
+                instance.getActiveBNpcByLayoutId( 4373183 ) || instance.getActiveBNpcByLayoutId( 4373184 ) ||
+                instance.getActiveBNpcByLayoutId( 4249660 ) )
+              return failed( __LINE__ );
+            for( uint32_t i = 0; i < 6; ++i )
+              if( !instance.getActiveBNpcByLayoutId( 4249645 + i ) || !instance.getActiveBNpcByLayoutId( 4317265 + i ) )
+                return failed( __LINE__ );
+          }
           // Shifting sands stay usable for the rest of the party.
           const bool passage = step.contains( "destination" ) && step.at( "objects" ).size() == 1;
-          if( ( instance.getEObjByName( key )->getPermissionInvisibility() == 0 ) != passage )
+          const bool panel = contentId == 15 && key.find( "Unstablepaneling" ) == 0;
+          if( panel )
+          {
+            const bool second = key == "Unstablepaneling_1";
+            auto pump = instance.getEObjByName( second ? "unknown_12" : "unknown_9" );
+            auto flow = instance.getEObjByName( second ? "unknown_11" : "unknown_10" );
+            auto plate = instance.getEObjByName( key );
+            if( !pump || !flow || plate->getState() != 6 || pump->getState() != 9 || dungeon.isCurrentObjective( key ) )
+              return failed( __LINE__ );
+            dungeon.update( now += 1499 );
+            if( plate->getState() != 6 || pump->getState() != 9 )
+              return failed( __LINE__ );
+            dungeon.update( ++now );
+            if( plate->getState() != 5 || pump->getState() != 8 || flow->getState() != 12 )
+              return failed( __LINE__ );
+          }
+          if( ( instance.getEObjByName( key )->getPermissionInvisibility() == 0 ) != ( passage || panel ) )
           {
             Logger::error( "Unexpected visibility for dungeon objective {}", key );
             return failed( __LINE__ );
@@ -2794,7 +2982,8 @@ namespace Sapphire::World::Tests
         if( contentId == 15 && key == "BlackEft" )
         {
           auto boss = pFight->getBNpc( 4248226 );
-          if( !boss )
+          if( !boss || NpcSpawnPacket( *boss, *pPlayer ).data().Mount.Id != 14 ||
+              NpcSpawnPacket( *boss, *pPlayer ).data().Mode != static_cast< uint8_t >( Common::ActorStatus::Mounted ) )
             return failed( __LINE__ );
           pPlayer->setPos( boss->getPos(), false );
           pFight->onEnterRange( pPlayer );
@@ -2852,6 +3041,16 @@ namespace Sapphire::World::Tests
             return failed( __LINE__ );
           Logger::info( "Vanguard 25% reinforcement layout, mount and wipe passed" );
         }
+        // A Secutor pursuing Cid must stay engaged while the party follows
+        // from the breach to the searchlight, even before a player has hate.
+        if( contentId == 15 && key == "Secutor" &&
+            ( !pFight->isPositionInside( { 4.35f, 71.4f, -99.99f } ) ||
+              !pFight->isPositionInside( { 22.32f, 76.36f, -143.68f } ) ||
+              !pFight->isPositionInside( { 24.72f, 77.70f, -154.37f } ) ||
+              !pFight->isPositionInside( { 7.28f, 70.2f, -66.71f } ) ||
+              !pFight->isPositionInside( { 7.7f, 70.17f, -59.3f } ) ||
+              pFight->isPositionInside( { 20.8f, 70.33f, 4.28f } ) ) )
+          return failed( __LINE__ );
         if( contentId == 15 && key == "EastSupply" )
         {
           auto reaper = pFight->getBNpc( 4248518 );
@@ -2864,6 +3063,9 @@ namespace Sapphire::World::Tests
         }
         if( contentId == 15 && key == "MagitekArmor" )
         {
+          if( !walkToCastrum( "Magitekmissile" ) || !walkToCastrum( "Magitekmissile_1" ) )
+            return failed( __LINE__ );
+          Logger::info( "Castrum navigation through both upper walkways and all objective gates passed" );
           for( int attempt = 0; attempt < 2; ++attempt )
           {
             auto armor = pFight->getBNpc( 4249676 );
@@ -2883,14 +3085,89 @@ namespace Sapphire::World::Tests
             armor->aggro( pPlayer );
             tick();
             pFight->setStartTime( now );
-            dungeon.update( now += 19999 );
+            dungeon.update( now += 32000 );
             resolveActionResults( 1437 );
             if( armor->getHp() != 23890 )
               return failed( __LINE__ );
-            dungeon.update( ++now );
-            resolveActionResults( 1437 );
-            if( armor->getHp() != 20890 )
+            for( auto layout : { 4302729, 4302731 } )
+            {
+              auto loader = pFight->getBNpc( layout );
+              if( !loader || loader->getBNpcType() != Common::Friendly || loader->hateListGetHighest() )
+                return failed( __LINE__ );
+            }
+            auto gun = pFight->getBNpc( 4302687 );
+            use( "Magitekmissile", true );
+            dungeon.update( now += 3000 );
+            if( !gun->hasFlag( Entity::Untargetable ) )
               return failed( __LINE__ );
+            use( "Magitekmissile" );
+            dungeon.update( now += 2999 );
+            if( !gun->hasFlag( Entity::Untargetable ) )
+              return failed( __LINE__ );
+            dungeon.update( ++now );
+            tick();
+            if( gun->hateListGetHighest() || gun->hasFlag( Entity::Untargetable ) ||
+                dungeon.startCastrumGun( *pPlayer, gun->getId() ) )
+              return failed( __LINE__ );
+            pPlayer->setPos( gun->getPos(), false );
+            if( !attempt )
+            {
+              instance.onTalk( *pPlayer, instance.getDirectorId(), gun->getId() );
+              if( gun->hasFlag( Entity::Untargetable ) ||
+                  dungeon.fireCastrumGun( *pPlayer, { 0, 0, 0 }, 1 ) ||
+                  !dungeon.fireCastrumGun( *pPlayer, gun->getPos(), 2 ) )
+                return failed( __LINE__ );
+            }
+            else
+            {
+              // A different party member can fire the first player's load.
+              auto operatorPlayer = Entity::make_Player();
+              operatorPlayer->setId( 0x1000000c );
+              operatorPlayer->setTerritoryId( instance.getGuId() );
+              operatorPlayer->setTerritoryTypeId( instance.getTerritoryTypeId() );
+              operatorPlayer->setHp( 100 );
+              operatorPlayer->setPos( gun->getPos(), false );
+              if( !instance.bindPlayer( operatorPlayer->getId() ) )
+                return failed( __LINE__ );
+              instance.pushActor( operatorPlayer );
+              operatorPlayer->setTargetId( gun->getId() );
+              tick();
+              if( gun->hasFlag( Entity::Untargetable ) ||
+                  !dungeon.startCastrumGun( *operatorPlayer, gun->getId() ) ||
+                  dungeon.fireCastrumGun( *pPlayer, armor->getPos(), 3 ) ||
+                  !dungeon.fireCastrumGun( *operatorPlayer, armor->getPos(), 4 ) )
+                return failed( __LINE__ );
+              resolveActionResults( 1437 );
+              instance.removeActor( operatorPlayer );
+            }
+            if( !gun->hasFlag( Entity::Untargetable ) || dungeon.fireCastrumGun( *pPlayer, armor->getPos(), 5 ) )
+              return failed( __LINE__ );
+            resolveActionResults( 1437 );
+            if( armor->getHp() != ( attempt ? 20890 : 23890 ) )
+              return failed( __LINE__ );
+            use( "Magitekmissile_1" );
+            tick();
+            auto loader = pFight->getBNpc( 4302731 );
+            if( !loader || Common::Util::distance( loader->getPos(), loader->getSpawnPos() ) < 0.01f )
+              return failed( __LINE__ );
+            if( !attempt )
+            {
+              dungeon.update( now += 2300 );
+              auto nearGun = pFight->getBNpc( 4302689 );
+              auto farGun = pFight->getBNpc( 4302686 );
+              loader->takeDamage( loader->getHp(), false );
+              tick();
+              resolveActionResults( 1275 );
+              if( nearGun->getHp() != 1257 || farGun->getHp() != 1389 )
+                return failed( __LINE__ );
+              dungeon.update( now += 14999 );
+              if( !pFight->getBNpc( 4302689 )->hasFlag( Entity::Untargetable ) || loader->isAlive() )
+                return failed( __LINE__ );
+              dungeon.update( ++now );
+              auto repaired = pFight->getBNpc( 4302731 );
+              if( !repaired || !repaired->isAlive() || repaired == loader )
+                return failed( __LINE__ );
+            }
             pFight->setStatus( EncounterStatus::FAIL );
             tick();
           }
@@ -6623,6 +6900,15 @@ namespace Sapphire::World::Tests
             pFight->getStatus() != EncounterStatus::SUCCESS &&
             pFight->getBNpc( def.waves.back().source )->getInvincibilityType() != Common::InvincibilityNone )
           return failed( __LINE__ );
+        // A kited Vanguard died thirteen yalms from the client layout in a live run.
+        const Common::Vector3 westDeath{ -27.7134f, 74.3069f, 114.928f };
+        if( contentId == 15 && key == "WestSupply" )
+        {
+          auto carrier = pFight->getBNpc( 4324134 );
+          if( !carrier || instance.getEObjByName( "Incendiary#37" ) )
+            return failed( __LINE__ );
+          carrier->setPos( westDeath, false );
+        }
         if( pFight->getStatus() != EncounterStatus::SUCCESS )
         {
           for( const auto& npc : def.participants )
@@ -6631,6 +6917,12 @@ namespace Sapphire::World::Tests
                 !( contentId == 10008 && pNpc->getBNpcNameId() == 1385 ) )
               defeat( npc.layoutId );
           tick();
+        }
+        if( contentId == 15 && key == "WestSupply" )
+        {
+          auto pickup = instance.getEObjByName( "Incendiary#37" );
+          if( !pickup || pickup->getPermissionInvisibility() || Common::Util::distance( pickup->getPos(), westDeath ) > 0.1f )
+            return failed( __LINE__ );
         }
         if( pFight->getStatus() != EncounterStatus::SUCCESS )
           return failed( __LINE__ );
@@ -6661,6 +6953,19 @@ namespace Sapphire::World::Tests
       }
     }
     tick();
+    if( contentId == 15 )
+    {
+      const auto open = [&]( const char* key, uint8_t state, uint32_t mask ) {
+        auto gate = instance.getEObjByName( key );
+        return gate && gate->getState() == state && gate->getAnimation() == mask &&
+               !gate->isCollisionEnabled() && gate->getPermissionInvisibility() == 7;
+      };
+      auto rubble = instance.getEObjByName( "unknown_17" );
+      if( !rubble || rubble->getState() != 10 || rubble->isCollisionEnabled() || rubble->getPermissionInvisibility() ||
+          !open( "unknown_13", 17, 128 ) ||
+          !open( "unknown_21", 7, 4 ) || !open( "unknown_19", 7, 4 ) )
+        return failed( __LINE__ );
+    }
     if( !checkObjectives( expectedMask ) ||
         ( contentId == 11 && expectedMask != 7 ) || ( contentId == 13 && expectedMask != 15 ) ||
         ( contentId == 15 && ( instance.getDirectorVar( 1 ) != 255 || instance.getDirectorVar( 2 ) != 3 ||
@@ -7388,7 +7693,8 @@ namespace Sapphire::World::Tests
     return count == 82 && World::dutyBossIntro( 37, "Tioman", true ).movie == 916 &&
            World::dutyBossIntro( 37, "Tioman", true ).music == 309 &&
            !World::dutyBossIntro( 37, "Raskovnik", false ).movie &&
-           World::dutyBossIntro( 15, "MagitekArmor", false ).movie == 276 &&
+           !World::dutyBossIntro( 15, "Colossus", false ).movie &&
+           !World::dutyBossIntro( 15, "MagitekArmor", false ).movie &&
            World::dutyBossIntro( 15, "Livia", true ).movie == 275 && World::dutyVictoryMovie( 15 ) == 277 &&
            World::dutyBossIntro( 38, "Ascians", false ).movie == 900 &&
            World::dutyBossIntro( 38, "AscianPrime", true ).movie == 901 &&

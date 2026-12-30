@@ -27,7 +27,7 @@
       "binding": {"source": "definition", "activation": "initial", "position": [259.485, 26.393, -94.86]},
       "layoutId": 4315174,
       "onDefeat": [{"type": "failFate"}],
-      "hp": 15980,
+      "hp": 7480,
       "flags": ["NoRoam"],
       "completionRole": "supporting",
       "friendly": true,

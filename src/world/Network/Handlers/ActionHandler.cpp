@@ -11,11 +11,27 @@
 
 #include "Manager/ActionMgr.h"
 #include "Manager/PlayerMgr.h"
+#include "Manager/TerritoryMgr.h"
+#include "Territory/InstanceContent.h"
+#include "Territory/Dungeon.h"
 
 using namespace Sapphire::Common;
 using namespace Sapphire::World::Manager;
 using namespace Sapphire::Network::Packets;
 using namespace Sapphire::Network::Packets::WorldPackets::Client;
+
+namespace
+{
+  Sapphire::World::Dungeon* castrumDungeon( Sapphire::Entity::Player& player )
+  {
+    auto& teriMgr = Sapphire::Common::Service< Sapphire::World::Manager::TerritoryMgr >::ref();
+    auto pZone = teriMgr.getTerritoryByGuId( player.getTerritoryId() );
+    auto duty = pZone ? pZone->getAsInstanceContent() : nullptr;
+    if( !duty || !duty->isPlayerBound( player.getId() ) || duty->getInstanceContentId() != 15 )
+      return nullptr;
+    return &duty->getDungeon();
+  }
+}
 
 void Sapphire::Network::GameConnection::actionRequest( const Packets::FFXIVARR_PACKET_RAW& inPacket,
                                                        Entity::Player& player )
@@ -43,6 +59,9 @@ void Sapphire::Network::GameConnection::actionRequest( const Packets::FFXIVARR_P
     }
     case Common::ActionKind::ACTION_KIND_NORMAL:
     {
+      if( type == Common::ActionKind::ACTION_KIND_NORMAL && actionId == 1437 && castrumDungeon( player ) )
+        return;
+
       auto action = exdData.getRow< Excel::Action >( actionId );
 
       // ignore invalid actions
@@ -120,6 +139,15 @@ void Sapphire::Network::GameConnection::selectGroundActionRequest( const Packets
     {
       PlayerMgr::sendDebug( player, "Skill type: {0}, requestId: {1}, actionId: {2}, x:{3}, y:{4}, z:{5}",
                             type, requestId, actionId, pos.x, pos.y, pos.z );
+
+      if( actionId == 1437 )
+      {
+        if( auto* dungeon = castrumDungeon( player ) )
+        {
+          dungeon->fireCastrumGun( player, Common::Vector3{ pos.x, pos.y, pos.z }, requestId );
+          break;
+        }
+      }
 
       if( !World::Action::AdditionalActions::canUse( player, actionId ) )
         return;

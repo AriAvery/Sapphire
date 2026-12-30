@@ -269,8 +269,7 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
     }
     if( area.getInstanceContentId() == 15 )
     {
-      // Allow the party to settle after each warp and account for the two
-      // seconds spent operating a cannon before the next shot or pull.
+      // Advance the duty while operating a cannon or moving between objectives.
       const int ticks = name.find( "MarkXLIIIantiaircraftcannon" ) == 0 ? 20 : 10;
       for( int i = 0; i < ticks; ++i )
       {
@@ -279,8 +278,19 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
         tasks.update( now );
         owner->Chara::update( now );
         players.onUpdate( *owner, now );
+        dungeon.update( now );
+        // The last searchlight and the final cannon hit start director
+        // movies independently of proximity to a boss arena.
+        if( owner->isInCutscene() && ( name.find( "Searchlightterminal_" ) == 0 ||
+                                      name.find( "MarkXLIIIantiaircraftcannon" ) == 0 ) )
+        {
+          events.handleReturnEventScene( *owner, area.getDirectorId(), 3, 0, 1, { 0 } );
+          events.checkEvent( *owner, area.getDirectorId() );
+        }
       }
     }
+    if( area.getInstanceContentId() == 15 && name.find( "Unstablepaneling" ) == 0 )
+      return !dungeon.isCurrentObjective( name ) && ( object->getState() == 6 || object->getState() == 5 );
     return ( object->getPermissionInvisibility() == 0 ) == repeatable;
   };
   auto shift = [&]( const std::string& name, const Common::Vector3& checkpoint ) {
@@ -478,7 +488,7 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
     if( !clearPack( "Searchlights", { 4324045, 4324046, 4248341, 4248336 } ) )
       return false;
     pulls = { { "BlackEft", 4248226 }, { "WestSupply", 4324134 }, { "EastSupply", 4324108 },
-              { "Vanguard", 4248840 }, { "Rubricatus", 4249473 }, { "Colossus", 4249646 }, { "MagitekArmor", 4249676 }, { "Livia", 4302710 } };
+              { "Vanguard", 4248840 }, { "Rubricatus", 4249473 }, { "MagitekArmor", 4249676 }, { "Livia", 4302710 } };
   }
   else if( content == 16 )
   {
@@ -584,20 +594,39 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
     {
       if( pull.layout == 4248226 && ( !use( "Searchlightterminal_1" ) || !use( "Searchlightterminal" ) ) )
         return false;
-      if( pull.layout == 4324134 && ( !shift( "Disposalchute", { -69, 74.74, 151 } ) || !use( "Searchlightterminal_2" ) ) )
+      if( pull.layout == 4324134 && ( !shift( "Disposalchute", { -11.41047f, 56.64697f, 205.5136f } ) || !use( "Searchlightterminal_2" ) ) )
+        return false;
+      auto travel = [&]( int ticks ) {
+        for( int i = 0; i < ticks; ++i )
+        {
+          clock.advance( 100 );
+          dungeon.update( Common::Util::getTimeMs() );
+        }
+      };
+      if( pull.layout == 4324108 && !use( "Incendiary#37" ) )
         return false;
       if( pull.layout == 4248840 &&
-          ( !use( "Incendiary#37_1" ) || !use( "Unstablepaneling_1" ) || !use( "Unstablepaneling", true ) ||
-            !use( "Incendiary#37" ) || !use( "Unstablepaneling" ) ) )
+          ( !use( "Incendiary#37_1" ) || !use( "Unstablepaneling_1" ) || !use( "Unstablepaneling" ) ) )
         return false;
-      if( pull.layout == 4249473 && ( !use( "Imperialidentificationkey_1" ) || !use( "Searchlightterminal_3" ) ) )
-        return false;
-      if( pull.layout == 4249646 &&
-          ( !use( "Imperialidentificationkey" ) || !use( "Searchlightterminal_5" ) || !use( "Searchlightterminal_4" ) ||
+      if( pull.layout == 4249473 )
+      {
+        if( !use( "Imperialidentificationkey_1" ) || !clearPack( "Secutor", { 4249191 } ) )
+          return false;
+        travel( 850 );
+        if( !use( "Searchlightterminal_3" ) )
+          return false;
+      }
+      if( pull.layout == 4249676 )
+        travel( 1250 );
+      if( pull.layout == 4249676 &&
+          ( !use( "Imperialidentificationkey" ) || !use( "Magitekterminal" ) || !use( "Magitekterminal_1" ) ||
+            !use( "Searchlightterminal_5" ) || !use( "Searchlightterminal_4" ) ||
             !use( "MarkXLIIIantiaircraftcannon_2", true ) || !use( "MarkXLIIIantiaircraftcannon", true ) ||
             !use( "MarkXLIIIantiaircraftcannon_1", true ) || !use( "MarkXLIIIantiaircraftcannon_2", true ) ||
             !use( "MarkXLIIIantiaircraftcannon", true ) || !use( "MarkXLIIIantiaircraftcannon_1" ) ) )
         return false;
+      if( pull.layout == 4249676 )
+        travel( 20 );
     }
     if( content == 26 )
     {
@@ -778,7 +807,7 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
     {
       const auto hp = pull.layout == 4324134 || pull.layout == 4324108 ? 12917u :
                       pull.layout == 4248226 ? 65699u : pull.layout == 4248840 || pull.layout == 4249473 ? 87590u :
-                      pull.layout == 4249646 ? 25835u : pull.layout == 4249676 ? 23890u : 131399u;
+                      pull.layout == 4249676 ? 23890u : 131399u;
       if( !checkSpawnHp( boss, hp ) )
         return false;
     }
@@ -1010,6 +1039,28 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
       const auto breach = dungeon.earthbreak();
       scripts.onInstanceUpdate( area, now );
       dungeon.update( now );
+      if( pull.layout == 4249676 && boss->isAlive() && !owner->hasAction() )
+      {
+        // Model the player fetching a missile and then operating a loaded
+        // cannon while the rest of the party keeps fighting.
+        const auto previous = owner->getPos();
+        if( elapsed % 12000 == 4000 )
+        {
+          auto rack = area.getEObjByName( elapsed / 12000 % 2 ? "Magitekmissile_1" : "Magitekmissile" );
+          owner->setPos( rack->getPos(), false );
+          dungeon.interact( *owner, *rack );
+        }
+        if( elapsed % 12000 >= 8000 )
+          for( auto layout : { 4302687, 4302686, 4302689, 4302690 } )
+            if( auto gun = fight->getBNpc( layout ); gun && !gun->hasFlag( Entity::Untargetable ) )
+            {
+              owner->setPos( gun->getPos(), false );
+              if( dungeon.startCastrumGun( *owner, gun->getId() ) )
+                dungeon.fireCastrumGun( *owner, boss->getPos(), 1 );
+              break;
+            }
+        owner->setPos( previous, false );
+      }
       if( pull.layout == 4090078 && breach && !dungeon.earthbreak() && boss->isAlive() )
       {
         const auto offset = owner->getPos() - *breach;
@@ -2080,7 +2131,7 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
     }
     else if( content == 15 || content == 16 )
     {
-      constexpr uint8_t castrumProgress[] = { 1, 1, 1, 2, 3, 3, 4, 255 };
+      constexpr uint8_t castrumProgress[] = { 1, 1, 1, 2, 3, 4, 255 };
       const auto sequence = content == 15 ? castrumProgress[ &pull - pulls.data() ] :
                             &pull == &pulls.back() ? 255 : &pull - pulls.data() + 2;
       const auto opened = [ & ]( uint32_t action, unsigned earliest, unsigned latest ) {

@@ -465,6 +465,8 @@ std::shared_ptr< FFXIVPacketBase > ActionResultBuilder::createActionResultPacket
     actionResult->setResultId( m_resultId );
     auto pos = m_castPosition.value_or( m_sourceChara->getPos() );
     actionResult->setTargetPosition( pos );
+    if( m_ballistaId )
+      actionResult->data().BallistaEntityId = *m_ballistaId;
 
 
     const bool hitsCaster = std::find( targetList.begin(), targetList.end(), m_sourceChara ) != targetList.end();

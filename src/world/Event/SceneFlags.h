@@ -44,6 +44,11 @@ namespace Sapphire::Event
         ( handler == 0x8006006B && scene == 5 ) )
       return requested | SET_BASE | HIDE_HOTBAR;
 
+    // Way Down in the Hole uses the same terrain as the overworld
+    // challenge marker. Hide any client-side event props during its movies.
+    if( handler == 0x80060012 && ( scene == 1 || scene == 10 ) )
+      requested |= INVIS_EOBJ;
+
     // The old setup template forced both HUD locks and disabled emote
     // cancellation. The 3.3 director uses INVIS_AOE in their place.
     if( ( handler >> 16 ) == 0x8003 )

@@ -6,7 +6,7 @@ using namespace Sapphire;
 class WayDownintheHole : public ScriptAPI::TimelineQuestBattle
 {
 public:
-  WayDownintheHole() : TimelineQuestBattle( 18, "WayDownintheHole", { -232.358f, -28.995f, 126.158f }, 4, 6 )
+  WayDownintheHole() : TimelineQuestBattle( 18, "WayDownintheHole", { -232.358f, -28.995f, 126.158f }, 4, 6, 1 )
   { }
 
   void onInit( QuestBattle& instance ) override
@@ -78,7 +78,6 @@ public:
     instance.addEObj( "Amajina&Sonscoffer", 2000300, 0, 3727742, 4, { -265.766388f, 22.903749f, -69.596443f }, 0.991760f, -0.009252f, 0); 
     instance.addEObj( "Amajina&Sonscoffer_1", 2000753, 0, 3739377, 4, { -225.100204f, 16.741150f, -57.722778f }, 0.991760f, 0.689701f, 0); 
     instance.addEObj( "Amajina&Sonscoffer_2", 2000754, 0, 3739388, 4, { -262.592499f, 29.007320f, -118.455803f }, 0.991760f, -1.191682f, 0); 
-    instance.addEObj( "unknown_18", 2001851, 0, 4217146, 4, { -228.542099f, -30.788321f, 117.384300f }, 1.000000f, 0.000000f, 0); 
     instance.addEObj( "Shrewhill", 2000372, 0, 3630537, 4, { 57.299252f, 1.010623f, 247.151703f }, 1.287683f, 0.000336f, 0); 
     instance.addEObj( "Shrewhill_1", 2000374, 0, 3630544, 4, { 60.213860f, 1.177293f, 239.561600f }, 0.967427f, 0.000240f, 0); 
     instance.addEObj( "Shrewhill_2", 2000373, 0, 3630546, 4, { 68.021507f, 1.098406f, 245.075699f }, 1.213247f, 0.000144f, 0); 

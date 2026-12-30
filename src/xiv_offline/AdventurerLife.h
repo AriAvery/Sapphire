@@ -109,6 +109,25 @@ namespace Sapphire::World::AdventurerLife
              static_cast< uint8_t >( 1 + ( n * 17 + n / 11 ) % 55 ), {} };
   }
 
+  // Low-level visitors roaming a starter field zone come from the local guilds.
+  // Level 15+ visitors and higher-level pockets (local enemy level 15+) are exempt.
+  inline bool canRoam( uint16_t zone, uint8_t job, unsigned level, unsigned localLevel )
+  {
+    if( level >= 15 || localLevel >= 15 )
+      return true;
+    switch( zone )
+    {
+      case 140: case 141: // Western and Central Thanalan
+        return job == 1 || job == 2 || job == 7;
+      case 134: case 135: // Middle and Lower La Noscea
+        return job == 3 || job == 26 || job == 29;
+      case 148: case 152: case 154: // Central, East and North Shroud
+        return job == 4 || job == 5 || job == 6;
+      default:
+        return true;
+    }
+  }
+
   inline uint8_t jobFor( uint8_t job, unsigned level )
   {
     if( level < 30 )

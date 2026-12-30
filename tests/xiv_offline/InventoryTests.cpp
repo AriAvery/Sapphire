@@ -977,6 +977,76 @@ namespace Sapphire::World::Tests
     player->updateContainer( GearSet0, Ring2, other );
     player->updateContainer( ArmoryMain, 8, hora );
 
+    auto manualFailure = []( int line ) {
+      Logger::error( "Main hand appearance failed at line {}", line );
+      return false;
+    };
+    // A direct swap must displace an incompatible shield and show both
+    // paired weapons on the first update, without stripping compatible rings.
+    const auto ringModel = player->getModelForSlot( ModelRing1 );
+    if( player->swapItem( ArmoryMain, 8, GearSet0, MainHand ).second != 8 )
+      return manualFailure( __LINE__ );
+    Server::ModelEquipPacket first( *player );
+    if( player->getClass() != ClassJob::Pugilist || player->getEquippedWeapon() != hora ||
+        player->getItemAt( ArmoryMain, 8 ) != sword || player->getItemAt( ArmoryOff, 0 ) != shield ||
+        player->getItemAt( GearSet0, OffHand ) || first.data().MainWeapon != 0x10009012dULL ||
+        first.data().SubWeapon != 0x10009015fULL || player->getItemAt( GearSet0, Ring1 ) != ring ||
+        !ringModel || first.data().Equipment[ ModelRing1 ] != ringModel )
+      return manualFailure( __LINE__ );
+    if( player->swapItem( GearSet0, MainHand, ArmoryMain, 8 ).second < 0 )
+      return manualFailure( __LINE__ );
+    player->moveItem( ArmoryOff, 0, GearSet0, OffHand );
+    auto otherSword = player->createItem( 1602 );
+    if( !otherSword )
+      return manualFailure( __LINE__ );
+    player->updateContainer( ArmoryMain, 9, otherSword );
+    if( player->swapItem( ArmoryMain, 9, GearSet0, MainHand ).second < 0 ||
+        player->getEquippedWeapon() != otherSword || player->getModelMainWeapon() != otherSword->getModelId1() ||
+        player->getItemAt( GearSet0, OffHand ) != shield || player->getModelSubWeapon() != shield->getModelId1() ||
+        player->swapItem( ArmoryMain, 9, GearSet0, MainHand ).second < 0 )
+      return manualFailure( __LINE__ );
+    // A lower-level gathering class cannot retain either ring. Dragging
+    // the equipped weapon to a bag slot should put it in that exact slot.
+    auto robe = player->createItem( 3018 ); // Hempen Robe, level 12
+    const auto bodySlot = player->getFreeContainerSlot( ArmoryBody );
+    if( !robe || bodySlot.second < 0 )
+      return manualFailure( __LINE__ );
+    player->updateContainer( GearSet0, Body, robe );
+    if( !player->getModelForSlot( ModelBody ) )
+      return manualFailure( __LINE__ );
+    auto rod = player->createItem( 2571 );
+    const auto bag = player->getFreeBagSlot();
+    if( !rod || bag.second < 0 )
+      return manualFailure( __LINE__ );
+    player->setClassJob( ClassJob::Fisher );
+    player->setLevel( 1 );
+    player->setClassJob( ClassJob::Gladiator );
+    player->updateContainer( bag.first, bag.second, rod );
+    if( player->swapItem( GearSet0, MainHand, bag.first, bag.second ).second < 0 )
+      return manualFailure( __LINE__ );
+    Server::ModelEquipPacket tool( *player );
+    if( player->getClass() != ClassJob::Fisher || player->getItemAt( bag.first, bag.second ) != sword ||
+        tool.data().MainWeapon != rod->getModelId1() || tool.data().SubWeapon != rod->getModelId2() ||
+        player->getItemAt( GearSet0, Body ) || player->getItemAt( ArmoryBody, bodySlot.second ) != robe ||
+        tool.data().Equipment[ ModelBody ] ||
+        tool.data().Equipment[ ModelRing1 ] || tool.data().Equipment[ ModelRing2 ] ||
+        player->getItemAt( GearSet0, Ring1 ) || player->getItemAt( GearSet0, Ring2 ) )
+      return manualFailure( __LINE__ );
+    if( player->swapItem( GearSet0, MainHand, bag.first, bag.second ).second < 0 )
+      return manualFailure( __LINE__ );
+    player->moveItem( ArmoryOff, 0, GearSet0, OffHand );
+    for( auto piece : { ring, other } )
+    {
+      auto slots = player->getSlotsOfItemsInInventory( piece->getId() );
+      auto found = std::find_if( slots.begin(), slots.end(), [&]( const auto& location ) {
+        return player->getItemAt( location.first, location.second ) == piece;
+      } );
+      if( found == slots.end() )
+        return manualFailure( __LINE__ );
+      player->moveItem( found->first, found->second, GearSet0, piece == ring ? Ring1 : Ring2 );
+    }
+    Logger::info( "Direct weapon and tool changes, shield storage, paired models, cleared robe and rings, and same-class swap passed" );
+
     Network::GameConnection connection( std::make_shared< Network::Hive >(), nullptr );
     Client::FFXIVIpcGearSetEquip set{};
     const auto select = [&]( uint16_t slot, uint16_t tab, int16_t index ) {

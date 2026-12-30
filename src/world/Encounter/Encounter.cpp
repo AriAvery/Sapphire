@@ -640,17 +640,63 @@ namespace Sapphire::World::Encounter
         // Defense objectives draw attacks. Only combat allies fight back.
         if( !pOwner && m_definition.fate.id && it->type == Common::BNpcType::Enemy )
         {
-          for( const auto& defender : m_definition.participants )
+          // Survivor Rats starts on opposite sides of the arena. Split each
+          // wave between the remaining Blades, with a second target if one
+          // falls. A player can pull an attacker with a single damaging hit.
+          if( m_definition.fate.id == 375 )
           {
-            if( defender.type != Common::BNpcType::Friendly ||
-                ( !defender.combatAlly && defender.onDefeat.type != FateDefeat::Type::Fail ) )
-              continue;
-            if( auto guard = getBNpc( defender.layoutId ); guard && guard->isAlive() )
-            {
-              pChild->aggro( guard );
+            std::vector< Entity::BNpcPtr > guards;
+            for( const auto& defender : m_definition.participants )
               if( defender.combatAlly )
-                guard->aggro( pChild );
-              break;
+                if( auto guard = getBNpc( defender.layoutId ); guard && guard->isAlive() )
+                  guards.push_back( guard );
+            if( !guards.empty() )
+            {
+              auto target = guards[ slot % guards.size() ];
+              for( const auto& guard : guards )
+                pChild->hateListAdd( guard, guard == target ? 2 : 1 );
+              pChild->aggro( target );
+              target->aggro( pChild );
+            }
+            else if( auto controller = pChild->getController() )
+            {
+              // NoRoam also blocks scripted paths. Keep advancing even
+              // without a guard, but allow a player to intercept the march.
+              pChild->removeFlag( Entity::NoRoam );
+              controller->pathTo( m_definition.position, 2.f, AI::Controller::Controller::Interruptible, {},
+                [ weak = std::weak_ptr< Entity::BNpc >( pChild ) ] {
+                  if( auto npc = weak.lock() )
+                    npc->setFlag( Entity::NoRoam );
+                } );
+            }
+          }
+          else
+          {
+            bool engaged = false;
+            for( const auto& defender : m_definition.participants )
+            {
+              if( defender.type != Common::BNpcType::Friendly ||
+                  ( !defender.combatAlly && defender.onDefeat.type != FateDefeat::Type::Fail ) )
+                continue;
+              auto guard = getBNpc( defender.layoutId );
+              if( !guard || !guard->isAlive() )
+                continue;
+              if( defender.combatAlly || m_definition.fate.escortPathId )
+              {
+                pChild->aggro( guard );
+                if( defender.combatAlly )
+                  guard->aggro( pChild );
+                break;
+              }
+
+              // Keep the other objectives on the list if the first falls. One point instead
+              // of the normal 1000 NPC enmity lets a player draw the attacker away.
+              pChild->hateListAdd( guard, 1 );
+              if( !engaged )
+              {
+                pChild->aggro( guard );
+                engaged = true;
+              }
             }
           }
         }
@@ -1129,7 +1175,23 @@ namespace Sapphire::World::Encounter
       {
         // Per layout landings win; unassigned layouts keep the shared position.
         const auto pPos = pLandings && i < pLandings->size() ? &( *pLandings )[ i ] : pPosition;
-        auto pNpc = spawnParticipant( layouts[ i ], 0, 0, 0, pPos, 0.f, pTarget );
+        auto target = pTarget;
+        if( m_pTeri->getTerritoryTypeId() == 217 && m_definition.key == "MagitekArmor" )
+        {
+          // The cohort splits between the two missile crews. They can still
+          // be pulled off the equipment by players generating enmity.
+          const uint32_t crew[] = { 4302729, 4302687, 4302686, 4302731, 4302689, 4302690 };
+          for( size_t j = 0; j < 3; ++j )
+          {
+            auto device = getBNpc( crew[ ( i % 2 ) * 3 + ( i / 2 + j ) % 3 ] );
+            if( device && device->isAlive() && !device->hasFlag( Entity::Untargetable ) )
+            {
+              target = device;
+              break;
+            }
+          }
+        }
+        auto pNpc = spawnParticipant( layouts[ i ], 0, 0, 0, pPos, 0.f, target );
         if( !pNpc )
         {
           Logger::error( "Encounter {} failed to spawn wave layout {}", m_definition.key, layouts[ i ] );
@@ -1445,11 +1507,13 @@ namespace Sapphire::World::Encounter
 
   void Encounter::assistParticipants()
   {
+    // A linked encounter may also own friendly equipment. Neither borrow
+    // its target nor make it inherit the enemy pack's hate list.
     Entity::CharaPtr pTarget;
     for( const auto& actor : m_definition.participants )
     {
       auto pMember = getBNpc( actor.layoutId );
-      if( !pMember || !pMember->isAlive() || pMember->hasFlag( Entity::Untargetable ) )
+      if( !pMember || pMember->getBNpcType() == Common::Friendly || !pMember->isAlive() || pMember->hasFlag( Entity::Untargetable ) )
         continue;
       pTarget = pMember->hateListGetHighest();
       if( pTarget && pTarget->isAlive() )
@@ -1459,7 +1523,8 @@ namespace Sapphire::World::Encounter
       return;
 
     for( const auto& [ id, pMember ] : m_bnpcs )
-      if( pMember->isAlive() && !pMember->hasFlag( Entity::Untargetable ) && !pMember->hateListGetHighest() )
+      if( pMember->getBNpcType() != Common::Friendly && pMember->isAlive() &&
+          !pMember->hasFlag( Entity::Untargetable ) && !pMember->hateListGetHighest() )
         engageAdd( *pMember, pTarget );
   }
 
@@ -4274,31 +4339,6 @@ namespace Sapphire::World::Encounter
       {
         ultima->removeSingleStatusEffectById( 350 );
         ultima->removeFlag( Entity::AutoAttackDisabled );
-      }
-    }
-
-    // The offline crew cycles through four launchers. Each missile deals
-    // 3,000 fixed damage. Use the pull clock so a reset also resets the salvo.
-    if( m_status == EncounterStatus::ACTIVE && m_pTeri->getTerritoryTypeId() == 217 &&
-        m_definition.key == "MagitekArmor" && currTime >= m_startTime && elapsed >= 20000 )
-    {
-      constexpr uint32_t guns[] = { 4302686, 4302687, 4302689, 4302690 };
-      const auto shot = ( elapsed - 20000 ) / 12000;
-      if( m_lastTick < m_startTime + 20000 + shot * 12000 )
-      {
-        auto armor = getBNpc( 4249676 );
-        auto gun = getBNpc( guns[ shot % 4 ] );
-        auto crew = armor ? armor->hateListGetHighest() : nullptr;
-        if( gun && armor && armor->isAlive() && crew && crew->isAlive() )
-        {
-          Entity::CharaPtr target = armor;
-          Action::ActionResultBuilder cannon( crew, 1437, 0.f, m_pTeri->getNextActionResultId(), 0 );
-          cannon.setCastActorId( gun->getId() );
-          cannon.setCastPosition( gun->getPos(), gun->getRotUInt16() );
-          cannon.setMainTarget( armor->getId() );
-          cannon.fixedDamage( target, 3000 );
-          cannon.sendActionResults( { target } );
-        }
       }
     }
 

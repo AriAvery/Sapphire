@@ -1253,6 +1253,28 @@ namespace
 bool Player::applyGearSet( uint32_t contextId, const uint16_t ( &storage )[ SoulCrystal + 1 ],
                            const int16_t ( &indices )[ SoulCrystal + 1 ] )
 {
+  return applyEquipment( contextId, storage, indices, true );
+}
+
+// A direct weapon change retains each compatible slot. Resolve the whole
+// set before committing, including the soul crystal and displaced off-hand.
+bool Player::changeMainHand( uint16_t tab, uint16_t index, bool preferArmory )
+{
+  if( ( tab != ArmoryMain && tab > Bag3 ) || index > INT8_MAX )
+    return false;
+  uint16_t storage[ SoulCrystal + 1 ]{ tab };
+  int16_t indices[ SoulCrystal + 1 ]{ static_cast< int16_t >( index ) };
+  for( uint16_t slot = OffHand; slot <= SoulCrystal; ++slot )
+  {
+    storage[ slot ] = GearSet0;
+    indices[ slot ] = slot;
+  }
+  return applyEquipment( std::nullopt, storage, indices, preferArmory );
+}
+
+bool Player::applyEquipment( std::optional< uint32_t > contextId, const uint16_t ( &storage )[ SoulCrystal + 1 ],
+                             const int16_t ( &indices )[ SoulCrystal + 1 ], bool preferArmory )
+{
   // Resolve every source against the original inventory. In particular,
   // both ring slots can refer to items that are already equipped.
   std::array< ItemPtr, SoulCrystal + 1 > desired{};
@@ -1335,6 +1357,14 @@ bool Player::applyGearSet( uint32_t contextId, const uint16_t ( &storage )[ Soul
     if( !old || std::find( desired.begin(), desired.end(), old ) != desired.end() )
       continue;
     const auto tab = ItemMgr::getCharaEquipSlotCategoryToArmoryId( old->getSlot() );
+    // A manual bag swap uses the armoury if possible, otherwise the exact
+    // bag slot freed by the incoming weapon (even when other bags are full).
+    if( !contextId && slot == MainHand && storage[ slot ] <= Bag3 )
+    {
+      if( !preferArmory || !store( ArmoryMain, old ) )
+        changes[ { storage[ slot ], static_cast< int8_t >( indices[ slot ] ) } ] = old;
+      continue;
+    }
     // Prefer a direct swap with the piece coming out of this tab.
     if( tab && storage[ slot ] == tab )
     {
@@ -1363,21 +1393,33 @@ bool Player::applyGearSet( uint32_t contextId, const uint16_t ( &storage )[ Soul
     return true;
   } );
 
-  // The client includes retained pieces in the operation batch, even when
-  // reapplying the same set. They do not require a database write.
-  for( int8_t slot = MainHand; slot <= SoulCrystal; ++slot )
-    if( desired[ slot ] )
-      previous.emplace( InvSlotPair{ GearSet0, slot }, desired[ slot ] );
+  if( contextId )
+  {
+    // The client includes retained pieces in the operation batch, even when
+    // reapplying the same set. They do not require a database write.
+    for( int8_t slot = MainHand; slot <= SoulCrystal; ++slot )
+      if( desired[ slot ] )
+        previous.emplace( InvSlotPair{ GearSet0, slot }, desired[ slot ] );
 
-  GearSetPackets packets( *this, std::move( previous ) );
-  for( const auto& clear : packets.clears )
-    server().queueForPlayer( getCharacterId(), clear );
-  Network::Util::Packet::sendActorControlSelf( *this, getId(), GearSetEquipMsg, contextId );
-  for( const auto& update : packets.updates )
-    server().queueForPlayer( getCharacterId(), update );
-  for( const auto& operation : packets.operations )
-    server().queueForPlayer( getCharacterId(), operation );
-  server().queueForPlayer( getCharacterId(), packets.batch );
+    GearSetPackets packets( *this, std::move( previous ) );
+    for( const auto& clear : packets.clears )
+      server().queueForPlayer( getCharacterId(), clear );
+    Network::Util::Packet::sendActorControlSelf( *this, getId(), GearSetEquipMsg, *contextId );
+    for( const auto& update : packets.updates )
+      server().queueForPlayer( getCharacterId(), update );
+    for( const auto& operation : packets.operations )
+      server().queueForPlayer( getCharacterId(), operation );
+    server().queueForPlayer( getCharacterId(), packets.batch );
+  }
+  else
+  {
+    // Manual moves already have an acknowledgement. Clear displaced
+    // gear explicitly and publish its destination before the snapshot.
+    for( const auto& [ location, item ] : changes )
+      if( location.first != GearSet0 || !item )
+        server().queueForPlayer( getCharacterId(), makeSlotUpdate( *this, location.first, location.second,
+                                                                   getNextInventorySequence() ) );
+  }
   // The full GearSet0 snapshot closes the transaction and removes omitted
   // slots before the client processes class, appearance and stat changes.
   sendGearInventory();
@@ -1405,6 +1447,12 @@ Player::moveItem( uint16_t fromInventoryId, uint16_t fromSlotId, uint16_t toInve
 
   if( m_storageMap[ toInventoryId ]->getItem( toSlot ) )
     return;
+
+  if( fromInventoryId != GearSet0 && toInventoryId == GearSet0 && toSlot == MainHand )
+  {
+    changeMainHand( fromInventoryId, fromSlotId, true );
+    return;
+  }
 
   commitChange( [&]( Db::Transaction& )
   {
@@ -1526,6 +1574,20 @@ Player::InvSlotPair Player::swapItem( uint16_t fromInventoryId, uint16_t fromSlo
       ( toInventoryId == GearSet0 && !canEquip( *this, *fromItem, toSlot, getClass() ) ) ||
       ( fromInventoryId == GearSet0 && !canEquip( *this, *toItem, fromSlotId, getClass() ) ) )
     return { 0, -1 };
+
+  if( fromInventoryId != GearSet0 && toInventoryId == GearSet0 && toSlot == MainHand )
+  {
+    InvSlotPair destination{ fromInventoryId, static_cast< int8_t >( fromSlotId ) };
+    if( fromInventoryId <= Bag3 )
+    {
+      const auto armory = getFreeContainerSlot( ArmoryMain );
+      if( armory.second >= 0 )
+        destination = armory;
+    }
+    return changeMainHand( fromInventoryId, fromSlotId, true ) ? destination : InvSlotPair{ 0, -1 };
+  }
+  if( toInventoryId != GearSet0 && fromInventoryId == GearSet0 && fromSlotId == MainHand )
+    return changeMainHand( toInventoryId, toSlot, false ) ? InvSlotPair{ GearSet0, MainHand } : InvSlotPair{ 0, -1 };
 
   commitChange( [&]( Db::Transaction& )
   {

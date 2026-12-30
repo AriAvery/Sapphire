@@ -29,6 +29,7 @@ namespace Sapphire::World::QuestRequirements
 
   bool alliedOffer( Entity::Player& player, uint32_t eventId );
 
+  bool isGuildEnrollment( const Excel::Quest& quest );
   bool isJobUnlock( const Excel::Quest& quest );
   bool meetsClassLevel( const Excel::Quest& quest, const Entity::Player& player, std::string* reason = nullptr );
   uint32_t storyLayerSet( Entity::Player& player, uint16_t territoryType );

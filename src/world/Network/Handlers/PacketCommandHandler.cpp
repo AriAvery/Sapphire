@@ -17,6 +17,7 @@
 #include "Manager/HousingMgr.h"
 #include "Manager/WarpMgr.h"
 #include "Territory/InstanceContent.h"
+#include "Territory/Dungeon.h"
 #include "Manager/AchievementMgr.h"
 
 #include "Network/GameConnection.h"
@@ -528,6 +529,19 @@ void Sapphire::Network::GameConnection::commandHandler( const Packets::FFXIVARR_
     case PacketCommand::COMPANION_CANCEL:
     {
       player.setCompanion( 0 );
+      break;
+    }
+    case PacketCommand::BALLISTA_ACCESS:
+    {
+      if( !pZone )
+        break;
+      const auto duty = pZone->getAsInstanceContent();
+      if( !duty || !duty->isPlayerBound( player.getId() ) || duty->getInstanceContentId() != 15 )
+        break;
+      auto gunId = data.Arg0;
+      if( gunId == 0 || gunId == UINT32_MAX )
+        gunId = static_cast< uint32_t >( player.getTargetId() );
+      duty->getDungeon().startCastrumGun( player, gunId );
       break;
     }
     case PacketCommand::REQUEST_STATUS_RESET: // Remove status (clicking it off)

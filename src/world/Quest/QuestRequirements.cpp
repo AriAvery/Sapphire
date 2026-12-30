@@ -95,6 +95,16 @@ namespace Sapphire::World::QuestRequirements
     return true;
   }
 
+  bool isGuildEnrollment( const Excel::Quest& quest )
+  {
+    // All secondary guild introductions in 3.3 require the Gear Sets unlock.
+    // The following level-one quests reference that introduction, unlike starting guilds.
+    if( quest.ClassLevel != 1 || !quest.PrevQuest[ 0 ] )
+      return false;
+    auto previous = Common::Service< Data::ExdData >::ref().getRow< Excel::Quest >( quest.PrevQuest[ 0 ] );
+    return previous && previous->data().Header == static_cast< uint16_t >( Common::UnlockEntry::GearSets );
+  }
+
   bool isJobUnlock( const Excel::Quest& quest )
   {
     // The ten ARR introductions share this story gate and a second class.
