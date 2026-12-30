@@ -217,6 +217,8 @@
     {"nameId": 596, "actionId": 1127, "range": 5, "cooldownMs": 12000, "initialDelayMs": 3500},
     {"nameId": 628, "actionId": 121, "range": 25, "cooldownMs": 12000, "initialDelayMs": 3500},
     {"nameId": 1930, "actionId": 142, "range": 25, "cooldownMs": 12000, "initialDelayMs": 3500},
-    {"nameId": 1930, "actionId": 146, "range": 25, "cooldownMs": 12000, "initialDelayMs": 3500}
+    {"nameId": 1930, "actionId": 146, "range": 25, "cooldownMs": 12000, "initialDelayMs": 3500},
+    {"nameId": 596, "baseId": 301, "actionId": 119, "initialDelayMs": 8500, "cooldownMs": 10000, "range": 25, "npcSkill": true},
+    {"nameId": 628, "baseId": 558, "actionId": 119, "initialDelayMs": 8500, "cooldownMs": 10000, "range": 25, "npcSkill": true}
   ]
 }

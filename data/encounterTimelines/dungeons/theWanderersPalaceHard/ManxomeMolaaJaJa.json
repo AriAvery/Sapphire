@@ -1,0 +1,200 @@
+{
+  "version": 31,
+  "key": "ManxomeMolaaJaJa",
+  "name": "ManxomeMolaaJaJa",
+  "arena": {
+    "type": "cylinder",
+    "center": [
+      73,
+      6,
+      -437
+    ],
+    "radius": 30,
+    "height": 14
+  },
+  "completion": {
+    "type": "allRequiredDefeated"
+  },
+  "linkParticipants": true,
+  "lockout": {
+    "enabled": false,
+    "delayMs": 15000,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "ManxomeMolaaJaJa1",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial"
+      },
+      "layoutId": 70003028,
+      "hp": 52800,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "ManxomeMolaaJaJa2",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70003029,
+      "hp": 2400,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 3,
+      "name": "ManxomeMolaaJaJa3",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70003030,
+      "hp": 4400,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 4,
+      "name": "ManxomeMolaaJaJa4",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70003031,
+      "hp": 3100,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 5,
+      "name": "ManxomeMolaaJaJa5",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70003032,
+      "hp": 4400,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    }
+  ],
+  "actions": [
+    {
+      "nameId": 3095,
+      "actionId": 3226,
+      "cooldownMs": 13000,
+      "range": 40,
+      "fallbackPotency": 170,
+      "initialDelayMs": 4000,
+      "target": "randomPlayer"
+    },
+    {
+      "nameId": 3095,
+      "actionId": 3227,
+      "cooldownMs": 12000,
+      "range": 40,
+      "fallbackPotency": 190,
+      "initialDelayMs": 8000
+    },
+    {
+      "nameId": 3095,
+      "actionId": 3228,
+      "cooldownMs": 19000,
+      "range": 40,
+      "fallbackPotency": 150,
+      "initialDelayMs": 13000,
+      "targetSelf": true
+    },
+    {
+      "nameId": 3095,
+      "actionId": 3229,
+      "cooldownMs": 25000,
+      "range": 40,
+      "fallbackPotency": 180,
+      "initialDelayMs": 18000
+    },
+    {
+      "nameId": 3095,
+      "actionId": 3230,
+      "cooldownMs": 28000,
+      "range": 40,
+      "initialDelayMs": 23000,
+      "target": "randomPlayer"
+    }
+  ],
+  "waves": [
+    {
+      "hpMax": 76,
+      "actors": [
+        70003029
+      ],
+      "source": 70003028
+    },
+    {
+      "hpMax": 52,
+      "actors": [
+        70003030
+      ],
+      "source": 70003028
+    },
+    {
+      "hpMax": 30,
+      "actors": [
+        70003031,
+        70003032
+      ],
+      "source": 70003028
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "version": 31,
+  "key": "Mages",
+  "name": "Ser Charibert",
+  "arena": {"type": "cylinder", "center": [0, 0, -6], "radius": 24, "height": 20},
+  "completion": {"type": "allRequiredDefeated"},
+  "linkParticipants": true,
+  "lockout": {"enabled": false, "delayMs": 15000, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "Mages1",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 78203511,
+      "hp": 17000,
+      "flags": ["NoRoam"],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "Mages2",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 78203512,
+      "hp": 17000,
+      "flags": ["NoRoam"],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 3,
+      "name": "Mages3",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 78203513,
+      "hp": 17000,
+      "flags": ["NoRoam"],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "actions": [
+    {"nameId": 3642, "actionId": 4228, "cooldownMs": 14000, "range": 100, "fallbackPotency": 100, "initialDelayMs": 4500, "target": "randomPlayer"},
+    {"nameId": 3643, "actionId": 4229, "cooldownMs": 14000, "range": 100, "fallbackPotency": 100, "initialDelayMs": 6100, "target": "randomPlayer"},
+    {"nameId": 3644, "actionId": 4197, "cooldownMs": 14000, "range": 100, "fallbackPotency": 100, "initialDelayMs": 7700, "target": "randomPlayer"}
+  ]
+}

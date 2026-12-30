@@ -1,4 +1,5 @@
 #include "Encounter.h"
+#include "QuestNpcMovement.h"
 #include <Navi/NavPolicy.h>
 #include <Navi/NaviProvider.h>
 
@@ -92,6 +93,9 @@ namespace Sapphire::World::Encounter
       throw std::runtime_error( "Missing timeline " + m_definition.timeline );
     m_pTimeline->setEncounter( shared_from_this() );
     m_nextWave = 0;
+    m_odinWarnAt = 0;
+    m_odinNextAt = 0;
+    m_odinTargets.clear();
     m_nextSwitch = 0;
     m_staggerUntil.clear();
     m_partRegenerated = false;
@@ -110,6 +114,7 @@ namespace Sapphire::World::Encounter
     m_ledgeStart = 0;
     m_ash = {};
     m_bray = {};
+    m_halatali = {};
     m_amdaporCast.reset();
     m_pharos = {};
     m_selfDestructs.clear();
@@ -376,7 +381,8 @@ namespace Sapphire::World::Encounter
     // Concurrent plumes, ice circles and meteors need independent cast IDs
     // so one player's warning cannot replace another's.
     if( layoutId == 4126284 || layoutId == 4270034 || layoutId == 5778003 || layoutId == 4039257 ||
-        layoutId == 4505862 || layoutId == 4598120 || layoutId == 4598126 )
+        layoutId == 4505862 || layoutId == 4598120 || layoutId == 4598126 || layoutId == 4600223 || layoutId == 4620364 ||
+        layoutId == 4685199 || layoutId == 4724952 || layoutId == 4297322 || layoutId == 4297360 )
       for( const auto& name : names )
         pBNpc->getSubActor( name )->actorId = m_pTeri->getNextActorId();
     addBNpc( pBNpc, isLocked() );
@@ -384,7 +390,9 @@ namespace Sapphire::World::Encounter
       applyCombatProfile( *pBNpc );
     // In the first arena Ultima only takes chip damage during the two
     // opening ray volleys. Protect the pulling hit as well as later ones.
-    if( layoutId == 4305689 && m_pTeri->getTerritoryTypeId() == 224 )
+    // Cuca Fera's shell resists normal hits. Bertha deals fixed damage.
+    if( ( layoutId == 4305689 && m_pTeri->getTerritoryTypeId() == 224 ) ||
+        ( layoutId == 9250002 && m_pTeri->getTerritoryTypeId() == 365 ) )
     {
       auto ward = StatusEffect::make_StatusEffect( 350, pBNpc, pBNpc, 0, 3000 );
       ward->setFlag( static_cast< uint32_t >( Common::StatusEffectFlag::BuffCategory ) |
@@ -610,6 +618,8 @@ namespace Sapphire::World::Encounter
       if( it->hp )
         pChild->setEncounterHp( it->hp );
       pChild->setFateId( m_definition.fate.id );
+      if( m_definition.fate.id )
+        applyCombatProfile( *pChild );
       if( m_definition.instanceOwned && m_pDirector )
         pChild->setDirectorId( m_pDirector->getDirectorId() );
       pChild->resetFlags( it->flags );
@@ -752,6 +762,20 @@ namespace Sapphire::World::Encounter
 
   Entity::EventObjectPtr Encounter::getAvailableDevice() const
   {
+    if( m_status == EncounterStatus::ACTIVE && m_isle.tree )
+      return m_isle.tree;
+    if( m_status == EncounterStatus::ACTIVE && m_city.omenAt && !m_city.gateUntil )
+    {
+      // Give a player the first choice. A companion can finish their pair.
+      const auto now = Common::Util::getTimeMs();
+      if( m_city.opened && now < m_city.omenAt + 6500 )
+        return nullptr;
+      for( unsigned i = 0; i < 8; ++i )
+        if( !( m_city.consumed & ( 1u << i ) ) && ( !m_city.opened || i == ( ( m_city.opened - 1 ) ^ 2u ) ) )
+          return m_pTeri->getAsInstanceContent()->getEObjByName( "Diabolicalgate_" + std::to_string( i ) );
+    }
+    if( m_status == EncounterStatus::ACTIVE && m_halatali.device )
+      return m_halatali.device;
     if( m_status == EncounterStatus::ACTIVE && m_nextWave > m_completedWaves )
     {
       const auto& phase = m_definition.waves[ m_nextWave - 1 ];
@@ -776,10 +800,43 @@ namespace Sapphire::World::Encounter
     return pInstance ? pInstance->getEObjByName( wave.device ) : m_pTeri->getEObjByName( wave.device );
   }
 
-  bool Encounter::activateDevice( const std::string& name )
+  bool Encounter::activateDevice( const std::string& name, Entity::Player* player )
   {
+    if( m_pTeri->getTerritoryTypeId() == 361 )
+      return player && m_status == EncounterStatus::ACTIVE && dropBanana( name, *player );
+    if( m_pTeri->getTerritoryTypeId() == 363 )
+      return player && m_status == EncounterStatus::ACTIVE && openLostGate( name, *player );
+    if( player && m_pTeri->getTerritoryTypeId() == 360 && m_status == EncounterStatus::ACTIVE )
+    {
+      auto object = m_pTeri->getAsInstanceContent()->getEObjByName( name );
+      if( !object || !player->isAlive() || player->hasStatusEffect( 434 ) ||
+          player->getTerritoryId() != m_pTeri->getGuId() || Common::Util::distance( player->getPos(), object->getPos() ) > 5.f )
+        return false;
+      if( m_halatali.cast && m_halatali.cast->getId() == 2099 && object->getBaseId() >= 2003642 && object->getBaseId() <= 2003645 )
+      {
+        const auto mask = 1u << ( object->getBaseId() - 2003642 );
+        if( ( m_halatali.orbs & mask ) || player->hasStatusEffect( 476 ) )
+          return false;
+        m_halatali.orbs |= mask;
+        player->addStatusEffect( StatusEffect::make_StatusEffect( 476, player->getAsChara(), player->getAsChara(), 12000, 3000 ) );
+        return true;
+      }
+      if( m_halatali.device != object )
+        return false;
+      if( name == "Mammetactivator" )
+      {
+        auto mammet = getBNpc( 4620352 );
+        if( !mammet || !Common::Service< Manager::ActionMgr >::ref().handleTargetedAction( *mammet, 2074, mammet->getId(), 0 ) )
+          return false;
+        m_halatali.wall = mammet->getCurrentAction();
+        m_halatali.device.reset();
+      }
+      else
+        releaseStandstill();
+      return true;
+    }
     auto pDevice = getAvailableDevice();
-    if( !pDevice || pDevice->getName() != name )
+    if( !pDevice || pDevice->getName() != name || m_halatali.device )
       return false;
     if( m_nextWave > m_completedWaves )
     {
@@ -816,13 +873,16 @@ namespace Sapphire::World::Encounter
     if( !target || !prison || !Common::Service< Data::ExdData >::ref().getRow< Excel::Status >( status ) )
       return;
     auto effect = StatusEffect::make_StatusEffect( status, prison, target, 0, 3000 );
+    if( status == 421 )
+      effect->setFlag( effect->getFlag() | static_cast< uint32_t >( Common::StatusEffectFlag::LockMovement ) |
+                       static_cast< uint32_t >( Common::StatusEffectFlag::LockActions ) );
     target->addStatusEffect( effect );
     m_prisonLayout = prison->getLayoutId();
     m_pCaptive = target;
     m_pRestraint = effect;
-    if( auto player = target->getAsPlayer(); status == 292 && player )
+    if( auto player = target->getAsPlayer(); ( status == 292 || status == 421 ) && player )
     {
-      // Granite Gaol's Fetters locks both movement and actions. Cancel work
+      // Fetters and Devoured lock both movement and actions. Cancel work
       // already in flight and correct any movement sent during the spawn.
       player->setQueuedAction( nullptr );
       if( auto cast = player->getCurrentAction() )
@@ -835,6 +895,8 @@ namespace Sapphire::World::Encounter
         player->setCondition( Common::PlayerCondition::StatusAffliction20 );
       if( !OfflineParty::isCompanion( player->getId() ) )
         player->setPos( prison->getPos(), false, true );
+      else if( status == 421 )
+        OfflineParty::displace( *player, prison->getPos() );
     }
   }
 
@@ -982,6 +1044,22 @@ namespace Sapphire::World::Encounter
     if( m_definition.waves.empty() || m_status == EncounterStatus::FAIL )
       return;
 
+    const bool odin = m_pTeri->getTerritoryTypeId() == 394 && m_definition.waves.front().source == 72002701;
+    if( odin )
+    {
+      auto boss = getBNpc( 72002701 );
+      if( !boss || !boss->isAlive() || boss->getHpPercent() <= 15 )
+      {
+        // Cancel pending landings and leave the final cast free to start.
+        m_odinWarnAt = 0;
+        m_odinTargets.clear();
+        m_nextWave = m_completedWaves = m_definition.waves.size();
+      }
+      else if( m_status == EncounterStatus::ACTIVE && m_nextWave == m_definition.waves.size() &&
+               m_completedWaves == m_nextWave && time >= m_odinNextAt )
+        m_nextWave = m_completedWaves = 0;
+    }
+
     for( auto it = m_staggerUntil.begin(); it != m_staggerUntil.end(); )
     {
       if( time < it->second )
@@ -1015,18 +1093,22 @@ namespace Sapphire::World::Encounter
       } );
     };
 
-    auto requiredAndAlive = [ this ]( uint32_t layout ) {
+    auto blocksWave = [ this, odin ]( uint32_t layout ) {
       auto pNpc = getBNpc( layout );
-      return pNpc && pNpc->isAlive() && m_bossBnpcs.count( pNpc->getId() );
+      // Spears block another throw, but surviving spears cannot block a clear.
+      return pNpc && pNpc->isAlive() && ( odin || m_bossBnpcs.count( pNpc->getId() ) );
     };
     auto spawn = [ this ]( const std::vector< uint32_t >& layouts, std::optional< Entity::CharaPtr > pTarget,
-                           const Common::Vector3* pPosition = nullptr ) {
-      for( auto layout : layouts )
+                           const Common::Vector3* pPosition = nullptr,
+                           const std::vector< Common::Vector3 >* pLandings = nullptr ) {
+      for( size_t i = 0; i < layouts.size(); ++i )
       {
-        auto pNpc = spawnParticipant( layout, 0, 0, 0, pPosition, 0.f, pTarget );
+        // Per layout landings win; unassigned layouts keep the shared position.
+        const auto pPos = pLandings && i < pLandings->size() ? &( *pLandings )[ i ] : pPosition;
+        auto pNpc = spawnParticipant( layouts[ i ], 0, 0, 0, pPos, 0.f, pTarget );
         if( !pNpc )
         {
-          Logger::error( "Encounter {} failed to spawn wave layout {}", m_definition.key, layout );
+          Logger::error( "Encounter {} failed to spawn wave layout {}", m_definition.key, layouts[ i ] );
           setStatus( EncounterStatus::FAIL );
           return false;
         }
@@ -1056,7 +1138,7 @@ namespace Sapphire::World::Encounter
         return;
       // Only the tethering adds shield the source. Other adds can outlive that phase.
       const auto& blocking = previous.protectors.empty() ? previous.layouts : previous.protectors;
-      if( std::any_of( blocking.begin(), blocking.end(), requiredAndAlive ) || m_nextSwitch < previous.switches.size() )
+      if( std::any_of( blocking.begin(), blocking.end(), blocksWave ) || m_nextSwitch < previous.switches.size() )
       {
         if( m_waveDeadline && time >= m_waveDeadline )
         {
@@ -1123,6 +1205,38 @@ namespace Sapphire::World::Encounter
       while( m_nextWave < m_definition.waves.size() && m_definition.waves[ m_nextWave ].source == wave.source )
         ++m_nextWave;
       return;
+    }
+
+    if( odin )
+    {
+      if( m_odinWarnAt )
+      {
+        if( time < m_odinWarnAt + 3000 )
+          return;
+      }
+      else
+      {
+        if( m_status != EncounterStatus::ACTIVE || pSource->getHpPercent() > wave.hpMax )
+          return;
+        std::vector< uint32_t > chosen;
+        m_odinTargets.clear();
+        for( size_t i = 0; i < wave.layouts.size() && i < 3; ++i )
+        {
+          auto pVictim = randomParticipant( *pSource, [ & ]( const auto& pCandidate ) {
+            return isPositionInside( pCandidate->getPos() ) &&
+                   std::find( chosen.begin(), chosen.end(), pCandidate->getId() ) == chosen.end();
+          } );
+          if( !pVictim )
+            break;
+          chosen.push_back( pVictim->getId() );
+          m_odinTargets.emplace_back( pVictim );
+          if( auto pPlayer = pVictim->getAsPlayer() )
+            Manager::PlayerMgr::sendServerNotice( *pPlayer, "Gungnir will strike your position in 3 seconds." );
+        }
+        m_odinWarnAt = time;
+        m_odinNextAt = time + 45000;
+        return;
+      }
     }
 
     // Isgebind visits one window at a time. A fast burn can cross several
@@ -1224,8 +1338,31 @@ namespace Sapphire::World::Encounter
     std::optional< Entity::CharaPtr > engageTarget = pTarget;
     if( wave.regeneratePart && !pTarget )
       engageTarget.reset();
-    if( spawn( wave.layouts, engageTarget, wave.spawnAtSource || pCaptive ? &position : nullptr ) )
+    // Odin's warned targets keep their current landing at impact. Missing
+    // targets fall back to the layout positions for any unfilled spears.
+    std::vector< Common::Vector3 > landings;
+    if( odin )
     {
+      for( const auto& pWeak : m_odinTargets )
+        if( auto pVictim = pWeak.lock(); pVictim && pVictim->isAlive() &&
+            pVictim->getTerritoryId() == pSource->getTerritoryId() && isPositionInside( pVictim->getPos() ) )
+          landings.push_back( pVictim->getPos() );
+      m_odinTargets.clear();
+      m_odinWarnAt = 0;
+    }
+    if( spawn( wave.layouts, engageTarget, wave.spawnAtSource || pCaptive ? &position : nullptr,
+               landings.empty() ? nullptr : &landings ) )
+    {
+      if( odin )
+      {
+        // Arm one Gungnir action per completed warning, including repeat throws.
+        auto rules = m_definition.actions.find( pSource->getBNpcNameId() );
+        if( rules != m_definition.actions.end() )
+          for( size_t i = 0; i < rules->second.size(); ++i )
+            if( rules->second[ i ].rotation.front() == 3151 )
+              m_actionStates.erase( ( static_cast< uint64_t >( pSource->getId() ) << 32 ) | i );
+        m_nextActionUpdate = 0;
+      }
       if( wave.source == 4272307 && !m_pTeri->getPlayers().empty() )
         if( auto instance = m_pTeri->getAsInstanceContent() )
           instance->sendEventLogMessage( *m_pTeri->getPlayers().begin()->second, *instance, 2096, { 1585, 1588 } );
@@ -1384,6 +1521,13 @@ namespace Sapphire::World::Encounter
     // perimeter walls. Isgebind lands on the tank after the ice volleys.
     if( m_definition.key == "Isgebind" && m_pTeri->getTerritoryTypeId() == 168 )
       return 18.f;
+
+    if( m_pTeri->getTerritoryTypeId() == 363 && m_definition.key == "Diabolos" )
+      return 21.5f;
+
+    // The lower walkway around the raised gladiator ring breaks sight to the healer.
+    if( m_definition.key == "MumuepoTheBeholden" && m_pTeri->getTerritoryTypeId() == 360 )
+      return 18.5f;
 
     // Plan for an announced collapse before the lethal boundary takes effect.
     if( m_landingAt || m_arenaRadius )
@@ -1839,6 +1983,9 @@ namespace Sapphire::World::Encounter
     if( m_definition.actions.empty() || time < m_nextActionUpdate )
       return;
 
+    const bool quest = m_definition.ambient && m_pTeri->getAsQuestBattle();
+    // Warp only after iterating the players' visibility sets.
+    std::vector< std::tuple< Entity::BNpcPtr, Entity::CharaPtr, uint32_t > > moves;
     // Resolve Tumult and the 3.2 s Water and Thunder intervals without rounding to half seconds.
     const bool navel = m_definition.key == "Titan" && m_pTeri->getTerritoryTypeId() == 206;
     const bool howlingEye = m_definition.key == "Garuda" && m_pTeri->getTerritoryTypeId() == 208;
@@ -1870,7 +2017,13 @@ namespace Sapphire::World::Encounter
     const bool pharos = m_pTeri->getTerritoryTypeId() == 160;
     const bool copperbellHard = m_pTeri->getTerritoryTypeId() == 349;
     const bool manorHard = m_pTeri->getTerritoryTypeId() == 350;
-    m_nextActionUpdate = time + ( manorHard || copperbellHard || pharos || amdapor || palace || navel || howlingEye || tamTara || copperbellSprites || totoRak || haukke || brayflox || qarn || cuttersCry || stoneVigil || darkhold || castrum || praetorium ? 100 : 500 );
+    const bool snowcloak = m_pTeri->getTerritoryTypeId() == 371;
+    const bool vigilHard = m_pTeri->getTerritoryTypeId() == 365;
+    const bool deepcroftHard = m_pTeri->getTerritoryTypeId() == 373;
+    const bool hullbreaker = m_pTeri->getTerritoryTypeId() == 361;
+    const bool lostCity = m_pTeri->getTerritoryTypeId() == 363;
+    const bool halatali = m_pTeri->getTerritoryTypeId() == 360;
+    m_nextActionUpdate = time + ( snowcloak || vigilHard || deepcroftHard || hullbreaker || lostCity || halatali || manorHard || copperbellHard || pharos || amdapor || palace || navel || howlingEye || tamTara || copperbellSprites || totoRak || haukke || brayflox || qarn || cuttersCry || stoneVigil || darkhold || castrum || praetorium ? 100 : 500 );
     std::set< uint32_t > processed;
     auto& actionMgr = Common::Service< World::Manager::ActionMgr >::ref();
     for( const auto& [ id, pPlayer ] : m_pTeri->getPlayers() )
@@ -1878,7 +2031,8 @@ namespace Sapphire::World::Encounter
       for( const auto& pActor : pPlayer->getInRangeActors() )
       {
         auto pEnemy = pActor->getAsBNpc();
-        if( !pEnemy || pEnemy->getState() != Entity::BNpcState::Combat || !pEnemy->isAlive() ||
+        if( !pEnemy || !pEnemy->isAlive() ||
+            ( pEnemy->getState() != Entity::BNpcState::Combat && !( quest && pPlayer->isInCombat() ) ) ||
             m_staggerUntil.count( pEnemy->getLayoutId() ) ||
             ( pEnemy->getLayoutId() == 4599073 && m_bray.start ) ||
             ( manorHard && ( ( pEnemy->getLayoutId() == 4509150 && m_consumingLayout ) ||
@@ -1917,12 +2071,19 @@ namespace Sapphire::World::Encounter
         if( praetorium && ( pEnemy->hasFlag( Entity::Untargetable ) || pEnemy->getBNpcBaseId() == 2037 ) )
           owner = getBNpc( m_definition.participants.front().layoutId );
         auto pHighest = ( owner ? owner : pEnemy )->hateListGetHighest();
-        if( !pHighest || !pHighest->isAlive() || ( !pEnemy->getCanSwapTarget() && pEnemy->getTargetId() != pHighest->getId() ) )
+        const bool engaged = pEnemy->getState() == Entity::BNpcState::Combat && pHighest && pHighest->isAlive() &&
+                             ( pEnemy->getCanSwapTarget() || pEnemy->getTargetId() == pHighest->getId() );
+        if( !engaged && !quest )
           continue;
 
         for( size_t index = 0; index < rules->second.size(); ++index )
         {
           const auto& rule = rules->second[ index ];
+          const bool support = rule.includePlayer || !rule.allyBases.empty();
+          // A quest healer can assist a combatant without acquiring personal enmity.
+          if( ( !engaged && !support ) || ( ( rule.npcSkill || support ) &&
+              ( !quest || getBNpc( pEnemy->getLayoutId() ) != pEnemy ) ) )
+            continue;
           if( darkhold )
           {
             const auto action = rule.rotation.front();
@@ -1943,6 +2104,8 @@ namespace Sapphire::World::Encounter
           }
           if( rule.baseId && rule.baseId != pEnemy->getBNpcBaseId() )
             continue;
+          if( ( m_definition.fate.id == 505 || m_definition.fate.id == 506 ) && rule.rotation.front() == 772 )
+            continue; // Charybdis uses independent helpers, including while Behemoth casts Trounce.
           if( amdapor && pEnemy->getBNpcBaseId() == 410 &&
               ( pEnemy->getLayoutId() == 4265066 ) != ( rule.rotation.front() == 1045 ) )
             continue;
@@ -1959,9 +2122,53 @@ namespace Sapphire::World::Encounter
           if( rule.afterConsume || actionWave < rule.afterWave || rule.takeoffAction || ( rule.arenaRadius && m_landingAt ) ||
               ( rule.untilWave && actionWave >= rule.untilWave ) || ( rule.prisonLayout && m_prisonLayout ) )
             continue;
-          if( pEnemy->getHpPercent() < rule.hpMin || pEnemy->getHpPercent() > rule.hpMax )
+          // Avoid starting the world boss finishers or the spread up to a full percent early.
+          const auto fateId = m_definition.fate.id;
+          const bool steelReign = fateId >= 196 && fateId <= 207 && pEnemy->getBNpcNameId() == 887;
+          const auto hpPercent = ( steelReign || fateId == 506 ) && pEnemy->getMaxHp()
+              ? ( 100ULL * pEnemy->getHp() + pEnemy->getMaxHp() - 1 ) / pEnemy->getMaxHp()
+              : pEnemy->getHpPercent();
+          if( hpPercent < rule.hpMin || hpPercent > rule.hpMax )
             continue;
           auto& state = m_actionStates[ ( static_cast< uint64_t >( pEnemy->getId() ) << 32 ) | index ];
+          if( rule.afterAction )
+          {
+            // A setup cast arms only this actor's follow-up. Stuns, interrupted casts
+            // and missed windows must not release an attack on the next wave.
+            if( !state.triggerAt )
+              continue;
+            if( time > state.triggerAt + 10000 || ( state.triggerCast && state.triggerCast->isInterrupted() ) )
+            {
+              state.triggerAt = 0;
+              state.triggerCast.reset();
+              continue;
+            }
+            if( time < state.triggerAt )
+              continue;
+          }
+          if( !rule.assistBases.empty() && state.triggerAt && time >= state.triggerAt )
+          {
+            // Wave scripts own the summoned actors and their defeat requirements.
+            // Have the live helpers assist their summoner without spawning a second copy.
+            const bool cancelled = state.triggerCast && state.triggerCast->isInterrupted();
+            bool assisted = false;
+            if( !cancelled && time <= state.triggerAt + 30000 )
+              for( const auto& [ layout, helper ] : m_bnpcs )
+              {
+                if( !helper || helper == pEnemy || !helper->isAlive() || !pEnemy->isFriendly( *helper ) ||
+                    helper->hasFlag( Entity::Untargetable ) || !helper->isHostile( *pHighest ) ||
+                    std::find( rule.assistBases.begin(), rule.assistBases.end(), helper->getBNpcBaseId() ) == rule.assistBases.end() )
+                  continue;
+                if( !helper->hateListHasActor( pHighest ) )
+                  helper->aggro( pHighest );
+                assisted = true;
+              }
+            if( assisted || cancelled || time > state.triggerAt + 30000 )
+            {
+              state.triggerCast.reset();
+              state.triggerAt = 0;
+            }
+          }
           // Chimera can repeat a voice or breath. Pick once per cast, including
           // the opener, and keep that choice through range and casting retries.
           const bool randomChimera = cuttersCry && pEnemy->getLayoutId() == 4090098 && rule.rotation.size() > 1;
@@ -1979,6 +2186,13 @@ namespace Sapphire::World::Encounter
               state.due = UINT64_MAX;
             if( darkhold && pEnemy->getBNpcBaseId() == 1545 )
               state.due += ( pEnemy->getLayoutId() - 70001304 ) * 1200;
+          }
+          if( steelReign && rule.rotation.front() == 778 && !m_gungnir.triple && hpPercent <= 40 )
+          {
+            // Latch the phase once and keep the pending wave's cast snapshot.
+            // The cast guard below holds this wave until the original impact resolves.
+            m_gungnir.triple = true;
+            state.due = time;
           }
           if( pharos && pEnemy->getLayoutId() == 4378135 )
           {
@@ -2021,8 +2235,27 @@ namespace Sapphire::World::Encounter
             return inRange( candidate ) && !isCaptive( *candidate ) &&
                    ( !cuttersCry || isPositionInside( candidate->getPos() ) ) &&
                    ( rule.rotation[ state.index ] != 650 || candidate != pHighest ) &&
+                   ( !lostCity || rule.rotation[ state.index ] != 1845 || candidate != pHighest ) &&
                    ( !rule.prisonLayout || ( candidate != pHighest && !candidate->hasStatusEffect( rule.captiveStatus ) ) );
           } ) : pHighest;
+          if( support )
+          {
+            pTarget.reset();
+            auto consider = [&]( const Entity::CharaPtr& ally ) {
+              if( !ally || !ally->isAlive() || !pEnemy->isFriendly( *ally ) || !inRange( ally ) ||
+                  ally->getHpPercent() > rule.allyHpMax || ( rule.skipStatus && ally->hasStatusEffect( rule.skipStatus ) ) )
+                return;
+              if( !pTarget || ally->getHpPercent() < pTarget->getHpPercent() ||
+                  ( ally->getHpPercent() == pTarget->getHpPercent() && ally->getId() < pTarget->getId() ) )
+                pTarget = ally;
+            };
+            if( rule.includePlayer )
+              consider( pPlayer );
+            for( const auto& [ layout, ally ] : m_bnpcs )
+              if( ally && !ally->hasFlag( Entity::Untargetable ) &&
+                  std::find( rule.allyBases.begin(), rule.allyBases.end(), ally->getBNpcBaseId() ) != rule.allyBases.end() )
+                consider( ally );
+          }
           if( pharos && pEnemy->getBNpcBaseId() == 2289 && pTarget && pTarget->hasStatusEffect( 378 ) )
             continue;
           if( pharos && pEnemy->getBNpcBaseId() == 2293 )
@@ -2033,12 +2266,21 @@ namespace Sapphire::World::Encounter
           }
           const bool primaryGround = pharos && ( rule.rotation.front() == 1494 || rule.rotation.front() == 1499 );
           if( pTarget && inRange( pTarget ) &&
-              ( rule.targetSelf || primaryGround || ( rule.randomPlayer && !pEnemy->hasFlag( Entity::TurningDisabled ) ) ||
+              ( support || rule.targetSelf || primaryGround || ( rule.randomPlayer && !pEnemy->hasFlag( Entity::TurningDisabled ) ) ||
                 pEnemy->isFacingTarget( *pTarget, 0.9f ) ) )
           {
-            const auto actionId = rule.rotation[ state.index ];
+            auto actionId = rule.rotation[ state.index ];
+            if( actionId == 3151 && m_pTeri->getTerritoryTypeId() == 394 && pEnemy->getLayoutId() == 72002701 &&
+                ( m_odinWarnAt || m_nextWave == 0 || m_completedWaves != 0 ) )
+              continue;
+            if( deepcroftHard && actionId == 2396 )
+              if( auto power = pEnemy->getStatusEffectById( 443 ) )
+                actionId = power->getParam() >= 3 ? 2350 : power->getParam() == 2 ? 2325 : 2320;
             auto pAction = Common::Service< Data::ExdData >::ref().getRow< Excel::Action >( actionId );
             if( !pAction )
+              continue;
+            // A 40% threshold cast is deferred until the current throw has landed.
+            if( steelReign && actionId == 778 && m_gungnir.cast )
               continue;
 
             const auto shape = static_cast< Common::CastType >( pAction->data().EffectType );
@@ -2075,6 +2317,43 @@ namespace Sapphire::World::Encounter
                 continue;
               targetId = king->getId();
             }
+            if( hullbreaker && ( ( m_isle.thumpAt && pEnemy->getBNpcBaseId() == 2968 ) ||
+                                ( m_isle.hurlAt && pEnemy->getBNpcBaseId() == 2971 ) ) )
+              continue;
+            if( lostCity && actionId == 1845 && ( m_prisonLayout || m_city.devourAt ) )
+              continue;
+            if( halatali && ( actionId == 2123 || actionId == 2124 || actionId == 120 ) )
+            {
+              Entity::BNpcPtr wounded;
+              for( const auto& actor : pEnemy->getInRangeActors( true ) )
+              {
+                auto ally = actor->getAsBNpc();
+                if( ally && ally->isAlive() && inRange( ally ) && pEnemy->isFriendly( *ally ) &&
+                    ally->getBoundEncounterId() == pEnemy->getBoundEncounterId() &&
+                    ally->getHp() < ally->getMaxHp() && ( !wounded || ally->getHpPercent() < wounded->getHpPercent() ) )
+                  wounded = ally;
+              }
+              if( !wounded )
+                continue;
+              targetId = wounded->getId();
+            }
+            if( halatali && actionId == 2128 && m_halatali.scepter )
+            {
+              // Keep the last scepter position even when a quick rescue precedes the cast.
+              const auto index = ( m_halatali.scepter - 1 ) % 4;
+              auto scepter = m_pTeri->getAsInstanceContent()->getEObjByName(
+                index ? "Thalsscepter_" + std::to_string( index ) : "Thalsscepter" );
+              if( !scepter )
+                continue;
+              auto fury = Action::make_Action( pEnemy, actionId, 0 );
+              fury->setPos( scepter->getPos() );
+              if( !fury->init( rule.fallbackPotency ) || !fury->preCheck() )
+                continue;
+              pEnemy->setCurrentAction( fury );
+              fury->start();
+              state.due = time + rule.cooldownMs;
+              break;
+            }
             if( castrum && actionId == 120 && pEnemy->getBNpcBaseId() == 2280 )
             {
               // The Medicus can heal Rubricatus or a wounded cohort member.
@@ -2095,10 +2374,19 @@ namespace Sapphire::World::Encounter
               targetId = lady->getId();
             }
             const bool weight = navel && actionId == 973;
-            // The Optios and cohort Hoplomachi use enemy versions of shared job skills.
-            const bool catalogue = ( pEnemy->getTerritoryTypeId() == 332 && pEnemy->getBNpcBaseId() == 1872 ) ||
+            // Use NPC effects only for scoped rules. Legacy quest actions keep their own scripts.
+            const bool catalogue = rule.npcSkill || ( m_definition.fate.id && rule.baseId ) ||
+                                   ( pEnemy->getTerritoryTypeId() == 332 && pEnemy->getBNpcBaseId() == 1872 ) ||
                                    ( ( castrum || praetorium ) && actionId == 10 );
-            const auto* effects = catalogue ? AI::EnemySkills::catalogueEffect( actionId ) : nullptr;
+            const auto* effects = catalogue ? AI::EnemySkills::catalogueEffect( actionId, rule.npcSkill ) : nullptr;
+            // For job skills use their data without executing player-only scripts or spending job resources.
+            // Provoke already has a shared enmity script that supports NPC sources.
+            if( rule.npcSkill && !effects && actionId != 18 )
+              effects = Action::ActionLut::validEntryExists( actionId ) ? &Action::ActionLut::getEntry( actionId ) : &encounterSignal;
+            // Sticky Tongue is a gap closer. Match the ordinary toad profile's minimum distance.
+            if( m_definition.fate.id && effects && effects->drawIn &&
+                Common::Util::distance( pEnemy->getPos(), pTarget->getPos() ) < 5.f )
+              continue;
             if( manorHard && ( actionId == 1703 || actionId == 1705 ) )
               effects = &encounterSignal;
             const bool castStarted = weight ? castWeight( *pEnemy, *pTarget, rule, actionMgr ) :
@@ -2106,6 +2394,96 @@ namespace Sapphire::World::Encounter
             if( !castStarted )
               continue;
 
+            if( rule.npcSkill )
+            {
+              if( actionId == 1291 || actionId == 2262 || actionId == 4743 )
+                moves.emplace_back( pEnemy, pTarget, actionId );
+              const auto impact = time + pAction->data().CastTime * 100;
+              state.triggerAt = rule.assistBases.empty() ? 0 : impact;
+              state.triggerCast = rule.assistBases.empty() ? nullptr : pEnemy->getCurrentAction();
+              for( size_t next = 0; next < rules->second.size(); ++next )
+              {
+                const auto& follow = rules->second[ next ];
+                if( follow.afterAction != actionId || follow.baseId != rule.baseId )
+                  continue;
+                auto& queued = m_actionStates[ ( static_cast< uint64_t >( pEnemy->getId() ) << 32 ) | next ];
+                if( queued.due == UINT64_MAX )
+                  continue;
+                queued.triggerAt = impact + follow.initialDelayMs.value();
+                queued.due = queued.triggerAt;
+                queued.triggerCast = pEnemy->getCurrentAction();
+              }
+            }
+            if( steelReign && actionId == 778 )
+              armGungnir( *pEnemy, time );
+            if( m_definition.fate.id == 506 && actionId == 776 && pEnemy->getBNpcNameId() == 655 )
+            {
+              // Lethal burst must not skip the final meteor. Release the HP floor once it resolves.
+              pEnemy->removeFlag( Entity::StayAlive );
+              pEnemy->setInvincibilityType( Common::InvincibilityNone );
+            }
+            if( hullbreaker && actionId == 2215 )
+            {
+              m_isle.seized = pTarget;
+              m_isle.hurlAt = time + 4200;
+              auto bind = StatusEffect::make_StatusEffect( 504, pEnemy, pTarget, 4500, 3000 );
+              bind->setFlag( bind->getFlag() | static_cast< uint32_t >( Common::StatusEffectFlag::LockMovement ) |
+                             static_cast< uint32_t >( Common::StatusEffectFlag::LockActions ) );
+              pTarget->addStatusEffect( bind );
+            }
+            if( lostCity )
+            {
+              if( actionId == 1845 )
+              {
+                m_city.prey = pTarget;
+                m_city.inhaleAt = time + 8200;
+                m_city.devourAt = time + 10200;
+                pTarget->addStatusEffect( StatusEffect::make_StatusEffect( 420, pEnemy, pTarget, 11000, 3000 ) );
+              }
+              if( actionId == 1890 || actionId == 941 )
+              {
+                m_city.groundCast = pEnemy->getCurrentAction();
+                m_city.groundPos = pTarget->getPos();
+              }
+              if( actionId == 1893 )
+              {
+                m_city.cast = pEnemy->getCurrentAction();
+                m_city.omenAt = time;
+                for( const auto& [ id, player ] : m_pTeri->getPlayers() )
+                  Network::Util::Packet::sendChat( *player, Common::ChatType::SystemMessage,
+                    "Ruinous Omen! Match the gates: N/E, NE/SE, S/W, SW/NW. Open the second in the last seven seconds." );
+              }
+              if( actionId == 1892 )
+                pEnemy->addStatusEffect( StatusEffect::make_StatusEffect( 426, pEnemy, pEnemy, 22000, 3000 ) );
+            }
+            if( halatali )
+            {
+              if( actionId == 2075 || actionId == 2099 || actionId == 2127 )
+              {
+                if( actionId == 2127 )
+                  releaseStandstill();
+                m_halatali.cast = pEnemy->getCurrentAction();
+                m_halatali.orbs = 0;
+                if( actionId == 2075 )
+                  m_halatali.device = m_pTeri->getAsInstanceContent()->getEObjByName( "Mammetactivator" );
+              }
+              if( actionId == 2103 || actionId == 2125 )
+              {
+                const bool cross = actionId == 2125;
+                const auto center = pEnemy->getPos();
+                for( int i = 0; i < ( cross ? 4 : 3 ); ++i )
+                {
+                  auto helper = pEnemy->getSubActor( ( cross ? "Cross" : "Jettatura" ) + std::to_string( i ) );
+                  if( !helper )
+                    continue;
+                  const auto angle = pEnemy->getRot() + ( cross ? i * 1.5707963f : ( i - 1 ) * 1.0471976f );
+                  helper->rot = angle;
+                  helper->pos = center;
+                  auto pos = cross ? center : center + Common::Vector3{ 11.f * std::sin( angle ), 0.f, 11.f * std::cos( angle ) };
+                  actionMgr.handleSubActorAction( *pEnemy, *helper, cross ? 2126 : 2104, pEnemy->getId(), pos, cross ? 150 : 220 );
+                }
+              }
+            }
             if( actionId == 2177 && pEnemy->getLayoutId() == 4598126 )
               m_bray.surge = pEnemy->getCurrentAction();
             if( manorHard && actionId == 1705 )
@@ -2257,12 +2635,13 @@ namespace Sapphire::World::Encounter
             const bool chudo = stoneVigil && pEnemy->getLayoutId() == 4000969 && ( actionId == 901 || actionId == 902 );
             // The King uses Whetstone twice inside its shared 60s recast.
             const bool whetstone = palace && actionId == 420;
-            const uint32_t recastMs = manorAdd || mortalRay || chudo || whetstone ? 0 : pAction->data().RecastTime * 100;
+            const uint32_t recastMs = snowcloak || vigilHard || deepcroftHard || hullbreaker || lostCity || halatali || manorAdd || mortalRay || chudo || whetstone ? 0 : pAction->data().RecastTime * 100;
             if( rule.once )
               state.due = UINT64_MAX;
-            else if( navel && rule.afterWave && recastMs < rule.cooldownMs )
+            else if( ( ( lostCity && !m_definition.ambient ) || ( halatali && ( pEnemy->getBNpcBaseId() == 2757 || pEnemy->getBNpcBaseId() == 2761 ) ) ||
+                       ( navel && rule.afterWave ) ) && recastMs < rule.cooldownMs )
             {
-              // Keep the post-Fury rotation on its original beat. Do not replay missed cycles.
+              // Keep fixed rotations on the pull clock. Do not replay missed cycles.
               state.due += ( 1 + ( time - state.due ) / rule.cooldownMs ) * rule.cooldownMs;
               if( state.due < time + recastMs )
                 state.due += rule.cooldownMs;
@@ -2283,6 +2662,898 @@ namespace Sapphire::World::Encounter
             }
             break;
           }
+        }
+      }
+    }
+    for( const auto& [ caster, opponent, skill ] : moves )
+      moveQuestNpc( *caster, *opponent, skill );
+  }
+
+  namespace
+  {
+    constexpr uint32_t bubbles[] = { 4725425, 70002302, 70002303, 70002304 };
+    constexpr uint32_t arms[][ 2 ] = { { 4724958, 4738419 }, { 4738425, 4738420 },
+                                      { 4738421, 4738423 }, { 4738424, 4738422 } };
+    const Common::Vector3 islands[] = { { -326, 2, 38 }, { -358, 2, 57 }, { -377, 2, 25 }, { -345, 2, 7 } };
+    // Index in the client's b0485 water jets, by source and destination island.
+    constexpr int jets[][ 4 ] = { { -1, 6, 7, 8 }, { 5, -1, 3, 4 }, { 1, 2, -1, 0 }, { 9, 10, 11, -1 } };
+
+    unsigned islandAt( const Common::Vector3& pos )
+    {
+      unsigned nearest = 0;
+      for( unsigned i = 1; i < 4; ++i )
+        if( Common::Util::distance( pos, islands[ i ] ) < Common::Util::distance( pos, islands[ nearest ] ) )
+          nearest = i;
+      return nearest;
+    }
+
+    std::string treeName( unsigned index )
+    {
+      return index ? "Wildbananatree_" + std::to_string( index ) : "Wildbananatree";
+    }
+
+    void isleNotice( Sapphire::Territory& zone, const std::string& text )
+    {
+      for( const auto& [ id, player ] : zone.getPlayers() )
+        Network::Util::Packet::sendChat( *player, Common::ChatType::SystemMessage, text );
+    }
+
+    void isleStack( uint16_t id, const Entity::CharaPtr& source, const Entity::CharaPtr& target,
+                    unsigned duration, Common::ParamModifier modifier, int perStack )
+    {
+      auto old = target->getStatusEffectById( id );
+      const auto count = old ? std::min( 8, old->getParam() + 1 ) : 1;
+      if( old )
+        target->removeSingleStatusEffectById( id );
+      auto effect = StatusEffect::make_StatusEffect( id, source, target, duration, 3000 );
+      // These stacks modify damage or HP only. The sheet's action lock on
+      // Damage Up would otherwise silence Sasquatch for a full minute.
+      effect->setFlag( static_cast< uint32_t >( id == 443 ? Common::StatusEffectFlag::BuffCategory :
+                                                           Common::StatusEffectFlag::DebuffCategory ) |
+                       static_cast< uint32_t >( Common::StatusEffectFlag::RemoveOnDeath ) );
+      effect->setParam( count );
+      effect->setModifier( modifier, count * perStack );
+      if( id == 375 )
+        effect->setModifier( Common::ParamModifier::HPPercent, -5 * count );
+      target->addStatusEffect( effect );
+    }
+
+    void isleBind( unsigned id, const Entity::CharaPtr& source, const Entity::CharaPtr& player, unsigned duration )
+    {
+      auto bind = StatusEffect::make_StatusEffect( id, source, player, duration, 3000 );
+      bind->setFlag( bind->getFlag() | static_cast< uint32_t >( Common::StatusEffectFlag::LockMovement ) |
+                     static_cast< uint32_t >( Common::StatusEffectFlag::LockActions ) );
+      player->addStatusEffect( bind );
+    }
+  }
+
+  void Encounter::resetHullbreaker()
+  {
+    if( m_definition.key == "Sasquatch" )
+      for( unsigned i = 0; i < 6; ++i )
+        if( auto tree = m_pTeri->getAsInstanceContent()->getEObjByName( treeName( i ) ) )
+          tree->setHidden( false );
+    std::set< Entity::GameObjectPtr > players;
+    for( const auto& [ id, player ] : m_pTeri->getPlayers() )
+    {
+      players.insert( player );
+      OfflineParty::addActionTargets( *player, players, false, false );
+    }
+    for( const auto& actor : players )
+      if( auto player = actor->getAsPlayer() )
+        for( auto id : { 486, 504, 375, 202, 484, 531 } )
+          player->removeSingleStatusEffectById( id );
+    m_isle = {};
+  }
+
+  bool Encounter::dropBanana( const std::string& name, Entity::Player& player )
+  {
+    auto& state = m_isle;
+    if( !state.thumpAt || state.feedAt || !player.isAlive() || player.getTerritoryId() != m_pTeri->getGuId() )
+      return false;
+    for( unsigned i = 0; i < 6; ++i )
+    {
+      if( name != treeName( i ) || ( state.trees & ( 1u << i ) ) )
+        continue;
+      auto tree = m_pTeri->getAsInstanceContent()->getEObjByName( name );
+      if( !tree || tree->getPermissionInvisibility() || Common::Util::distance( tree->getPos(), player.getPos() ) > 5.f )
+        return false;
+      tree->setHidden( true );
+      state.trees |= 1u << i;
+      state.tree.reset();
+      for( auto id : { 4719793, 70002301 } )
+        if( auto thief = getBNpc( id ); thief && thief->isAlive() )
+        {
+          isleNotice( *m_pTeri, "A smallfoot sifaka steals the bananas!" );
+          return true;
+        }
+      state.feedAt = Common::Util::getTimeMs() + 1500;
+      return true;
+    }
+    return false;
+  }
+
+  void Encounter::updateHullbreaker( uint64_t now )
+  {
+    if( m_definition.key == "KrakenSArm" )
+      return updateKraken( now );
+    if( auto worm = getBNpc( 4685199 ); worm && worm->isAlive() )
+      return updateSjoorm( *worm, now );
+    auto boss = getBNpc( 4685196 );
+    if( !boss || !boss->isAlive() )
+      return;
+    auto& state = m_isle;
+    auto& actions = Common::Service< Manager::ActionMgr >::ref();
+    if( !state.hungryAt )
+      state.hungryAt = m_startTime + 10000;
+    if( !state.thumpAt && now >= state.hungryAt )
+    {
+      state.thumpAt = now;
+      isleNotice( *m_pTeri, "The sasquatch grows hungry! Defeat the smallfoot sifakas, then shake a wild banana tree." );
+      for( auto id : { 4719793, 70002301 } )
+        spawnParticipant( id, 0, 0, 0, nullptr, 0.f, boss->hateListGetHighest() );
+    }
+    if( !state.thumpAt )
+      return;
+    if( state.feedAt && now >= state.feedAt && !boss->hasAction() )
+    {
+      actions.handleTargetedAction( *boss, 2204, boss->getId(), 0, 0, &encounterSignal );
+      isleStack( 443, boss, boss, 60000, Common::ParamModifier::DamageDealtPercent, 10 );
+      state.feedAt = state.thumpAt = 0;
+      state.hungryAt = now + 46000;
+      return;
+    }
+    if( now >= state.thumpAt && !boss->hasAction() && actions.handleTargetedAction( *boss, 2207, boss->getId(), 0, 70 ) )
+    {
+      state.thumpAt = now + 6100;
+      for( const auto& actor : boss->getActionTargets( false ) )
+        if( auto player = actor->getAsPlayer(); player && player->isAlive() && boss->canResolveAction( *player ) &&
+            player->getBoundEncounterId() == boss->getBoundEncounterId() && isPositionInside( player->getPos() ) )
+          isleStack( 202, boss, player, 16000, Common::ParamModifier::DamageTakenPercent, 10 );
+    }
+    if( state.tree || state.feedAt )
+      return;
+    for( auto id : { 4719793, 70002301 } )
+      if( auto thief = getBNpc( id ); thief && thief->isAlive() )
+        return;
+    for( unsigned i = 0; i < 6; ++i )
+      if( !( state.trees & ( 1u << i ) ) )
+        if( auto tree = m_pTeri->getAsInstanceContent()->getEObjByName( treeName( i ) ); tree &&
+            ( !state.tree || Common::Util::distance( tree->getPos(), boss->getPos() ) <
+                             Common::Util::distance( state.tree->getPos(), boss->getPos() ) ) )
+          state.tree = tree;
+  }
+
+  std::optional< Common::Vector3 > Encounter::hullbreakerShelter( unsigned slot ) const
+  {
+    if( m_status == EncounterStatus::ACTIVE && m_isle.whirlAt && m_isle.submerged && slot < 4 &&
+        Common::Util::getTimeMs() + 5800 >= m_isle.whirlAt )
+    {
+      // Prefer a separate bubble for each party slot. A player can trigger any
+      // bubble early, so use the next free one if their original one is gone.
+      for( unsigned i = 0; i < 4; ++i )
+        if( auto bubble = getBNpc( bubbles[ ( slot + i ) % 4 ] ); bubble && !bubble->hasFlag( Entity::Invisible ) )
+          return bubble->getPos();
+    }
+    return {};
+  }
+
+  void Encounter::updateSjoorm( Entity::BNpc& worm, uint64_t now )
+  {
+    auto& state = m_isle;
+    auto& actions = Common::Service< Manager::ActionMgr >::ref();
+    if( !state.diveAt )
+    {
+      state.diveAt = m_startTime + 10500;
+      state.spittleAt = m_startTime + 28600;
+      state.bubbleAt = m_startTime + 30000;
+    }
+    auto target = worm.hateListGetHighest();
+    if( !target )
+      return;
+    if( state.spittleAt && now >= state.spittleAt && !state.submerged && !worm.hasAction() )
+    {
+      if( !state.spit )
+        actions.handleTargetedAction( worm, 2229, worm.getId(), 0, 0, &encounterSignal );
+      auto victim = randomParticipant( worm, [&]( const auto& p ) { return isPositionInside( p->getPos() ); } );
+      if( auto helper = worm.getSubActor( "Spittle" + std::to_string( state.spit ) ); helper && victim )
+      {
+        helper->pos = worm.getPos();
+        actions.handleSubActorAction( worm, *helper, 2230, victim->getId(), victim->getPos(), 130 );
+      }
+      if( ++state.spit == 4 )
+      {
+        state.spit = 0;
+        state.spittleAt += 78500;
+      }
+      else
+        state.spittleAt += 500;
+    }
+    if( now >= state.bubbleAt )
+    {
+      for( unsigned i = 0; i < 4; ++i )
+      {
+        const auto pos = getPos() + Common::Vector3{ i & 1 ? 7.f : -7.f, 0.f, i & 2 ? 7.f : -7.f };
+        if( auto bubble = spawnParticipant( bubbles[ i ], 0, 0, 0, &pos ) )
+          bubble->removeFlag( Entity::Invisible );
+      }
+      state.bubbleAt += 80000;
+    }
+    if( now >= state.diveAt && !state.submerged && !worm.hasAction() )
+    {
+      state.submerged = true;
+      state.breach = target->getPos();
+      worm.setFlag( Entity::Untargetable | Entity::Immobile | Entity::AutoAttackDisabled | Entity::Invisible );
+      worm.setInvincibilityType( Common::InvincibilityIgnoreDamage );
+      if( ++state.dives % 2 == 1 )
+      {
+        state.rippleAt = now;
+        state.ripple = 0;
+        state.breachAt = now + 5300;
+      }
+      else
+      {
+        state.whirlAt = now + 8500;
+        state.breachAt = state.whirlAt + 3200;
+        isleNotice( *m_pTeri, "Sjoorm is drawing the water inward! Take shelter in a bubble." );
+      }
+    }
+    if( state.rippleAt && now >= state.rippleAt )
+    {
+      const auto pos = worm.getPos() + ( state.breach - worm.getPos() ) * ( ++state.ripple / 10.f );
+      if( auto helper = worm.getSubActor( "Ripple" ) )
+      {
+        helper->pos = pos;
+        actions.handleSubActorAction( worm, *helper, 2234, worm.getId(), pos, 40 );
+      }
+      state.rippleAt = state.ripple < 10 ? now + 500 : 0;
+    }
+    for( auto layout : bubbles )
+    {
+      auto bubble = getBNpc( layout );
+      if( !bubble || bubble->hasFlag( Entity::Invisible ) )
+        continue;
+      for( const auto& actor : worm.getActionTargets( false ) )
+      {
+        auto player = actor->getAsPlayer();
+        if( !player || !player->isAlive() || player->hasStatusEffect( 486 ) ||
+            player->getBoundEncounterId() != worm.getBoundEncounterId() ||
+            Common::Util::distance( player->getPos(), bubble->getPos() ) > 1.8f )
+          continue;
+        actions.handleTargetedAction( *bubble, 2231, player->getId(), 0, 0, &encounterSignal );
+        actions.handleTargetedAction( *bubble, 2232, player->getId(), 0, 0, &encounterSignal );
+        isleBind( 486, bubble, player, 9500 );
+        state.trapped[ layout ] = now + 9500;
+        bubble->setFlag( Entity::Invisible );
+        break;
+      }
+    }
+    if( state.whirlAt && now >= state.whirlAt )
+    {
+      if( auto helper = worm.getSubActor( "Whirlpool" ) )
+      {
+        helper->pos = getPos();
+        actions.handleSubActorAction( worm, *helper, 2236, worm.getId(), getPos(), 420 );
+      }
+      state.whirlAt = 0;
+    }
+    for( auto it = state.trapped.begin(); it != state.trapped.end(); )
+    {
+      if( it->second > now )
+      {
+        ++it;
+        continue;
+      }
+      if( auto bubble = getBNpc( it->first ) )
+        actions.handleTargetedAction( *bubble, 2233, bubble->getId(), 0, 28 );
+      it = state.trapped.erase( it );
+    }
+    if( state.breachAt && now >= state.breachAt )
+    {
+      worm.setPos( state.breach );
+      worm.removeFlag( Entity::Untargetable | Entity::Immobile | Entity::AutoAttackDisabled | Entity::Invisible );
+      worm.setInvincibilityType( Common::InvincibilityNone );
+      actions.handleTargetedAction( worm, 2235, worm.getId(), 0, 170 );
+      state.submerged = false;
+      state.breachAt = state.rippleAt = 0;
+      if( state.dives % 2 == 0 )
+        for( auto layout : bubbles )
+          if( auto bubble = getBNpc( layout ) )
+            bubble->setFlag( Entity::Invisible );
+      state.diveAt += state.dives % 2 ? 28800 : 51200;
+    }
+  }
+
+  std::optional< Common::Vector3 > Encounter::krakenCrossing( const Common::Vector3& from, const Common::Vector3& to ) const
+  {
+    if( m_definition.key != "KrakenSArm" || m_status != EncounterStatus::ACTIVE )
+      return {};
+    auto jet = jets[ islandAt( from ) ][ islandAt( to ) ];
+    if( jet >= 0 )
+      if( auto obj = m_pTeri->getAsInstanceContent()->getEObjByName(
+          jet ? "sgvf_w_btl_b0485_" + std::to_string( jet ) : "sgvf_w_btl_b0485" ) )
+        return obj->getPos();
+    return {};
+  }
+
+  std::optional< Common::Vector3 > Encounter::waterspoutHazard() const
+  {
+    if( m_isle.placed )
+      return m_isle.storm;
+    return {};
+  }
+
+  void Encounter::updateKraken( uint64_t now )
+  {
+    auto& state = m_isle;
+    auto& actions = Common::Service< Manager::ActionMgr >::ref();
+    auto body = getBNpc( 4724952 );
+    if( !body )
+      return;
+    if( !state.stormAt )
+    {
+      state.stormAt = m_startTime + 52000;
+      state.inkAt = m_startTime + 56000;
+      state.tentacleAt = m_startTime + 73000;
+      isleNotice( *m_pTeri, "Use the waterspouts to reach the other islands. Defeat eight arms and two tentacles!" );
+    }
+    Entity::PlayerPtr leader;
+    for( const auto& [ id, player ] : m_pTeri->getPlayers() )
+    {
+      if( !player->isAlive() || !isPositionInside( player->getPos() ) || OfflineParty::isCompanion( player->getId() ) )
+        continue;
+      if( !leader )
+        leader = player;
+      if( now < state.crossing[ id ] || player->hasStatusEffect( 504 ) )
+        continue;
+      for( const auto& island : islands )
+      {
+        auto jet = krakenCrossing( player->getPos(), island );
+        if( !jet || Common::Util::distance( player->getPos(), *jet ) > 1.65f )
+          continue;
+        player->setPos( island, false, true );
+        OfflineParty::rideLift( *player, island );
+        state.crossing[ id ] = now + 1500;
+        isleStack( 375, body, player, 15000, Common::ParamModifier::DamageTakenPercent, 5 );
+        break;
+      }
+    }
+    // A replacement arm belongs to its own island. Other islands need not be cleared first.
+    unsigned defeated = 0;
+    for( const auto& pair : arms )
+    {
+      auto first = getBNpc( pair[ 0 ] );
+      if( !first || first->isAlive() )
+        continue;
+      ++defeated;
+      auto second = getBNpc( pair[ 1 ] );
+      if( second && second->hasFlag( Entity::Invisible ) )
+      {
+        second->removeFlag( Entity::Invisible | Entity::Untargetable | Entity::Invincible );
+        second->setInvincibilityType( Common::InvincibilityNone );
+        engageAdd( *second, leader );
+      }
+      else if( second && !second->isAlive() )
+        ++defeated;
+    }
+    if( !leader )
+      return;
+    auto island = islandAt( leader->getPos() );
+    // A thrown companion cannot path back over open water. Let it return
+    // through a spout after landing, unless the owner already followed it.
+    std::set< Entity::GameObjectPtr > companions;
+    OfflineParty::addActionTargets( *leader, companions, false, false );
+    for( const auto& actor : companions )
+    {
+      if( !OfflineParty::isCompanion( actor->getId() ) )
+        continue;
+      auto member = actor->getAsPlayer();
+      auto jump = state.crossing.find( actor->getId() );
+      if( !member || jump == state.crossing.end() || now < jump->second )
+        continue;
+      state.crossing.erase( jump );
+      if( krakenCrossing( member->getPos(), leader->getPos() ) )
+      {
+        OfflineParty::displace( *member, islands[ island ] );
+        isleStack( 375, body, member, 15000, Common::ParamModifier::DamageTakenPercent, 5 );
+      }
+    }
+    auto tentacle = state.tentacles ? getBNpc( 4738425 + state.tentacles ) : nullptr;
+    if( !tentacle || !tentacle->isAlive() )
+    {
+      if( auto victim = state.seized.lock(); state.hurlAt && victim )
+        victim->removeSingleStatusEffectById( 504 );
+      state.hurlAt = 0;
+      state.seized.reset();
+    }
+    if( ( !tentacle || !tentacle->isAlive() ) && state.tentacles < 2 &&
+        ( ( defeated >= 4 && now >= state.tentacleAt ) || defeated == 8 ) )
+    {
+      const auto pos = islands[ island ] + Common::Vector3{ 5.f, 0.f, 0.f };
+      tentacle = getBNpc( 4738426 + state.tentacles );
+      if( tentacle )
+      {
+        tentacle->setPos( pos );
+        tentacle->removeFlag( Entity::Invisible | Entity::Untargetable | Entity::Invincible );
+        tentacle->setInvincibilityType( Common::InvincibilityNone );
+        engageAdd( *tentacle, leader );
+        ++state.tentacles;
+        state.tentacleAt = now + 40000;
+      }
+    }
+    if( tentacle && tentacle->isAlive() )
+    {
+      auto tank = tentacle->hateListGetHighest();
+      auto follow = tank && tank->isAlive() ? islandAt( tank->getPos() ) : island;
+      if( islandAt( tentacle->getPos() ) != follow && !tentacle->hasAction() && !state.hurlAt )
+        tentacle->setPos( islands[ follow ] + Common::Vector3{ 5.f, 0.f, 0.f } );
+      if( state.hurlAt && now >= state.hurlAt && !tentacle->hasAction() )
+      {
+        auto victim = state.seized.lock();
+        if( victim && victim->isAlive() && victim->getTerritoryId() == m_pTeri->getGuId() )
+        {
+          victim->removeSingleStatusEffectById( 504 );
+          if( actions.handleTargetedAction( *tentacle, 2216, victim->getId(), 0, 125 ) )
+          {
+            auto landing = islands[ ( islandAt( victim->getPos() ) + 1 ) % 4 ];
+            if( OfflineParty::isCompanion( victim->getId() ) )
+            {
+              OfflineParty::displace( *victim->getAsPlayer(), landing );
+              state.crossing[ victim->getId() ] = now + 3500;
+            }
+            else
+            {
+              victim->setPos( landing, false, true );
+              OfflineParty::rideLift( *victim->getAsPlayer(), landing );
+            }
+          }
+        }
+        state.hurlAt = 0;
+      }
+    }
+    if( now >= state.inkAt && !body->hasAction() )
+    {
+      auto target = leader->getPos();
+      for( unsigned i = 0; i < 3; ++i )
+        if( auto ink = body->getSubActor( "Ink" + std::to_string( i ) ) )
+        {
+          ink->pos = body->getPos();
+          auto splash = target + Common::Vector3{ ( static_cast< int >( i ) - 1 ) * 4.f, 0.f, i ? 3.f : 0.f };
+          actions.handleSubActorAction( *body, *ink, i ? 2213 : 2212, leader->getId(), splash, i ? 55 : 130 );
+        }
+      if( state.storms > 1 )
+        actions.handleTargetedAction( *body, 2318, leader->getId(), 0, 95 );
+      state.inkAt += 68000;
+    }
+    if( now + 9000 >= state.stormAt && !state.placed && state.marked.expired() )
+    {
+      state.marked = leader;
+      isleNotice( *m_pTeri, "A waterspout is following you! Drop it away from the party, then change islands." );
+    }
+    if( now + 4500 >= state.stormAt && !state.placed )
+    {
+      auto target = state.marked.lock();
+      state.storm = target && target->isAlive() ? target->getPos() : leader->getPos();
+      if( auto storm = spawnParticipant( 4770637, 0, 0, 0, &state.storm ) )
+      {
+        storm->setPos( state.storm );
+        storm->removeFlag( Entity::Invisible );
+        state.placed = true;
+        isleNotice( *m_pTeri, "World's End! Leave the island with the waterspout!" );
+      }
+    }
+    if( now >= state.stormAt )
+    {
+      if( auto storm = getBNpc( 4770637 ) )
+      {
+        actions.handleTargetedAction( *storm, 2220, storm->getId(), 0, 360 );
+        storm->setFlag( Entity::Invisible );
+      }
+      state.placed = false;
+      state.marked.reset();
+      state.stormAt += ++state.storms == 1 ? 64000 : 29000;
+    }
+  }
+
+  static Entity::EventObjectPtr cityGate( InstanceContent& instance, unsigned index )
+  {
+    return instance.getEObjByName( "Diabolicalgate_" + std::to_string( index ) );
+  }
+
+  bool Encounter::openLostGate( const std::string& name, Entity::Player& player )
+  {
+    auto& state = m_city;
+    if( !getBNpc( 4579347 ) || !player.isAlive() || player.getTerritoryId() != m_pTeri->getGuId() ||
+        player.hasStatusEffectByFlag( Common::StatusEffectFlag::LockActions ) || state.gateUntil )
+      return false;
+    auto instance = m_pTeri->getAsInstanceContent();
+    for( unsigned i = 0; i < 8; ++i )
+    {
+      auto gate = cityGate( *instance, i );
+      if( !gate || gate->getName() != name || gate->getPermissionInvisibility() ||
+          Common::Util::distance( player.getPos(), gate->getPos() ) > 5.f )
+        continue;
+      if( !state.opened )
+      {
+        state.opened = i + 1;
+        gate->setHidden( true );
+        return true;
+      }
+      const unsigned first = state.opened - 1;
+      state.opened = 0;
+      if( ( first ^ 2u ) != i )
+      {
+        cityGate( *instance, first )->setHidden( false );
+        Network::Util::Packet::sendChat( player, Common::ChatType::SystemMessage, "The gates do not match." );
+        return false;
+      }
+      gate->setHidden( true );
+      state.consumed |= ( 1u << first ) | ( 1u << i );
+      state.gateUntil = Common::Util::getTimeMs() + 8000;
+      auto boss = getBNpc( 4579347 );
+      Action::ActionResultBuilder transit( boss, 1888, 0.f, m_pTeri->getNextActionResultId(), 0 );
+      transit.setMainTarget( boss->getId() );
+      transit.sendActionResults( { boss } );
+      for( const auto& actor : boss->getActionTargets( false ) )
+        if( auto member = actor->getAsPlayer(); member && member->isAlive() && isPositionInside( member->getPos() ) &&
+            member->getBoundEncounterId() == boss->getBoundEncounterId() )
+        {
+          auto effect = StatusEffect::make_StatusEffect( 468, boss, member, 8000, 3000 );
+          effect->setFlag( effect->getFlag() | static_cast< uint32_t >( Common::StatusEffectFlag::LockMovement ) |
+                           static_cast< uint32_t >( Common::StatusEffectFlag::LockActions ) );
+          member->addStatusEffect( effect );
+        }
+      return true;
+    }
+    return false;
+  }
+
+  void Encounter::resetLostCity()
+  {
+    if( m_city.revealed )
+      for( unsigned i = 0; i < 8; ++i )
+        if( auto gate = cityGate( *m_pTeri->getAsInstanceContent(), i ) )
+          gate->setHidden( true );
+    std::set< Entity::GameObjectPtr > players;
+    for( const auto& [ id, player ] : m_pTeri->getPlayers() )
+    {
+      players.insert( player );
+      OfflineParty::addActionTargets( *player, players, false, false );
+    }
+    for( const auto& actor : players )
+      if( auto player = actor->getAsPlayer() )
+        for( auto id : { 420, 429, 423, 424, 468 } )
+          player->removeSingleStatusEffectById( id );
+    m_city = {};
+  }
+
+  void Encounter::updateLostCity( uint64_t now )
+  {
+    auto& state = m_city;
+    auto& actions = Common::Service< Manager::ActionMgr >::ref();
+    if( auto boss = getBNpc( 4577658 ); boss && boss->isAlive() )
+    {
+      if( state.groundCast && boss->getCurrentAction() != state.groundCast )
+      {
+        if( !state.groundCast->isInterrupted() )
+        {
+          state.pulseAt = now;
+          state.expiresAt = now + 18000;
+          if( auto pool = spawnParticipant( 4618278, 0, 0, 0, &state.groundPos ) )
+          {
+            pool->removeFlag( Entity::Invisible );
+            pool->setPos( state.groundPos );
+          }
+        }
+        state.groundCast.reset();
+      }
+      if( state.pulseAt && now >= state.pulseAt )
+      {
+        if( now >= state.expiresAt )
+        {
+          state.pulseAt = 0;
+          if( auto pool = getBNpc( 4618278 ) )
+            pool->setFlag( Entity::Invisible );
+        }
+        else
+        {
+          state.pulseAt = now + 1000;
+          for( const auto& actor : boss->getActionTargets( false ) )
+            if( auto player = actor->getAsPlayer(); player && player->isAlive() && !isCaptive( *player ) &&
+                !player->hasStatusEffect( 19 ) && boss->canResolveAction( *player ) &&
+                Common::Util::distance( player->getPos(), state.groundPos ) <= 6.f )
+            {
+              auto pollen = StatusEffect::make_StatusEffect( 19, boss, player, 4500, 3000 );
+              pollen->registerTickEffect( Common::ParamModifier::TickDamage, 30 );
+              player->addStatusEffect( pollen );
+            }
+        }
+      }
+      if( auto prey = state.prey.lock(); state.devourAt )
+      {
+        if( !prey || !prey->isAlive() || prey->getTerritoryId() != m_pTeri->getGuId() )
+        {
+          state.inhaleAt = state.devourAt = 0;
+          return;
+        }
+        if( state.inhaleAt && now >= state.inhaleAt && !boss->hasAction() )
+        {
+          actions.handleTargetedAction( *boss, 1854, prey->getId(), 0 );
+          state.inhaleAt = 0;
+        }
+        if( now >= state.devourAt && !boss->hasAction() )
+        {
+          state.devourAt = 0;
+          prey->removeSingleStatusEffectById( 420, boss->getId() );
+          if( actions.handleTargetedAction( *boss, 1846, prey->getId(), 0, 0, &encounterSignal ) )
+          {
+            auto maw = spawnParticipant( 70002201, 0, 0, 0, &boss->getPos(), 0.f, boss->hateListGetHighest() );
+            if( maw )
+            {
+              restrain( prey, maw, 421 );
+              state.digestAt = now + 3000;
+            }
+          }
+        }
+      }
+      if( state.digestAt )
+      {
+        auto prisoner = m_pCaptive.lock();
+        auto maw = getBNpc( 70002201 );
+        if( !prisoner || !prisoner->isAlive() || !maw || !maw->isAlive() )
+        {
+          if( maw && maw->isAlive() )
+            maw->takeDamage( maw->getHp(), false );
+          if( !boss->hasAction() )
+          {
+            actions.handleTargetedAction( *boss, 1850, boss->getId(), 0, 0, &encounterSignal );
+            state.digestAt = 0;
+          }
+        }
+        else if( now >= state.digestAt )
+        {
+          prisoner->takeDamage( prisoner->getMaxHp() / 8, true, boss->getId() );
+          state.digestAt = now + 3000;
+        }
+      }
+      return;
+    }
+
+    if( auto wing = getBNpc( 4619009 ) )
+    {
+      // The first Ranch Wamoura starts the pull. The next ones renew the scent.
+      if( !state.wamoura )
+        state.wamoura = wing;
+      auto beast = getBNpc( 4578116 );
+      auto add = state.wamoura;
+      if( add->isAlive() )
+      {
+        if( auto target = add->hateListGetHighest(); target && target->isPlayer() )
+          state.prey = target;
+      }
+      else if( !state.addAt && beast && beast->isAlive() )
+      {
+        auto target = state.prey.lock();
+        if( !target || !target->isAlive() || !isPositionInside( target->getPos() ) )
+          target = beast->hateListGetHighest();
+        if( !target || !target->isAlive() || target->getTerritoryId() != m_pTeri->getGuId() ||
+            !isPositionInside( target->getPos() ) )
+          return;
+        state.addAt = now + 20000;
+        const bool swoop = !state.dustAt || state.airborne;
+        state.dustAt = now + 45000;
+        state.airborne = false;
+        auto previous = state.marked.lock();
+        state.stacks = previous == target && target->hasStatusEffect( 429 ) ? std::min( 5u, state.stacks + 1 ) : 1;
+        if( previous )
+          previous->removeSingleStatusEffectById( 429 );
+        state.marked = target;
+        auto flakes = StatusEffect::make_StatusEffect( 429, add, target, 45000, 3000 );
+        flakes->setParam( state.stacks );
+        flakes->setModifier( Common::ParamModifier::DamageTakenPercent, 5 * state.stacks );
+        target->addStatusEffect( flakes );
+        beast->removeFlag( Entity::Immobile | Entity::AutoAttackDisabled | Entity::Untargetable | Entity::Invisible );
+        beast->setInvincibilityType( Common::InvincibilityNone );
+        if( swoop )
+        {
+          beast->setPos( target->getPos() );
+          actions.handleTargetedAction( *beast, 1899, beast->getId(), 0, 125 );
+        }
+      }
+      if( !beast || !beast->isAlive() )
+        return;
+      auto target = state.marked.lock();
+      if( target && target->isAlive() && target->hasStatusEffect( 429 ) && now < state.dustAt &&
+          target->getTerritoryId() == m_pTeri->getGuId() && isPositionInside( target->getPos() ) )
+      {
+        if( beast->hateListGetHighest() != target )
+          beast->hateListAdd( target, beast->hateListGetHighestValue() - beast->hateListGetValue( target ) + 10000 );
+      }
+      else if( !state.airborne )
+      {
+        state.airborne = true;
+        state.stacks = 0;
+        if( auto current = beast->getCurrentAction() )
+          current->interrupt();
+        actions.handleTargetedAction( *beast, 1901, beast->getId(), 0, 0, &encounterSignal );
+        beast->setFlag( Entity::Immobile | Entity::AutoAttackDisabled | Entity::Untargetable | Entity::Invisible );
+        beast->setInvincibilityType( Common::InvincibilityIgnoreDamage );
+      }
+      if( state.addAt && ( now >= state.addAt || state.airborne ) )
+      {
+        if( auto next = spawnParticipant( 4635164, 0, 0, 0, nullptr, 0.f, beast->hateListGetHighest() ) )
+        {
+          state.wamoura = next;
+          state.prey.reset();
+          state.addAt = 0;
+        }
+      }
+      return;
+    }
+
+    auto boss = getBNpc( 4579347 );
+    if( !boss || !boss->isAlive() )
+      return;
+    if( !state.revealed )
+    {
+      state.revealed = true;
+      for( unsigned i = 0; i < 8; ++i )
+        if( auto gate = cityGate( *m_pTeri->getAsInstanceContent(), i ) )
+          gate->setHidden( false );
+      for( const auto& [ id, player ] : m_pTeri->getPlayers() )
+        Network::Util::Packet::sendChat( *player, Common::ChatType::SystemMessage,
+          "Matching gates: N/E, NE/SE, S/W, SW/NW. Open a pair to escape Ruinous Omen." );
+    }
+    if( state.cast && boss->getCurrentAction() != state.cast )
+    {
+      state.omenAt = 0;
+      state.cast.reset();
+    }
+    if( state.gateUntil && now >= state.gateUntil )
+      state.gateUntil = 0;
+    if( state.groundCast && boss->getCurrentAction() != state.groundCast )
+    {
+      if( !state.groundCast->isInterrupted() )
+      {
+        if( auto orb = spawnParticipant( 4617314, 0, 0, 0, &state.groundPos ) )
+        {
+          orb->setPos( state.groundPos );
+          state.pulseAt = now + 6000;
+        }
+      }
+      state.groundCast.reset();
+    }
+    if( state.pulseAt && now >= state.pulseAt )
+    {
+      if( auto orb = getBNpc( 4617314 ); orb && orb->isAlive() )
+        actions.handleTargetedAction( *orb, 1891, orb->getId(), 0, 120 );
+      state.pulseAt = now + 15000;
+    }
+  }
+
+  void Encounter::releaseStandstill()
+  {
+    for( const auto& player : m_halatali.bound )
+      player->removeSingleStatusEffectById( 434 );
+    m_halatali.bound.clear();
+    if( m_halatali.device && m_halatali.device->getName().find( "Thalsscepter" ) == 0 )
+    {
+      m_halatali.device->setHidden( true );
+      m_halatali.device.reset();
+    }
+  }
+
+  void Encounter::updateHalataliHard( uint64_t now )
+  {
+    auto& state = m_halatali;
+    auto& actions = Common::Service< Manager::ActionMgr >::ref();
+    auto instance = m_pTeri->getAsInstanceContent();
+    if( !instance )
+      return;
+
+    // Select from the same candidates as a damage snapshot, including virtual players.
+    auto players = [ & ]( const Entity::CharaPtr& source ) {
+      std::vector< Entity::CharaPtr > result;
+      for( const auto& actor : source->getActionTargets( false ) )
+        if( auto player = actor->getAsPlayer(); player && player->isAlive() &&
+            player->getBoundEncounterId() == source->getBoundEncounterId() &&
+            isPositionInside( player->getPos() ) && source->canResolveAction( *player ) )
+          result.push_back( player );
+      return result;
+    };
+    if( state.wall && state.wall->getSourceChara()->getCurrentAction() != state.wall )
+    {
+      auto mammet = state.wall->getSourceChara();
+      if( !state.wall->isInterrupted() && mammet->isAlive() && state.cast && state.cast->getId() == 2075 )
+        for( const auto& player : players( state.cast->getSourceChara() ) )
+          if( Common::Util::distance( player->getPos(), mammet->getPos() ) <= 6.f )
+            player->addStatusEffect( StatusEffect::make_StatusEffect( 169, mammet, player, 18000, 3000 ) );
+      state.wall.reset();
+    }
+
+    if( state.cast && state.cast->getSourceChara()->getCurrentAction() != state.cast )
+    {
+      auto source = state.cast->getSourceChara();
+      const auto id = state.cast->getId();
+      const bool landed = source->isAlive() && !state.cast->isInterrupted();
+      state.cast.reset();
+      state.device.reset();
+      if( landed && id == 2099 )
+      {
+        for( const auto& player : players( source ) )
+          if( !player->hasStatusEffect( 476 ) )
+          {
+            auto stone = StatusEffect::make_StatusEffect( 435, source, player, 6000, 3000 );
+            stone->setModifier( Common::ParamModifier::DamageTakenPercent, 20 );
+            player->addStatusEffect( stone );
+          }
+        state.eyeAt = now + 7600;
+      }
+      if( landed && id == 2127 )
+      {
+        auto targets = players( source );
+        auto rng = Common::Service< Common::Random::RNGMgr >::ref().getRNGEngine();
+        std::shuffle( targets.begin(), targets.end(), *rng );
+        // Always leave a rescuer in a partial party.
+        if( targets.size() > 1 )
+        {
+          targets.resize( std::min< size_t >( 2, targets.size() - 1 ) );
+          const auto index = state.scepter++ % 4;
+          state.device = instance->getEObjByName( index ? "Thalsscepter_" + std::to_string( index ) : "Thalsscepter" );
+          if( state.device )
+          {
+            state.device->setHidden( false );
+            for( const auto& player : targets )
+            {
+              auto bind = StatusEffect::make_StatusEffect( 434, source, player, 16500, 3000 );
+              bind->setFlag( bind->getFlag() | static_cast< uint32_t >( Common::StatusEffectFlag::LockMovement ) |
+                             static_cast< uint32_t >( Common::StatusEffectFlag::LockActions ) );
+              player->addStatusEffect( bind );
+            }
+            state.bound = std::move( targets );
+          }
+        }
+      }
+    }
+
+    if( !state.bound.empty() )
+    {
+      auto mage = getBNpc( 4600224 );
+      if( !mage || !mage->isAlive() || std::none_of( state.bound.begin(), state.bound.end(),
+          []( const auto& member ) { return member->isAlive() && member->hasStatusEffect( 434 ); } ) )
+        releaseStandstill();
+    }
+
+    // Bestial Roar repeats only while the exposed eye survives.
+    if( auto beast = getBNpc( 4600223 ); beast && beast->isAlive() )
+    {
+      if( state.eyeAt && now >= state.eyeAt )
+      {
+        state.eyeAt = 0;
+        auto eye = spawnParticipant( 70002101, 0, 0, 0, &beast->getPos(), 0.f, beast->hateListGetHighest() );
+        state.roarAt = eye ? now : 0;
+        state.roars = 0;
+      }
+      if( !state.roarAt )
+        return;
+      auto eye = getBNpc( 70002101 );
+      if( !eye || !eye->isAlive() )
+      {
+        state.roarAt = 0;
+        return;
+      }
+      if( Common::Util::distance( eye->getPos(), beast->getPos() ) > 0.5f )
+        eye->setPos( beast->getPos() );
+      if( now >= state.roarAt && actions.handleTargetedAction( *beast, 2105, beast->getId(), 0, 85 ) )
+      {
+        state.roarAt = now + 8050;
+        state.roars = std::min( 5u, state.roars + 1 );
+        for( const auto& player : players( beast ) )
+        {
+          auto vuln = StatusEffect::make_StatusEffect( 202, beast, player, 15000, 3000 );
+          vuln->setParam( state.roars );
+          vuln->setModifier( Common::ParamModifier::DamageTakenPercent, 10 * state.roars );
+          player->addStatusEffect( vuln );
         }
       }
     }
@@ -2665,6 +3936,55 @@ namespace Sapphire::World::Encounter
     setStatus( EncounterStatus::ACTIVE );
   }
 
+  // The field reports give the whirlwinds a separate caster (base 570).
+  // Snapshot a player's position for each circle, keeping the boss's own cast slot free.
+  static void updateCharybdis( Entity::BNpc& boss, const EncounterAction& rule,
+                               EncounterActionState& state, uint64_t now )
+  {
+    if( !boss.isAlive() || boss.getState() != Entity::BNpcState::Combat || !boss.hateListGetHighest() )
+    {
+      state = {};
+      return;
+    }
+    if( boss.getFateId() == 506 && boss.getHpPercent() <= 1 )
+      return;
+    if( !state.due )
+      state.due = now + rule.initialDelayMs.value_or( 0 );
+    if( now < state.due )
+      return;
+
+    auto target = randomParticipant( boss, [ & ]( const auto& player ) {
+      return player->getFateId() == boss.getFateId() &&
+             Common::Util::distance( boss.getPos(), player->getPos() ) <= rule.range;
+    } );
+    if( !target )
+      return;
+
+    for( size_t i = 0; i < boss.getSubActorCount(); ++i )
+    {
+      auto circle = boss.getSubActor( "Charybdis" + std::to_string( i ) );
+      if( !circle || !circle->actorId || circle->pAction )
+        continue;
+      circle->pos = target->getPos();
+      auto& actions = Common::Service< Manager::ActionMgr >::ref();
+      if( !actions.handleSubActorAction( boss, *circle, 772, 0, circle->pos, rule.fallbackPotency ) )
+        return;
+      if( boss.getFateId() == 505 )
+        state.due = now + rule.cooldownMs;
+      else
+      {
+        // Phase two opens with a single circle, then bursts of three, four and five.
+        // Leave the final pattern repeating on long pulls.
+        static constexpr uint32_t gaps[] = { 10000, 1000, 1000, 43000, 1000, 500, 500, 12000,
+                                             1000, 1000, 1000, 1000, 0 };
+        state.due = now + ( !gaps[ state.index ] ? rule.cooldownMs : gaps[ state.index ] );
+        if( ++state.index == std::size( gaps ) )
+          state.index = 8;
+      }
+      break;
+    }
+  }
+
   void Encounter::update( uint64_t currTime )
   {
     auto elapsed = currTime - m_startTime;
@@ -2792,6 +4112,17 @@ namespace Sapphire::World::Encounter
     if( m_definition.ambient || m_definition.fate.id )
     {
       m_pTimeline->update( currTime );
+      if( m_definition.fate.id >= 196 && m_definition.fate.id <= 207 )
+        updateGungnir( currTime );
+      if( m_definition.fate.id == 505 || m_definition.fate.id == 506 )
+      {
+        auto boss = getBNpc( m_definition.fate.trackHpLayout );
+        auto rules = m_definition.actions.find( 655 );
+        if( boss && rules != m_definition.actions.end() )
+          for( const auto& rule : rules->second )
+            if( rule.rotation.front() == 772 && rule.baseId == boss->getBNpcBaseId() )
+              updateCharybdis( *boss, rule, m_actionStates[ static_cast< uint64_t >( boss->getId() ) << 32 | UINT32_MAX ], currTime );
+      }
       updateActions( currTime );
       return;
     }
@@ -2835,6 +4166,31 @@ namespace Sapphire::World::Encounter
     }
     if( m_status == EncounterStatus::ACTIVE && m_pTeri->getTerritoryTypeId() == 350 && currTime >= m_startTime )
       updateAsh( currTime );
+    if( m_status == EncounterStatus::ACTIVE && m_pTeri->getTerritoryTypeId() == 360 && !m_definition.ambient && currTime >= m_startTime )
+      updateHalataliHard( currTime );
+    if( m_status == EncounterStatus::ACTIVE && m_pTeri->getTerritoryTypeId() == 363 && !m_definition.ambient && currTime >= m_startTime )
+      updateLostCity( currTime );
+    if( m_status == EncounterStatus::ACTIVE && m_pTeri->getTerritoryTypeId() == 371 && currTime >= m_startTime &&
+        ( m_definition.key == "Wandil" || m_definition.key == "Yeti" || m_definition.key == "Fenrir" ) )
+    {
+      updateSnowcloak( currTime );
+      if( m_status != EncounterStatus::ACTIVE )
+        return;
+    }
+    if( m_status == EncounterStatus::ACTIVE && m_pTeri->getTerritoryTypeId() == 365 && !m_definition.ambient && currTime >= m_startTime )
+    {
+      updateVigilHard( currTime );
+      if( m_status != EncounterStatus::ACTIVE )
+        return;
+    }
+    if( m_status == EncounterStatus::ACTIVE && m_pTeri->getTerritoryTypeId() == 373 && !m_definition.ambient && currTime >= m_startTime )
+    {
+      updateTamTaraHard( currTime );
+      if( m_status != EncounterStatus::ACTIVE )
+        return;
+    }
+    if( m_status == EncounterStatus::ACTIVE && m_pTeri->getTerritoryTypeId() == 361 && !m_definition.ambient && currTime >= m_startTime )
+      updateHullbreaker( currTime );
     if( m_status == EncounterStatus::ACTIVE && m_pTeri->getTerritoryTypeId() == 362 && currTime >= m_startTime )
       updateBrayfloxHard( currTime );
     if( m_status == EncounterStatus::ACTIVE && m_pTeri->getTerritoryTypeId() == 349 && currTime >= m_startTime )
@@ -3001,6 +4357,12 @@ namespace Sapphire::World::Encounter
     if( !m_pTimeline || m_definition.ambient || m_definition.preserveDefeated )
       return;
     m_retreatEnd = 0;
+    m_vigilHard.reset();
+    if( m_snow )
+      resetSnowcloak();
+    if( m_crypt )
+      resetTamTaraHard();
+    releaseStandstill();
     releaseCaptive();
     unbindActors();
     removeBNpcs( true );
@@ -3019,6 +4381,7 @@ namespace Sapphire::World::Encounter
   void Encounter::removeBNpcs( bool removeBoss )
   {
     releaseSergeants( true );
+    clearGungnir();
     for( const auto& [ key, slots ] : m_spawnSlots )
       for( auto id : slots )
         if( auto pChild = m_pTeri->getActiveBNpcByEntityId( id ); pChild && pChild->getTriggerOwnerId() == key.first &&
@@ -3114,8 +4477,8 @@ namespace Sapphire::World::Encounter
 
   void Encounter::applyCombatProfile( Entity::BNpc& actor ) const
   {
-    if( actor.getFateId() || m_definition.combatProfiles.empty() ||
-        ( !m_definition.ambient && getBNpc( actor.getLayoutId() ).get() != &actor ) )
+    if( actor.getFateId() != m_definition.fate.id || m_definition.combatProfiles.empty() ||
+        ( !m_definition.ambient && !actor.getFateId() && getBNpc( actor.getLayoutId() ).get() != &actor ) )
       return;
 
     const auto nameId = actor.getBNpcNameId();
@@ -3129,6 +4492,13 @@ namespace Sapphire::World::Encounter
     {
       const auto& profile = it->second;
       actor.setCombatProfile( profile.autoAttackId, profile.range, profile.intervalMs );
+      if( m_pTeri->getTerritoryTypeId() == 360 && baseId == 2720 && !actor.getSubActorCount() )
+      {
+        // Champion Lancers use the same four independent beams as Langloisiert.
+        actor.createSubActors( { "Cross0", "Cross1", "Cross2", "Cross3" } );
+        for( unsigned i = 0; i < 4; ++i )
+          actor.getSubActor( "Cross" + std::to_string( i ) )->actorId = m_pTeri->getNextActorId();
+      }
       // The same name can be shared by a roaming pack and a weaker boss add.
       if( profile.roamingHp && !actor.getDirectorId() && !actor.getTriggerOwnerId() && actor.getHp() == actor.getMaxHp() )
         actor.setEncounterHp( profile.roamingHp );
@@ -3275,6 +4645,44 @@ namespace Sapphire::World::Encounter
 
   void Encounter::onChangeStatus( EncounterStatus oldStatus, EncounterStatus newStatus )
   {
+    if( oldStatus == EncounterStatus::ACTIVE && m_pTeri->getTerritoryTypeId() == 363 && !m_definition.ambient )
+      resetLostCity();
+    if( oldStatus == EncounterStatus::ACTIVE && m_snow )
+      resetSnowcloak();
+    if( oldStatus == EncounterStatus::ACTIVE )
+      m_vigilHard.reset();
+    if( oldStatus == EncounterStatus::ACTIVE && m_crypt )
+      resetTamTaraHard();
+    if( oldStatus == EncounterStatus::ACTIVE && m_pTeri->getTerritoryTypeId() == 361 && !m_definition.ambient )
+      resetHullbreaker();
+    if( oldStatus == EncounterStatus::ACTIVE && m_pTeri->getTerritoryTypeId() == 360 )
+    {
+      auto mammet = getBNpc( 4620352 );
+      auto beast = getBNpc( 4600223 );
+      if( mammet || beast )
+      {
+        std::set< Entity::GameObjectPtr > players;
+        for( const auto& [ id, player ] : m_pTeri->getPlayers() )
+        {
+          players.insert( player );
+          OfflineParty::addActionTargets( *player, players, false, false );
+        }
+        for( const auto& actor : players )
+          if( auto player = actor->getAsPlayer() )
+          {
+            if( mammet )
+              player->removeSingleStatusEffectById( 169, mammet->getId() );
+            if( beast )
+            {
+              player->removeSingleStatusEffectById( 476 );
+              player->removeSingleStatusEffectById( 435, beast->getId() );
+              player->removeSingleStatusEffectById( 202, beast->getId() );
+            }
+          }
+      }
+      releaseStandstill();
+      m_halatali = {};
+    }
     if( newStatus == EncounterStatus::FAIL )
     {
       // todo: reset(), init() will just clear the failTime anyway so should this be here?

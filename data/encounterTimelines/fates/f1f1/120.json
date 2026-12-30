@@ -98,5 +98,8 @@
   "ambientActions": [
     {"nameId": 120, "actionId": 318, "cooldownMs": 12000, "range": 6, "fallbackPotency": 100},
     {"nameId": 526, "actionId": 866, "cooldownMs": 12000, "range": 3, "fallbackPotency": 100}
+  ],
+  "combatProfiles": [
+    {"nameId": 120, "baseId": 142, "autoAttackId": 870, "range": 3, "intervalMs": 3000}
   ]
 }

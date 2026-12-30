@@ -10,7 +10,7 @@
     "level": 50,
     "syncLevel": 60,
     "rangeId": 4305987,
-    "duration": 900,
+    "duration": 1800,
     "cooldown": 3600,
     "exp": 18135,
     "gil": 100,
@@ -33,7 +33,7 @@
       "phases": [],
       "subactors": [],
       "level": 50,
-      "baseId": 2085,
+      "baseId": 882,
       "nameId": 887
     }
   ],
@@ -61,5 +61,18 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 887, "baseId": 882, "actionId": 780, "initialDelayMs": 0, "cooldownMs": 60000, "range": 35, "targetSelf": true, "fallbackPotency": 1, "hpMax": 5, "once": true},
+    {"nameId": 887, "baseId": 882, "actionId": 778, "initialDelayMs": 81200, "cooldownMs": 59500, "range": 40, "targetSelf": true, "hpMin": 6},
+    {"nameId": 887, "baseId": 882, "actionId": 782, "initialDelayMs": 7300, "cooldownMs": 46800, "range": 41, "fallbackPotency": 130, "hpMin": 6},
+    {"nameId": 887, "baseId": 882, "actionId": 783, "initialDelayMs": 22400, "cooldownMs": 53700, "range": 10, "targetSelf": true, "fallbackPotency": 140, "hpMin": 6},
+    {"nameId": 887, "baseId": 882, "actionId": 779, "initialDelayMs": 30700, "cooldownMs": 85100, "range": 35, "targetSelf": true, "hpMin": 6},
+    {"nameId": 887, "baseId": 882, "actionId": 781, "initialDelayMs": 41900, "cooldownMs": 41800, "range": 21, "hpMin": 6},
+    {"nameId": 887, "baseId": 882, "actionId": 784, "initialDelayMs": 63800, "cooldownMs": 40200, "range": 31, "hpMin": 6},
+    {"nameId": 887, "baseId": 882, "actionId": 785, "initialDelayMs": 101600, "cooldownMs": 71200, "range": 35, "targetSelf": true, "fallbackPotency": 170, "hpMin": 6}
+  ],
+  "combatProfiles": [
+    {"nameId": 887, "baseId": 882, "autoAttackId": 777, "range": 5, "intervalMs": 3100}
+  ]
 }

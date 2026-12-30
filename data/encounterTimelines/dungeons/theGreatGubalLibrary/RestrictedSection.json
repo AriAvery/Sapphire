@@ -1,0 +1,43 @@
+{
+  "version": 31,
+  "key": "RestrictedSection",
+  "name": "biblioklept",
+  "arena": {"type": "cylinder", "center": [287, -24, -43], "radius": 36, "height": 20},
+  "completion": {"type": "allRequiredDefeated"},
+  "linkParticipants": true,
+  "lockout": {"enabled": false, "delayMs": 15000, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "RestrictedSection1",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 78003117,
+      "hp": 8900,
+      "flags": ["NoRoam"],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "RestrictedSection2",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 78003118,
+      "hp": 8100,
+      "flags": ["NoRoam"],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "actions": [{"nameId": 3932, "actionId": 4157, "cooldownMs": 14000, "range": 100, "fallbackPotency": 100, "initialDelayMs": 6100, "target": "randomPlayer"}]
+}

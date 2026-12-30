@@ -5,7 +5,9 @@
   "arena": {"type": "cylinder", "center": [185.052, 64.6355, -251.25], "radius": 50.2996, "height": 20.6841},
   "completion": {"type": "defeatCount", "count": 6},
   "fate": {
-    "start": "immediate",
+    "start": "interaction",
+    "introDialogue": 174,
+    "startLayout": 4323914,
     "id": 587,
     "level": 41,
     "syncLevel": 46,
@@ -21,6 +23,19 @@
   "lifecycle": {},
   "actors": [
     {
+      "id": 7,
+      "name": "Starter",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 4323914,
+      "hp": 1,
+      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Invincible"],
+      "completionRole": "supporting",
+      "friendly": true,
+      "phases": [],
+      "subactors": []
+    },
+    {
       "id": 1,
       "name": "KoboldToolbox",
       "type": "bnpc",
@@ -28,7 +43,7 @@
       "layoutId": 4323908,
       "onDefeat": [{"type": "advanceFate", "data": {"amount": 1}}],
       "hp": 2214,
-      "flags": ["NoRoam"],
+      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled"],
       "completionRole": "supporting",
       "phases": [],
       "subactors": []
@@ -41,7 +56,7 @@
       "layoutId": 4323909,
       "onDefeat": [{"type": "advanceFate", "data": {"amount": 1}}],
       "hp": 2214,
-      "flags": ["NoRoam"],
+      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled"],
       "completionRole": "supporting",
       "phases": [],
       "subactors": []
@@ -54,7 +69,7 @@
       "layoutId": 4323910,
       "onDefeat": [{"type": "advanceFate", "data": {"amount": 1}}],
       "hp": 2214,
-      "flags": ["NoRoam"],
+      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled"],
       "completionRole": "supporting",
       "phases": [],
       "subactors": []
@@ -67,7 +82,7 @@
       "layoutId": 4323911,
       "onDefeat": [{"type": "advanceFate", "data": {"amount": 1}}],
       "hp": 2214,
-      "flags": ["NoRoam"],
+      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled"],
       "completionRole": "supporting",
       "phases": [],
       "subactors": []
@@ -80,7 +95,7 @@
       "layoutId": 4323912,
       "onDefeat": [{"type": "advanceFate", "data": {"amount": 1}}],
       "hp": 2214,
-      "flags": ["NoRoam"],
+      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled"],
       "completionRole": "supporting",
       "phases": [],
       "subactors": []
@@ -93,7 +108,7 @@
       "layoutId": 4323913,
       "onDefeat": [{"type": "advanceFate", "data": {"amount": 1}}],
       "hp": 2214,
-      "flags": ["NoRoam"],
+      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled"],
       "completionRole": "supporting",
       "phases": [],
       "subactors": []

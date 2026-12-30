@@ -102,5 +102,8 @@
   { "questId": 67060, "instanceContentId": 24, "unlockSeq": 3, "clearSeq": 255 },
   { "questId": 66854, "instanceContentId": 20021, "unlockSeq": 6, "clearSeq": 7, "exitPopRange": 4627196 },
   { "questId": 65740, "instanceContentId": 20026, "unlockSeq": 4, "clearSeq": 5 },
-  { "questId": 66038, "instanceContentId": 20030, "unlockSeq": 4, "clearSeq": 5, "exitPopRange": 5658848 }
+  { "questId": 66038, "instanceContentId": 20030, "unlockSeq": 4, "clearSeq": 5, "exitPopRange": 5658848 },
+  { "questId": 67196, "instanceContentId": 31, "unlockSeq": 4, "clearSeq": 5, "exitPopRange": 5860264 },
+  { "questId": 67205, "instanceContentId": 38, "unlockSeq": 3, "clearSeq": 4, "exitPopRange": 5941504 },
+  { "questId": 67205, "instanceContentId": 20035, "unlockSeq": 5, "clearSeq": 6, "exitPopRange": 5873484 }
 ]

@@ -1,0 +1,324 @@
+{
+  "version": 31,
+  "key": "SwornUponaLance",
+  "name": "Sworn Upon a Lance",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "HEUSTIENNE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5877439,
+      "hp": 60590,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 2,
+      "name": "P1_GORILLADRAGON_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5877448,
+      "hp": 5722,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 3,
+      "name": "P1_PUK_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5877449,
+      "hp": 2634,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "P1_PUK_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5877451,
+      "hp": 2634,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "P2_GORILLADRAGON_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5877656,
+      "hp": 5722,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 6,
+      "name": "P2_GORILLADRAGON_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5877657,
+      "hp": 5722,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 7,
+      "name": "P2_GORILLADRAGON_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5877659,
+      "hp": 5722,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 8,
+      "name": "P2_PUK_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5877661,
+      "hp": 2634,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 9,
+      "name": "P2_PUK_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5877662,
+      "hp": 2634,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 10,
+      "name": "P2_PUK_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5877663,
+      "hp": 2634,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 11,
+      "name": "P2_PUK_04",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5877706,
+      "hp": 2634,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 12,
+      "name": "P3_GORILLADRAGON_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5877762,
+      "hp": 5722,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 13,
+      "name": "P3_GORILLADRAGON_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5877763,
+      "hp": 5722,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 14,
+      "name": "P3_PUK_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5877765,
+      "hp": 2634,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 15,
+      "name": "P3_PUK_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5877766,
+      "hp": 2634,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 16,
+      "name": "P3_WYVERN_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5877769,
+      "hp": 29523,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {"duty": "QuestBattleObjectives"},
+  "instanceOwned": true,
+  "ambientActions": [
+    {"nameId": 4189, "baseId": 4347, "actionId": 75, "initialDelayMs": 7900, "cooldownMs": 35099, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4189, "baseId": 4347, "actionId": 86, "initialDelayMs": 9800, "cooldownMs": 12300, "range": 10, "fallbackPotency": 65},
+    {"nameId": 4189, "baseId": 4347, "actionId": 78, "initialDelayMs": 19000, "cooldownMs": 31950, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4189, "baseId": 4347, "actionId": 84, "initialDelayMs": 28000, "cooldownMs": 37500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4189, "baseId": 4347, "actionId": 81, "initialDelayMs": 37200, "cooldownMs": 42400, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4189, "baseId": 4347, "actionId": 87, "initialDelayMs": 39800, "cooldownMs": 42400, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4189, "baseId": 4347, "actionId": 92, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 20, "fallbackPotency": 65},
+    {"nameId": 4189, "baseId": 4347, "actionId": 95, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 20, "fallbackPotency": 65},
+    {"nameId": 3326, "baseId": 4349, "actionId": 738, "initialDelayMs": 1500, "cooldownMs": 18299, "range": 25, "fallbackPotency": 95},
+    {"nameId": 3326, "baseId": 4349, "actionId": 737, "initialDelayMs": 19500, "cooldownMs": 7700, "range": 3, "fallbackPotency": 65},
+    {"nameId": 3338, "baseId": 4348, "actionId": 920, "initialDelayMs": 1500, "cooldownMs": 7600, "range": 25, "fallbackPotency": 65},
+    {"nameId": 3339, "baseId": 4350, "actionId": 4272, "initialDelayMs": 4800, "cooldownMs": 21700, "range": 15, "fallbackPotency": 95},
+    {"nameId": 4189, "baseId": 4347, "actionId": 83, "initialDelayMs": 11000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true}
+  ],
+  "dutySupport": {"damage": {"statusId": 1041, "damageTaken": -25, "missingHpRegen": 8}},
+  "director": {
+    "name": "Duty",
+    "phases": [
+      {
+        "id": 1,
+        "name": "Sworn Upon a Lance",
+        "onEnter": [
+          {
+            "type": "mechanic",
+            "startTime": 0,
+            "data": {
+              "instance": "duty",
+              "function": "formation",
+              "args": {
+                "event": "Wave1",
+                "enemies": ["P1_GORILLADRAGON_01", "P1_PUK_01", "P1_PUK_02"],
+                "allies": ["HEUSTIENNE_01"],
+                "protect": ["HEUSTIENNE_01"]
+              }
+            }
+          }
+        ],
+        "onExit": [],
+        "schedules": [],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["HEUSTIENNE_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"failed": true}}}
+            }
+          },
+          {
+            "id": 2,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["P1_GORILLADRAGON_01", "P1_PUK_01", "P1_PUK_02"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave2",
+                    "enemies": ["P2_GORILLADRAGON_01", "P2_GORILLADRAGON_02", "P2_GORILLADRAGON_03", "P2_PUK_01", "P2_PUK_02", "P2_PUK_03", "P2_PUK_04"],
+                    "allies": ["HEUSTIENNE_01"],
+                    "protect": ["HEUSTIENNE_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 3,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["P2_GORILLADRAGON_01", "P2_GORILLADRAGON_02", "P2_GORILLADRAGON_03", "P2_PUK_01", "P2_PUK_02", "P2_PUK_03", "P2_PUK_04"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave3",
+                    "enemies": ["P3_GORILLADRAGON_01", "P3_GORILLADRAGON_02", "P3_PUK_01", "P3_PUK_02", "P3_WYVERN_01"],
+                    "allies": ["HEUSTIENNE_01"],
+                    "protect": ["HEUSTIENNE_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 4,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["P3_GORILLADRAGON_01", "P3_GORILLADRAGON_02", "P3_PUK_01", "P3_PUK_02", "P3_WYVERN_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {"instance": "duty", "function": "finish", "args": {"scene": 0, "protect": ["HEUSTIENNE_01"]}}
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,268 @@
+{
+  "version": 31,
+  "key": "EwerRight",
+  "name": "Ewer Right",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "FEMAIL_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5885434,
+      "hp": 2534,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 2,
+      "name": "LUNA_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5885435,
+      "hp": 3168,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 3,
+      "name": "SEBASTIAN_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5885436,
+      "hp": 4224,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 4,
+      "name": "P1_GLD_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5885437,
+      "hp": 2112,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "P1_LNC_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5885438,
+      "hp": 1900,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 6,
+      "name": "P1_LNC_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5885439,
+      "hp": 1900,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 7,
+      "name": "P2_LNC_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5885457,
+      "hp": 1900,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 8,
+      "name": "P2_GLD_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5885458,
+      "hp": 2112,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 9,
+      "name": "P2_ACN_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5885456,
+      "hp": 10560,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 10,
+      "name": "P2_GOLEM_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5890367,
+      "hp": 6336,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {"duty": "QuestBattleObjectives"},
+  "instanceOwned": true,
+  "ambientActions": [
+    {"nameId": 3860, "baseId": 4583, "actionId": 3598, "initialDelayMs": 1500, "cooldownMs": 22600, "range": 25, "fallbackPotency": 95},
+    {"nameId": 3860, "baseId": 4583, "actionId": 3596, "initialDelayMs": 2500, "cooldownMs": 13299, "range": 25, "fallbackPotency": 95},
+    {"nameId": 3861, "baseId": 4584, "actionId": 9, "initialDelayMs": 16900, "cooldownMs": 25349, "range": 4, "fallbackPotency": 65},
+    {"nameId": 3861, "baseId": 4584, "actionId": 11, "initialDelayMs": 21500, "cooldownMs": 26199, "range": 4, "fallbackPotency": 65},
+    {"nameId": 3861, "baseId": 4584, "actionId": 21, "initialDelayMs": 28100, "cooldownMs": 26099, "range": 4, "fallbackPotency": 65},
+    {"nameId": 3861, "baseId": 4584, "actionId": 1098, "initialDelayMs": 41700, "cooldownMs": 19299, "range": 3, "fallbackPotency": 95},
+    {"nameId": 4247, "baseId": 4586, "actionId": 1098, "initialDelayMs": 40600, "cooldownMs": 43100, "range": 3, "fallbackPotency": 95},
+    {"nameId": 4247, "baseId": 4585, "actionId": 82, "initialDelayMs": 10100, "cooldownMs": 12600, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4247, "baseId": 4585, "actionId": 81, "initialDelayMs": 12100, "cooldownMs": 42600, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4247, "baseId": 4585, "actionId": 76, "initialDelayMs": 12100, "cooldownMs": 14600, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4247, "baseId": 4585, "actionId": 86, "initialDelayMs": 12100, "cooldownMs": 14600, "range": 10, "fallbackPotency": 65},
+    {"nameId": 4247, "baseId": 4585, "actionId": 87, "initialDelayMs": 14700, "cooldownMs": 42599, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4247, "baseId": 4585, "actionId": 75, "initialDelayMs": 16700, "cooldownMs": 21500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4247, "baseId": 4585, "actionId": 78, "initialDelayMs": 19300, "cooldownMs": 21400, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4247, "baseId": 4585, "actionId": 84, "initialDelayMs": 23900, "cooldownMs": 26400, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4247, "baseId": 4585, "actionId": 91, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4248, "baseId": 4587, "actionId": 168, "initialDelayMs": 1500, "cooldownMs": 54500, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4248, "baseId": 4587, "actionId": 163, "initialDelayMs": 7800, "cooldownMs": 14200, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4248, "baseId": 4587, "actionId": 172, "initialDelayMs": 13600, "cooldownMs": 15899, "range": 25, "fallbackPotency": 65},
+    {"nameId": 3863, "baseId": 4588, "actionId": 4455, "initialDelayMs": 2000, "cooldownMs": 9000, "range": 3, "fallbackPotency": 65},
+    {"nameId": 3863, "baseId": 4588, "actionId": 4457, "initialDelayMs": 8000, "cooldownMs": 11099, "range": 6, "fallbackPotency": 95},
+    {"nameId": 4247, "baseId": 4586, "actionId": 12, "initialDelayMs": 18000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4247, "baseId": 4586, "actionId": 14, "initialDelayMs": 6000, "cooldownMs": 12500, "range": 5, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4247, "baseId": 4586, "actionId": 17, "initialDelayMs": 8000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4248, "baseId": 4587, "actionId": 164, "initialDelayMs": 12500, "cooldownMs": 36500, "range": 25, "npcSkill": true},
+    {"nameId": 4248, "baseId": 4587, "actionId": 178, "initialDelayMs": 14500, "cooldownMs": 51000, "range": 25, "npcSkill": true},
+    {"nameId": 4248, "baseId": 4587, "actionId": 4779, "initialDelayMs": 1000, "cooldownMs": 20000, "range": 30, "npcSkill": true, "targetSelf": true, "once": true, "assistBases": [4588]},
+    {"nameId": 3860, "baseId": 4583, "actionId": 3599, "initialDelayMs": 4000, "cooldownMs": 19000, "range": 25, "npcSkill": true},
+    {"nameId": 3861, "baseId": 4584, "actionId": 12, "initialDelayMs": 18000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 3861, "baseId": 4584, "actionId": 14, "initialDelayMs": 6000, "cooldownMs": 12500, "range": 5, "npcSkill": true, "targetSelf": true},
+    {"nameId": 3861, "baseId": 4584, "actionId": 17, "initialDelayMs": 8000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true}
+  ],
+  "director": {
+    "name": "Duty",
+    "phases": [
+      {
+        "id": 1,
+        "name": "Ewer Right",
+        "onEnter": [
+          {
+            "type": "mechanic",
+            "startTime": 0,
+            "data": {
+              "instance": "duty",
+              "function": "formation",
+              "args": {
+                "event": "Wave1",
+                "enemies": ["P1_GLD_01", "P1_LNC_01", "P1_LNC_02", "P2_LNC_01", "P2_GLD_01"],
+                "allies": ["FEMAIL_01", "LUNA_01", "SEBASTIAN_01"],
+                "protect": ["FEMAIL_01"]
+              }
+            }
+          }
+        ],
+        "onExit": [],
+        "schedules": [
+          {
+            "id": 1,
+            "name": "LUNA_01 healing",
+            "description": "LUNA_01 healing",
+            "loopType": "infinite",
+            "loopCount": 0,
+            "loopIntervalMs": 6800,
+            "timepoints": [
+              {
+                "type": "mechanic",
+                "startTime": 1500,
+                "data": {
+                  "instance": "duty",
+                  "function": "heal",
+                  "args": {"caster": "LUNA_01", "targets": ["player", "FEMAIL_01"], "belowPercent": 75, "actionId": 3594}
+                }
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["FEMAIL_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"failed": true}}}
+            }
+          },
+          {
+            "id": 2,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["P1_GLD_01", "P1_LNC_01", "P1_LNC_02", "P2_LNC_01", "P2_GLD_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave2",
+                    "enemies": ["P2_ACN_01", "P2_GOLEM_01"],
+                    "allies": ["FEMAIL_01", "LUNA_01", "SEBASTIAN_01"],
+                    "protect": ["FEMAIL_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 3,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["P2_ACN_01", "P2_GOLEM_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {"instance": "duty", "function": "finish", "args": {"scene": 0, "protect": ["FEMAIL_01"]}}
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

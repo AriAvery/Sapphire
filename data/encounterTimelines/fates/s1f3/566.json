@@ -79,5 +79,12 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 684, "baseId": 384, "actionId": 906, "initialDelayMs": 3000, "cooldownMs": 12000, "range": 25},
+    {"nameId": 684, "baseId": 384, "actionId": 905, "initialDelayMs": 7000, "cooldownMs": 14000, "range": 3, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 684, "baseId": 384, "autoAttackId": 872, "range": 3, "intervalMs": 3000}
+  ]
 }

@@ -1,0 +1,121 @@
+{
+  "scriptedDirector": true,
+  "steps": [
+    {
+      "encounter": "OuterRuins",
+      "open": [
+        "unknown_1"
+      ]
+    },
+    {
+      "encounter": "Hedgerow",
+      "open": [
+        "unknown_2"
+      ]
+    },
+    {
+      "encounter": "Anchag",
+      "checkpoint": [
+        0,
+        48,
+        0
+      ],
+      "open": [
+        "sgvf_w_lvd_b0118_1",
+        "sgbg_f1d7_a1_evl01",
+        "sgvf_f1d7_b0574"
+      ],
+      "objectiveMask": 1
+    },
+    {
+      "encounter": "RuinsGarden",
+      "open": [
+        "unknown_4"
+      ]
+    },
+    {
+      "encounter": "StranglingVines",
+      "open": [
+        "unknown_5"
+      ]
+    },
+    {
+      "encounter": "Vodoriga",
+      "open": [
+        "unknown_6"
+      ]
+    },
+    {
+      "encounter": "Boogyman",
+      "open": [
+        "sgvf_w_lvd_b0118_3",
+        "sgbg_f1d7_a1_evl01_1"
+      ],
+      "objectiveMask": 3
+    },
+    {
+      "objects": [
+        "Aetherialflow"
+      ],
+      "destination": [
+        200,
+        0,
+        6
+      ],
+      "checkpoint": [
+        200,
+        0,
+        6
+      ]
+    },
+    {
+      "encounter": "GneissicGargoyle"
+    },
+    {
+      "objects": [
+        "Fellorb"
+      ]
+    },
+    {
+      "objects": [
+        "Aetherialflow_1"
+      ],
+      "destination": [
+        200,
+        0,
+        187
+      ],
+      "checkpoint": [
+        200,
+        0,
+        187
+      ]
+    },
+    {
+      "encounter": "Ferdiad",
+      "objectiveMask": 7
+    }
+  ],
+  "treasure": [
+    {
+      "encounter": "Anchag",
+      "layoutId": 5425222,
+      "table": "einhander"
+    },
+    {
+      "encounter": "Boogyman",
+      "layoutId": 5425223,
+      "table": "magitekgunship"
+    },
+    {
+      "encounter": "Boogyman",
+      "layoutId": 5425224,
+      "table": "magitekgunship"
+    },
+    {
+      "encounter": "Ferdiad",
+      "layoutId": 5425226,
+      "table": "midgardsormr"
+    }
+  ]
+}

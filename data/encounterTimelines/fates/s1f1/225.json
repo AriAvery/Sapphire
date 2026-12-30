@@ -5,7 +5,10 @@
   "arena": {"type": "cylinder", "center": [120.272, 74.7126, -148.854], "radius": 50.0, "height": 20.0},
   "completion": {"type": "defeatCount", "count": 12},
   "fate": {
-    "start": "immediate",
+    "start": "interaction",
+    "introDialogue": 36,
+    "activeDialogue": 37,
+    "startLayout": 4096842,
     "id": 225,
     "level": 6,
     "syncLevel": 11,
@@ -20,6 +23,19 @@
   "bgm": {},
   "lifecycle": {},
   "actors": [
+    {
+      "id": 2,
+      "name": "Starter",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 4096842,
+      "hp": 1,
+      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Invincible"],
+      "completionRole": "supporting",
+      "friendly": true,
+      "phases": [],
+      "subactors": []
+    },
     {
       "id": 1,
       "name": "MorabyMole",
@@ -80,5 +96,11 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 409, "baseId": 205, "actionId": 552, "initialDelayMs": 6000, "cooldownMs": 15000, "range": 6, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 409, "baseId": 205, "autoAttackId": 872, "range": 3, "intervalMs": 3000}
+  ]
 }

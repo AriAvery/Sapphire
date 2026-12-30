@@ -63,6 +63,8 @@ void Sapphire::Network::GameConnection::eventHandlerTalk( const Packets::FFXIVAR
   }
   if( eventId == FATE_DIRECTOR_ID && pZone->getFateMgr() )
     pZone->getFateMgr()->onTalk( player, static_cast< uint32_t >( actorId ) );
+  else if( auto battle = pZone->getAsQuestBattle(); battle && eventId == battle->getDirectorId() )
+    battle->onTalk( player, eventId, actorId );
   else if( auto instance = pZone->getAsInstanceContent() )
   {
     instance->onTalk( player, eventId, actorId );

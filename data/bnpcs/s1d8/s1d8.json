@@ -1,0 +1,2054 @@
+{
+  "theWanderersPalaceHard": {
+    "bnpcs": {
+      "70003001": {
+        "baseInfo": {
+          "instanceId": 70003001,
+          "baseId": 3538,
+          "nameId": 3077,
+          "position": [
+            185,
+            -14.0,
+            315
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003002": {
+        "baseInfo": {
+          "instanceId": 70003002,
+          "baseId": 3539,
+          "nameId": 3078,
+          "position": [
+            183,
+            -14.0,
+            317
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003003": {
+        "baseInfo": {
+          "instanceId": 70003003,
+          "baseId": 3544,
+          "nameId": 3083,
+          "position": [
+            125,
+            -14.0,
+            254
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003004": {
+        "baseInfo": {
+          "instanceId": 70003004,
+          "baseId": 3545,
+          "nameId": 3084,
+          "position": [
+            123,
+            -14.0,
+            256
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003005": {
+        "baseInfo": {
+          "instanceId": 70003005,
+          "baseId": 3542,
+          "nameId": 3081,
+          "position": [
+            127,
+            -14.0,
+            256
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003006": {
+        "baseInfo": {
+          "instanceId": 70003006,
+          "baseId": 3546,
+          "nameId": 3085,
+          "position": [
+            125,
+            -14.0,
+            192
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003007": {
+        "baseInfo": {
+          "instanceId": 70003007,
+          "baseId": 3538,
+          "nameId": 3077,
+          "position": [
+            123,
+            -14.0,
+            194
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003008": {
+        "baseInfo": {
+          "instanceId": 70003008,
+          "baseId": 3541,
+          "nameId": 3080,
+          "position": [
+            127,
+            -14.0,
+            194
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003009": {
+        "baseInfo": {
+          "instanceId": 70003009,
+          "baseId": 3530,
+          "nameId": 3091,
+          "position": [
+            125,
+            -12.0,
+            107
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003010": {
+        "baseInfo": {
+          "instanceId": 70003010,
+          "baseId": 3531,
+          "nameId": 3092,
+          "position": [
+            131,
+            -12.0,
+            111
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003011": {
+        "baseInfo": {
+          "instanceId": 70003011,
+          "baseId": 3531,
+          "nameId": 3092,
+          "position": [
+            118,
+            -12.0,
+            111
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003012": {
+        "baseInfo": {
+          "instanceId": 70003012,
+          "baseId": 3531,
+          "nameId": 3092,
+          "position": [
+            125,
+            -12.0,
+            101
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003013": {
+        "baseInfo": {
+          "instanceId": 70003013,
+          "baseId": 3547,
+          "nameId": 3086,
+          "position": [
+            43,
+            -0.16,
+            -18
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003014": {
+        "baseInfo": {
+          "instanceId": 70003014,
+          "baseId": 3539,
+          "nameId": 3078,
+          "position": [
+            40,
+            -0.16,
+            -15
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003015": {
+        "baseInfo": {
+          "instanceId": 70003015,
+          "baseId": 3537,
+          "nameId": 3098,
+          "position": [
+            46,
+            -0.16,
+            -15
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003016": {
+        "baseInfo": {
+          "instanceId": 70003016,
+          "baseId": 3539,
+          "nameId": 3078,
+          "position": [
+            43,
+            0.0,
+            -139
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003017": {
+        "baseInfo": {
+          "instanceId": 70003017,
+          "baseId": 3546,
+          "nameId": 3085,
+          "position": [
+            41,
+            0.0,
+            -137
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003018": {
+        "baseInfo": {
+          "instanceId": 70003018,
+          "baseId": 3545,
+          "nameId": 3084,
+          "position": [
+            45,
+            0.0,
+            -137
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003019": {
+        "baseInfo": {
+          "instanceId": 70003019,
+          "baseId": 3532,
+          "nameId": 3093,
+          "position": [
+            43,
+            -0.1,
+            -231
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003020": {
+        "baseInfo": {
+          "instanceId": 70003020,
+          "baseId": 3538,
+          "nameId": 3077,
+          "position": [
+            85,
+            -11.99,
+            -316
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003021": {
+        "baseInfo": {
+          "instanceId": 70003021,
+          "baseId": 3538,
+          "nameId": 3077,
+          "position": [
+            83,
+            -12.0,
+            -314
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003022": {
+        "baseInfo": {
+          "instanceId": 70003022,
+          "baseId": 3539,
+          "nameId": 3078,
+          "position": [
+            87,
+            -11.96,
+            -314
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003023": {
+        "baseInfo": {
+          "instanceId": 70003023,
+          "baseId": 3549,
+          "nameId": 3088,
+          "position": [
+            167,
+            -14.0,
+            -327
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003024": {
+        "baseInfo": {
+          "instanceId": 70003024,
+          "baseId": 3550,
+          "nameId": 3089,
+          "position": [
+            169,
+            -14.0,
+            -325
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003025": {
+        "baseInfo": {
+          "instanceId": 70003025,
+          "baseId": 3551,
+          "nameId": 3090,
+          "position": [
+            164,
+            -14.0,
+            -325
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003026": {
+        "baseInfo": {
+          "instanceId": 70003026,
+          "baseId": 3550,
+          "nameId": 3089,
+          "position": [
+            170,
+            -14.0,
+            -329
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003027": {
+        "baseInfo": {
+          "instanceId": 70003027,
+          "baseId": 3551,
+          "nameId": 3090,
+          "position": [
+            164,
+            -14.0,
+            -329
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003028": {
+        "baseInfo": {
+          "instanceId": 70003028,
+          "baseId": 3534,
+          "nameId": 3095,
+          "position": [
+            73,
+            6.0,
+            -437
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003029": {
+        "baseInfo": {
+          "instanceId": 70003029,
+          "baseId": 3535,
+          "nameId": 3096,
+          "position": [
+            80,
+            6.0,
+            -432
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003030": {
+        "baseInfo": {
+          "instanceId": 70003030,
+          "baseId": 3536,
+          "nameId": 3097,
+          "position": [
+            66,
+            5.84,
+            -432
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003031": {
+        "baseInfo": {
+          "instanceId": 70003031,
+          "baseId": 3537,
+          "nameId": 3098,
+          "position": [
+            67,
+            6.0,
+            -443
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "70003032": {
+        "baseInfo": {
+          "instanceId": 70003032,
+          "baseId": 3536,
+          "nameId": 3097,
+          "position": [
+            80,
+            6.0,
+            -441
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

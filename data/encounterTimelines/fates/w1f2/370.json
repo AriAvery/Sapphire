@@ -5,7 +5,9 @@
   "arena": {"type": "cylinder", "center": [-22.3393, -5.0, 209.939], "radius": 50.2619, "height": 20.1175},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4145248},
   "fate": {
-    "start": "immediate",
+    "start": "interaction",
+    "introDialogue": 57,
+    "startLayout": 4145853,
     "id": 370,
     "level": 5,
     "syncLevel": 10,
@@ -20,6 +22,19 @@
   "bgm": {},
   "lifecycle": {},
   "actors": [
+    {
+      "id": 2,
+      "name": "Starter",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 4145853,
+      "hp": 1,
+      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Invincible"],
+      "completionRole": "supporting",
+      "friendly": true,
+      "phases": [],
+      "subactors": []
+    },
     {
       "id": 1,
       "name": "GrishildTheUngood",
@@ -58,5 +73,11 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 870, "baseId": 1272, "actionId": 10, "initialDelayMs": 6500, "cooldownMs": 90000, "range": 25, "targetSelf": true, "hpMax": 65},
+    {"nameId": 870, "baseId": 1272, "actionId": 20, "initialDelayMs": 12500, "cooldownMs": 90000, "range": 25, "targetSelf": true},
+    {"nameId": 870, "baseId": 1272, "actionId": 717, "initialDelayMs": 3500, "cooldownMs": 9500, "range": 3},
+    {"nameId": 870, "baseId": 1272, "actionId": 718, "initialDelayMs": 15500, "cooldownMs": 16000, "range": 3}
+  ]
 }

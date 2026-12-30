@@ -24,6 +24,20 @@ namespace Sapphire::World
 {
   namespace
   {
+    constexpr uint16_t CoerthasBehemothId = 505;
+    constexpr uint16_t CoerthasBehemothSequelId = 506;
+    constexpr uint16_t OdinFateFirstId = 196;
+    constexpr uint16_t OdinFateLastId = 207;
+    constexpr uint32_t OdinMantleItemId = 6164;
+    constexpr uint32_t BehemothHornItemId = 6155;
+
+    uint32_t worldBossReward( uint16_t id )
+    {
+      if( id >= OdinFateFirstId && id <= OdinFateLastId )
+        return OdinMantleItemId;
+      return id == CoerthasBehemothSequelId ? BehemothHornItemId : 0;
+    }
+
     uint32_t groupHpPercent( size_t contributors )
     {
       if( contributors <= 4 )
@@ -101,11 +115,17 @@ namespace Sapphire::World
 
   bool Fate::canInteract( const Entity::Player& player, uint64_t time ) const
   {
-    if( !isOpen( time ) || !isInitialized( player.getId() ) || !player.isAlive() || !inRange( player ) )
+    if( !isOpen( time ) || !isInitialized( player.getId() ) || !player.isAlive() )
+      return false;
+
+    const auto& fate = config();
+    const bool introStarter = !fate.collection && fate.introDialogue && status == Common::FateStatus::Preparing &&
+                              getStarter( player ) != nullptr;
+    if( !inRange( player ) && !introStarter )
       return false;
 
     // Overlevelled players can accept an introduction before opting into level sync.
-    return player.getFateId() == config().id || ( !player.getFateId() && status == Common::FateStatus::Preparing );
+    return player.getFateId() == fate.id || ( !player.getFateId() && status == Common::FateStatus::Preparing );
   }
 
   Entity::BNpcPtr Fate::getStarter( const Entity::Player& player ) const
@@ -207,8 +227,28 @@ namespace Sapphire::World
       return;
 
     auto pBoss = pEncounter->getBNpc( config().trackHpLayout );
-    if( pBoss && pBoss->isAlive() && !completed )
-      setProgress( static_cast< uint8_t >( 100 - std::clamp( pBoss->getHpPercent(), 1u, 100u ) ) );
+    if( !pBoss || !pBoss->isAlive() || completed )
+      return;
+
+    const auto maxHp = static_cast< uint64_t >( pBoss->getMaxHp() );
+    const auto hp = static_cast< uint64_t >( pBoss->getHp() );
+    const auto halfHp = maxHp / 2;
+    if( config().id == CoerthasBehemothId )
+    {
+      const auto percent = hp <= halfHp ? 100ULL : ( maxHp - std::min( hp, maxHp ) ) * 100ULL / ( maxHp - halfHp );
+      setProgress( static_cast< uint8_t >( percent ) );
+      if( hp <= halfHp )
+        onDeath( *pBoss, time );
+      return;
+    }
+    if( config().id == CoerthasBehemothSequelId )
+    {
+      const auto damage = hp < halfHp ? halfHp - hp : 0ULL;
+      const auto percent = halfHp ? damage * 100ULL / halfHp : 0ULL;
+      setProgress( static_cast< uint8_t >( std::min< uint64_t >( percent, 99ULL ) ) );
+      return;
+    }
+    setProgress( static_cast< uint8_t >( 100 - std::clamp( pBoss->getHpPercent(), 1u, 100u ) ) );
   }
 
   void Fate::advance( uint32_t amount, uint64_t time )
@@ -265,11 +305,45 @@ namespace Sapphire::World
       advance( std::min( effect.amount, remaining ), time );
     }
 
+    // ARR reports credit by group enmity. Approximate the missing thresholds
+    // relative to the strongest group so equally active groups can all earn gold.
+    const bool rankedBoss = worldBossReward( config().id ) && effect.type == Outcome::Advance && completed >= config().goal;
+    using GroupKey = std::pair< bool, uint64_t >;
+    const auto groupKey = []( const Entity::Player& player ) -> GroupKey {
+      const auto partyId = player.getPartyId();
+      return partyId ? GroupKey{ true, partyId } : GroupKey{ false, player.getId() };
+    };
+    std::map< GroupKey, uint64_t > groupThreat;
+    uint64_t maxGroupThreat = 0;
+    if( rankedBoss )
+    {
+      const auto& hateList = static_cast< const Entity::BNpc& >( npc ).getHateList();
+      for( const auto& hate : hateList )
+      {
+        const auto& pEntry = hate.second;
+        if( !pEntry || !pEntry->m_hateAmount || !pEntry->m_pChara )
+          continue;
+        auto pMember = pEntry->m_pChara->getAsPlayer();
+        if( !pMember || pMember->getFateId() != config().id )
+          continue;
+        auto& threat = groupThreat[ groupKey( *pMember ) ];
+        threat += pEntry->m_hateAmount;
+        maxGroupThreat = std::max( maxGroupThreat, threat );
+      }
+    }
+
     const auto targets = npc.getHateList();
     for( const auto& [ id, pPlayer ] : pEncounter->getTeriPtr()->getPlayers() )
     {
       if( !isInitialized( id ) || pPlayer->getFateId() != config().id || !inRange( *pPlayer ) )
         continue;
+      if( rankedBoss )
+      {
+        const auto it = groupThreat.find( groupKey( *pPlayer ) );
+        if( it != groupThreat.end() )
+          participants.at( id ).credit = std::max< uint64_t >( 1, it->second * 100 / maxGroupThreat );
+        continue;
+      }
       const bool contributed = std::any_of( targets.begin(), targets.end(), [ & ]( const auto& pTarget ) {
         auto pMember = pTarget->getAsPlayer();
         return pMember && pMember->getFateId() == config().id &&
@@ -290,8 +364,10 @@ namespace Sapphire::World
       return;
 
     // The client indexes its results as gold, silver and bronze, starting at zero.
-    const uint8_t rank = credit * 2 >= config().goal ? 0 : credit * 4 >= config().goal ? 1
-                                                                                       : 2;
+    // Ranked bosses encode their credit as a 1..100 percentage instead of goal progress.
+    const auto bossItem = worldBossReward( config().id );
+    const uint64_t denominator = bossItem ? 100ULL : config().goal;
+    const uint8_t rank = credit * 2 >= denominator ? 0 : credit * 4 >= denominator ? 1 : 2;
     const auto& rules = OfflineRules::get();
     const auto scale = [ rank ]( uint32_t amount, uint32_t rate ) {
       constexpr uint32_t percentages[] = { 100, 60, 30 };
@@ -311,6 +387,12 @@ namespace Sapphire::World
     if( gc && gc <= std::size( currencies ) )
       seals = award( currencies[ gc - 1 ], scale( config().seals, rules.fateSeals ) );
     sendFateReward( player, config().id, rank, gained, gil, seals );
+    if( bossItem && !failed && completed >= config().goal )
+    {
+      constexpr uint32_t quantities[] = { 5, 1, 0 };
+      if( quantities[ rank ] )
+        player.addItem( bossItem, quantities[ rank ] );
+    }
     if( player.getCharacterId() && player.isQuestCompleted( 66971 ) )
     {
       auto main = player.getEquippedWeapon();

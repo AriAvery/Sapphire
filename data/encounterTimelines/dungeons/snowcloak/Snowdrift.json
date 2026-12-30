@@ -1,13 +1,13 @@
 {
   "version": 31,
   "key": "Snowdrift",
-  "name": "white bear",
+  "name": "Ibex",
   "arena": {
     "type": "cylinder",
     "center": [
-      102,
-      -10,
-      76
+      90,
+      -5.6,
+      77
     ],
     "radius": 36,
     "height": 20
@@ -28,79 +28,19 @@
   "selectors": [],
   "mechanics": {},
   "actors": [
-    {
-      "id": 1,
-      "name": "Snowdrift1",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 70002701,
-      "hp": 3875,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    },
-    {
-      "id": 2,
-      "name": "Snowdrift2",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 70002702,
-      "hp": 3100,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    },
-    {
-      "id": 3,
-      "name": "Snowdrift3",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 70002703,
-      "hp": 3100,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    }
+    {"id": 1, "name": "Snowdrift1", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002701, "hp": 12744, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 2, "name": "Snowdrift2", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002702, "hp": 12055, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 3, "name": "Snowdrift3", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002703, "hp": 9470, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []}
   ],
   "actions": [
-    {
-      "nameId": 3028,
-      "actionId": 3086,
-      "cooldownMs": 13000,
-      "range": 25,
-      "fallbackPotency": 115,
-      "initialDelayMs": 4000,
-      "target": "randomPlayer"
-    },
-    {
-      "nameId": 3029,
-      "actionId": 3085,
-      "cooldownMs": 13000,
-      "range": 80,
-      "fallbackPotency": 115,
-      "initialDelayMs": 6000,
-      "targetSelf": true
-    }
+    {"nameId": 3027, "baseId": 3360, "actionId": 321, "initialDelayMs": 10000, "cooldownMs": 12500, "range": 4, "fallbackPotency": 105},
+    {"nameId": 3030, "baseId": 3355, "actionId": 580, "initialDelayMs": 6000, "cooldownMs": 12000, "range": 8, "fallbackPotency": 110, "targetSelf": true},
+    {"nameId": 3030, "baseId": 3355, "actionId": 575, "initialDelayMs": 11000, "cooldownMs": 16000, "range": 4, "fallbackPotency": 100},
+    {"nameId": 3037, "baseId": 3357, "actionId": 3093, "initialDelayMs": 1000, "cooldownMs": 3400, "range": 25, "fallbackPotency": 65}
+  ],
+  "combatProfiles": [
+    {"nameId": 3027, "baseId": 3360, "autoAttackId": 872, "intervalMs": 3000, "range": 3},
+    {"nameId": 3030, "baseId": 3355, "autoAttackId": 872, "intervalMs": 3000, "range": 3},
+    {"nameId": 3037, "baseId": 3357, "autoAttackId": 872, "intervalMs": 3000, "range": 3}
   ]
 }
