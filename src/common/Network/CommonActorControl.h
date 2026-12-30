@@ -141,12 +141,14 @@ namespace Sapphire::Network::ActorControl
     SetImmediateActionPacket = 0x8F,
 
     DailyQuestSeed = 0x90, // param1 = the daily quest seed
+    CreateVfxOnGameObjects = 0x94,
 
     SetFateProgress = 0x9B,
 
     SetBGM = 0xA1,
 
-    UnlockAetherCurrentMsg = 0xA4,
+    SetAetherCurrentAttunement = 0xA4,
+    SetMountFlightPermission = 0xA5,
 
     RemoveName = 0xA8,
 

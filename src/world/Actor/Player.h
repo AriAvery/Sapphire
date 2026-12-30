@@ -12,6 +12,7 @@
 #include "BattleBuddy.h"
 #include "SummonedPet.h"
 #include "ContentFinder/DutyProgress.h"
+#include "Quest/AetherCurrents.h"
 #include "Quest/Quest.h"
 #include "Quest/QuestNotices.h"
 #include "Quest/LeveJournal.h"
@@ -460,6 +461,8 @@ namespace Sapphire::Entity
 
     /*! return a pointer to the aetheryte unlock bitmask array */
     AetheryteList& getAetheryteArray();
+
+    World::AetherCurrents& aetherCurrents() { return m_aetherCurrents; }
 
     bool registerChocoboTaxiStand( uint16_t standId );
     const ChocoboTaxiStandList& getChocoboTaxiStands() const;
@@ -991,6 +994,7 @@ namespace Sapphire::Entity
     World::LeveJournal m_leveJournal;
     Discovery m_discovery{};
     AetheryteList m_aetheryte{};
+    World::AetherCurrents m_aetherCurrents;
     UnlockList m_unlocks{};
     OrchestrionList m_orchestrion{};
     ClassList m_classArray{};

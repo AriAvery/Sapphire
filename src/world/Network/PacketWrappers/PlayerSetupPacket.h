@@ -53,6 +53,9 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
       strcpy( reinterpret_cast< char* >( m_data.Name ), player.getName().c_str() );
 
       memcpy( m_data.Aetheryte, player.getAetheryteArray().data(), sizeof( m_data.Aetheryte ) );
+      const auto& currents = player.aetherCurrents();
+      m_data.AetherCurrentCompFlags = currents.completedAreas();
+      std::copy( currents.flags().begin(), currents.flags().end(), m_data.AetherCurrentFlags );
       memcpy( m_data.ChocoboTaxiStand, player.getChocoboTaxiStands().data(), sizeof( m_data.ChocoboTaxiStand ) );
       const auto& buddyName = player.getBuddyName();
       const auto& progress = player.battleBuddy().progress();

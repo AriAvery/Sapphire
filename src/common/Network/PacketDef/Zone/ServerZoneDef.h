@@ -972,7 +972,9 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
     uint8_t RelicNoteKey;
     uint32_t Frontline01MatchCount;
     uint16_t Frontline01WeeklyMatchCount;
-    uint8_t Unknown1[10];
+    uint8_t Unknown1[7];
+    uint8_t AetherCurrentCompFlags;
+    uint8_t reservedAfterAreaFlags[2];
     uint8_t Anima;
     uint8_t Unknown11;
     uint8_t MobHuntWeeklyOrder;
@@ -1032,9 +1034,9 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
     uint8_t MobHuntOrderState[3];
     uint8_t MobHuntKillsCount[29];
     uint8_t TripleTriadAcquireFlags[20];
-
-
-    uint8_t padding[100];
+    uint8_t reservedBeforeCurrents[7];
+    uint8_t AetherCurrentFlags[10];
+    uint8_t padding[83];
   };
 
 
