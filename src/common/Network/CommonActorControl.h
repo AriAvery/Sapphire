@@ -91,6 +91,7 @@ namespace Sapphire::Network::ActorControl
     PlayMateriaReadyEffect = 0x34,
     PlaySoulbindEffect = 0x35,
     ToggleNameHidden = 0x36, // header(playerId, srcId), param0 == 0 ? hidden : visible
+    SetPatternInvalid = 0x39,
 
     SetSubTarget = 0x3A,
 

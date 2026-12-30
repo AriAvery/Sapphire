@@ -150,7 +150,6 @@ ItemPtr ItemMgr::loadItem( uint64_t uId )
       const auto packed = itemRes->getUInt( 8 + i );
       pItem->materia[ i ] = { static_cast< uint16_t >( packed ), static_cast< uint8_t >( packed >> 16 ) };
     }
-    pItem->setGlamModelIds();
 
     return pItem;
   }

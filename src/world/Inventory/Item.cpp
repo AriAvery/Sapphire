@@ -13,9 +13,7 @@ Sapphire::Item::Item( uint64_t uId, uint32_t catalogId, bool isHq ) :
   m_durability( 30000 ),
   m_spiritBond( 0 ),
   m_reservedFlag( 0 ),
-  m_pattern( 0 ),
-  m_glamModel1( 0 ),
-  m_glamModel2( 0 )
+  m_pattern( 0 )
 {
   auto& exdData = Common::Service< Data::ExdData >::ref();
   auto itemInfo = exdData.getRow< Excel::Item >( catalogId );
@@ -135,23 +133,6 @@ Sapphire::Common::ItemUICategory Sapphire::Item::getCategory() const
   return m_category;
 }
 
-void Sapphire::Item::setGlamModelIds()
-{
-  auto& exdData = Common::Service< Data::ExdData >::ref();
-
-  if( m_pattern != 0 )
-  {
-    auto itemInfo = exdData.getRow< Excel::Item >( m_pattern );
-    m_glamModel1 = itemInfo->data().ModelId;
-    m_glamModel2 = itemInfo->data().SubModelId;
-  }
-  else
-  {
-    m_glamModel1 = 0;
-    m_glamModel2 = 0;
-  }
-}
-
 void Sapphire::Item::setModelIds( uint64_t model1, uint64_t model2 )
 {
   m_model1 = model1;
@@ -160,12 +141,12 @@ void Sapphire::Item::setModelIds( uint64_t model1, uint64_t model2 )
 
 uint64_t Sapphire::Item::getModelId1() const
 {
-  return m_pattern != 0 ? m_glamModel1 : m_model1;
+  return m_model1;
 }
 
 uint64_t Sapphire::Item::getModelId2() const
 {
-  return m_pattern != 0 ? m_glamModel2 : m_model2;
+  return m_model2;
 }
 
 bool Sapphire::Item::isHq() const

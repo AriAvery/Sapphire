@@ -50,6 +50,7 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
 
         m_data.MainWeaponModelId = pTarget->getModelMainWeapon();
         m_data.SubWeaponModelId = pTarget->getModelSubWeapon();
+        m_data.PatternInvalid = pTarget->getInvalidPatterns();
 
 //        m_data.worldId = 67; // TODO: world id from server
 

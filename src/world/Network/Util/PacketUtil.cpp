@@ -319,6 +319,8 @@ void Util::Packet::sendMount( Entity::Player& player )
 void Util::Packet::sendEquip( Entity::Player& player )
 {
   server().queueForPlayers( player.getInRangePlayerIds( true ), std::make_shared< ModelEquipPacket >( player ) );
+  sendActorControlSelf( player, player.getId(), SetItemLevel, player.getItemLevel() );
+  sendActorControlSelf( player, player.getId(), SetPatternInvalid, player.getInvalidPatterns() );
 }
 
 void Util::Packet::sendCondition( Entity::Player& player )

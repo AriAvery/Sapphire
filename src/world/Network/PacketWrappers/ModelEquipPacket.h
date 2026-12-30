@@ -24,8 +24,7 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
     {
       m_data.MainWeapon = player.getModelMainWeapon();
       m_data.SubWeapon = player.getModelSubWeapon();
-//      m_data.ClassJob = static_cast< uint8_t >( player.getClass() );
-//      m_data.Lv = player.getLevel();
+      m_data.ClassJob = static_cast< uint8_t >( player.getClass() );
       m_data.Equipment[ Common::GearModelSlot::ModelHead ] = player.getModelForSlot( Common::GearModelSlot::ModelHead );
       m_data.Equipment[ Common::GearModelSlot::ModelBody ] = player.getModelForSlot( Common::GearModelSlot::ModelBody );
       m_data.Equipment[ Common::GearModelSlot::ModelHands ] = player.getModelForSlot( Common::GearModelSlot::ModelHands );

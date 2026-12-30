@@ -1863,8 +1863,6 @@ void Player::glamourItemFromGlamouringInfo()
     itemToGlamour->setStain( 0 );
   }
 
-  itemToGlamour->setGlamModelIds();
-
   insertInventoryItem( static_cast< Sapphire::Common::InventoryType >( itemToGlamourContainer ), static_cast< uint16_t >( itemToGlamourSlot ), itemToGlamour );
   writeItem( itemToGlamour );
 

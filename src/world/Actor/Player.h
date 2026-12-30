@@ -788,6 +788,8 @@ namespace Sapphire::Entity
 
     bool loadInventory();
     void rebuildEquipmentModels();
+    void refreshEquipment( bool sendUpdate );
+    uint16_t getInvalidPatterns() const { return m_invalidPatterns; }
     // Returns the previous contents of each changed slot for the client move/swap batch.
     using GearSetChanges = std::map< InvSlotPair, ItemPtr >;
     bool applyGearSet( uint32_t contextId, const uint16_t ( &storage )[ Common::SoulCrystal + 1 ],
@@ -941,6 +943,7 @@ namespace Sapphire::Entity
 
     uint8_t m_equippedMannequin;
 
+    uint16_t m_invalidPatterns{};
     uint64_t m_modelMainWeapon;
     uint64_t m_modelSubWeapon;
     uint64_t m_modelSystemWeapon{};

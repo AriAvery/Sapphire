@@ -175,8 +175,30 @@ void Player::equipSoulCrystal( const Item& item )
     playerMgr().onClassJobChanged( *this, newClassJob );
 }
 
+namespace
+{
+  bool canProject( const Entity::Player& player, const Excel::Item& appearance )
+  {
+    const auto race = player.getRace();
+    if( !race || race > std::size( appearance.ConditionRace ) || !appearance.ConditionRace[ race - 1 ] )
+    {
+      return false;
+    }
+    if( player.getGender() ? !appearance.ConditionFemale : !appearance.ConditionMale )
+    {
+      return false;
+    }
+
+    auto& exd = Service< Data::ExdData >::ref();
+    const auto jobs = exd.getRow< Excel::ClassJobCategory >( appearance.CondClassJob );
+    const auto job = static_cast< uint8_t >( player.getClass() );
+    return jobs && job < std::size( jobs->data().ClassJob ) && jobs->data().ClassJob[ job ];
+  }
+}
+
 void Player::rebuildEquipmentModels()
 {
+  m_invalidPatterns = 0;
   // An empty off-hand slot can still have a weapon model supplied by the
   // main hand (e.g. the left hora). Rebuild in slot order, even on login.
   std::fill_n( m_modelEquip, std::size( m_modelEquip ), 0 );
@@ -191,6 +213,22 @@ void Player::updateModels( GearSetSlot equipSlotId, const Sapphire::Item& item )
   uint64_t model = item.getModelId1();
   uint64_t model2 = item.getModelId2();
   uint64_t stain = item.getStain();
+
+  // A projection belongs to the item, but its visibility depends on the wearer.
+  if( item.getPattern() )
+  {
+    auto& exd = Service< Data::ExdData >::ref();
+    const auto appearance = exd.getRow< Excel::Item >( item.getPattern() );
+    if( appearance && canProject( *this, appearance->data() ) )
+    {
+      model = appearance->data().ModelId;
+      model2 = appearance->data().SubModelId;
+    }
+    else
+    {
+      m_invalidPatterns |= uint16_t{ 1 } << equipSlotId;
+    }
+  }
 
   switch( equipSlotId )
   {
@@ -260,6 +298,7 @@ Common::GearModelSlot Player::equipSlotToModelSlot( Common::GearSetSlot slot )
 // equip an item
 void Player::equipItem( Common::GearSetSlot equipSlotId, Item& item, bool sendUpdate )
 {
+  const auto previous = getClass();
   switch( equipSlotId )
   {
     case MainHand:
@@ -274,34 +313,33 @@ void Player::equipItem( Common::GearSetSlot equipSlotId, Item& item, bool sendUp
       break;
   }
 
-  rebuildEquipmentModels();
-
-  calculateStats();
-  calculateItemLevel();
-  if( sendUpdate )
+  if( previous == getClass() )
   {
-    Network::Util::Packet::sendEquip( *this );
-    Network::Util::Packet::sendActorControlSelf( *this, getId(), SetItemLevel, getItemLevel() );
-    Network::Util::Packet::sendBaseParams( *this );
-    Network::Util::Packet::sendHudParam( *this );
+    refreshEquipment( sendUpdate );
   }
 }
 
-
 void Player::unequipItem( Common::GearSetSlot equipSlotId, Item& item, bool sendUpdate )
 {
-  rebuildEquipmentModels();
-
-  if ( equipSlotId == SoulCrystal )
+  const auto previous = getClass();
+  if( equipSlotId == SoulCrystal && sendUpdate )
+  {
     unequipSoulCrystal();
+  }
+  if( previous == getClass() )
+  {
+    refreshEquipment( sendUpdate );
+  }
+}
 
+void Player::refreshEquipment( bool sendUpdate )
+{
+  rebuildEquipmentModels();
   calculateStats();
   calculateItemLevel();
-
   if( sendUpdate )
   {
     Network::Util::Packet::sendEquip( *this );
-    Network::Util::Packet::sendActorControlSelf( *this, getId(), SetItemLevel, getItemLevel() );
     Network::Util::Packet::sendBaseParams( *this );
     Network::Util::Packet::sendHudParam( *this );
   }
@@ -1337,15 +1375,14 @@ bool Player::applyGearSet( uint32_t contextId, const uint16_t ( &storage )[ Soul
   // The full GearSet0 snapshot closes the transaction and removes omitted
   // slots before the client processes class, appearance and stat changes.
   sendGearInventory();
-  rebuildEquipmentModels();
   if( getClass() != job )
+  {
     playerMgr().onClassJobChanged( *this, job );
-  calculateStats();
-  calculateItemLevel();
-  Network::Util::Packet::sendEquip( *this );
-  Network::Util::Packet::sendActorControlSelf( *this, getId(), SetItemLevel, getItemLevel() );
-  Network::Util::Packet::sendBaseParams( *this );
-  Network::Util::Packet::sendHudParam( *this );
+  }
+  else
+  {
+    refreshEquipment( true );
+  }
   sendStatusEffectUpdate();
   return true;
 }

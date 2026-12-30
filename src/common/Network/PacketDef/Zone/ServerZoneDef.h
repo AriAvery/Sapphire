@@ -1115,8 +1115,8 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
     uint64_t MainWeapon;
     uint64_t SubWeapon;
     uint8_t CrestEnable;
-    uint8_t __padding1;
-    uint16_t PatternInvalid;
+    uint8_t ClassJob;
+    uint16_t __padding1;
     uint32_t Equipment[10];
   };
 

@@ -38,8 +38,6 @@ namespace Sapphire
 
     Common::ItemUICategory getCategory() const;
 
-    void setGlamModelIds();
-
     void setModelIds( uint64_t model1, uint64_t model2 );
 
     uint64_t getModelId1() const;
@@ -117,9 +115,6 @@ namespace Sapphire
 
     uint64_t m_model1;
     uint64_t m_model2;
-
-    uint64_t m_glamModel1;
-    uint64_t m_glamModel2;
 
     bool m_isHq;
 
