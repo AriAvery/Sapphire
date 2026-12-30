@@ -83,55 +83,5 @@ void InventoryMgr::sendInventoryContainer( Entity::Player& player, ItemContainer
   server.queueForPlayer( player.getCharacterId(), itemSizePacket );
 }
 
-void InventoryMgr::saveHousingContainer( Common::LandIdent ident, ItemContainerPtr container )
-{
-  auto u64ident = *reinterpret_cast< uint64_t* >( &ident );
 
-  for( auto& item : container->getItemMap() )
-  {
-    if( !item.second )
-      continue;
-    saveHousingContainerItem( u64ident, container->getId(), item.first, item.second->getUId() );
-  }
-}
 
-void InventoryMgr::removeItemFromHousingContainer( Common::LandIdent ident, uint16_t containerId, uint16_t slotId )
-{
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-
-  auto u64ident = *reinterpret_cast< uint64_t* >( &ident );
-
-  db.execute( Db::LAND_INV_DEL, u64ident, containerId, slotId );
-}
-
-void InventoryMgr::saveHousingContainerItem( uint64_t ident, uint16_t containerId, uint16_t slotId, uint64_t itemId )
-{
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-
-  // LandIdent, ContainerId, SlotId, ItemId, ItemId
-  // see query, we have to pass itemid in twice
-  // the second time is for the ON DUPLICATE KEY UPDATE condition
-  db.execute( Db::LAND_INV_UP, ident, containerId, slotId, itemId, itemId );
-}
-
-void InventoryMgr::updateHousingItemPosition( Inventory::HousingItemPtr item )
-{
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-
-  // ItemId, PosX, PosY, PosZ, Rotation, PosX, PosY, PosZ, Rotation
-  auto pos = item->getPos();
-
-  auto rot = item->getRot();
-
-  db.asyncExecute( Db::LAND_INV_UP_ITEMPOS,
-              item->getUId(),
-              pos.x, pos.y, pos.z, rot,
-              pos.x, pos.y, pos.z, rot );
-}
-
-void InventoryMgr::removeHousingItemPosition( Inventory::HousingItem& item )
-{
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-
-  db.execute( Db::LAND_INV_DEL_ITEMPOS, item.getUId() );
-}

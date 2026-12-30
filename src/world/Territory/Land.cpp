@@ -209,8 +209,6 @@ void Sapphire::Land::updateLandDb()
                       + " WHERE LandSetId = " + std::to_string( m_landSetId )
                      + " AND LandId = " + std::to_string( m_landIdent.landId ) + ";" );
 
-  if( auto house = getHouse() )
-    house->updateHouseDb();
 }
 
 void Sapphire::Land::update( uint64_t tickCount )
