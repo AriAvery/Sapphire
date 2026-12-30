@@ -466,8 +466,13 @@ namespace Sapphire::World::Manager
       return;
     if( command == PacketCommand::FATE_INIT_RETURN || command == PacketCommand::FATE_SYNC_CONTEXT_WORK )
     {
-      participant->second.initialized = true;
-      sendFateContext( player, fate );
+      // Replaying the waiting state clears the client's entry flag and triggers another sync.
+      if( command == PacketCommand::FATE_INIT_RETURN || !participant->second.initialized ||
+          fate.status != Common::FateStatus::Preparing )
+      {
+        participant->second.initialized = true;
+        sendFateContext( player, fate );
+      }
       updatePlayer( fate, player );
       return;
     }
