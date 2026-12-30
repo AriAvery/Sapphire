@@ -127,13 +127,12 @@
       "range": 45,
       "actionId": 744,
       "targetSelf": true,
-      "hpMax": 33,
-      "once": true
+      "hpMax": 33
     },
     {
       "nameId": 1585,
-      "initialDelayMs": 5000,
-      "cooldownMs": 28000,
+      "initialDelayMs": 6000,
+      "cooldownMs": 26500,
       "range": 7,
       "actionId": 1109,
       "fallbackPotency": 160,
@@ -141,8 +140,8 @@
     },
     {
       "nameId": 1585,
-      "initialDelayMs": 15000,
-      "cooldownMs": 40000,
+      "initialDelayMs": 16000,
+      "cooldownMs": 34500,
       "range": 45,
       "actionId": 307,
       "target": "randomPlayer"
@@ -150,7 +149,7 @@
     {
       "nameId": 1585,
       "initialDelayMs": 25000,
-      "cooldownMs": 31000,
+      "cooldownMs": 27000,
       "range": 3,
       "actionId": 523,
       "fallbackPotency": 80

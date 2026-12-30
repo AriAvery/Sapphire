@@ -1,3 +1,4 @@
+#include <Logging/Logger.h>
 #include "Dungeon.h"
 #include "InstanceContent.h"
 #include "InstanceObjectCache.h"
@@ -28,6 +29,7 @@
 #include <StatusEffect/StatusEffect.h>
 #include <Util/UtilMath.h>
 #include <Network/PacketWrappers/NpcSpawnPacket.h>
+#include <Network/PacketWrappers/ActorCastPacket.h>
 #include <xiv_offline/OfflineMode.h>
 #include <xiv_offline/OfflineParty.h>
 
@@ -181,6 +183,8 @@ namespace Sapphire::World
   void Dungeon::openGate( const std::string& name )
   {
     auto gate = m_instance.getEObjByName( name );
+    if( m_instance.getInstanceContentId() == 13 && ( name == "CellGate" || name == "Grandhallgate" ) )
+      gate->setState( eDoorState::Open );
     gate->setBarrier( false );
     m_completed.insert( name );
   }
@@ -211,6 +215,8 @@ namespace Sapphire::World
 
     void setTerminal( Entity::EventObject& terminal, uint8_t state )
     {
+      if( terminal.getState() == 18 )
+        terminal.setState( 28 ); // Stop the pulse independently of the floor circle.
       // The create-object packet carries the animation for players entering range later.
       terminal.setAnimation( state );
       terminal.setState( state );
@@ -359,9 +365,20 @@ namespace Sapphire::World
 
   void Dungeon::applyDoom( Entity::CharaPtr source, Entity::CharaPtr target )
   {
-    if( m_instance.getInstanceContentId() != 9 || !source || !target || !target->isPlayer() ||
+    const auto content = m_instance.getInstanceContentId();
+    if( ( content != 9 && content != 30 ) || !source || !target || !target->isPlayer() ||
         !target->isAlive() || target->getTerritoryId() != m_instance.getGuId() )
       return;
+    if( content == 30 )
+    {
+      if( target->hasStatusEffect( Doom ) || m_doomDeadline )
+        return;
+      m_doomDeadline = m_tickCount + 10000;
+      // Keep the icon through the last server tick so we can resolve death or cleansing once.
+      target->addStatusEffect( StatusEffect::make_StatusEffect( Doom, source, target, 11000, 3000 ) );
+      m_doomed.push_back( target );
+      return;
+    }
     if( !m_doomDeadline )
     {
       m_doomDeadline = m_tickCount + 12000;
@@ -379,6 +396,42 @@ namespace Sapphire::World
 
   void Dungeon::updateDoom( uint64_t now )
   {
+    if( m_instance.getInstanceContentId() == 30 )
+    {
+      auto fight = m_instance.getEncounter( "ManxomeMolaaJaJa" );
+      const bool active = fight && fight->getStatus() == Encounter::EncounterStatus::ACTIVE;
+      bool partyAlive = false;
+      for( const auto& [ id, player ] : m_instance.getPlayers() )
+      {
+        if( player && player->isAlive() && player->getTerritoryId() == m_instance.getGuId() )
+        {
+          partyAlive = true;
+          break;
+        }
+      }
+      for( auto it = m_doomed.begin(); it != m_doomed.end(); )
+      {
+        auto target = it->lock();
+        if( target && target->hasStatusEffect( Doom ) )
+        {
+          const bool cleanse = !active || !partyAlive || !target->isAlive() ||
+                               target->getTerritoryId() != m_instance.getGuId() ||
+                               target->getHp() >= target->getMaxHp();
+          if( !cleanse && now < m_doomDeadline )
+          {
+            ++it;
+            continue;
+          }
+          target->removeSingleStatusEffectById( Doom );
+          if( !cleanse )
+            target->die();
+        }
+        it = m_doomed.erase( it );
+      }
+      if( m_doomed.empty() )
+        m_doomDeadline = 0;
+      return;
+    }
     auto tile = m_instance.getEObjByName( Tiles[ m_tile ] );
     auto fight = m_instance.getEncounter( "Teratotaur" );
     const bool active = fight && fight->getStatus() == Encounter::EncounterStatus::ACTIVE;
@@ -1077,7 +1130,7 @@ namespace Sapphire::World
     {
       worm = {};
       worm.bossId = boss->getId();
-      // The first Earthbreak lands around 39s, 11.8s after the dive starts.
+      // The first Earthbreak lands around 39s, 11.5s after the dive starts.
       worm.due = now + 27200;
     }
     if( now < worm.due )
@@ -1111,7 +1164,7 @@ namespace Sapphire::World
     };
     auto play = []( const Entity::BNpcPtr& actor, uint32_t timeline ) {
       Network::Util::Packet::sendActorControl( actor->getInRangePlayerIds(), actor->getId(),
-                                               Network::ActorControl::PlayActionTimeline, timeline );
+                                               Network::ActorControl::PlayCharacterActionTimeline, timeline );
     };
 
     switch( worm.phase )
@@ -1131,7 +1184,9 @@ namespace Sapphire::World
         if( worm.vortex )
           move( desert, center );
         worm.phase = worm.vortex ? Phase::Vortex : Phase::Charge;
-        worm.due = now + 5500;
+        worm.due = now + ( worm.vortex ? 5500 : 8000 );
+        if( !m_instance.getPlayers().empty() )
+          m_instance.sendEventLogMessage( *m_instance.getPlayers().begin()->second, m_instance, 2095 );
         break;
 
       case Phase::Charge:
@@ -1144,7 +1199,7 @@ namespace Sapphire::World
           const float angle = std::hypot( offset.x, offset.z ) > 0.1f ? std::atan2( offset.x, offset.z ) : boss->getRot();
           worm.direction = { std::sin( angle ), 0.f, std::cos( angle ) };
         }
-        const auto pos = floorPoint( center + worm.direction * ( 4.f * worm.step - 20.f ) );
+        const auto pos = floorPoint( center + worm.direction * ( 6.f * worm.step - 18.f ) );
         move( boss, pos );
         move( pillar, pos );
         worm.pillar = pos;
@@ -1163,13 +1218,21 @@ namespace Sapphire::World
           for( const auto& hit : pulse->getHitCharas() )
             worm.struck.insert( hit->getId() );
         }
-        if( ++worm.step == 11 )
+        // Give a player at the marker three seconds to run out of the
+        // 14.5-yalm blast. The seven pulses and impact time stay fixed.
+        if( ++worm.step == 2 )
         {
-          worm.phase = Phase::Return;
-          worm.due = now + 1000;
+          auto offset = partyPoint() - center;
+          const float distance = std::hypot( offset.x, offset.z );
+          if( distance > 18.f )
+            offset = offset * ( 18.f / distance );
+          worm.breach = floorPoint( center + offset );
+          move( desert, *worm.breach );
+          play( desert, 2317 );
         }
-        else
-          worm.due += 300;
+        if( worm.step == 7 )
+          worm.phase = Phase::Breach;
+        worm.due = now + 500;
         break;
       }
       case Phase::Vortex:
@@ -1183,21 +1246,11 @@ namespace Sapphire::World
         actions.handleTargetedAction( *desert, 1112, desert->getId(), 0 );
         worm.breach = center;
         worm.phase = Phase::Return;
-        worm.due = now + 2500;
+        worm.due = now + 1700;
         break;
 
       case Phase::Return:
       {
-        worm.pillar.reset();
-        if( !worm.breach )
-        {
-          auto offset = partyPoint() - center;
-          const float distance = std::hypot( offset.x, offset.z );
-          if( distance > 18.f )
-            offset = offset * ( 18.f / distance );
-          worm.breach = floorPoint( center + offset );
-        }
-        move( boss, *worm.breach );
         move( pillar, *worm.breach );
         play( pillar, 2317 );
         worm.phase = Phase::Breach;
@@ -1205,6 +1258,8 @@ namespace Sapphire::World
         break;
       }
       case Phase::Breach:
+        worm.pillar.reset();
+        move( boss, *worm.breach );
         if( !actions.handleTargetedAction( *boss, 531, boss->getId(), 0, 550 ) )
           play( boss, 1267 );
         worm.breach.reset();
@@ -1217,7 +1272,7 @@ namespace Sapphire::World
         boss->setInvincibilityType( Common::InvincibilityNone );
         worm.vortex = !worm.vortex;
         worm.phase = Phase::Ground;
-        worm.due = now + 30000;
+        worm.due = now + ( worm.vortex ? 32000 : 30000 );
         break;
     }
   }
@@ -1424,6 +1479,24 @@ namespace Sapphire::World
 
   void Dungeon::updateVigilAmbushes( uint64_t now )
   {
+    // The Blizzard traps are one-shot effects and must switch off even if the
+    // party already advanced to the next route step.
+    for( auto it = m_vigil.blizzards.begin(); it != m_vigil.blizzards.end(); )
+    {
+      if( now < it->second )
+      {
+        ++it;
+        continue;
+      }
+      if( auto effect = m_instance.getEObjByName( it->first ) )
+      {
+        effect->setHidden( true );
+        effect->setAnimation( 2 );
+        effect->setState( 2 );
+      }
+      it = m_vigil.blizzards.erase( it );
+    }
+
     for( auto it = m_vigil.departures.begin(); it != m_vigil.departures.end(); )
     {
       if( now < it->second )
@@ -1439,7 +1512,7 @@ namespace Sapphire::World
           {
             wyvern->setState( Entity::BNpcState::Retreat );
             Network::Util::Packet::sendActorControl( wyvern->getInRangePlayerIds(), wyvern->getId(),
-                                                     Network::ActorControl::PlayActionTimeline, 1827 );
+                                                     Network::ActorControl::PlayCharacterActionTimeline, 1827 );
             it->second = now + 4500; // m0163/mon_sp002 runs for 135 frames.
             ++it;
             continue;
@@ -1525,6 +1598,19 @@ namespace Sapphire::World
           }
         }
         m_vigil.triggered.insert( trap.range );
+        const char* blizzard = trap.range == 4240100 ? "Blizzard1" :
+                               trap.range == 4240136 ? "Blizzard2" :
+                               trap.range == 4240137 ? "Blizzard3" : nullptr;
+        if( blizzard )
+          if( auto effect = m_instance.getEObjByName( blizzard ) )
+          {
+            effect->setAnimation( 3 );
+            effect->setState( 3 );
+            // On 3.3 the gust starts when the shared group becomes visible.
+            // Changing the timeline alone leaves the one-shot effect spent.
+            effect->setHidden( false );
+            m_vigil.blizzards[ blizzard ] = now + 2000;
+          }
         break;
       }
     }
@@ -1581,9 +1667,10 @@ namespace Sapphire::World
           return;
         // Alternate sides of the snow-covered floor. Rake and Lion's Breath
         // resume only once the entire Swinge sequence has finished.
-        run.destination = center;
-        run.destination.x += boss->getPos().x > center.x ? -15.f : 15.f;
-        run.destination.y = boss->getPos().y;
+        const auto sides = m_instance.getServerPathPoints( 85011001 );
+        if( sides.size() < 2 )
+          return;
+        run.destination = boss->getPos().x > center.x ? sides.front() : sides.back();
         run.addedFlags = ( Entity::Immobile | Entity::TurningDisabled | Entity::AutoAttackDisabled ) & ~boss->getFlags();
         boss->setFlag( run.addedFlags );
         run.remaining = boss->getHpPercent() <= 50 ? 2 : 1;
@@ -1788,18 +1875,22 @@ namespace Sapphire::World
         // The 3.3 mon_sp019 animation carries the dragon across the lane.
         // Set the origin before RequestCast so the client omen, animation
         // and damage all use the same heading. Never chase the victim.
-        static const Common::Vector3 inward[] = { { 0, 0, 1 }, { -1, 0, 0 }, { 0, 0, -1 }, { 1, 0, 0 } };
-        const auto dir = inward[ flight.side ];
-        const float lane = 16.f * rng.getRandGenerator< int >( -1, 1 ).next();
-        auto origin = fight->getPos() - dir * 24.f;
-        origin.x += dir.z * lane;
-        origin.z -= dir.x * lane;
+        // Each side has three directed flight lanes, ordered left to right.
+        const auto lane = rng.getRandGenerator< int >( 0, 2 ).next();
+        const auto route = m_instance.getServerPathPoints( 85011010 + 3 * flight.side + lane );
+        if( route.size() < 2 )
+        {
+          flight.phase = Phase::Return;
+          return;
+        }
+        const auto& origin = route.front();
+        const auto dir = route.back() - origin;
         // Takeoff and each flyby leave Isgebind hidden on 3.3. Play warp_end
         // at the new heading before each cast or the lane and flyby stay hidden.
         boss->setRot( std::atan2( dir.x, dir.z ) );
         boss->warpTo( origin );
         Network::Util::Packet::sendActorControl( boss->getInRangePlayerIds(), boss->getId(),
-                                                 Network::ActorControl::PlayActionTimeline, 4610 );
+                                                 Network::ActorControl::PlayCharacterActionTimeline, 4610 );
         flight.phase = Phase::Cauterize;
         flight.due = now + 500;
         break;
@@ -2193,7 +2284,7 @@ namespace Sapphire::World
       actor->setFlag( Entity::NoRoam );
       actor->setCanSwapTarget( true );
     };
-    auto strike = [ & ]( const Entity::BNpcPtr& actor, uint32_t layout, const Common::Vector3& approach,
+    auto strike = [ & ]( const Entity::BNpcPtr& actor, uint32_t layout, uint32_t pathId,
                          const Entity::EventObjectPtr& wall ) {
       if( !actor || !actor->isAlive() || actor->getCurrentAction() )
         return;
@@ -2205,7 +2296,7 @@ namespace Sapphire::World
       using PathFlags = AI::Controller::Controller::PathFlags;
       auto approachWall = [ & ]( PathFlags mode ) {
         if( auto controller = actor->getController() )
-          controller->pathTo( approach, 1.f, static_cast< PathFlags >( mode | PathFlags::PreserveCombat ) );
+          controller->followServerPath( pathId, static_cast< PathFlags >( mode | PathFlags::PreserveCombat ) );
       };
       auto& [ due, slam ] = m_breach.nextStrike[ actor->getId() ];
       if( !due )
@@ -2232,12 +2323,18 @@ namespace Sapphire::World
         {
           if( !controller->getPath().m_active || now >= due )
           {
-            approachWall( PathFlags::IgnoreNavmesh );
+            auto& path = controller->getPath();
+            if( path.m_active && path.m_serverPathId == pathId )
+              path.m_flags = static_cast< PathFlags >( PathFlags::IgnoreNavmesh | PathFlags::PreserveCombat );
+            else
+              approachWall( PathFlags::IgnoreNavmesh );
             due = now + 18000;
           }
           return;
         }
-        controller->getPath().m_active = false;
+        auto& path = controller->getPath();
+        path.m_active = false;
+        path.m_currPointIndex = static_cast< uint32_t >( path.m_points.size() );
         actor->face( rock->getPos() );
         actor->sendPositionUpdate( now );
         actor->setFlag( Entity::NoRoam | Entity::Immobile | Entity::TurningDisabled );
@@ -2288,7 +2385,7 @@ namespace Sapphire::World
 
     if( !m_breach.eastBroken )
     {
-      strike( boss, 3445126, { -78.f, -57.f, 3.f }, east );
+      strike( boss, 3445126, 85001001, east );
       if( !m_breach.eastBroken )
         return;
     }
@@ -2304,7 +2401,10 @@ namespace Sapphire::World
           continue;
         if( prior )
           m_breach.nextStrike.erase( prior->getId() );
-        const Common::Vector3 westSpawn{ -119.f, -57.f, 33.f };
+        const auto crossing = m_instance.getServerPathPoints( 85001002 );
+        if( crossing.empty() )
+          return;
+        const auto& westSpawn = crossing.back();
         auto add = fight->spawnParticipant( servants[ slot ], 0, 0, 0,
           m_breach.westBroken && slot == 1 ? &westSpawn : nullptr, 0.f, boss->hateListGetHighest() );
         if( add )
@@ -2319,7 +2419,7 @@ namespace Sapphire::World
     {
       auto add = fight->getBNpc( layout );
       if( !m_breach.westBroken )
-        strike( add, 3445130, { -119.f, -57.f, 33.f }, west );
+        strike( add, 3445130, 85001002, west );
       if( m_breach.westBroken )
         break;
     }
@@ -2433,14 +2533,21 @@ namespace Sapphire::World
       if( !eye )
         return;
       eye->setEncounterHp( 645000 );
-      state.path = eye->getController()->getPath().m_points;
-      if( state.path.size() < 2 )
-        throw std::runtime_error( "Missing All-seeing Eye patrol path 4235920" );
+      auto controller = eye->getController();
+      if( !controller || controller->getPath().m_serverPathId != 4235920 ||
+          controller->getPath().m_points.size() < 2 )
+      {
+        Logger::error( "Missing All-seeing Eye patrol path 4235920" );
+        eye.reset();
+        return;
+      }
+      auto& path = controller->getPath();
       eye->setFlag( Entity::PassiveObject | Entity::StayAlive );
       eye->setInvincibilityType( Common::InvincibilityIgnoreDamage );
-      eye->setPos( state.path.back(), false );
-      state.returning = true;
-      state.waypoint = state.path.size() - 2;
+      eye->setPos( path.m_points.back(), false );
+      path.m_currPointIndex = static_cast< uint32_t >( path.m_points.size() - 1 );
+      path.m_isReversePath = true;
+      path.advancePoint();
       state.movedAt = now;
       state.pulseAt = now + 8000;
       m_instance.pushActor( eye );
@@ -2448,12 +2555,14 @@ namespace Sapphire::World
 
     // Follow the authored 3D path in both directions. The normal roaming
     // controller would break off to chase the tank after a hit in the light.
+    auto& path = eye->getController()->getPath();
     auto pos = eye->getPos();
     float remaining = now > state.movedAt ? eye->getWalkSpeed() * ( now - state.movedAt ) / 1000.f : 0.f;
     state.movedAt = now;
-    while( remaining > 0.f )
+    size_t stationary = 0;
+    while( remaining > 0.f && path.m_active )
     {
-      const auto target = state.path[ state.waypoint ];
+      const auto target = path.m_targetPos;
       const auto delta = target - pos;
       const float distance = Common::Util::distance( pos, target );
       eye->setRot( std::atan2( delta.x, delta.z ) );
@@ -2464,11 +2573,12 @@ namespace Sapphire::World
       }
       pos = target;
       remaining -= distance;
-      if( !state.waypoint )
-        state.returning = false;
-      if( state.waypoint + 1 == state.path.size() )
-        state.returning = true;
-      state.waypoint = state.returning ? state.waypoint - 1 : state.waypoint + 1;
+      // Bound repeated points even if a custom patrol has zero length.
+      if( distance > 0.f )
+        stationary = 0;
+      else if( ++stationary >= path.m_points.size() )
+        break;
+      path.advancePoint();
     }
     eye->setPos( pos );
     eye->sendPositionUpdate( now );
@@ -2739,12 +2849,11 @@ namespace Sapphire::World
     if( !lit && !eye->hasStatusEffect( 325 ) )
     {
       auto immunity = StatusEffect::make_StatusEffect( 325, eye, eye, 9999000, 3000 );
-      // The room Eye must be able to chase its target into the light.
-      // Status 325 also carries movement and action locks in the 3.3 sheet.
+      // Both Eyes cast while invulnerable. Only the room boss needs to chase.
+      auto locks = static_cast< uint32_t >( Common::StatusEffectFlag::LockActions );
       if( boss )
-        immunity->setFlag( immunity->getFlag() &
-                           ~( static_cast< uint32_t >( Common::StatusEffectFlag::LockMovement ) |
-                              static_cast< uint32_t >( Common::StatusEffectFlag::LockActions ) ) );
+        locks |= static_cast< uint32_t >( Common::StatusEffectFlag::LockMovement );
+      immunity->setFlag( immunity->getFlag() & ~locks );
       eye->addStatusEffect( immunity );
     }
     else if( lit && eye->hasStatusEffect( 325 ) )
@@ -2768,7 +2877,13 @@ namespace Sapphire::World
   void Dungeon::updateTerminals( uint64_t now )
   {
     if( m_step >= m_steps.size() || m_instance.getState() != InstanceContentState::DutyInProgress )
+    {
+      for( const auto& entry : m_terminalDeadlines )
+        if( auto terminal = m_instance.getEObjByName( entry.first ) )
+          setTerminal( *terminal, 3 );
+      m_terminalDeadlines.clear();
       return;
+    }
     auto notify = [&]( uint32_t message, const Entity::EventObject& terminal ) {
       for( const auto& [ id, player ] : m_instance.getPlayers() )
         if( player && m_instance.isPlayerBound( id ) )
@@ -2776,9 +2891,15 @@ namespace Sapphire::World
     };
     for( const std::string name : darkholdTerminals )
     {
-      if( !isCurrentObjective( name ) )
-        continue;
       auto terminal = m_instance.getEObjByName( name );
+      if( !terminal )
+        continue;
+      if( !isCurrentObjective( name ) )
+      {
+        if( m_terminalDeadlines.erase( name ) )
+          setTerminal( *terminal, 3 );
+        continue;
+      }
       const bool cell = name == "MagitekterminalI";
       const bool hall = name == "MagitekterminalIII" || name == "MagitekterminalIV";
       auto& hinted = cell ? m_darkhold.cellHint : hall ? m_darkhold.hallHint : m_darkhold.holdHint;
@@ -2799,39 +2920,45 @@ namespace Sapphire::World
         if( !onPanel( player->getPos(), terminal->getPos(), 3.5f ) )
           continue;
         occupied = true;
-        auto [ it, started ] = m_terminalSince.emplace( name, now );
-        if( started )
-        {
-          setTerminal( *terminal, 12 ); // vf_tarmn2_on
-          notify( 2079, *terminal );
-        }
-        if( now >= it->second + 4000 )
-        {
-          m_terminalSince.erase( it );
-          setTerminal( *terminal, 4 ); // vf_tarmn1_of
-          terminal->setHidden( true );
-          notify( 2086, *terminal );
-          if( cell )
-            openGate( "CellGate" );
-          else
-          {
-            m_used.insert( name );
-            if( m_used.size() != m_steps[ m_step ].objects.size() )
-              break;
-            if( !hall )
-              m_instance.getEObjByName( "HoldGate" )->setAnimation( 2 );
-            finishStep();
-          }
-          notify( 2084, *terminal );
-          return;
-        }
         break;
       }
-      if( !occupied && m_terminalSince.erase( name ) )
+      if( !occupied )
       {
-        setTerminal( *terminal, 3 );
-        notify( 2080, *terminal );
+        if( m_terminalDeadlines.erase( name ) )
+        {
+          setTerminal( *terminal, 3 );
+          notify( 2080, *terminal );
+        }
+        continue;
       }
+      auto [ it, started ] = m_terminalDeadlines.emplace( name, now + 10000 );
+      if( started )
+      {
+        // vf_bg_on pulses over the idle blue ring. vf_tarmn2_on (12)
+        // actually extinguishes the ring within a second on the 3.3 client.
+        terminal->setState( 18 );
+        notify( 2079, *terminal );
+      }
+      if( now < it->second )
+        continue;
+      terminal->setState( 28 ); // vf_bg_of
+      m_terminalDeadlines.erase( it );
+      setTerminal( *terminal, 4 ); // vf_tarmn1_of
+      terminal->setHidden( true );
+      notify( 2086, *terminal );
+      if( cell )
+        openGate( "CellGate" );
+      else
+      {
+        m_used.insert( name );
+        if( m_used.size() != m_steps[ m_step ].objects.size() )
+          continue;
+        if( !hall )
+          m_instance.getEObjByName( "HoldGate" )->setAnimation( 2 );
+        finishStep();
+      }
+      notify( 2084, *terminal );
+      return;
     }
   }
 
@@ -2995,6 +3122,592 @@ namespace Sapphire::World
     state.due = now + step.delay;
   }
 
+  void Dungeon::clearStandards()
+  {
+    for( auto& standard : m_standards.actors )
+      if( standard )
+      {
+        m_instance.removeActor( standard );
+        standard.reset();
+      }
+  }
+
+  namespace
+  {
+    void standardStatus( const Entity::CharaPtr& boss, const Entity::CharaPtr& target, unsigned id )
+    {
+      const auto prior = target->getStatusEffectById( id );
+      if( prior && prior->getSrcActorId() != boss->getId() )
+        return;
+      unsigned stacks = 1;
+      if( prior )
+      {
+        if( id == 621 )
+          stacks = std::min( 5u, 1u + prior->getParam() );
+        target->removeStatusEffectById( { id } );
+      }
+      auto status = StatusEffect::make_StatusEffect( id, boss, target, id == 439 ? 12000 : 35000, 3000 );
+      if( id == 61 )
+        status->setModifier( Common::ParamModifier::DamageDealtPercent, 30 );
+      if( id == 621 )
+        status->setParam( stacks );
+      if( id == 14 )
+        status->setParam( 40 );
+      target->addStatusEffect( status );
+    }
+  }
+
+  void Dungeon::slithyAction( uint32_t action, Entity::CharaPtr caster, Entity::CharaPtr target )
+  {
+    auto fight = m_instance.getEncounter( "SlithyZoloolJa" );
+    if( !fight || fight->getStatus() != Encounter::EncounterStatus::ACTIVE ||
+        !caster || !caster->isAlive() || fight->getBNpc( 70003019 ) != caster )
+      return;
+    if( action == 3219 )
+    {
+      if( target && target->isPlayer() && target->isAlive() && target->getTerritoryId() == m_instance.getGuId() &&
+          fight->isPositionInside( target->getPos() ) )
+      {
+        standardStatus( caster, target, 439 );
+        m_standards.recipients.emplace_back( target );
+      }
+      return;
+    }
+    if( action == 3221 )
+    {
+      for( size_t i = 0; i < m_standards.actors.size(); ++i )
+        if( m_standards.actors[ i ] && m_standards.effects[ i ] == 61 )
+          standardStatus( caster, caster, 61 );
+      clearStandards();
+      return;
+    }
+    if( action != 3220 )
+      return;
+    clearStandards();
+    // Stable cardinal slots let the party learn the shuffled effects for this pull.
+    const std::array< Common::Vector3, 4 > offset{
+      Common::Vector3{ 0, 0, -9 }, { 9, 0, 0 }, { 0, 0, 9 }, { -9, 0, 0 }
+    };
+    for( size_t i = 0; i < offset.size(); ++i )
+    {
+      // Reuse the standard's model without registering a Manxome objective.
+      Encounter::EncounterBNpc proto{};
+      proto.layoutId = 70003029;
+      proto.type = Common::BNpcType::Enemy;
+      proto.baseId = 3535;
+      proto.nameId = 3096;
+      proto.hp = 1;
+      auto actor = m_instance.createEncounterBNpc( proto, 0, caster->getLevel(), fight->getArenaCenter() + offset[ i ] );
+      if( !actor )
+      {
+        clearStandards();
+        return;
+      }
+      actor->resetFlags( Entity::Untargetable | Entity::PassiveObject | Entity::Immobile |
+                         Entity::NoRoam | Entity::AutoAttackDisabled );
+      m_instance.pushActor( actor );
+      m_standards.actors[ i ] = actor;
+    }
+  }
+
+  void Dungeon::updateStandards()
+  {
+    auto fight = m_instance.getEncounter( "SlithyZoloolJa" );
+    auto boss = fight ? fight->getBNpc( 70003019 ) : nullptr;
+    const bool active = boss && boss->isAlive() && fight->getStatus() == Encounter::EncounterStatus::ACTIVE;
+    if( !active || boss->getId() != m_standards.bossId )
+    {
+      clearStandards();
+      for( auto& weak : m_standards.recipients )
+        if( auto member = weak.lock() )
+          for( auto id : m_standards.effects )
+            if( auto status = member->getStatusEffectById( id ); status && status->getSrcActorId() == m_standards.bossId )
+              member->removeStatusEffectById( { id } );
+      m_standards = {};
+      if( !active )
+        return;
+      m_standards.bossId = boss->getId();
+      auto& rng = Common::Service< Common::Random::RNGMgr >::ref();
+      for( int i = 3; i > 0; --i )
+        std::swap( m_standards.effects[ i ], m_standards.effects[ rng.getRandGenerator< int >( 0, i ).next() ] );
+    }
+    if( std::none_of( m_standards.actors.begin(), m_standards.actors.end(), []( const auto& a ){ return !!a; } ) )
+      return;
+    const auto party = dungeonParty( m_instance );
+    for( size_t i = 0; i < m_standards.actors.size(); ++i )
+    {
+      auto& flag = m_standards.actors[ i ];
+      if( !flag )
+        continue;
+      for( const auto& member : party )
+      {
+        auto player = member->getAsPlayer();
+        if( !player || !player->isAlive() || player->getTerritoryId() != m_instance.getGuId() ||
+            Common::Util::distance( player->getPos(), flag->getPos() ) > 2.5f )
+          continue;
+        const unsigned effect = m_standards.effects[ i ];
+        if( auto toad = player->getStatusEffectById( 439 ); effect == 439 && toad && toad->getSrcActorId() == boss->getId() )
+          player->removeStatusEffectById( { 439 } );
+        else
+          standardStatus( boss, player, effect );
+        m_standards.recipients.emplace_back( player );
+        m_instance.removeActor( flag );
+        flag.reset();
+        break;
+      }
+    }
+  }
+
+  void Dungeon::updateFerdiad( uint64_t now )
+  {
+    auto fight = m_instance.getEncounter( "Ferdiad" );
+    auto boss = fight ? fight->getBNpc( 70002926 ) : nullptr;
+    auto clearRing = [ & ] {
+      if( m_card.ring )
+        m_instance.removeActor( m_card.ring );
+      m_card.ring.reset();
+      m_card.ringSize = 0;
+    };
+    const bool active = boss && boss->isAlive() && fight->getStatus() == Encounter::EncounterStatus::ACTIVE;
+    if( !active || m_card.bossId != boss->getId() )
+    {
+      clearRing();
+      m_card = {};
+      if( !active )
+        return;
+      m_card.bossId = boss->getId();
+    }
+    auto alive = [ & ]( uint32_t layout ) {
+      auto add = fight->getBNpc( layout );
+      return add && add->isAlive();
+    };
+    const bool jesters = alive( 70002927 ) || alive( 70002928 ) || alive( 70002929 );
+    const bool troubadour = alive( 70002932 );
+    const auto center = fight->getArenaCenter();
+    if( !m_card.start )
+    {
+      const unsigned wave = troubadour ? 2 : jesters ? 1 : 0;
+      if( wave <= m_card.wave )
+        return;
+      m_card.wave = wave;
+      m_card.start = now;
+      m_card.radius = 2.f;
+      m_card.frozen = false;
+      boss->setPos( center, true, true );
+      Action::Action cast( boss, 3183, 0 );
+      cast.setTargetId( boss->getId() );
+      cast.setPos( center );
+      if( cast.init() )
+      {
+        using namespace Network::Packets::WorldPackets::Server;
+        auto packet = std::make_shared< ActorCastPacket >( cast );
+        Common::Service< WorldServer >::ref().queueForPlayers( boss->getInRangePlayerIds(), packet );
+      }
+    }
+
+    // Action 3183 lasts 24s. Killing the protectors freezes the radius, not the clock.
+    constexpr uint64_t Duration = 24000;
+    const auto elapsed = now > m_card.start ? now - m_card.start : 0;
+    if( !m_card.frozen )
+    {
+      if( m_card.wave == 1 ? jesters : troubadour )
+        m_card.radius = std::min( 30.f, 2.f + 28.f * static_cast< float >( elapsed ) / Duration );
+      else
+        m_card.frozen = true;
+    }
+    if( elapsed < Duration )
+    {
+      const auto size = static_cast< unsigned >( m_card.radius );
+      if( size != m_card.ringSize )
+      {
+        clearRing();
+        m_card.ringSize = size;
+        m_card.ring = std::make_shared< Entity::AreaObject >( m_instance.getNextActorId(), 3183, 0, 217,
+                                                           m_card.radius, boss, center );
+        m_instance.pushActor( m_card.ring );
+      }
+      return;
+    }
+    clearRing();
+    Action::ActionResultBuilder burst( boss, 3183, 0.f, m_instance.getNextActionResultId(), 0 );
+    burst.setMainTarget( boss->getId() );
+    burst.setCastPosition( center, boss->getRotUInt16() );
+    std::vector< Entity::CharaPtr > hits;
+    for( const auto& actor : dungeonParty( m_instance ) )
+      if( auto player = actor->getAsPlayer(); player && player->isAlive() &&
+          player->getTerritoryId() == m_instance.getGuId() && fight->isPositionInside( player->getPos() ) &&
+          Common::Util::distance( player->getPos(), center ) <= m_card.radius )
+      {
+        hits.push_back( player );
+        burst.fixedDamage( hits.back(), 8000 );
+      }
+    burst.sendActionResults( hits );
+    m_card.start = 0;
+    m_card.radius = 0.f;
+  }
+
+  void Dungeon::ultimaAirships( unsigned wave, uint8_t timeline, Entity::BNpcPtr boss )
+  {
+    constexpr uint32_t ImpactDamage = 4000, MinDamage = 100;
+    constexpr float MaxDistance = 16.f;
+    std::array< const char*, 4 > names{};
+    unsigned count = 0;
+    if( wave == 1 )
+    {
+      names[ 0 ] = "unknown_0";
+      names[ 1 ] = "unknown_1";
+      count = 2;
+    }
+    else if( wave == 2 )
+    {
+      names = { "unknown_2", "unknown_3", "unknown_4", "unknown_5" };
+      count = 4;
+    }
+    std::vector< Entity::EventObjectPtr > ships;
+    for( unsigned i = 0; i < count; ++i )
+    {
+      auto ship = m_instance.getEObjByName( names[ i ] );
+      if( !ship )
+        continue;
+      // shp18b.sgb has a 450-frame fall. Its explosion is a separate
+      // animation, played on the landed model before crash removes it.
+      if( timeline == 26 )
+        ship->setAnimation( timeline );
+      else
+      {
+        if( timeline == 16 || timeline == 17 )
+          ship->setAnimation( 0 );
+        ship->setState( timeline );
+      }
+      ships.push_back( ship );
+    }
+    if( timeline == 17 )
+      return;
+    auto fight = m_instance.getEncounter( "UltimaWeapon" );
+    if( !fight )
+      return;
+    auto party = dungeonParty( m_instance );
+    auto living = [ & ] {
+      std::vector< Entity::PlayerPtr > players;
+      for( const auto& actor : party )
+        if( auto player = actor->getAsPlayer(); player && player->isAlive() &&
+            player->getTerritoryId() == m_instance.getGuId() && fight->isPositionInside( player->getPos() ) )
+          players.push_back( player );
+      return players;
+    };
+    if( timeline == 15 )
+    {
+      const char* message = wave == 1 ? "Airships incoming! Move to the north or south edge." :
+                                        "Airships incoming! Move to the center.";
+      for( const auto& player : living() )
+        Manager::PlayerMgr::sendServerNotice( *player, message );
+      return;
+    }
+    if( timeline != 26 || !boss )
+      return;
+    const auto targets = living();
+    for( const auto& ship : ships )
+    {
+      Action::ActionResultBuilder fire( boss, 1515, 0.f, m_instance.getNextActionResultId(), 0 );
+      fire.setCastPosition( ship->getPos(), ship->getRotUInt16() );
+      fire.setMainTarget( boss->getId() );
+      std::vector< Entity::CharaPtr > hits;
+      for( const auto& player : targets )
+      {
+        const float dx = player->getPos().x - ship->getPos().x;
+        const float dz = player->getPos().z - ship->getPos().z;
+        const float distance = std::sqrt( dx * dx + dz * dz );
+        const float scale = std::min( distance, MaxDistance ) / MaxDistance;
+        hits.push_back( player );
+        fire.fixedDamage( hits.back(), static_cast< uint32_t >( ImpactDamage - ( ImpactDamage - MinDamage ) * scale ) );
+      }
+      fire.sendActionResults( hits );
+    }
+  }
+
+  void Dungeon::updateUltima( uint64_t now )
+  {
+    constexpr uint32_t OrbLayout = 4391951;
+    constexpr uint64_t NoticeMs = 3000, TravelMs = 14000;
+    constexpr float StartRadius = 16.f, ContactRadius = 1.5f, ShareRadius = 5.f;
+    constexpr uint32_t ShareDamage = 3600;
+    auto fight = m_instance.getEncounter( "UltimaWeapon" );
+    auto boss = fight ? fight->getBNpc( 4391946 ) : nullptr;
+    auto& state = m_ultima;
+    auto cleanup = [ & ] {
+      for( auto& orb : state.orbs )
+        if( orb )
+        {
+          m_instance.removeActor( orb );
+          orb.reset();
+        }
+      state.consumed = {};
+    };
+    const bool active = boss && boss->isAlive() && fight->getStatus() == Encounter::EncounterStatus::ACTIVE;
+    if( !active || state.bossId != boss->getId() )
+    {
+      if( state.phase != Ultima::Phase::Orbs && state.phase != Ultima::Phase::Approach )
+        ultimaAirships( state.wave, 17, nullptr );
+      cleanup();
+      state = {};
+      if( !active )
+        return;
+      state.bossId = boss->getId();
+    }
+    if( state.done )
+      return;
+    auto pairMs = [ & ]( unsigned wave, unsigned pair ) -> uint64_t {
+      if( wave == 1 )
+        return TravelMs;
+      if( wave == 2 )
+        return pair == 0 ? 6000 : TravelMs;
+      return 8000;
+    };
+    auto spawnWave = [ & ]( const Common::Vector3& center ) -> bool {
+      state.orbs = {};
+      state.consumed = {};
+      const unsigned count = state.pairCount * 2;
+      auto setPair = [ & ]( unsigned pair, Common::Vector3 a, Common::Vector3 b ) {
+        state.from[ pair * 2 ] = state.pos[ pair * 2 ] = a;
+        state.from[ pair * 2 + 1 ] = state.pos[ pair * 2 + 1 ] = b;
+      };
+      if( state.wave == 1 )
+      {
+        setPair( 0, { center.x, center.y, center.z - StartRadius }, { center.x, center.y, center.z + StartRadius } );
+        setPair( 1, { center.x + StartRadius, center.y, center.z }, { center.x - StartRadius, center.y, center.z } );
+      }
+      else if( state.wave == 2 )
+      {
+        setPair( 0, { center.x, center.y, center.z - 8.f }, { center.x, center.y, center.z + 8.f } );
+        setPair( 1, { center.x + StartRadius, center.y, center.z + 4.f }, { center.x - StartRadius, center.y, center.z + 4.f } );
+        setPair( 2, { center.x + StartRadius, center.y, center.z - 4.f }, { center.x - StartRadius, center.y, center.z - 4.f } );
+      }
+      else
+      {
+        const Common::Vector3 corners[ 4 ] = {
+          { center.x, center.y, center.z - 12.f }, { center.x + 12.f, center.y, center.z },
+          { center.x, center.y, center.z + 12.f }, { center.x - 12.f, center.y, center.z }
+        };
+        for( unsigned pair = 0; pair < 4; ++pair )
+        {
+          const auto& a = corners[ pair ];
+          const auto& b = corners[ ( pair + 1 ) % 4 ];
+          const auto edge = b - a;
+          const float len = std::sqrt( edge.x * edge.x + edge.z * edge.z );
+          const float t = len > 1e-6f ? 2.f / len : 0.f;
+          setPair( pair, a + edge * t, b - edge * t );
+        }
+      }
+      for( unsigned i = 0; i < count; ++i )
+      {
+        auto orb = m_instance.createBNpcFromLayoutIdNoPush( OrbLayout, 3000, Common::Enemy );
+        if( !orb )
+        {
+          state.orbs = {};
+          return false;
+        }
+        orb->setEncounterHp( 3000 );
+        orb->resetFlags( Entity::Untargetable | Entity::PassiveObject | Entity::Immobile |
+                         Entity::NoRoam | Entity::AutoAttackDisabled );
+        orb->setPos( state.pos[ i ], false );
+        state.orbs[ i ] = orb;
+      }
+      for( unsigned i = 0; i < count; ++i )
+        if( state.orbs[ i ] )
+        {
+          m_instance.pushActor( state.orbs[ i ] );
+          state.orbs[ i ]->sendPositionUpdate( now );
+        }
+      return true;
+    };
+    if( state.phase != Ultima::Phase::Orbs )
+    {
+      if( now < state.nextAt )
+        return;
+      if( state.phase == Ultima::Phase::Approach )
+      {
+        ultimaAirships( state.wave, 15, boss );
+        state.phase = Ultima::Phase::Falling;
+        state.nextAt = now + 15000;
+        return;
+      }
+      if( state.phase == Ultima::Phase::Falling )
+      {
+        ultimaAirships( state.wave, 26, boss );
+        state.phase = Ultima::Phase::Impact;
+        state.nextAt = now + 2000;
+        return;
+      }
+      if( state.phase == Ultima::Phase::Impact )
+      {
+        ultimaAirships( state.wave, 16, boss );
+        state.phase = Ultima::Phase::Recovery;
+        state.nextAt = now + 4000;
+        return;
+      }
+      ultimaAirships( state.wave, 17, nullptr );
+      state.phase = Ultima::Phase::Orbs;
+      ++state.wave;
+      state.pairCount = state.wave + 1;
+      state.started = false;
+    }
+    if( !state.started )
+    {
+      if( state.wave == 1 && boss->getHpPercent() > 30 )
+        return;
+      if( !spawnWave( fight->getArenaCenter() ) )
+        return;
+      state.started = true;
+      state.moveAt = now + NoticeMs;
+      if( state.wave > 1 )
+      {
+        Action::ActionResultBuilder boom( boss, 1511, 0.f, m_instance.getNextActionResultId(), 0 );
+        boom.setMainTarget( boss->getId() );
+        boom.sendActionResults( { boss } );
+      }
+      for( const auto& [ id, player ] : m_instance.getPlayers() )
+        if( player && player->isAlive() && player->getTerritoryId() == m_instance.getGuId() &&
+            fight->isPositionInside( player->getPos() ) )
+          Manager::PlayerMgr::sendServerNotice( *player,
+            "Aetheric Boom: step into an orb to consume the linked pair!" );
+      return;
+    }
+    std::array< Common::Vector3, 8 > next = state.pos;
+    std::array< float, 4 > pairProgress{};
+    const uint64_t elapsed = now > state.moveAt ? now - state.moveAt : 0;
+    for( unsigned pair = 0; pair < state.pairCount; ++pair )
+    {
+      if( state.consumed[ pair ] )
+        continue;
+      const unsigned first = pair * 2, second = first + 1;
+      const uint64_t ms = pairMs( state.wave, pair );
+      const float progress = ms > 0 ? std::min( 1.f, static_cast< float >( elapsed ) / static_cast< float >( ms ) ) : 1.f;
+      pairProgress[ pair ] = progress;
+      const auto mid = ( state.from[ first ] + state.from[ second ] ) * 0.5f;
+      if( state.orbs[ first ] )
+        next[ first ] = state.from[ first ] + ( mid - state.from[ first ] ) * progress;
+      if( state.orbs[ second ] )
+        next[ second ] = state.from[ second ] + ( mid - state.from[ second ] ) * progress;
+    }
+
+    auto inRadius = []( const Common::Vector3& a, const Common::Vector3& b, float radius ) {
+      if( std::abs( a.y - b.y ) > 4.f )
+        return false;
+      const float dx = a.x - b.x, dz = a.z - b.z;
+      return dx * dx + dz * dz <= radius * radius;
+    };
+    auto closest = []( const Common::Vector3& a, const Common::Vector3& b, const Common::Vector3& p ) {
+      const float dx = b.x - a.x, dz = b.z - a.z;
+      const float len = dx * dx + dz * dz;
+      const float t = len > 1e-6f ? std::clamp( ( ( p.x - a.x ) * dx + ( p.z - a.z ) * dz ) / len, 0.f, 1.f ) : 0.f;
+      return Common::Vector3{ a.x + dx * t, a.y + ( b.y - a.y ) * t, a.z + dz * t };
+    };
+    auto living = [ & ] {
+      std::vector< Entity::PlayerPtr > party;
+      for( const auto& actor : dungeonParty( m_instance ) )
+        if( auto player = actor->getAsPlayer(); player && player->isAlive() && player->getTerritoryId() == m_instance.getGuId() &&
+            fight->isPositionInside( player->getPos() ) )
+          party.push_back( player );
+      return party;
+    };
+    auto removeOrb = [ & ]( unsigned i ) {
+      if( state.orbs[ i ] )
+      {
+        m_instance.removeActor( state.orbs[ i ] );
+        state.orbs[ i ].reset();
+      }
+    };
+
+    for( unsigned pair = 0; pair < state.pairCount; ++pair )
+    {
+      if( state.consumed[ pair ] )
+        continue;
+      const unsigned first = pair * 2, second = first + 1;
+      Entity::PlayerPtr hitPlayer;
+      Common::Vector3 blast{};
+      float best = 0.f;
+      for( unsigned i : { first, second } )
+      {
+        if( !state.orbs[ i ] )
+          continue;
+        for( const auto& player : living() )
+        {
+          const auto point = closest( state.pos[ i ], next[ i ], player->getPos() );
+          if( !inRadius( point, player->getPos(), ContactRadius ) )
+            continue;
+          const float dx = point.x - player->getPos().x, dz = point.z - player->getPos().z;
+          const float dist = dx * dx + dz * dz;
+          if( !hitPlayer || dist < best || ( dist == best && player->getId() < hitPlayer->getId() ) )
+          {
+            hitPlayer = player;
+            blast = point;
+            best = dist;
+          }
+        }
+      }
+      if( hitPlayer )
+      {
+        removeOrb( first );
+        removeOrb( second );
+        state.consumed[ pair ] = true;
+        std::vector< Entity::PlayerPtr > targets;
+        for( const auto& player : living() )
+          if( inRadius( blast, player->getPos(), ShareRadius ) )
+            targets.push_back( player );
+        if( !targets.empty() )
+        {
+          const uint32_t share = std::max< uint32_t >( 1, ( ShareDamage + static_cast< uint32_t >( targets.size() ) - 1 ) /
+                                                          static_cast< uint32_t >( targets.size() ) );
+          for( const auto& target : targets )
+            target->takeDamage( share, true, boss->getId(), true );
+        }
+        continue;
+      }
+      if( pairProgress[ pair ] >= 1.f )
+      {
+        for( const auto& player : living() )
+          player->takeDamage( player->getHp(), true, boss->getId(), true );
+        cleanup();
+        state.done = true;
+        return;
+      }
+    }
+    bool cleared = true;
+    for( unsigned pair = 0; pair < state.pairCount; ++pair )
+      if( !state.consumed[ pair ] )
+      {
+        cleared = false;
+        break;
+      }
+    if( cleared )
+    {
+      if( state.wave >= 3 )
+      {
+        cleanup();
+        state.done = true;
+        return;
+      }
+      cleanup();
+      state.phase = Ultima::Phase::Approach;
+      state.nextAt = now + 4000;
+      state.moveAt = 0;
+      return;
+    }
+    if( now > state.moveAt )
+      for( unsigned pair = 0; pair < state.pairCount; ++pair )
+      {
+        if( state.consumed[ pair ] )
+          continue;
+        for( unsigned i = pair * 2; i < pair * 2 + 2; ++i )
+          if( state.orbs[ i ] )
+          {
+            state.pos[ i ] = next[ i ];
+            state.orbs[ i ]->setPos( state.pos[ i ] );
+            state.orbs[ i ]->sendPositionUpdate( now );
+          }
+      }
+  }
+
   void Dungeon::updateGaruda( uint64_t now )
   {
     using Phase = HowlingEye::Phase;
@@ -3147,7 +3860,7 @@ namespace Sapphire::World
 
     const auto play = [&]( uint32_t timeline ) {
       Network::Util::Packet::sendActorControl( boss->getInRangePlayerIds(), boss->getId(),
-                                               Network::ActorControl::PlayActionTimeline, timeline );
+                                               Network::ActorControl::PlayCharacterActionTimeline, timeline );
     };
     switch( eye.phase )
     {
@@ -3306,6 +4019,138 @@ namespace Sapphire::World
         m_partyDestination = m_instance.getEObjByName( "Herbpatch" )->getPos();
       else
         m_partyDestination.reset();
+    }
+  }
+
+  namespace
+  {
+    constexpr std::array< const char*, 4 > YggrStatues{
+      "sgpl_f1d7_a1_gar0", "sgpl_f1d7_a1_gar0_1", "sgpl_f1d7_a1_gar0_2", "sgpl_f1d7_a1_gar0_3"
+    };
+
+    bool yggrCovers( const Common::Vector3& from, const Common::Vector3& to, const Common::Vector3& statue )
+    {
+      const float dx = to.x - from.x;
+      const float dz = to.z - from.z;
+      const float lengthSq = dx * dx + dz * dz;
+      if( lengthSq <= 0.f )
+        return false;
+      const float px = statue.x - from.x;
+      const float pz = statue.z - from.z;
+      const float t = ( px * dx + pz * dz ) / lengthSq;
+      if( t <= 0.f || t >= 1.f )
+        return false;
+      const float ox = from.x + dx * t - statue.x;
+      const float oz = from.z + dz * t - statue.z;
+      return ox * ox + oz * oz <= 4.f;
+    }
+  }
+
+  void Dungeon::resetYggr()
+  {
+    auto& state = m_yggr;
+    state.active = false;
+    state.prepared = false;
+    state.hits = 0;
+    state.nextPulse = 0;
+    state.caster.reset();
+    state.target.reset();
+    state.durability.fill( 4 );
+    for( size_t i = 0; i < YggrStatues.size(); ++i )
+      if( auto statue = m_instance.getEObjByName( YggrStatues[ i ] ) )
+        statue->setHidden( false );
+  }
+
+  void Dungeon::startYggr( Entity::CharaPtr source, Entity::CharaPtr target )
+  {
+    if( m_instance.getInstanceContentId() != 29 || !source || !target || !source->isAlive() ||
+        !target->isAlive() || !target->isPlayer() ||
+        source->getTerritoryId() != m_instance.getGuId() ||
+        target->getTerritoryId() != m_instance.getGuId() )
+      return;
+    auto& state = m_yggr;
+    state.caster = source;
+    state.target = target;
+    state.nextPulse = m_tickCount + 3000;
+    Manager::PlayerMgr::sendServerNotice( *target->getAsPlayer(), "Anchag targets you with Yggr. Take cover behind a statue!" );
+    state.hits = 0;
+    state.active = true;
+    state.prepared = true;
+  }
+
+  void Dungeon::updateYggr( uint64_t now )
+  {
+    auto fight = m_instance.getEncounter( "Anchag" );
+    const bool encounterActive = fight && fight->getStatus() == Encounter::EncounterStatus::ACTIVE;
+    auto& state = m_yggr;
+    if( !encounterActive )
+    {
+      if( state.prepared || state.active )
+        resetYggr();
+      return;
+    }
+    state.prepared = true;
+    if( !state.active )
+      return;
+
+    auto caster = state.caster.lock();
+    auto target = state.target.lock();
+    bool wipe = true;
+    for( const auto& [ id, player ] : m_instance.getPlayers() )
+      if( player && player->isAlive() && player->getTerritoryId() == m_instance.getGuId() )
+      {
+        wipe = false;
+        break;
+      }
+    const auto guId = m_instance.getGuId();
+    if( !caster || !target || !caster->isAlive() || !target->isAlive() || !target->isPlayer() ||
+        caster->getTerritoryId() != guId || target->getTerritoryId() != guId || wipe )
+    {
+      state.active = false;
+      state.hits = 0;
+      state.nextPulse = 0;
+      state.caster.reset();
+      state.target.reset();
+      if( wipe )
+        resetYggr();
+      return;
+    }
+
+    if( now < state.nextPulse )
+      return;
+    state.nextPulse = now + 1000;
+    ++state.hits;
+    int covering = -1;
+    for( size_t i = 0; i < state.durability.size(); ++i )
+    {
+      if( !state.durability[ i ] )
+        continue;
+      auto statue = m_instance.getEObjByName( YggrStatues[ i ] );
+      if( !statue || statue->getPermissionInvisibility() )
+        continue;
+      if( yggrCovers( caster->getPos(), target->getPos(), statue->getPos() ) )
+      {
+        covering = static_cast< int >( i );
+        break;
+      }
+    }
+    if( covering >= 0 )
+    {
+      if( --state.durability[ covering ] == 0 )
+        if( auto statue = m_instance.getEObjByName( YggrStatues[ covering ] ) )
+          statue->setHidden( true );
+    }
+    else
+    {
+      target->takeDamage( 150u * state.hits, true, caster->getId(), true );
+    }
+    if( state.hits >= 4 )
+    {
+      state.active = false;
+      state.hits = 0;
+      state.nextPulse = 0;
+      state.caster.reset();
+      state.target.reset();
     }
   }
 }

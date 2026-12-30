@@ -280,12 +280,11 @@
     }
   ],
   "actions": [
-    {"nameId": 2154, "baseId": 434, "actionId": 1542, "initialDelayMs": 19900, "cooldownMs": 44600, "range": 50, "fallbackPotency": 110, "target": "randomPlayer"},
     {"nameId": 2259, "baseId": 2299, "actionId": 1498, "initialDelayMs": 13800, "cooldownMs": 27300, "range": 30, "targetSelf": true},
     {"nameId": 2259, "baseId": 2299, "actionId": 1501, "initialDelayMs": 19900, "cooldownMs": 44600, "range": 30, "targetSelf": true},
     {"nameId": 2259, "baseId": 2299, "actionId": 1502, "initialDelayMs": 44500, "cooldownMs": 31500, "range": 20, "fallbackPotency": 155, "targetSelf": true},
     {"nameId": 2259, "baseId": 2299, "actionId": 1527, "initialDelayMs": 7900, "cooldownMs": 9400, "range": 6, "fallbackPotency": 115},
-    {"nameId": 2260, "baseId": 2300, "actionId": 1499, "initialDelayMs": 6100, "cooldownMs": 21300, "range": 30, "target": "randomPlayer"}
+    {"nameId": 2260, "baseId": 2300, "actionId": 1499, "initialDelayMs": 6100, "cooldownMs": 21300, "range": 30, "target": "highestEnmity"}
   ],
   "useEnemySkills": false,
   "combatProfiles": [

@@ -80,6 +80,14 @@
   "mechanics": {
     "duty": "QuestBattleObjectives"
   },
+  "ambientActions": [
+    {"nameId": 991, "baseId": 960, "actionId": 53, "initialDelayMs": 12200, "cooldownMs": 13549, "range": 4, "fallbackPotency": 65},
+    {"nameId": 991, "baseId": 960, "actionId": 54, "initialDelayMs": 14800, "cooldownMs": 15849, "range": 4, "fallbackPotency": 65},
+    {"nameId": 991, "baseId": 960, "actionId": 56, "initialDelayMs": 17500, "cooldownMs": 20000, "range": 4, "fallbackPotency": 65},
+    {"nameId": 991, "baseId": 960, "actionId": 55, "initialDelayMs": 16000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 991, "baseId": 960, "actionId": 57, "initialDelayMs": 1000, "cooldownMs": 45000, "range": 30, "npcSkill": true, "targetSelf": true, "hpMax": 60},
+    {"nameId": 989, "baseId": 961, "actionId": 10, "initialDelayMs": 5500, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true}
+  ],
   "director": {
     "name": "Duty",
     "phases": [
@@ -133,7 +141,7 @@
                   "instance": "duty",
                   "function": "finish",
                   "args": {
-                    "scene": 2
+                    "scene": 5
                   }
                 }
               }

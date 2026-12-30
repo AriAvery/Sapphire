@@ -15,7 +15,7 @@ DATA = ROOT / "data"
 DUTIES = {157: "sastasha", 164: "tamtara", 161: "copperbell", 169: "totorak",
           162: "halatali", 166: "haukke", 158: "brayflox", 163: "theSunkenTempleofQarn",
           170: "cuttersCry", 168: "stoneVigil", 171: "dzemaelDarkhold", 172: "theAurumVale",
-          159: "theWanderersPalace", 167: "amdaporKeep"}
+          159: "theWanderersPalace", 167: "amdaporKeep", 217: "castrumMeridianum"}
 
 
 def read(path):
@@ -33,6 +33,8 @@ def inventory():
     for row in records(AUDIT / "enemy-skill-review.csv"):
         zones[int(row["territory"])] = (row["zone"], row["area"])
         names[int(row["name_id"])] = row["enemy"]
+    # The original capture review predates the Castrum patrol audit.
+    zones.setdefault(217, ("w1d4", "Castrum Meridianum"))
     for territory, (zone, _) in zones.items():
         for group in read(DATA / "bnpcs" / zone / (zone + ".json")).values():
             for layout, obj in group.get("bnpcs", {}).items():
@@ -80,6 +82,11 @@ def dungeon_behaviors(catalogue, groups, enabled, existing, actions):
                 if aid not in actions:
                     raise ValueError(f"Unknown auto-attack {aid} for {key}")
                 result[key] = ("auto-attack", aid)
+
+    # The eight Mark XLIII mini cannons have no senses or outgoing casts in the reports.
+    for key in groups:
+        if key == (217, 2206, 1885):
+            result[key] = ("static cannon", 0)
 
     for rule in catalogue["hazards"]:
         key = rule["territory"], rule["nameId"], rule["baseId"]
@@ -367,7 +374,7 @@ def main():
             ids = {aid for k, aid in leads if k == key and actions.get(aid, "").casefold() != "attack"} | assigned
             for aid in sorted(ids) or [0]:
                 state = (field_exclusion(key) or ("auto-attack" if aid == attacks.get(key) else
-                         mode if aid in assigned else "unresearched" if not aid else
+                         mode if aid in assigned or (not aid and key in special) else "unresearched" if not aid else
                          "unknown ID" if aid not in actions and aid not in sheet_names else
                          "missing LUT" if aid not in actions else "review"))
                 writer.writerow([*key, names.get(key[1], ""), len(groups[key]), aid or "", actions.get(aid, sheet_names.get(aid, "")),

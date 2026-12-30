@@ -1,0 +1,413 @@
+{
+  "version": 31,
+  "key": "ICouldHaveTrancedAllNight",
+  "name": "I Could Have Tranced All Night",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "Wolf",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5919002,
+      "hp": 27000,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 2,
+      "name": "Ymhitra",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5919004,
+      "hp": 13500,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 3,
+      "name": "Chalice",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5919028,
+      "hp": 1080000,
+      "flags": ["NoRoam", "NoDeaggro", "StayAlive", "AutoAttackDisabled"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "Ifrit",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5919032,
+      "hp": 10800,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "Titan",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5919041,
+      "hp": 13500,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 6,
+      "name": "Garuda",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5919042,
+      "hp": 10800,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 7,
+      "name": "LastIfrit",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 5919046,
+      "hp": 2700,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 8,
+      "name": "LastTitan",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 5919047,
+      "hp": 3240,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 9,
+      "name": "LastGaruda",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 5919048,
+      "hp": 2700,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 10,
+      "name": "TranceEffect",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5959636,
+      "hp": 1,
+      "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible", "Invisible"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {"duty": "QuestBattleObjectives"},
+  "ambientActions": [
+    {"nameId": 1640, "baseId": 4895, "rotation": [119, 127, 121], "initialDelayMs": 5000, "cooldownMs": 9700, "range": 25, "fallbackPotency": 65},
+    {"nameId": 3881, "baseId": 4896, "rotation": [9, 11, 21], "initialDelayMs": 6000, "cooldownMs": 6200, "range": 5, "fallbackPotency": 95},
+    {"nameId": 3881, "baseId": 4896, "actionId": 1098, "initialDelayMs": 12000, "cooldownMs": 18100, "range": 6, "fallbackPotency": 90},
+    {"nameId": 3882, "baseId": 4897, "actionId": 3431, "initialDelayMs": 1000, "cooldownMs": 3900, "range": 25, "fallbackPotency": 45},
+    {
+      "nameId": 3882,
+      "baseId": 4897,
+      "actionId": 3791,
+      "initialDelayMs": 27100,
+      "cooldownMs": 30500,
+      "range": 35,
+      "fallbackPotency": 75,
+      "target": "randomPlayer"
+    },
+    {
+      "nameId": 3882,
+      "baseId": 4897,
+      "actionId": 4839,
+      "initialDelayMs": 116000,
+      "cooldownMs": 61500,
+      "range": 46,
+      "fallbackPotency": 105,
+      "target": "randomPlayer"
+    },
+    {"nameId": 1402, "baseId": 4898, "actionId": 798, "initialDelayMs": 1700, "cooldownMs": 6900, "range": 5, "fallbackPotency": 65},
+    {
+      "nameId": 1402,
+      "baseId": 4898,
+      "actionId": 864,
+      "initialDelayMs": 6700,
+      "cooldownMs": 17800,
+      "range": 6,
+      "fallbackPotency": 80,
+      "targetSelf": true
+    },
+    {"nameId": 1402, "baseId": 4901, "actionId": 798, "initialDelayMs": 1700, "cooldownMs": 6900, "range": 5, "fallbackPotency": 65},
+    {
+      "nameId": 1402,
+      "baseId": 4901,
+      "actionId": 864,
+      "initialDelayMs": 6700,
+      "cooldownMs": 17800,
+      "range": 6,
+      "fallbackPotency": 80,
+      "targetSelf": true
+    },
+    {"nameId": 1403, "baseId": 4899, "actionId": 787, "initialDelayMs": 2200, "cooldownMs": 7100, "range": 6, "fallbackPotency": 70},
+    {"nameId": 1403, "baseId": 4899, "actionId": 650, "initialDelayMs": 8400, "cooldownMs": 16800, "range": 25, "fallbackPotency": 85},
+    {"nameId": 1403, "baseId": 4902, "actionId": 787, "initialDelayMs": 2200, "cooldownMs": 7100, "range": 6, "fallbackPotency": 70},
+    {"nameId": 1403, "baseId": 4902, "actionId": 650, "initialDelayMs": 8400, "cooldownMs": 16800, "range": 25, "fallbackPotency": 85},
+    {"nameId": 1404, "baseId": 4900, "actionId": 792, "initialDelayMs": 1500, "cooldownMs": 4500, "range": 25, "fallbackPotency": 55},
+    {"nameId": 1404, "baseId": 4900, "actionId": 794, "initialDelayMs": 8900, "cooldownMs": 14600, "range": 25, "fallbackPotency": 75},
+    {"nameId": 1404, "baseId": 4903, "actionId": 792, "initialDelayMs": 1500, "cooldownMs": 4500, "range": 25, "fallbackPotency": 55},
+    {"nameId": 1404, "baseId": 4903, "actionId": 794, "initialDelayMs": 8900, "cooldownMs": 14600, "range": 25, "fallbackPotency": 75},
+    {"nameId": 1640, "baseId": 4895, "actionId": 129, "initialDelayMs": 3000, "cooldownMs": 26000, "range": 30, "npcSkill": true, "support": {"bases": [4895, 4896], "player": true, "skipStatus": 151}},
+    {"nameId": 3881, "baseId": 4896, "actionId": 17, "initialDelayMs": 8000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true}
+  ],
+  "instanceOwned": true,
+  "dutySupport": {"damage": {"statusId": 1041, "damageTaken": -25, "missingHpRegen": 8}},
+  "director": {
+    "name": "Duty",
+    "phases": [
+      {
+        "id": 1,
+        "name": "I Could Have Tranced All Night",
+        "onEnter": [
+          {
+            "type": "mechanic",
+            "startTime": 0,
+            "data": {
+              "instance": "duty",
+              "function": "wave",
+              "args": {
+                "event": "Wave1",
+                "engage": {"Chalice": ["Wolf", "player"], "Ifrit": ["player"], "Ymhitra": ["Chalice", "Ifrit"], "Wolf": ["Chalice", "Ifrit"]}
+              }
+            }
+          }
+        ],
+        "onExit": [],
+        "schedules": [
+          {
+            "id": 1,
+            "name": "Y'mhitra healing",
+            "description": "Y'mhitra healing",
+            "loopType": "infinite",
+            "loopCount": 0,
+            "loopIntervalMs": 6700,
+            "timepoints": [
+              {
+                "type": "mechanic",
+                "startTime": 1500,
+                "data": {
+                  "instance": "duty",
+                  "function": "heal",
+                  "args": {"caster": "Ymhitra", "targets": ["player", "Ymhitra", "Wolf"], "belowPercent": 75, "actionId": 120}
+                }
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["Ifrit"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "revealAether", "args": {"pocket": 1}}}
+            }
+          },
+          {
+            "id": 2,
+            "enabled": true,
+            "condition": "directorSeqEquals",
+            "paramData": {"seq": 3},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "wave",
+                  "args": {"event": "Wave2", "engage": {"Garuda": ["player"], "Ymhitra": ["Garuda", "Chalice"], "Wolf": ["Garuda", "Chalice"]}}
+                }
+              }
+            }
+          },
+          {
+            "id": 3,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["Garuda"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "revealAether", "args": {"pocket": 2}}}
+            }
+          },
+          {
+            "id": 4,
+            "enabled": true,
+            "condition": "directorSeqEquals",
+            "paramData": {"seq": 4},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "wave",
+                  "args": {"event": "Wave3", "engage": {"Titan": ["player"], "Ymhitra": ["Titan", "Chalice"], "Wolf": ["Titan", "Chalice"]}}
+                }
+              }
+            }
+          },
+          {
+            "id": 5,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["Titan"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "revealAether", "args": {"pocket": 3}}}
+            }
+          },
+          {
+            "id": 6,
+            "enabled": true,
+            "condition": "directorSeqEquals",
+            "paramData": {"seq": 5},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "wave",
+                  "args": {
+                    "event": "Wave4",
+                    "engage": {
+                      "LastIfrit": ["player"],
+                      "LastTitan": ["player"],
+                      "LastGaruda": ["player"],
+                      "Ymhitra": ["LastIfrit", "LastTitan", "LastGaruda", "Chalice"],
+                      "Wolf": ["LastIfrit", "LastTitan", "LastGaruda", "Chalice"]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 7,
+            "enabled": true,
+            "condition": "directorSeqEquals",
+            "paramData": {"seq": 5},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "revealAether", "args": {"pocket": 4}}}
+            }
+          },
+          {
+            "id": 8,
+            "enabled": true,
+            "condition": "directorSeqEquals",
+            "paramData": {"seq": 6},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "revealAether", "args": {"pocket": 5}}}
+            }
+          },
+          {
+            "id": 9,
+            "enabled": true,
+            "condition": "directorSeqEquals",
+            "paramData": {"seq": 7},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "revealAether", "args": {"pocket": 6}}}
+            }
+          },
+          {
+            "id": 10,
+            "enabled": true,
+            "condition": "directorSeqEquals",
+            "paramData": {"seq": 8},
+            "action": {"type": "transitionPhase", "phaseId": 2}
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "name": "Dreadwyrm Trance",
+        "onEnter": [],
+        "onExit": [],
+        "schedules": [
+          {
+            "id": 1,
+            "name": "Y'mhitra healing",
+            "description": "Y'mhitra healing",
+            "loopType": "infinite",
+            "loopCount": 0,
+            "loopIntervalMs": 6700,
+            "timepoints": [
+              {
+                "type": "mechanic",
+                "startTime": 1500,
+                "data": {
+                  "instance": "duty",
+                  "function": "heal",
+                  "args": {"caster": "Ymhitra", "targets": ["player", "Ymhitra", "Wolf"], "belowPercent": 75, "actionId": 120}
+                }
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["LastIfrit", "LastTitan", "LastGaruda"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"scene": 20}}}
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

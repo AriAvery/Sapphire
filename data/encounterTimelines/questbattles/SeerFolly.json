@@ -326,7 +326,17 @@
     {"nameId": 40, "actionId": 381, "range": 5, "cooldownMs": 12000, "initialDelayMs": 3500},
     {"nameId": 40, "actionId": 1166, "range": 5, "cooldownMs": 12000, "initialDelayMs": 3500},
     {"nameId": 130, "actionId": 318, "range": 5, "cooldownMs": 12000, "initialDelayMs": 3500},
-    {"nameId": 56, "actionId": 1016, "range": 25, "cooldownMs": 12000, "initialDelayMs": 3500}
+    {"nameId": 56, "actionId": 1016, "range": 25, "cooldownMs": 12000, "initialDelayMs": 3500},
+    {"nameId": 1422, "baseId": 1675, "actionId": 129, "initialDelayMs": 3000, "cooldownMs": 26000, "range": 30, "npcSkill": true, "support": {"bases": [1675, 1676], "skipStatus": 151}},
+    {"nameId": 1422, "baseId": 1675, "actionId": 137, "initialDelayMs": 4000, "cooldownMs": 18000, "range": 30, "npcSkill": true, "support": {"bases": [1676], "player": true, "hpMax": 79, "skipStatus": 158}},
+    {"nameId": 1423, "baseId": 1676, "actionId": 129, "initialDelayMs": 3000, "cooldownMs": 26000, "range": 30, "npcSkill": true, "support": {"bases": [1675, 1676], "skipStatus": 151}},
+    {"nameId": 1423, "baseId": 1676, "actionId": 137, "initialDelayMs": 4000, "cooldownMs": 18000, "range": 30, "npcSkill": true, "support": {"bases": [1675], "player": true, "hpMax": 79, "skipStatus": 158}},
+    {"nameId": 56, "baseId": 1679, "actionId": 1120, "initialDelayMs": 1500, "cooldownMs": 14000, "range": 25, "npcSkill": true},
+    {"nameId": 1422, "baseId": 1675, "actionId": 119, "initialDelayMs": 8500, "cooldownMs": 10000, "range": 25, "npcSkill": true},
+    {"nameId": 1422, "baseId": 1675, "actionId": 121, "initialDelayMs": 12500, "cooldownMs": 19500, "range": 25, "npcSkill": true},
+    {"nameId": 1423, "baseId": 1676, "actionId": 119, "initialDelayMs": 8500, "cooldownMs": 10000, "range": 25, "npcSkill": true},
+    {"nameId": 1423, "baseId": 1676, "actionId": 121, "initialDelayMs": 12500, "cooldownMs": 19500, "range": 25, "npcSkill": true},
+    {"nameId": 1423, "baseId": 1676, "actionId": 138, "initialDelayMs": 18000, "cooldownMs": 84000, "range": 30, "npcSkill": true, "targetSelf": true}
   ],
   "combatProfiles": [
     {"nameId": 11, "autoAttackId": 870, "range": 3},

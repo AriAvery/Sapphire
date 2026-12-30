@@ -713,9 +713,7 @@ void Sapphire::Network::GameConnection::commandHandler( const Packets::FFXIVARR_
       break;
     }
     case PacketCommand::TELEPO_INVITATION_ANSWER:
-      Logger::info( "Party teleport reply {} without pending invitation", data.Arg0 );
-      // Offline companions never originate invitations. An unsolicited reply
-      // must neither authorize travel nor consume a personal teleport quote.
+      player.answerTeleportInvitation( data.Arg0 );
       break;
     case PacketCommand::TELEPO_INQUIRY: // Teleport
     {

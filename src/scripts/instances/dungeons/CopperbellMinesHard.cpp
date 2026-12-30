@@ -2,6 +2,7 @@
 #include <Territory/InstanceContent.h>
 #include <Territory/Dungeon.h>
 #include <Actor/EventObject.h>
+#include <Encounter/Encounter.h>
 
 using namespace Sapphire;
 
@@ -127,12 +128,15 @@ public:
     pEObj = instance.addEObj( "Crystallizedrock_5", 2003154, 0, 4534571, 4, { -78.472977f, -56.144230f, -6.125785f }, 0.991760f, 0.703581f, 0 ); 
 
 
+    instance.registerEncounterDefinition( World::Encounter::EncounterDefinition::load( "dungeons/copperbellMinesHard/CopperbellHardPacks" ),
+                                          instance.getAsInstanceContent() )->init();
     instance.getDungeon().load( "copperbellMinesHard" );
   }
 
   void onUpdate( InstanceContent& instance, uint64_t tickCount ) override
   {
-
+    if( instance.getState() == InstanceContentState::DutyInProgress )
+      instance.getEncounter( "CopperbellHardPacks" )->update( tickCount );
   }
 
   void onTalk( InstanceContent& instance, Entity::Player& player, Entity::EventObject& eobj, uint32_t eventId ) override

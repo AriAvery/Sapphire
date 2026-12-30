@@ -1,13 +1,13 @@
 {
   "version": 31,
   "key": "Oblivion",
-  "name": "white bear",
+  "name": "Snowclops",
   "arena": {
     "type": "cylinder",
     "center": [
       -93,
       35,
-      26
+      26.4
     ],
     "radius": 36,
     "height": 20
@@ -28,79 +28,20 @@
   "selectors": [],
   "mechanics": {},
   "actors": [
-    {
-      "id": 1,
-      "name": "Oblivion1",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 70002731,
-      "hp": 4562,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    },
-    {
-      "id": 2,
-      "name": "Oblivion2",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 70002732,
-      "hp": 3650,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    },
-    {
-      "id": 3,
-      "name": "Oblivion3",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 70002733,
-      "hp": 3650,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    }
+    {"id": 1, "name": "Oblivion1", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002731, "hp": 20925, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 2, "name": "Oblivion2", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002732, "hp": 13776, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 3, "name": "Oblivion3", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002733, "hp": 6888, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []}
   ],
   "actions": [
-    {
-      "nameId": 3028,
-      "actionId": 3086,
-      "cooldownMs": 13000,
-      "range": 25,
-      "fallbackPotency": 115,
-      "initialDelayMs": 4000,
-      "target": "randomPlayer"
-    },
-    {
-      "nameId": 3035,
-      "actionId": 3455,
-      "cooldownMs": 13000,
-      "range": 40,
-      "fallbackPotency": 115,
-      "initialDelayMs": 6000,
-      "targetSelf": true
-    }
+    {"nameId": 3032, "baseId": 3356, "actionId": 3260, "initialDelayMs": 10200, "cooldownMs": 13000, "range": 7, "fallbackPotency": 140, "targetSelf": true},
+    {"nameId": 3032, "baseId": 3356, "actionId": 3261, "initialDelayMs": 19500, "cooldownMs": 21000, "range": 8, "fallbackPotency": 155, "targetSelf": true},
+    {"nameId": 3035, "baseId": 3362, "actionId": 737, "initialDelayMs": 5000, "cooldownMs": 13500, "range": 4, "fallbackPotency": 100},
+    {"nameId": 3035, "baseId": 3362, "actionId": 2225, "initialDelayMs": 8000, "cooldownMs": 20000, "range": 30, "fallbackPotency": 110, "targetSelf": true},
+    {"nameId": 3034, "baseId": 3361, "actionId": 2224, "initialDelayMs": 900, "cooldownMs": 30000, "range": 25, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 3032, "baseId": 3356, "autoAttackId": 872, "intervalMs": 3000, "range": 3},
+    {"nameId": 3035, "baseId": 3362, "autoAttackId": 872, "intervalMs": 3000, "range": 3},
+    {"nameId": 3034, "baseId": 3361, "autoAttackId": null, "intervalMs": 3000, "range": 20}
   ]
 }

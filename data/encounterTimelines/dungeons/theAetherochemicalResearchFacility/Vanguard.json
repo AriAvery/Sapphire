@@ -1,0 +1,43 @@
+{
+  "version": 31,
+  "key": "Vanguard",
+  "name": "6th Legion magitek vanguard H-1",
+  "arena": {"type": "cylinder", "center": [-304, 400, -292], "radius": 36, "height": 20},
+  "completion": {"type": "allRequiredDefeated"},
+  "linkParticipants": true,
+  "lockout": {"enabled": false, "delayMs": 15000, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "Vanguard1",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 78003811,
+      "hp": 14000,
+      "flags": ["NoRoam"],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "Vanguard2",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 78003812,
+      "hp": 14000,
+      "flags": ["NoRoam"],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "actions": [{"nameId": 4341, "actionId": 4316, "cooldownMs": 14000, "range": 20, "fallbackPotency": 100, "initialDelayMs": 4500, "targetSelf": true}]
+}

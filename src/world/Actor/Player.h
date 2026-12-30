@@ -6,6 +6,7 @@
 #include <Util/SpawnIndexAllocator.h>
 #include <spdlog/fmt/fmt.h>
 #include <optional>
+#include <functional>
 
 #include "Chara.h"
 #include "BattleBuddy.h"
@@ -30,6 +31,9 @@ namespace Sapphire::World
   class OfflinePartyTest;
   namespace Spiritbond { enum class Activity; }
 }
+
+namespace Sapphire::Db { class Transaction; }
+namespace Sapphire::Entity { struct PlayerChange; }
 
 namespace Sapphire::Entity
 {
@@ -377,6 +381,9 @@ namespace Sapphire::Entity
     Common::PlayerTeleportQuery getTeleportQuery() const;
 
     void clearTeleportQuery();
+    void inviteTeleportParty( const Common::PlayerTeleportQuery& query );
+    void answerTeleportInvitation( uint32_t answer );
+    void withdrawTeleportInvitation( uint32_t leavingMember = 0 );
 
     void setDyeingInfo( uint32_t itemToDyeContainer, uint32_t itemToDyeSlot, uint32_t dyeBagContainer, uint32_t dyeBagSlot );
     void dyeItemFromDyeingInfo();
@@ -595,6 +602,13 @@ namespace Sapphire::Entity
     //////////////////////////////////////////////////////////////////////////////////////////////////////
     /*! generate the update sql based on update flags */
     void updateSql();
+
+    // A logical player operation has one commit point, including nested item grants.
+    bool commitChange( const std::function< bool( Db::Transaction& ) >& work );
+    bool changing() const { return m_change != nullptr; }
+    void afterCommit( std::function< void() > publish );
+    void changeStack( const ItemPtr& item, uint32_t quantity );
+    void changeSlot( const ItemContainerPtr& container, uint16_t slot, const ItemPtr& item );
 
     /*! initialize player data from db, by character id */
     bool loadFromDb( uint64_t characterId, bool forLogin );
@@ -930,6 +944,10 @@ namespace Sapphire::Entity
     std::array< uint64_t, 80 > m_recastEnd{};
     std::array< float, 80 > m_recastMax{};
 
+    PlayerChange* m_change = nullptr;
+    void flushInventory( Common::InventoryType type );
+    ItemPtr grantItem( uint32_t catalogId, uint32_t quantity, bool isHq, bool silent, bool canMerge, const Item* soldEquipment );
+    bool takeItem( uint32_t catalogId, uint32_t quantity, bool isHq );
     InventoryMap m_storageMap;
 
     Common::Vector3 m_prevPos{};
@@ -1053,7 +1071,27 @@ namespace Sapphire::Entity
     uint32_t m_emoteMode;
     PosePreferences m_posePreferences{};
 
+    enum class TeleportResult : uint8_t
+    {
+      Accepted = 0,
+      Unavailable = 1,
+      InsufficientGil = 2,
+      NotAttuned = 5,
+      Unconscious = 7,
+      AlreadyTeleporting = 8
+    };
+
+    struct TeleportInvitation
+    {
+      uint16_t destination;
+      uint32_t sender;
+      uint32_t origin;
+      uint64_t partyId;
+    };
+
+    TeleportResult teleportGuestStatus( uint16_t destination ) const;
     Common::PlayerTeleportQuery m_teleportQuery{};
+    std::optional< TeleportInvitation > m_teleportInvitation;
 
     struct PlayerDyeingInfo
     {
@@ -1081,6 +1119,7 @@ namespace Sapphire::Entity
     std::array< PhysicalBonus, Common::ARRSIZE_CLASSJOB > m_physicalBonuses{};
     void refreshAttributes();
     std::array< uint32_t, 14 > m_targetMarks{};
+    void sendTargetMark( uint32_t sender, uint32_t slot );
     void applyTargetMark( uint32_t sender, uint32_t index, uint32_t target );
 
     FriendListIDVec m_friendList{};

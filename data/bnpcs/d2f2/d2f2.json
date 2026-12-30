@@ -1,0 +1,27 @@
+{
+  "Quest_HeaVna610": {
+    "bnpcs": {
+      "5860146": {
+        "Behaviour": {"dropItem":0,"moveAI":1,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":0,"wanderingRange":6},
+        "SenseInfo": {"Sense":[2,0],"SenseRange":[10,10],"senseRangeRate":0.0,"territoryRange":0},
+        "baseInfo": {"activeType":0,"baseId":4375,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":5860146,"level":59,"nameId":4286,"position":[-488.76199,137.51601,736.96899],"rotation":-0.094108},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":0,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      },
+      "5860149": {
+        "Behaviour": {"dropItem":0,"moveAI":1,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":0,"wanderingRange":6},
+        "SenseInfo": {"Sense":[2,0],"SenseRange":[10,10],"senseRangeRate":0.0,"territoryRange":0},
+        "baseInfo": {"activeType":0,"baseId":4375,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":5860149,"level":59,"nameId":4286,"position":[-484.978,138.27,740.22998],"rotation":-1.66499},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":0,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      },
+      "5860150": {
+        "Behaviour": {"dropItem":0,"moveAI":1,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":0,"wanderingRange":6},
+        "SenseInfo": {"Sense":[2,0],"SenseRange":[10,10],"senseRangeRate":0.0,"territoryRange":0},
+        "baseInfo": {"activeType":0,"baseId":4375,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":5860150,"level":59,"nameId":4286,"position":[-492.332,137.85699,740.29199],"rotation":1.56733},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":0,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      }
+    }
+  }
+}

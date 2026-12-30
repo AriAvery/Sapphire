@@ -2,6 +2,8 @@
 
 #include "CommonNetwork.h"
 
+#include <functional>
+
 namespace Sapphire::Network::Packets
 {
 
@@ -38,6 +40,12 @@ namespace Sapphire::Network::Packets
   /// Buffer with an offset must be pointing to start of FFXIVARR_PACKET_SEGMENT_HEADER data.
   PacketParseResult getPacket( const std::vector< uint8_t >& buffer, const uint32_t offset,
                                FFXIVARR_PACKET_RAW& packet );
+
+  /// Consume all complete frames from the front of the buffer.
+  /// Partial trailing frame data is preserved in the buffer.
+  PacketParseResult consumeFrames( std::vector< uint8_t >& buffer,
+                                   const std::function< void( const FFXIVARR_PACKET_HEADER&,
+                                                              const std::vector< FFXIVARR_PACKET_RAW >& ) >& callback );
 
   bool checkHeader( const FFXIVARR_PACKET_HEADER& header );
 

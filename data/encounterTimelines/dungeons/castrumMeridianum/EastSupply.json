@@ -1,0 +1,53 @@
+{
+  "version": 31,
+  "key": "EastSupply",
+  "name": "East supply Vanguard and Reaper",
+  "arena": {"type": "cylinder", "center": [47, 67, 85], "radius": 35, "height": 22},
+  "completion": {"type": "allRequiredDefeated"},
+  "linkParticipants": true,
+  "useEnemySkills": false,
+  "lockout": {"enabled": false, "delayMs": 15000, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "Npc4324108",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 4324108,
+      "hp": 12917,
+      "flags": ["NoRoam"],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "Npc4248518",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 4248518,
+      "hp": 10332,
+      "flags": ["NoRoam", "AutoAttackDisabled"],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "actions": [
+    {"nameId": 269, "baseId": 1879, "actionId": 1433, "initialDelayMs": 5600, "cooldownMs": 19000, "range": 30, "fallbackPotency": 160, "target": "randomPlayer"},
+    {"nameId": 269, "baseId": 1879, "actionId": 1434, "initialDelayMs": 9600, "cooldownMs": 9300, "range": 6, "fallbackPotency": 130},
+    {"nameId": 2092, "baseId": 2248, "actionId": 1431, "initialDelayMs": 2100, "cooldownMs": 4700, "range": 10, "fallbackPotency": 65},
+    {"nameId": 2092, "baseId": 2248, "actionId": 1432, "initialDelayMs": 11200, "cooldownMs": 9000, "range": 40, "fallbackPotency": 120, "target": "randomPlayer"}
+  ],
+  "selectors": [],
+  "mechanics": {},
+  "combatProfiles": [
+    {"nameId": 269, "baseId": 1879, "autoAttackId": 870, "intervalMs": 3000, "range": 3},
+    {"nameId": 2092, "baseId": 2248, "autoAttackId": null, "intervalMs": 3000, "range": 3}
+  ]
+}

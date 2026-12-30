@@ -2,6 +2,9 @@
 #include <Territory/Dungeon.h>
 #include <Territory/InstanceContent.h>
 #include <Actor/EventObject.h>
+#include <Actor/Player.h>
+#include <Manager/EventMgr.h>
+#include <Util/UtilMath.h>
 
 using namespace Sapphire;
 
@@ -34,7 +37,7 @@ public:
     pEObj = instance.addEObj( "sgbg_w_emp_015_01a", 2000565, 4204866, 4248223, 4, { 210.588501f, 88.962471f, -106.430901f }, 0.991760f, 0.000048f, 0 ); 
     // States -> blue_on (id: 5) red_on (id: 6) light_off (id: 7) 
 
-    pEObj = instance.addEObj( "Disposalchute", 2000597, 0, 4248289, 4, { 40.790581f, 71.410004f, -11.781850f }, 0.991760f, 1.191010f, 0 ); 
+    pEObj = instance.addEObj( "Disposalchute", 2000597, 0, 4248289, 4, { 39.350000f, 71.410004f, -11.781850f }, 0.991760f, 1.191010f, 0 );
 
     pEObj = instance.addEObj( "unknown_7", 2000566, 4204867, 4248314, 4, { -62.804321f, 72.657097f, 180.368805f }, 1.000000f, 0.000000f, 0 ); 
 
@@ -162,7 +165,25 @@ public:
 
   void onTalk( InstanceContent& instance, Entity::Player& player, Entity::EventObject& eobj, uint32_t eventId ) override
   {
-    instance.getDungeon().interact( player, eobj );
+    auto& dungeon = instance.getDungeon();
+    const std::string name = eobj.getName();
+    // A cannon can be fired again. Complete a fresh interaction for every
+    // shot, and revalidate the object when a cast finishes or is cancelled.
+    if( name.find( "MarkXLIIIantiaircraftcannon" ) == 0 )
+    {
+      if( !dungeon.isCurrentObjective( name ) || eobj.getPermissionInvisibility() ||
+          !instance.isPlayerBound( player.getId() ) || player.getTerritoryId() != instance.getGuId() ||
+          !player.isAlive() || player.hasAction() || Common::Util::distance( player.getPos(), eobj.getPos() ) > 7.f )
+        return;
+      eventMgr().eventActionStart( player, eventId, 24,
+        [ area = instance.getAsInstanceContent(), name ]( Entity::Player& user, uint32_t, uint64_t )
+        {
+          if( auto gun = area->getEObjByName( name ) )
+            area->getDungeon().interact( user, *gun );
+        }, nullptr, 0 );
+      return;
+    }
+    dungeon.interact( player, eobj );
   }
 };
 

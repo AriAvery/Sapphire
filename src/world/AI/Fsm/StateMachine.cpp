@@ -52,7 +52,12 @@ void AI::Fsm::StateMachine::update( uint64_t tickCount )
     m_pCurrentState->setInitialised( true );
   }
 
-  m_pCurrentState->onUpdate( pOwner, tickCount );
+  // A waypoint callback may replace its own state. Keep it alive until
+  // onUpdate returns and let the new state enter before testing transitions.
+  auto current = m_pCurrentState;
+  current->onUpdate( pOwner, tickCount );
+  if( current != m_pCurrentState )
+    return;
 
   TransitionPtr transition = m_pCurrentState->getTriggeredTransition( pOwner );
   volatile TransitionPtr pTransition2 = transition;

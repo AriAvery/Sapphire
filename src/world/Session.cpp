@@ -3,6 +3,7 @@
 #include <Util/Util.h>
 #include <Network/PacketContainer.h>
 #include <Logging/Logger.h>
+#include <Database/CharacterLease.h>
 #include <Service.h>
 
 #include "Network/GameConnection.h"
@@ -27,6 +28,8 @@ Sapphire::World::Session::Session( uint32_t entityId, const Notifications::Sessi
 {
   m_connectTimeMs = Common::Util::getTimeMs();
 }
+
+Sapphire::World::Session::~Session() = default;
 
 void Sapphire::World::Session::setZoneConnection( Network::GameConnectionPtr pZoneCon )
 {
@@ -56,15 +59,17 @@ bool Sapphire::World::Session::loadPlayer()
 
   m_isValid = false;
 
-  m_pPlayer = playerMgr.getPlayer( m_entityId );
+  const auto& config = Common::Service< WorldServer >::ref().getConfig().global.database;
+  auto lease = std::make_unique< Db::CharacterLease >( config );
+  const auto id = lease->claim( m_entityId );
+  if( !id )
+    return false;
 
+  m_pPlayer = playerMgr.syncPlayer( id );
   if( !m_pPlayer )
     return false;
 
-  // check and sync player data on login
-  if( !playerMgr.syncPlayer( m_pPlayer->getCharacterId() ) )
-    return false;
-
+  m_lease = std::move( lease );
   m_isValid = true;
   return true;
 }
@@ -83,6 +88,20 @@ void Sapphire::World::Session::close()
   if( m_lifecycle == Lifecycle::Closed )
     return;
 
+  m_isValid = false;
+  if( m_pPlayer )
+  {
+    // A failed final save keeps the session reserved for retry, without
+    // publishing a second logout or running another gameplay tick.
+    if( m_lifecycle != Lifecycle::Saving )
+    {
+      m_lifecycle = Lifecycle::Saving;
+      m_pPlayer->setConnected( false );
+      m_events.loggedOut.publish( { *m_pPlayer, *this } );
+    }
+    m_pPlayer->unload();
+  }
+  m_lease.reset();
   m_lifecycle = Lifecycle::Closed;
 
   if( m_pZoneConnection )
@@ -90,13 +109,6 @@ void Sapphire::World::Session::close()
 
   if( m_pChatConnection )
     m_pChatConnection->disconnect();
-
-  // remove the session from the player
-  if( m_pPlayer )
-  {
-    m_events.loggedOut.publish( { *m_pPlayer, *this } );
-    m_pPlayer->unload();
-  }
 }
 
 uint32_t Sapphire::World::Session::getId() const
@@ -238,7 +250,7 @@ void Sapphire::World::Session::processInQueue()
   m_pZoneConnection->processInQueue();
 }
 
-void Sapphire::World::Session::update()
+void Sapphire::World::Session::update() try
 {
   if( m_isReplaying )
     processReplay();
@@ -250,12 +262,21 @@ void Sapphire::World::Session::update()
 
   if( Common::Util::getTimeSeconds() - static_cast< uint32_t >( getLastSqlTime() ) > 10 )
   {
-    updateLastSqlTime();
+    if( !m_lease->alive() )
+    {
+      m_isValid = false;
+      throw Mysql::Error( "Lost the character login lease" );
+    }
     m_pPlayer->updateSql();
+    updateLastSqlTime();
   }
 
   processOutQueue();
   processChatQueues();
+}
+catch( const Mysql::Error& error )
+{
+  Logger::error( "Database operation failed for session {}: {}", getId(), error.what() );
 }
 
 Sapphire::Entity::PlayerPtr Sapphire::World::Session::getPlayer() const

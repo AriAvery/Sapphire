@@ -131,6 +131,15 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
 
       m_data.NpcId = bnpc.getBNpcBaseId();
       m_data.NameId = bnpc.getBNpcNameId();
+      if( !pSubActor && ( ( m_data.FATE >= 196 && m_data.FATE <= 207 ) || bnpc.getLayoutId() == 72002701 ) &&
+          m_data.NpcId == 882 && m_data.NameId == 887 )
+        m_data.Mount.Id = 42; // Sleipnir in the 3.3 Mount sheet.
+      // Castrum Meridianum's reapers and Livia's first phase are humans in
+      // 3.3 BNpcBase rows with Model 0, shown on their magitek armor mounts.
+      if( !pSubActor && territory == 217 &&
+          ( ( m_data.NameId == 2092 && ( m_data.NpcId == 2248 || m_data.NpcId == 2254 ) ) ||
+            ( m_data.NpcId == 2027 && m_data.NameId == 2118 ) ) )
+        m_data.Mount.Id = m_data.NameId == 2092 ? 14 : 16;
 
       // todo: map out flags
       if( bnpc.hasFlag( Entity::BNpcFlag::Untargetable ) )
@@ -187,6 +196,17 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
         {
           m_data.LayoutId = 4145900;
           m_data.NpcId = 434;
+          m_data.ModelCharaId = 480;
+          m_data.ParentId = 0;
+          m_data.PermissionInvisibility = 0;
+        }
+        // The FATE Charybdis casters are separate, invisible BNpcBase 570
+        // actors. Sending the parent's model leaves stationary Behemoths behind.
+        if( territory == 155 && ( bnpc.getFateId() == 505 || bnpc.getFateId() == 506 ) &&
+            bnpc.getBNpcNameId() == 655 && pSubActor->name.find( "Charybdis" ) == 0 )
+        {
+          m_data.LayoutId = 0;
+          m_data.NpcId = 570;
           m_data.ModelCharaId = 480;
           m_data.ParentId = 0;
           m_data.PermissionInvisibility = 0;

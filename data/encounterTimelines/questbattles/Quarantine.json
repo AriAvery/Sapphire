@@ -1,0 +1,124 @@
+{
+  "version": 31,
+  "key": "Quarantine",
+  "name": "Quarantine",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "ALKAZOLKA_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5874600,
+      "hp": 12226,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 2,
+      "name": "P1_GOLEM_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5874601,
+      "hp": 70260,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {"duty": "QuestBattleObjectives"},
+  "instanceOwned": true,
+  "ambientActions": [
+    {"nameId": 2147, "baseId": 4330, "actionId": 1313, "initialDelayMs": 21300, "cooldownMs": 41700, "range": 3, "fallbackPotency": 65},
+    {"nameId": 2147, "baseId": 4330, "actionId": 31, "initialDelayMs": 29900, "cooldownMs": 46500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 2147, "baseId": 4330, "actionId": 35, "initialDelayMs": 34500, "cooldownMs": 37000, "range": 4, "fallbackPotency": 65},
+    {"nameId": 2147, "baseId": 4330, "actionId": 47, "initialDelayMs": 43100, "cooldownMs": 45600, "range": 4, "fallbackPotency": 65},
+    {"nameId": 2147, "baseId": 4330, "actionId": 33, "initialDelayMs": 45000, "cooldownMs": 15099, "range": 4, "fallbackPotency": 65},
+    {"nameId": 2147, "baseId": 4330, "actionId": 37, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4107, "baseId": 4331, "actionId": 1417, "initialDelayMs": 4900, "cooldownMs": 40599, "range": 12, "fallbackPotency": 95},
+    {"nameId": 4107, "baseId": 4331, "actionId": 482, "initialDelayMs": 38400, "cooldownMs": 41400, "range": 6, "fallbackPotency": 95, "targetSelf": true},
+    {"nameId": 4107, "baseId": 4331, "actionId": 1418, "initialDelayMs": 45000, "cooldownMs": 41600, "range": 12, "fallbackPotency": 95},
+    {"nameId": 4107, "baseId": 4331, "actionId": 1419, "initialDelayMs": 45000, "cooldownMs": 59600, "range": 14, "fallbackPotency": 95},
+    {"nameId": 4107, "baseId": 4331, "actionId": 1416, "initialDelayMs": 45000, "cooldownMs": 59500, "range": 3, "fallbackPotency": 65},
+    {"nameId": 2147, "baseId": 4330, "actionId": 14, "initialDelayMs": 6000, "cooldownMs": 12500, "range": 5, "npcSkill": true, "targetSelf": true},
+    {"nameId": 2147, "baseId": 4330, "actionId": 32, "initialDelayMs": 8000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true}
+  ],
+  "director": {
+    "name": "Duty",
+    "phases": [
+      {
+        "id": 1,
+        "name": "Quarantine",
+        "onEnter": [
+          {
+            "type": "mechanic",
+            "startTime": 0,
+            "data": {
+              "instance": "duty",
+              "function": "formation",
+              "args": {"event": "Wave1", "enemies": ["P1_GOLEM_01"], "allies": ["ALKAZOLKA_01"], "protect": ["ALKAZOLKA_01"]}
+            }
+          }
+        ],
+        "onExit": [],
+        "schedules": [
+          {
+            "id": 1,
+            "name": "ALKAZOLKA_01 healing",
+            "description": "ALKAZOLKA_01 healing",
+            "loopType": "infinite",
+            "loopCount": 0,
+            "loopIntervalMs": 6800,
+            "timepoints": [
+              {
+                "type": "mechanic",
+                "startTime": 1500,
+                "data": {
+                  "instance": "duty",
+                  "function": "heal",
+                  "args": {"caster": "ALKAZOLKA_01", "targets": ["player", "ALKAZOLKA_01"], "belowPercent": 75, "actionId": 120}
+                }
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["ALKAZOLKA_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"failed": true}}}
+            }
+          },
+          {
+            "id": 2,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["P1_GOLEM_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {"instance": "duty", "function": "finish", "args": {"scene": 6, "protect": ["ALKAZOLKA_01"]}}
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

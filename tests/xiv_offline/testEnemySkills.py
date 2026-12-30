@@ -56,6 +56,7 @@ class EnemySkillTests(unittest.TestCase):
         self.assertEqual(ambient[157, 344], {865})
         self.assertEqual([p["autoAttackId"] for p in reef["combatProfiles"]
                           if p["nameId"] == 344 and p.get("baseId") == 982], [872])
+        self.assertEqual(special[217, 2206, 1885], ("static cannon", 0))
         self.assertEqual(special[161, 629, 1395], ("auto-attack", 870))
         self.assertEqual(special[161, 984, 1399], ("auto-attack", 872))
         self.assertEqual(enabled[161, 631, 1396], {401, 402})
@@ -114,6 +115,43 @@ class EnemySkillTests(unittest.TestCase):
         catalogue["hazards"].append(catalogue["hazards"][0])
         with self.assertRaises(ValueError):
             mapper.dungeon_behaviors(catalogue, groups, enabled, ambient, actions)
+
+    def test_castrum_patrols(self):
+        _, _, groups, _ = mapper.inventory()
+        catalogue = mapper.read(mapper.DATA / "enemySkills.json")
+        # Territory 217 direct actions by BNpcBase, excluding DOT ticks and allied scripts.
+        expected = {
+            1865: (870, {717, 10}),
+            1866: (870, {720}),
+            1867: (871, {722}),
+            1869: (0, {968, 1441, 1440}),
+            1870: (873, {100, 113}),
+            1871: (0, {969, 120}),
+            1878: (870, {510, 511}),
+            2248: (0, {1431, 1432}),
+            2249: (870, {1425, 1426, 1427}),
+            2250: (870, {607, 608, 609}),
+        }
+        seen = set()
+        for row in catalogue["profiles"]:
+            if row["territory"] != 217:
+                continue
+            base = row["baseId"]
+            if base not in expected:
+                continue
+            self.assertTrue(groups[217, row["nameId"], base])
+            self.assertEqual((row["minLevel"], row["maxLevel"]), (50, 50))
+            self.assertEqual((row["autoAttackId"], {s["actionId"] for s in row["skills"]}), expected[base])
+            seen.add(base)
+        self.assertEqual(seen, set(expected))
+        self.assertEqual(len(groups[217, 2120, 1867]), 4)
+        self.assertEqual(len(groups[217, 2206, 1885]), 8)
+        perimeter = mapper.read(mapper.DATA / "encounterTimelines/dungeons/castrumMeridianum/Searchlights.json")
+        centurion = {a["actionId"] for a in perimeter["actions"] if a.get("baseId") == 1881}
+        self.assertEqual(centurion, {10, 17, 20, 403, 404, 717, 718})
+        self.assertTrue(all(str(a) in catalogue["effects"] for a in centurion))
+        self.assertEqual(catalogue["effects"]["607"]["statuses"][0]["id"], 151)
+        self.assertEqual(catalogue["effects"]["608"]["statuses"][0]["id"], 2)
 
     def test_stone_vigil_packs_follow_layout(self):
         layout = mapper.read(mapper.DATA / "bnpcs/r1d1/r1d1.json")

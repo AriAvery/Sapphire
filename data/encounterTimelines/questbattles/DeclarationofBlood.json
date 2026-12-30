@@ -1,0 +1,284 @@
+{
+  "version": 31,
+  "key": "DeclarationofBlood",
+  "name": "Declaration of Blood",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "FRAY",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5892100,
+      "hp": 2112,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 2,
+      "name": "P1_MOB_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5892107,
+      "hp": 696,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 3,
+      "name": "P2_HEALER_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5892108,
+      "hp": 696,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "P2_HEALER_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5892109,
+      "hp": 696,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "P1_MOB_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5892110,
+      "hp": 696,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 6,
+      "name": "P1_MOB_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5892111,
+      "hp": 696,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 7,
+      "name": "P1_MOB_04",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5892113,
+      "hp": 696,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 8,
+      "name": "P1_MOB_05",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5892115,
+      "hp": 696,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 9,
+      "name": "P2_MOB_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5892116,
+      "hp": 696,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 10,
+      "name": "P2_MOB_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5892118,
+      "hp": 696,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 11,
+      "name": "P2_MOB_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5892119,
+      "hp": 696,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 12,
+      "name": "P2_MOB_04",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5892121,
+      "hp": 696,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 13,
+      "name": "P1_BOSS",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5892101,
+      "hp": 9504,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {"duty": "QuestBattleObjectives"},
+  "instanceOwned": true,
+  "ambientActions": [
+    {"nameId": 4259, "baseId": 4728, "actionId": 127, "initialDelayMs": 1500, "cooldownMs": 13599, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4259, "baseId": 4728, "actionId": 119, "initialDelayMs": 1500, "cooldownMs": 10000, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4259, "baseId": 4728, "actionId": 121, "initialDelayMs": 6000, "cooldownMs": 5500, "range": 25, "fallbackPotency": 65},
+    {"nameId": 4266, "baseId": 4726, "actionId": 4819, "initialDelayMs": 2000, "cooldownMs": 12000, "range": 30, "npcSkill": true, "support": {"bases": [4725, 4727], "hpMax": 74}},
+    {"nameId": 4267, "baseId": 4727, "actionId": 495, "initialDelayMs": 6500, "cooldownMs": 31500, "range": 6, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4267, "baseId": 4727, "actionId": 496, "initialDelayMs": 12500, "cooldownMs": 16000, "range": 6, "npcSkill": true, "targetSelf": true}
+  ],
+  "director": {
+    "name": "Duty",
+    "phases": [
+      {
+        "id": 1,
+        "name": "Declaration of Blood",
+        "onEnter": [
+          {
+            "type": "mechanic",
+            "startTime": 0,
+            "data": {
+              "instance": "duty",
+              "function": "formation",
+              "args": {
+                "event": "Wave1",
+                "enemies": [
+                  "P1_MOB_01",
+                  "P2_HEALER_01",
+                  "P2_HEALER_02",
+                  "P1_MOB_02",
+                  "P1_MOB_03",
+                  "P1_MOB_04",
+                  "P1_MOB_05",
+                  "P2_MOB_01",
+                  "P2_MOB_02",
+                  "P2_MOB_03",
+                  "P2_MOB_04"
+                ],
+                "allies": ["FRAY"],
+                "protect": ["FRAY"]
+              }
+            }
+          }
+        ],
+        "onExit": [],
+        "schedules": [],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["FRAY"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"failed": true}}}
+            }
+          },
+          {
+            "id": 2,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {
+              "actors": [
+                "P1_MOB_01",
+                "P2_HEALER_01",
+                "P2_HEALER_02",
+                "P1_MOB_02",
+                "P1_MOB_03",
+                "P1_MOB_04",
+                "P1_MOB_05",
+                "P2_MOB_01",
+                "P2_MOB_02",
+                "P2_MOB_03",
+                "P2_MOB_04"
+              ]
+            },
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {"event": "Wave2", "enemies": ["P1_BOSS"], "allies": ["FRAY"], "protect": ["FRAY"]}
+                }
+              }
+            }
+          },
+          {
+            "id": 3,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["P1_BOSS"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "revealObjective", "args": {"index": 1}}}
+            }
+          },
+          {
+            "id": 4,
+            "enabled": true,
+            "condition": "directorSeqEquals",
+            "paramData": {"seq": 3},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"scene": 0, "protect": ["FRAY"]}}}
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

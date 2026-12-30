@@ -10,6 +10,7 @@
 #include <Quest/QuestRequirements.h>
 #include <Network/PacketDef/Zone/ServerZoneDef.h>
 #include <Network/CommonActorControl.h>
+#include "ActorControlPacket.h"
 #include "ActorControlSelfPacket.h"
 
 namespace Sapphire::Network::Packets::WorldPackets::Server
@@ -24,14 +25,22 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
 
   // The server routes by instance GUID. WarpStart and MoveTerritory use
   // territory types even when two parties occupy separate copies of a duty.
-  inline auto makeWarpStart( uint32_t actor, Common::WarpType type, uint16_t territory, bool tagDestination = false )
+  inline auto makeWarpStart( uint32_t actor, Common::WarpType type, uint16_t territory, bool tagDestination = false,
+                             Common::WarpEffect effect = Common::WarpEffect::Hide )
   {
     const bool entry = type == Common::WARP_TYPE_INSTANCE_CONTENT;
     const bool exit = type == Common::WARP_TYPE_CONTENT_END_RETURN;
     const uint32_t destination = exit ? ( tagDestination ? 0x8000u | territory : 0u ) : territory;
     return makeActorControlSelf( actor, ActorControl::WarpStart, exit ? 12u : static_cast< uint32_t >( type ),
-                                 type == Common::WARP_TYPE_TOWN_TRANSLATE ? 4u : 1u,
+                                 static_cast< uint32_t >( type == Common::WARP_TYPE_TOWN_TRANSLATE ? Common::WarpEffect::Teleport : effect ),
                                  entry || exit ? 1u : 0u, destination, 1u );
+  }
+
+  inline auto makeWarpDeparture( uint32_t actor, const FFXIVIpcActorControlSelf& start, uint16_t territory, bool crossedZoneLine )
+  {
+    const bool teleport = start.param1 == Common::WARP_TYPE_TELEPO;
+    return makeActorControl( actor, ActorControl::ActorDespawnEffect, teleport ? start.param2 : start.param1,
+                             territory, crossedZoneLine, 0, teleport );
   }
 
   inline uint32_t arrivalAnimation( Common::WarpType type )

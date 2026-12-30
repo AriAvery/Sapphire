@@ -37,7 +37,7 @@
         "activation": "initial"
       },
       "layoutId": 4509150,
-      "hp": 20000,
+      "hp": 88896,
       "flags": [
         "NoRoam"
       ],
@@ -48,22 +48,261 @@
     },
     {
       "id": 2,
-      "name": "Halicarnassus2",
+      "name": "ManorSentry",
       "type": "bnpc",
       "binding": {
         "source": "definition",
-        "activation": "initial"
+        "activation": "timeline"
       },
-      "layoutId": 4509151,
-      "hp": 2100,
+      "layoutId": 4509154,
+      "hp": 8611,
       "flags": [
-        "NoRoam"
+        "NoRoam",
+        "StayAlive",
+        "AutoAttackDisabled"
       ],
       "completionRole": "required",
       "triggers": [],
       "phases": [],
-      "subactors": []
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 3,
+      "name": "ManorMaidservant1",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4509152,
+      "hp": 10332,
+      "flags": [
+        "NoRoam",
+        "StayAlive"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 4,
+      "name": "ManorMaidservant2",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4509519,
+      "hp": 10332,
+      "flags": [
+        "NoRoam",
+        "StayAlive"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 5,
+      "name": "LadyAmandine",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4509151,
+      "hp": 22388,
+      "flags": [
+        "NoRoam",
+        "StayAlive",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
     }
   ],
-  "actions": []
+  "actions": [
+    {
+      "nameId": 2346,
+      "initialDelayMs": 3000,
+      "cooldownMs": 26500,
+      "range": 50,
+      "actionId": 1719,
+      "fallbackPotency": 70,
+      "targetSelf": true,
+      "hpMax": 30,
+      "afterWave": 3
+    },
+    {
+      "nameId": 2346,
+      "initialDelayMs": 6500,
+      "cooldownMs": 43000,
+      "range": 50,
+      "actionId": 1718,
+      "fallbackPotency": 310,
+      "hpMax": 40
+    },
+    {
+      "nameId": 2346,
+      "initialDelayMs": 3000,
+      "cooldownMs": 54000,
+      "range": 50,
+      "actionId": 1716,
+      "fallbackPotency": 160,
+      "targetSelf": true,
+      "hpMax": 55
+    },
+    {
+      "nameId": 2346,
+      "initialDelayMs": 3000,
+      "cooldownMs": 34000,
+      "range": 50,
+      "actionId": 1717,
+      "fallbackPotency": 260,
+      "target": "randomPlayer",
+      "afterWave": 1
+    },
+    {
+      "nameId": 2346,
+      "initialDelayMs": 8000,
+      "cooldownMs": 20000,
+      "range": 50,
+      "actionId": 1714,
+      "fallbackPotency": 155,
+      "target": "randomPlayer",
+      "untilWave": 1
+    },
+    {
+      "nameId": 2346,
+      "initialDelayMs": 19000,
+      "cooldownMs": 28500,
+      "range": 50,
+      "actionId": 1715,
+      "fallbackPotency": 235,
+      "hpMin": 41
+    },
+    {
+      "nameId": 428,
+      "initialDelayMs": 3500,
+      "cooldownMs": 30000,
+      "range": 25,
+      "actionId": 1008,
+      "once": true
+    },
+    {
+      "nameId": 428,
+      "initialDelayMs": 12800,
+      "cooldownMs": 30000,
+      "range": 8,
+      "actionId": 513,
+      "fallbackPotency": 90,
+      "targetSelf": true
+    },
+    {
+      "nameId": 428,
+      "initialDelayMs": 500,
+      "cooldownMs": 3100,
+      "range": 25,
+      "actionId": 970,
+      "fallbackPotency": 75
+    },
+    {
+      "nameId": 633,
+      "initialDelayMs": 5000,
+      "cooldownMs": 30000,
+      "range": 25,
+      "actionId": 854,
+      "fallbackPotency": 185,
+      "target": "randomPlayer"
+    },
+    {
+      "nameId": 2917,
+      "initialDelayMs": 1300,
+      "cooldownMs": 22000,
+      "range": 25,
+      "actionId": 1842,
+      "fallbackPotency": 285
+    },
+    {
+      "nameId": 2917,
+      "initialDelayMs": 13500,
+      "cooldownMs": 30000,
+      "range": 9,
+      "actionId": 1724,
+      "fallbackPotency": 140,
+      "targetSelf": true
+    },
+    {
+      "nameId": 2917,
+      "initialDelayMs": 6300,
+      "cooldownMs": 3100,
+      "range": 25,
+      "actionId": 966,
+      "fallbackPotency": 90
+    }
+  ],
+  "waves": [
+    {
+      "source": 4509150,
+      "hpMax": 80,
+      "actors": [
+        4509154
+      ],
+      "consumeAction": 1762,
+      "consumeDelayMs": 11000
+    },
+    {
+      "source": 4509150,
+      "hpMax": 60,
+      "actors": [
+        4509152,
+        4509519
+      ],
+      "consumeAction": 1762,
+      "consumeDelayMs": 17500
+    },
+    {
+      "source": 4509150,
+      "hpMax": 40,
+      "actors": [
+        4509151
+      ],
+      "consumeAction": 1762,
+      "consumeDelayMs": 21000
+    }
+  ],
+  "combatProfiles": [
+    {
+      "nameId": 2346,
+      "baseId": 2419,
+      "autoAttackId": 870,
+      "intervalMs": 3000
+    },
+    {
+      "nameId": 428,
+      "baseId": 2422,
+      "autoAttackId": null,
+      "intervalMs": 3000
+    },
+    {
+      "nameId": 633,
+      "baseId": 2421,
+      "autoAttackId": 870,
+      "intervalMs": 3000
+    },
+    {
+      "nameId": 2917,
+      "baseId": 2420,
+      "autoAttackId": null,
+      "intervalMs": 3000
+    }
+  ]
 }

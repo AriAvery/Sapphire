@@ -47,5 +47,8 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 1527, "baseId": 2157, "actionId": 482, "initialDelayMs": 5000, "cooldownMs": 15000, "range": 6, "targetSelf": true}
+  ]
 }

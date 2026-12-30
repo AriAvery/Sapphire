@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {"encounter": "Stacks", "open": ["unknown_4"]},
+    {"encounter": "Archives", "open": ["unknown_5"]},
+    {"encounter": "ReadingRoom", "open": ["unknown_6"]},
+    {"encounter": "DemonTome", "open": ["unknown_7"], "sequence": 1, "checkpoint": [33, 0, 0]},
+    {"encounter": "Shelves", "open": ["unknown_8"]},
+    {"encounter": "Gallery", "open": ["unknown_9"]},
+    {"encounter": "Annex", "open": ["unknown_10"]},
+    {"encounter": "Byblos", "open": ["unknown_11"], "sequence": 2, "checkpoint": [177, -8, 3]},
+    {"encounter": "RestrictedSection", "open": ["unknown_12"]},
+    {"encounter": "Vault", "open": ["unknown_13"]},
+    {"encounter": "Bibliotaph", "sequence": 3}
+  ],
+  "treasure": []
+}

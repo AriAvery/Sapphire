@@ -32,8 +32,10 @@ namespace Sapphire::World::OfflinePartyDetail
     std::weak_ptr< Entity::BNpc > pAttackTarget;
     uint64_t attackAt = 0;
     uint64_t nextAttackCheck = 0;
+    uint64_t assistSince = 0;
     CompanionCombat::Recasts recasts;
     uint64_t raisePendingUntil = 0;
+    uint64_t returnAt = 0;
     std::weak_ptr< Entity::Chara > pCastTarget;
     bool combatCast = false;
     uint16_t buffStatus = 0;

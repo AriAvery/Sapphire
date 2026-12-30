@@ -46,6 +46,7 @@ namespace Sapphire::World
       participant.itemCount = 0;
       participant.recent.fill( 0 );
       participant.nextPickup = 0;
+      participant.pickupTarget = 0;
     }
   }
 
@@ -58,18 +59,33 @@ namespace Sapphire::World
       return false;
 
     amount = std::min< uint32_t >( amount, stackMax - count );
+    // A previous introduction or empty-inventory conversation must not
+    // suppress the first hand-in if the collector is still selected.
+    if( !count )
+      participants.at( player.getId() ).prompted = false;
     count += static_cast< uint8_t >( amount );
     sendFateInventory( player, config().id, count );
     sendActorControlSelf( player, player.getId(), ObtainFateItem, config().collection->item, amount );
     return true;
   }
 
-  void Fate::collect( Entity::Player& player, uint32_t actorId, uint64_t time )
+  bool Fate::canCollect( const Entity::Player& player, uint32_t actorId, uint64_t time ) const
   {
     if( status != Common::FateStatus::Active || deliveryDeadline || !config().collection || !canInteract( player, time ) )
-      return;
-    auto node = objects.find( actorId );
+      return false;
+    const auto node = objects.find( actorId );
     if( node == objects.end() || Common::Util::distance( player.getPos(), node->second->getPos() ) > InteractionRange )
+      return false;
+
+    const auto& participant = participants.at( player.getId() );
+    const auto& recent = participant.recent;
+    return participant.itemCount < stackMax && time >= participant.nextPickup &&
+           ( config().collection->reuseSeconds || std::find( recent.begin(), recent.end(), actorId ) == recent.end() );
+  }
+
+  void Fate::collect( Entity::Player& player, uint32_t actorId, uint64_t time )
+  {
+    if( !canCollect( player, actorId, time ) || !receiveItem( player, 1 ) )
       return;
 
     auto& participant = participants.at( player.getId() );
@@ -77,15 +93,12 @@ namespace Sapphire::World
     {
       // The Heavensturn mortar is the only pickup. Sending its ID to the
       // client's three-object history would disable it for the rest of the run.
-      if( time >= participant.nextPickup && receiveItem( player, 1 ) )
-        participant.nextPickup = time + seconds * 1000ULL;
+      participant.nextPickup = time + seconds * 1000ULL;
       return;
     }
 
     // The client keeps the last three accessed entity IDs unavailable per player.
     auto& recent = participant.recent;
-    if( std::find( recent.begin(), recent.end(), actorId ) != recent.end() || !receiveItem( player, 1 ) )
-      return;
     std::rotate( recent.begin(), recent.begin() + 1, recent.end() );
     recent.back() = actorId;
 
@@ -95,49 +108,88 @@ namespace Sapphire::World
     Manager::server().queueForPlayer( player.getCharacterId(), pPacket );
   }
 
+  void Fate::openDialogue( Entity::Player& player, uint32_t actorId )
+  {
+    auto& events = Common::Service< Manager::EventMgr >::ref();
+    events.eventStart( player, actorId, Common::FATE_DIRECTOR_ID, Event::EventHandler::Talk, 0, 0 );
+    onTalk( player, actorId );
+    events.checkEvent( player, Common::FATE_DIRECTOR_ID );
+  }
+
   void Fate::onTalk( Entity::Player& player, uint32_t actorId )
   {
-    if( !config().collection || !canInteract( player, Common::Util::getTimeMs() ) )
+    const auto& fateConfig = config();
+    const bool collection = fateConfig.collection.has_value();
+    if( ( !collection && !fateConfig.introDialogue ) || !canInteract( player, Common::Util::getTimeMs() ) )
       return;
 
     auto& eventMgr = Common::Service< Manager::EventMgr >::ref();
-    const auto id = config().id;
-    const auto& collection = *config().collection;
+    const auto id = fateConfig.id;
     if( auto pNpc = getStarter( player ); pNpc && pNpc->getId() == actorId )
     {
+      participants.at( player.getId() ).prompted = true;
+      if( !collection )
+      {
+        if( status == Common::FateStatus::Preparing )
+          eventMgr.playScene( player, Common::FATE_DIRECTOR_ID, Introduction, HIDE_HOTBAR, { id, fateConfig.introDialogue } );
+        else if( status == Common::FateStatus::Active && fateConfig.activeDialogue )
+          eventMgr.playScene( player, Common::FATE_DIRECTOR_ID, Dialogue, HIDE_HOTBAR, { id, fateConfig.activeDialogue } );
+        return;
+      }
+
+      const auto& items = *fateConfig.collection;
       if( status == Common::FateStatus::Preparing )
       {
-        eventMgr.playScene( player, Common::FATE_DIRECTOR_ID, Introduction, HIDE_HOTBAR, { id, collection.intro } );
+        if( items.intro != items.empty )
+        {
+          eventMgr.playScene( player, Common::FATE_DIRECTOR_ID, Introduction, HIDE_HOTBAR, { id, items.intro } );
+          return;
+        }
+
+        // A plain dialogue has no confirmation widget. Recheck the starter on a normal return.
+        std::weak_ptr< Encounter::Encounter > encounter = pEncounter;
+        eventMgr.playScene( player, Common::FATE_DIRECTOR_ID, Introduction, HIDE_HOTBAR, { id, items.intro },
+                            [ encounter, id, actorId ]( Entity::Player& actor, const Event::SceneResult& result ) {
+                              if( result.sceneId != Introduction || result.errorCode || result.numOfResults || result.actorId != actorId )
+                                return;
+                              auto pRun = encounter.lock();
+                              if( !pRun )
+                                return;
+                              auto pZone = pRun->getTeriPtr();
+                              if( pZone->getGuId() == actor.getTerritoryId() && pZone->getFateMgr() )
+                                pZone->getFateMgr()->handleCommand( actor, PacketCommand::FATE_START, id, actorId );
+                            } );
         return;
       }
 
       const bool hasItems = participants.at( player.getId() ).itemCount != 0;
-      const auto request = deliveryDeadline ? collection.extra : collection.request;
-      const auto empty = deliveryDeadline ? collection.complete : collection.empty;
+      const auto request = deliveryDeadline ? items.extra : items.request;
+      const auto empty = deliveryDeadline ? items.complete : items.empty;
       eventMgr.playScene( player, Common::FATE_DIRECTOR_ID, hasItems ? Request : Dialogue, HIDE_HOTBAR, { id, hasItems ? request : empty } );
       return;
     }
 
-    auto node = objects.find( actorId );
-    if( node == objects.end() || deliveryDeadline || Common::Util::distance( player.getPos(), node->second->getPos() ) > InteractionRange )
+    if( player.getCurrentAction() || !canCollect( player, actorId, Common::Util::getTimeMs() ) )
       return;
 
-    if( Common::Util::getTimeMs() < participants.at( player.getId() ).nextPickup )
-      return;
+    participants.at( player.getId() ).pickupTarget = actorId;
 
-    // A scene may return after a zone transfer or after another run has started.
+    // An action may finish after a zone transfer or after another run has started.
     std::weak_ptr< Encounter::Encounter > encounter = pEncounter;
-    eventMgr.playScene( player, Common::FATE_DIRECTOR_ID, Gather, NO_DEFAULT_CAMERA, { id, 0 },
-                        [ encounter, id ]( Entity::Player& actor, const Event::SceneResult& result ) {
-                          if( result.sceneId != Gather || result.errorCode || ( result.numOfResults && result.getResult( 0 ) ) || actor.getFateId() != id )
-                            return;
-                          auto pRun = encounter.lock();
-                          if( !pRun )
-                            return;
-                          auto pZone = pRun->getTeriPtr();
-                          if( pZone->getGuId() == actor.getTerritoryId() && pZone->getFateMgr() )
-                            pZone->getFateMgr()->onCollect( actor, static_cast< uint32_t >( result.actorId ) );
-                        } );
+    // The 3.3 FateDirector has scenes 0-3 only. Use an interruptible pickup.
+    constexpr uint32_t gatherShort = 6;
+    eventMgr.eventActionStart( player, Common::FATE_DIRECTOR_ID, gatherShort,
+                               [ encounter, id ]( Entity::Player& actor, uint32_t, uint64_t additional ) {
+                                 if( actor.getFateId() != id )
+                                   return;
+                                 auto pRun = encounter.lock();
+                                 if( !pRun )
+                                   return;
+                                 auto pZone = pRun->getTeriPtr();
+                                 if( pZone->getGuId() == actor.getTerritoryId() && pZone->getFateMgr() )
+                                   pZone->getFateMgr()->onCollect( actor, static_cast< uint32_t >( additional ) );
+                               },
+                               nullptr, actorId );
   }
 
   bool Fate::deliver( Entity::Player& player, uint32_t actorId, uint32_t item, uint32_t quantity, uint64_t time )

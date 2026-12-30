@@ -19,6 +19,13 @@ namespace Sapphire::World
     const auto done = [sites]( unsigned site ) { return ( sites >> ( 8 - site ) ) & 1; };
     const auto remaining = []( int total, int used ) { return used < total ? total - used : 0; };
     const auto count = v.UI8AL;
+    // Snapshot the kill flags before writing client item counts to the same bytes.
+    const auto defeats = [low = data.a.BitFlag16, high = data.a.BitFlag24]( int first, int last ) {
+      uint8_t total = 0;
+      for( int bit = first; bit <= last; ++bit )
+        total += bit <= 8 ? ( low >> ( 8 - bit ) ) & 1 : ( high >> ( 24 - bit ) ) & 1;
+      return total;
+    };
 
     switch( key )
     {
@@ -189,16 +196,73 @@ namespace Sapphire::World
         v.UI8BH = done( 2 );
         v.UI8BL = done( 3 );
         break;
+      case stage( 66714, 1 ): // All Things in Time
+        v.UI8BH = count;
+        break;
+      case stage( 66717, 3 ): // Better Late than Sever
+        v.UI8BH = done( 1 ) + done( 2 );
+        v.UI8BL = done( 3 ) + done( 4 ) + done( 5 );
+        data.a.BitFlag16 = sites;
+        break;
+      case stage( 66722, 2 ): // You're Gonna Carry That
+        v.UI8BH = v.UI8BL = count;
+        break;
+      case stage( 66723, 3 ): // The Things We Do for Tea
+        v.UI8AH = v.UI8DH = count;
+        v.UI8BH = done( 1 );
+        v.UI8BL = done( 2 );
+        break;
+      case stage( 66726, 4 ): // You Have Selected Regicide
+        // AL and site 1 mark the destination, not the first ambush.
+        v.UI8AL = 0;
+        data.a.BitFlag8 = 0;
+        break;
+      case stage( 66885, 4 ): // A Small-scale Operation
+      case stage( 66890, 2 ): // Full Belly, Happy Heart
+      case stage( 66894, 3 ): // Scouts in Distress
+      case stage( 65903, 5 ): // Aether on Demand
+        v.UI8BH = count;
+        break;
+      case stage( 66890, 3 ):
+      case stage( 66890, 4 ):
+        v.UI8BH = 2;
+        v.UI8BL = count;
+        break;
+      case stage( 66895, 1 ): // The Gift of Eternity
+        v.UI8AH = count;
+        v.UI8BH = defeats( 1, 2 );
+        v.UI8AL = defeats( 3, 4 );
+        break;
+      case stage( 66895, 2 ):
+        v.UI8AH = count;
+        v.UI8BH = defeats( 1, 4 );
+        v.UI8AL = defeats( 5, 8 );
+        break;
+      case stage( 65589, 4 ): // Back and Fourth
+        v.UI8AH = count;
+        v.UI8BL = defeats( 1, 3 );
+        v.UI8AL = defeats( 4, 6 );
+        v.UI8BH = defeats( 17, 21 );
+        break;
       case stage( 66719, 1 ): // Crate Go Kaboom
         v.UI8BH = count;
         v.UI8BL = remaining( 3, count );
         break;
       case stage( 66891, 1 ): // Writhing in the Dark
         v.UI8AH = count;
+        v.UI8DH = defeats( 1, 2 );
+        v.UI8AL = defeats( 3, 4 );
+        v.UI8BH = defeats( 5, 6 );
+        v.UI8BL = defeats( 7, 7 );
+        v.UI8CH = defeats( 8, 8 );
+        v.UI8CL = defeats( 17, 18 );
         v.UI8DL = remaining( 6, count );
         break;
       case stage( 66893, 2 ): // Fireworks and Fish Don't Mix
         v.UI8AH = count;
+        v.UI8CH = defeats( 1, 2 );
+        v.UI8BL = defeats( 3, 3 );
+        v.UI8CL = defeats( 4, 5 );
         v.UI8BH = done( 1 );
         v.UI8AL = done( 2 );
         v.UI8DH = remaining( 5, count );
@@ -209,7 +273,8 @@ namespace Sapphire::World
       case stage( 66986, 4 ): // Scattered Scions
       case stage( 66986, 7 ):
         v.UI8AH = count;
-        v.UI8AL = data.c.sequence == 7 ? done( 2 ) : 0;
+        v.UI8AL = done( 2 );
+        v.UI8BH = done( 1 );
         v.UI8BL = remaining( 2, count );
         break;
 

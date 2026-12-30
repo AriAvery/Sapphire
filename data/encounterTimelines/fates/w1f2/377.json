@@ -5,7 +5,10 @@
   "arena": {"type": "cylinder", "center": [361.934, -19.4379, -105.95], "radius": 40.0, "height": 10.0},
   "completion": {"type": "defeatCount", "count": 12},
   "fate": {
-    "start": "immediate",
+    "start": "interaction",
+    "introDialogue": 48,
+    "activeDialogue": 65,
+    "startLayout": 4118457,
     "id": 377,
     "level": 14,
     "syncLevel": 19,
@@ -20,6 +23,19 @@
   "bgm": {},
   "lifecycle": {},
   "actors": [
+    {
+      "id": 2,
+      "name": "Starter",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 4118457,
+      "hp": 1,
+      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Invincible"],
+      "completionRole": "supporting",
+      "friendly": true,
+      "phases": [],
+      "subactors": []
+    },
     {
       "id": 1,
       "name": "Orobon",
@@ -79,5 +95,11 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 308, "baseId": 302, "actionId": 541, "initialDelayMs": 5000, "cooldownMs": 12000, "range": 3}
+  ],
+  "combatProfiles": [
+    {"nameId": 308, "baseId": 302, "autoAttackId": 870, "range": 3, "intervalMs": 3000}
+  ]
 }

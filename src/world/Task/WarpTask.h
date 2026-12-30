@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <utility>
 #include <ForwardsZone.h>
@@ -16,6 +17,9 @@ public:
   WarpTask( Entity::Player& player, Common::WarpType warpType,
             Common::Vector3 targetPos, float targetRot, uint64_t delayTime, bool startFade = false );
 
+  WarpTask( Entity::Player& player, const Manager::WarpInfo& landing, const Common::PlayerTeleportQuery& query,
+            uint64_t delayTime );
+
   void onQueue() override;
   void execute() override;
   std::string toString() override;
@@ -24,6 +28,7 @@ private:
   Manager::WarpInfo m_warpInfo;
   uint32_t m_playerId;
   bool m_startFade;
+  std::optional< Common::PlayerTeleportQuery > m_teleport;
 
 };
 

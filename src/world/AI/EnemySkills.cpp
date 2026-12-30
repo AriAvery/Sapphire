@@ -35,7 +35,7 @@ namespace Sapphire::World::AI
     };
     using Catalogue = std::map< Key, std::vector< Profile > >;
     Catalogue catalogue;
-    std::map< uint32_t, Action::ActionEntry > skillEffects;
+    std::map< uint32_t, Action::ActionEntry > skillEffects, questEffects;
     std::map< Key, DungeonHazard > hazards;
 
     uint32_t number( const nlohmann::json& j, uint32_t low, uint32_t high )
@@ -55,6 +55,34 @@ namespace Sapphire::World::AI
              !actor.getBoundEncounterId() && actor.getEnemyType() && actor.getBNpcType() == Common::BNpcType::Enemy;
     }
 
+    Entity::BNpcPtr castrumCureTarget( Entity::BNpc& actor, Sapphire::Territory& zone, float range )
+    {
+      auto nav = zone.getNaviProvider();
+      auto threats = actor.getHateList();
+      Entity::BNpcPtr wounded;
+      for( const auto& object : actor.getInRangeActors( true ) )
+      {
+        auto ally = object->getAsBNpc();
+        if( !ally || !ally->isAlive() || ally->getHp() >= ally->getMaxHp() ||
+            !ordinarySpawn( *ally ) || ally->hasFlag( Entity::PassiveObject ) ||
+            ally->getTerritoryId() != actor.getTerritoryId() )
+          continue;
+        if( ally.get() != &actor &&
+            ( !actor.isFriendly( *ally ) || ally->getState() != Entity::BNpcState::Combat ||
+              std::none_of( threats.begin(), threats.end(), [&]( const auto& enemy ) {
+                return enemy && ally->hateListHasActor( enemy );
+              } ) ) )
+          continue;
+        if( Common::Util::distance( actor.getPos(), ally->getPos() ) > range + actor.getRadius() + ally->getRadius() ||
+            ( nav && !nav->visible( actor.getPos(), ally->getPos(), ally->getId() ) ) )
+          continue;
+        if( !wounded || ally->getHpPercent() < wounded->getHpPercent() ||
+            ( ally->getHpPercent() == wounded->getHpPercent() && ally->getId() < wounded->getId() ) )
+          wounded = ally;
+      }
+      return wounded;
+    }
+
     const Profile* findProfile( uint32_t territory, uint32_t name, uint32_t base, uint32_t layout, uint8_t level )
     {
       for( auto id : { layout, 0u } )
@@ -67,6 +95,18 @@ namespace Sapphire::World::AI
             return &profile;
       }
       return nullptr;
+    }
+
+    uint32_t effectKey( const std::string& key )
+    {
+      // Effect keys are plain positive action IDs, so signs, padding and other junk are rejected.
+      if( key.empty() || key.front() == '0' || key.size() > 5 ||
+          !std::all_of( key.begin(), key.end(), []( unsigned char c ) { return c >= '0' && c <= '9'; } ) )
+        throw std::invalid_argument( "Invalid enemy skill effect key " + key );
+      const auto id = std::stoul( key );
+      if( id < 1 || id > UINT16_MAX )
+        throw std::invalid_argument( "Enemy skill effect key out of range " + key );
+      return static_cast< uint32_t >( id );
     }
 
     Action::ActionEntry effects( const nlohmann::json& data )
@@ -90,7 +130,9 @@ namespace Sapphire::World::AI
         Action::from_json( status, entry );
         entry.statusRefreshPolicy = 0x11;
         using Flag = Common::StatusEffectFlag;
-        const bool buff = status.value( "caster", false );
+        // Recipient and category are independent for NPCs protecting an ally.
+        const bool caster = status.value( "caster", false );
+        const bool buff = caster || status.value( "ally", false );
         entry.flag = static_cast< uint32_t >( buff ? Flag::BuffCategory : Flag::DebuffCategory ) |
                      static_cast< uint32_t >( Flag::RemoveOnDeath );
         if( status.value( "dispel", false ) )
@@ -98,7 +140,7 @@ namespace Sapphire::World::AI
         if( status.value( "lock", false ) )
           entry.flag |= static_cast< uint32_t >( Flag::LockActions ) | static_cast< uint32_t >( Flag::LockControl ) |
                         static_cast< uint32_t >( Flag::LockMovement );
-        ( buff ? e.statuses.caster : e.statuses.target ).push_back( entry );
+        ( caster ? e.statuses.caster : e.statuses.target ).push_back( entry );
       }
       if( !e.isValid() || ( e.drain && !e.potency ) )
         throw std::invalid_argument( "Missing enemy skill effect" );
@@ -156,6 +198,7 @@ namespace Sapphire::World::AI
         }
       }
     }
+    const bool followup = armed;
     if( !ready( now, nearby ) )
       return;
     auto& actions = Common::Service< Manager::ActionMgr >::ref();
@@ -164,6 +207,12 @@ namespace Sapphire::World::AI
       deadline = now + 1000;
       armed = singleUse();
       return;
+    }
+    // Pharos crystals detonate twice at the same spot, then give the party time to pass.
+    if( actionId == 1669 && actor.getTerritoryTypeId() == 160 && !followup )
+    {
+      armed = true;
+      deadline = now + 1100;
     }
     if( singleUse() )
       actor.takeDamage( actor.getHp(), false );
@@ -174,7 +223,23 @@ namespace Sapphire::World::AI
     std::ifstream input( "data/enemySkills.json" );
     const auto json = nlohmann::json::parse( input );
     Catalogue checked;
-    decltype( skillEffects ) checkedEffects;
+    decltype( skillEffects ) checkedEffects, checkedQuest;
+    // Solo and field variants can share an ID but have different damage scales.
+    auto loadEffects = []( const nlohmann::json& entries, auto& dest ) {
+      for( const auto& [ key, data ] : entries.items() )
+      {
+        const auto id = effectKey( key );
+        auto [ it, inserted ] = dest.try_emplace( id );
+        if( !inserted )
+          throw std::invalid_argument( "Duplicate enemy skill effect " + std::to_string( id ) );
+        if( !Common::Service< Data::ExdData >::ref().getRow< Excel::Action >( id ) )
+          throw std::invalid_argument( "Unknown enemy skill effect action " + std::to_string( id ) );
+        it->second = effects( data );
+      }
+    };
+    loadEffects( json.at( "effects" ), checkedEffects );
+    if( json.contains( "questEffects" ) )
+      loadEffects( json.at( "questEffects" ), checkedQuest );
     for( const auto& row : json.at( "profiles" ) )
     {
       const auto territory = number( row.at( "territory" ), 1, UINT16_MAX );
@@ -202,10 +267,7 @@ namespace Sapphire::World::AI
         s.maxHp = static_cast< uint8_t >( number( rule.value( "hpMax", 100 ), s.minHp, 100 ) );
         s.range = static_cast< float >( number( rule.at( "range" ), 1, 50 ) );
         s.minRange = static_cast< float >( number( rule.value( "minRange", 0 ), 0, static_cast< uint32_t >( s.range ) - 1 ) );
-        auto [ effect, inserted ] = checkedEffects.try_emplace( s.id );
-        if( inserted )
-          effect->second = effects( json.at( "effects" ).at( std::to_string( s.id ) ) );
-        s.effects = effect->second;
+        s.effects = checkedEffects.at( s.id );
         s.once = rule.value( "once", false );
         s.self = action.SelectMyself && !action.SelectEnemy && !action.SelectGround;
         if( ( !s.self && !action.SelectEnemy && !action.SelectGround ) ||
@@ -254,11 +316,15 @@ namespace Sapphire::World::AI
     hazards.swap( checkedHazards );
     catalogue.swap( checked );
     skillEffects.swap( checkedEffects );
+    questEffects.swap( checkedQuest );
     Logger::info( "Loaded {} ordinary enemy skill profiles", catalogue.size() );
   }
 
-  const Action::ActionEntry* EnemySkills::catalogueEffect( uint32_t actionId )
+  const Action::ActionEntry* EnemySkills::catalogueEffect( uint32_t actionId, bool quest )
   {
+    if( quest )
+      if( const auto it = questEffects.find( actionId ); it != questEffects.end() )
+        return &it->second;
     auto it = skillEffects.find( actionId );
     return it != skillEffects.end() ? &it->second : nullptr;
   }
@@ -292,7 +358,7 @@ namespace Sapphire::World::AI
       actor.setFlag( Entity::Immobile | Entity::NoRoam );
   }
 
-  const EnemySkill* EnemySkills::ready( uint64_t now, float hp, float distance )
+  const EnemySkill* EnemySkills::ready( uint64_t now, float hp, float distance, bool woundedAllyInRange )
   {
     if( !m_rules || now < m_nextCheck )
       return nullptr;
@@ -307,9 +373,11 @@ namespace Sapphire::World::AI
     for( size_t i = 0; i < m_rules->size(); ++i )
     {
       const auto& s = ( *m_rules )[ i ];
-      if( now < m_due[ i ] || hp < s.minHp || hp > s.maxHp || distance < s.minRange || distance > s.range )
+      if( now < m_due[ i ] || hp < s.minHp || hp > s.maxHp )
         continue;
-      if( s.effects.curePotency && hp >= 100.f )
+      // An allied Cure has already been range-checked against its recipient.
+      if( !( s.effects.curePotency && woundedAllyInRange ) &&
+          ( distance < s.minRange || distance > s.range || ( s.effects.curePotency && hp >= 100.f ) ) )
         continue;
       if( selected == m_rules->size() || m_due[ i ] < m_due[ selected ] )
         selected = i;
@@ -333,9 +401,17 @@ namespace Sapphire::World::AI
   {
     if( !m_rules || now < m_nextCheck )
       return false;
-    const auto* skill = ready( now, actor.getHpPercent(), std::max( 0.f, distance - target.getRadius() - actor.getRadius() ) );
+    Entity::BNpcPtr cureTarget;
+    if( actor.getTerritoryTypeId() == 217 && actor.getBNpcBaseId() == 1871 && actor.getBNpcNameId() == 2111 )
+      for( size_t i = 0; i < m_due.size(); ++i )
+        if( ( *m_rules )[ i ].id == 120 && now >= m_due[ i ] )
+          cureTarget = castrumCureTarget( actor, zone, ( *m_rules )[ i ].range );
+
+    const auto* skill = ready( now, actor.getHpPercent(),
+                               std::max( 0.f, distance - target.getRadius() - actor.getRadius() ), !!cureTarget );
     if( !skill )
       return false;
+    const bool medicusCure = cureTarget && skill->id == 120;
 
     auto blocked = [&]( const char* reason ) {
       if( reason != m_lastBlock )
@@ -360,13 +436,14 @@ namespace Sapphire::World::AI
         return blocked( "controller" );
 
     auto nav = zone.getNaviProvider();
-    if( nav && !nav->visible( actor.getPos(), target.getPos(), target.getId() ) )
+    Entity::Chara& actionTarget = medicusCure ? static_cast< Entity::Chara& >( *cureTarget ) : target;
+    if( nav && !nav->visible( actor.getPos(), actionTarget.getPos(), actionTarget.getId() ) )
       return blocked( "line of sight" );
 
-    actor.face( target.getPos() );
+    actor.face( actionTarget.getPos() );
     actor.sendPositionUpdate( now );
     // Action::init snapshots the selected victim's ground position for NPC ground spells.
-    const auto targetId = skill->self ? actor.getId() : target.getId();
+    const auto targetId = medicusCure ? cureTarget->getId() : skill->self ? actor.getId() : target.getId();
     auto& actions = Common::Service< Manager::ActionMgr >::ref();
     if( !actions.handleTargetedAction( actor, skill->id, targetId, 0, 0, &skill->effects ) )
     {

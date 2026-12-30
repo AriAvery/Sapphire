@@ -137,6 +137,9 @@ namespace Sapphire::World::Tests
     pPlayer->addCurrency( gil, 783 );
     if( !open() )
       return false;
+    reply( 40, { 0, 99 } );
+    if( !waitingFor( 40 ) || pPlayer->getCurrency( gil ) != 783 )
+      return false;
     std::vector< uint32_t > buy{ 0, 1, 0, 2, 783, 1, 1824 };
     buy.resize( 255 );
     reply( 40, buy );
@@ -725,11 +728,10 @@ namespace Sapphire::World::Tests
   {
     // Like InventoryTests, only use the unassigned character when the fixture is empty.
     auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-    auto rows = db.query( "SELECT (SELECT COUNT(*) FROM charaglobalitem WHERE CharacterId = 0) + "
-                          "(SELECT COUNT(*) FROM charaiteminventory WHERE CharacterId = 0)" );
-    if( !rows || !rows->next() || rows->getUInt( 1 ) )
+    auto row = db.queryOne( "SELECT (SELECT COUNT(*) FROM charaglobalitem WHERE CharacterId = 0) + "
+                            "(SELECT COUNT(*) FROM charaiteminventory WHERE CharacterId = 0)" );
+    if( !row || row->get< uint32_t >( 1 ) )
       return false;
-    rows.reset();
     // Reclamation's Solar return grants an item, so run the story checks inside the inventory fixture.
     const bool layers = testStoryLayerSets();
     if( layers )
@@ -738,7 +740,7 @@ namespace Sapphire::World::Tests
       Logger::error( "Quest-dependent InitZone layer selection failed" );
     const bool passed = layers && runShopScenes( zone ) && checkRewardConditions( zone ) && testCompanyCounter( zone ) &&
                         testChocoboIssuances( zone ) && testRegionalTurnIns( zone ) && testTurnInMap() && testJobUnlocks();
-    db.directExecute( "DELETE FROM charaglobalitem WHERE CharacterId = 0" );
+    db.execute( "DELETE FROM charaglobalitem WHERE CharacterId = 0" );
     return passed;
   }
 }// namespace Sapphire::World::Tests

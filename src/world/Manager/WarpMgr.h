@@ -33,7 +33,8 @@ namespace Sapphire::World::Manager
     /// <param name="targetTerritoryId"></param>
     /// <param name="targetPos"></param>
     /// <param name="targetRot"></param>
-    void requestMoveTerritory( Entity::Player& player, Common::WarpType warpType, uint32_t targetTerritoryId, Common::Vector3 targetPos, float targetRot );
+    void requestMoveTerritory( Entity::Player& player, Common::WarpType warpType, uint32_t targetTerritoryId,
+                               Common::Vector3 targetPos, float targetRot, Common::WarpEffect effect = Common::WarpEffect::Hide );
 
     /// <summary>
     /// request to move a player to specified territory type and position, with given WarpType
@@ -70,7 +71,16 @@ namespace Sapphire::World::Manager
     /// <param name="warpType"></param>
     /// <param name="targetPos"></param>
     /// <param name="targetRot"></param>
-    void requestWarp( Entity::Player& player, Common::WarpType warpType, Common::Vector3 targetPos, float targetRot );
+    void requestWarp( Entity::Player& player, Common::WarpType warpType, Common::Vector3 targetPos, float targetRot,
+                      Common::WarpEffect effect = Common::WarpEffect::Hide );
+
+    /// <summary>
+    /// handle a same-territory aethernet warp, including the departure effect
+    /// </summary>
+    /// <param name="player"></param>
+    /// <param name="pos"></param>
+    /// <param name="rot"></param>
+    void requestLocalAethernet( Entity::Player& player, Common::Vector3 pos, float rot );
 
     /// <summary>
     /// handle player state post-warp after client is done loading
@@ -87,14 +97,15 @@ namespace Sapphire::World::Manager
     /// <param name="player"></param>
     /// <param name="aetheryteId"></param>
     /// <param name="teleportType"></param>
-    void requestPlayerTeleport( Entity::Player& player, uint16_t aetheryteId, uint8_t teleportType );
+    bool requestPlayerTeleport( Entity::Player& player, uint16_t aetheryteId, uint8_t teleportType );
     bool executeTeleportQuery( Entity::Player& player );
+    bool hasPendingWarp( const Entity::Player& player ) const;
 
     void requestPopRange( Entity::Player& player, Common::WarpType warpType, uint32_t popRangeId );
 
   private:
     bool tryTeleport( Entity::Player& player, uint16_t aetheryteId, uint8_t teleportType,
-                      uint16_t gil, bool useTicket );
+                      const Common::PlayerTeleportQuery* quote = nullptr );
     void discardPending( uint32_t id );
     struct PendingWarp
     {

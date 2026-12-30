@@ -58,5 +58,9 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 1442, "baseId": 1796, "actionId": 614, "initialDelayMs": 4000, "cooldownMs": 15000, "range": 25, "fallbackPotency": 100},
+    {"nameId": 1442, "baseId": 1796, "actionId": 618, "initialDelayMs": 9000, "cooldownMs": 12800, "range": 6, "targetSelf": true, "fallbackPotency": 100}
+  ]
 }

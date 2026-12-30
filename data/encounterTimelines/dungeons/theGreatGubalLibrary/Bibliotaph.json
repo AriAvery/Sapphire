@@ -1,0 +1,42 @@
+{
+  "version": 31,
+  "key": "Bibliotaph",
+  "name": "the Everliving Bibliotaph",
+  "arena": {"type": "cylinder", "center": [375, -39, -60], "radius": 36, "height": 20},
+  "completion": {"type": "allRequiredDefeated"},
+  "linkParticipants": true,
+  "lockout": {"enabled": false, "delayMs": 15000, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "Bibliotaph1",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 78003121,
+      "hp": 148000,
+      "flags": ["NoRoam"],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "actions": [
+    {"nameId": 3930, "actionId": 3527, "cooldownMs": 14000, "range": 100, "fallbackPotency": 125, "initialDelayMs": 4500, "target": "randomPlayer"},
+    {"nameId": 3930, "actionId": 3528, "cooldownMs": 16000, "range": 22, "fallbackPotency": 125, "initialDelayMs": 8700, "targetSelf": true},
+    {
+      "nameId": 3930,
+      "actionId": 3526,
+      "cooldownMs": 18000,
+      "range": 100,
+      "fallbackPotency": 125,
+      "initialDelayMs": 12900,
+      "target": "randomPlayer"
+    }
+  ]
+}

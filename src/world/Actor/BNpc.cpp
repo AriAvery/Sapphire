@@ -13,6 +13,8 @@
 #include "Action/NpcTiming.h"
 
 #include "Territory/Territory.h"
+#include "Territory/Dungeon.h"
+#include "Territory/InstanceContent.h"
 
 #include "Network/GameConnection.h"
 #include "Network/PacketWrappers/ActorControlPacket.h"
@@ -514,9 +516,17 @@ void BNpc::setModelPartState( uint8_t index, PartState state, uint32_t target )
   Network::Util::Packet::sendActorControl( getInRangePlayerIds(), getId(), SetPartState, index, value, target );
 }
 
+static bool usesEncounterVisibility( const BNpc& mob )
+{
+  return mob.getBNpcNameId() == 1801 ||
+         ( mob.getTerritoryTypeId() == 367 && mob.getLayoutId() == 4893332 ) ||
+         ( mob.getTerritoryTypeId() == 167 && mob.getLayoutId() == 3995259 ) ||
+         ( mob.getTerritoryTypeId() == 160 && mob.getLayoutId() == 4378135 );
+}
+
 void BNpc::spawn( PlayerPtr pTarget )
 {
-  if( ( getBNpcNameId() == 1801 || ( getTerritoryTypeId() == 167 && getLayoutId() == 3995259 ) ) && hasFlag( Invisible ) )
+  if( usesEncounterVisibility( *this ) && hasFlag( Invisible ) )
     return;
   if( !pTarget->canSpawnGroup( 1 + m_subActors.size() ) )
     return;
@@ -552,7 +562,12 @@ void BNpc::setState( BNpcState state )
 
 float BNpc::getCurrentSpeed() const
 {
+  if( getTerritoryTypeId() == 160 && getBNpcBaseId() == 2289 && getState() == Entity::BNpcState::Combat )
+    return getWalkSpeed();
   auto state = getState();
+  // The Dominion is over 350 yalms away. Allow time for the bend in the pass.
+  if( state == BNpcState::Retreat && getFateId() == 505 && getBNpcNameId() == 655 && hasFlag( Untargetable ) )
+    return 9.5f;
   bool isRunning = state == Entity::BNpcState::Retreat || state == Entity::BNpcState::Combat || !m_buddyOwner.expired();
   return isRunning ? getRunSpeed() : getWalkSpeed();
 }
@@ -669,7 +684,7 @@ void BNpc::warpTo( const Common::Vector3& destination )
 
 void BNpc::sendPositionUpdate( uint64_t tickCount )
 {
-  if( ( getBNpcNameId() == 1801 || ( getTerritoryTypeId() == 167 && getLayoutId() == 3995259 ) ) && hasFlag( Invisible ) )
+  if( usesEncounterVisibility( *this ) && hasFlag( Invisible ) )
     return;
   if( ( tickCount - m_lastPosUpdate ) <= 333 )
     return;
@@ -1046,10 +1061,9 @@ void BNpc::onTick()
   if( isAlive() && getMp() < getMaxMp() && !hasModifier( ParamModifier::MpRestRegenSuppressed ) )
     restoreMP( getMaxMp() / 50 + 1 );
 
-  if( m_state == BNpcState::Retreat )
-  {
+  // A scripted departure after victory is not a combat reset.
+  if( m_state == BNpcState::Retreat && !( getFateId() == 505 && getBNpcNameId() == 655 && hasFlag( Untargetable ) ) )
     restHp();
-  }
 }
 
 void BNpc::update( uint64_t tickCount )
@@ -1071,15 +1085,10 @@ void BNpc::update( uint64_t tickCount )
 
 void BNpc::restHp()
 {
-  if( m_hp < getMaxHp() )
-  {
-    auto addHp = static_cast< uint32_t >( getMaxHp() * 0.1f + 1 );
-
-    if( m_hp + addHp < getMaxHp() )
-      m_hp += addHp;
-    else
-      m_hp = getMaxHp();
-  }
+  // Behemoth has already lost half its health by the time it reaches the Dominion.
+  const auto cap = getFateId() == 506 && getBNpcNameId() == 655 ? getMaxHp() / 2 : getMaxHp();
+  if( m_hp < cap )
+    m_hp = std::min( cap, m_hp + static_cast< uint32_t >( getMaxHp() * 0.1f + 1 ) );
 
   Network::Util::Packet::sendHudParam( *this );
 }
@@ -1262,7 +1271,13 @@ void BNpc::checkAggro()
 
   auto pNavi = pTeri->getNaviProvider();
 
-  const bool isInstance = pTeri->getAsInstanceContent() != nullptr;
+  // Do not pull the idle boss by proximity while its introduction is
+  // playing. This leaves other enemies and explicit attacks alone.
+  const auto instance = pTeri->getAsInstanceContent();
+  if( instance )
+    if( auto dungeon = instance->getActiveDungeon(); dungeon && dungeon->watchingBossIntro( *this ) )
+      return;
+  const bool isInstance = instance != nullptr;
   auto calculateAdjustedRange = [ this, isInstance ]( float baseRange, const CharaPtr& target ) -> float {
     if( isInstance || target->getEffectiveLevel() <= getLevel() )
       return baseRange;
@@ -1578,10 +1593,18 @@ void BNpc::resetFlags( uint32_t flags )
 
   const auto changed = m_flags ^ flags;
   m_flags = flags;
+  // Remove the broken Adjudicator until it reforms after the crawler wave.
+  if( ( changed & Invisible ) && hasFlag( Invisible ) &&
+      ( ( getTerritoryTypeId() == 160 && getLayoutId() == 4378135 ) ||
+        ( getTerritoryTypeId() == 367 && getLayoutId() == 4893332 ) ) )
+    for( const auto& viewer : m_inRangePlayers )
+      if( viewer->hasSpawnedActor( getId() ) )
+        despawn( viewer );
+
   // Publish Psycheflayer after Void Call. For Titan only viewers who
   // arrived mid-flight are missing the actor at landing.
   if( ( changed & Invisible ) && !hasFlag( Invisible ) &&
-      ( getBNpcNameId() == 1801 || ( getTerritoryTypeId() == 167 && getLayoutId() == 3995259 ) ) )
+      usesEncounterVisibility( *this ) )
   {
     for( const auto& viewer : m_inRangePlayers )
       if( !viewer->hasSpawnedActor( getId() ) )
@@ -1661,7 +1684,11 @@ void BNpc::autoAttack( CharaPtr pTarget )
   if( now < m_lastAttack + interval )
     return;
 
-  if( Common::Service< World::Manager::ActionMgr >::ref().handleTargetedAction( *this, m_autoAttackId, pTarget->getId(), 0 ) )
+  // These FATE attacks have no LUT potency. Preserve the strength of the default swing.
+  const bool fateSwing = getFateId() && ( m_autoAttackId == 777 || m_autoAttackId == 878 || m_autoAttackId == 1325 );
+  const uint16_t fallbackPotency = fateSwing ? 110 : 0;
+  if( Common::Service< World::Manager::ActionMgr >::ref().handleTargetedAction( *this, m_autoAttackId, pTarget->getId(), 0,
+                                                                              fallbackPotency ) )
     m_lastAttack = now;
 }
 
@@ -1759,6 +1786,17 @@ uint32_t BNpc::getLayoutId() const
 void BNpc::init()
 {
   m_hazard = AI::DungeonHazard::find( getTerritoryTypeId(), getBNpcNameId(), getBNpcBaseId() );
+  // Pharos creates these traps from dormant layouts in the instance script.
+  // Limit them to the stairs since the same helpers also run boss mechanics.
+  if( getTerritoryTypeId() == 160 )
+  {
+    if( getLayoutId() >= 4378204 && getLayoutId() <= 4378213 )
+      m_hazard = { 1669, 70, 10, 0, 11100 };
+    else if( getLayoutId() == 4392443 )
+      m_hazard = { 1547, 100, 9, 700, 0 };
+    else if( getLayoutId() == 4391141 || getLayoutId() == 4489396 )
+      m_hazard = { 1668, 80, 8, 0, 4000 };
+  }
   if( isDungeonHazard() )
   {
     setFlag( PassiveObject );

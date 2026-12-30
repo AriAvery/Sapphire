@@ -5,7 +5,9 @@
   "arena": {"type": "cylinder", "center": [168.033, 62.9075, 289.221], "radius": 40.0, "height": 20.0},
   "completion": {"type": "defeatCount", "count": 12},
   "fate": {
-    "start": "immediate",
+    "start": "interaction",
+    "introDialogue": 55,
+    "startLayout": 4089252,
     "id": 226,
     "level": 5,
     "syncLevel": 10,
@@ -21,8 +23,21 @@
   "lifecycle": {},
   "actors": [
     {
+      "id": 2,
+      "name": "Starter",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 4089252,
+      "hp": 1,
+      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Invincible"],
+      "completionRole": "supporting",
+      "friendly": true,
+      "phases": [],
+      "subactors": []
+    },
+    {
       "id": 1,
-      "name": "YellowjacketGreenback",
+      "name": "YellowjacketRecruit",
       "type": "bnpc",
       "binding": {"source": "definition", "activation": "timeline"},
       "layoutId": 3929813,
@@ -33,8 +48,8 @@
       "phases": [],
       "subactors": [],
       "level": 5,
-      "baseId": 1192,
-      "nameId": 1338
+      "baseId": 1341,
+      "nameId": 1345
     }
   ],
   "director": {
@@ -59,7 +74,7 @@
                 "type": "bNpcSpawner",
                 "startTime": 0,
                 "data": {
-                  "spawnActor": "YellowjacketGreenback",
+                  "spawnActor": "YellowjacketRecruit",
                   "count": 4,
                   "maxCount": 4,
                   "positions": [
@@ -79,5 +94,12 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 1345, "baseId": 1341, "actionId": 720, "initialDelayMs": 3500, "cooldownMs": 13000, "range": 6, "targetSelf": true},
+    {"nameId": 1345, "baseId": 1341, "actionId": 474, "initialDelayMs": 6000, "cooldownMs": 30000, "range": 25, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 1345, "baseId": 1341, "autoAttackId": 870, "range": 3, "intervalMs": 3000}
+  ]
 }

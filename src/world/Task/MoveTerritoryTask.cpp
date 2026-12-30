@@ -70,19 +70,21 @@ void MoveTerritoryTask::execute()
   if( pCurrent && pCurrent->getFateMgr() )
     pCurrent->getFateMgr()->clearPlayer( *pPlayer );
 
-  auto inRangePlayerIds = pPlayer->getInRangePlayerIds();
-
   const auto destination = pZone->getTerritoryTypeId();
-  const auto battle = pCurrent ? pCurrent->getAsQuestBattle() : nullptr;
-  auto warpStart = makeWarpStart( pPlayer->getId(), m_warpInfo.m_warpType, destination,
-                                  battle && tagQuestExit( battle->getQuestBattleId(), destination,
-                                                          battle->getState() == Sapphire::Event::Director::DutyFinished ) );
-  server.queueForPlayer( pPlayer->getCharacterId(), warpStart );
+  // Teleport already started the fade before queuing the transfer.
+  if( m_warpInfo.m_warpType != WARP_TYPE_TELEPO )
+  {
+    const auto battle = pCurrent ? pCurrent->getAsQuestBattle() : nullptr;
+    const bool tagged = battle && tagQuestExit( battle->getQuestBattleId(), destination,
+                                               battle->getState() == Sapphire::Event::Director::DutyFinished );
+    auto start = makeWarpStart( pPlayer->getId(), m_warpInfo.m_warpType, destination, tagged );
+    server.queueForPlayer( pPlayer->getCharacterId(), start );
 
-  // Followers need to continue past the last position to reach the exit range.
-  const bool crossedZoneLine = m_warpInfo.m_warpType == WARP_TYPE_NORMAL_POS;
-  server.queueForPlayers( inRangePlayerIds, makeActorControl( pPlayer->getId(), ActorDespawnEffect, warpStart->data().param1,
-                                                             destination, crossedZoneLine, 0, m_warpInfo.m_warpType == WARP_TYPE_TELEPO ? 1 : 0 ) );
+    // Only followers crossing a zone line continue past the last position.
+    const bool crossedZoneLine = m_warpInfo.m_warpType == WARP_TYPE_NORMAL_POS;
+    server.queueForPlayers( pPlayer->getInRangePlayerIds(),
+                            makeWarpDeparture( pPlayer->getId(), start->data(), destination, crossedZoneLine ) );
+  }
 
   pPlayer->setCondition( Common::PlayerCondition::BetweenAreas );
 

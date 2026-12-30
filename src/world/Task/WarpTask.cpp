@@ -22,6 +22,16 @@ WarpTask::WarpTask( Entity::Player& player, Common::WarpType warpType,
   m_warpInfo = { 0, warpType, targetPos, targetRot };
 }
 
+WarpTask::WarpTask( Entity::Player& player, const Manager::WarpInfo& landing, const Common::PlayerTeleportQuery& query,
+                    uint64_t delayTime ) :
+  Task( delayTime ),
+  m_warpInfo( landing ),
+  m_playerId( player.getId() ),
+  m_startFade( true ),
+  m_teleport( query )
+{
+}
+
 void WarpTask::onQueue()
 {
   Logger::debug( { __FUNCTION__ } );
@@ -36,8 +46,20 @@ void WarpTask::execute()
 
   if( m_startFade )
   {
-    Common::Service< WarpMgr >::ref().requestWarp( *pPlayer, m_warpInfo.m_warpType,
-                                                  m_warpInfo.m_targetPos, m_warpInfo.m_targetRot );
+    auto& warps = Common::Service< WarpMgr >::ref();
+    const auto& info = m_warpInfo;
+    if( m_teleport && info.m_targetTerritoryId != pPlayer->getTerritoryId() )
+    {
+      warps.requestMoveTerritory( *pPlayer, info.m_warpType, info.m_targetTerritoryId, info.m_targetPos, info.m_targetRot );
+    }
+    else
+    {
+      warps.requestWarp( *pPlayer, info.m_warpType, info.m_targetPos, info.m_targetRot );
+    }
+    if( m_teleport )
+    {
+      pPlayer->inviteTeleportParty( *m_teleport );
+    }
     return;
   }
 

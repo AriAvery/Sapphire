@@ -21,11 +21,11 @@ namespace Sapphire::World::AI
   {
   public:
     static void load();
-    static const Action::ActionEntry* catalogueEffect( uint32_t actionId );
+    static const Action::ActionEntry* catalogueEffect( uint32_t actionId, bool quest = false );
     static void configureSpawn( Entity::BNpc& actor );
     void disengage();
     void begin( uint32_t territory, uint32_t name, uint32_t base, uint32_t layout, uint8_t level );
-    const EnemySkill* ready( uint64_t now, float hp, float distance );
+    const EnemySkill* ready( uint64_t now, float hp, float distance, bool woundedAllyInRange = false );
     void recordCast( const EnemySkill& skill, uint64_t now );
     bool update( Entity::BNpc& actor, Entity::Chara& target, Sapphire::Territory& zone, uint64_t now, float distance );
 

@@ -86,6 +86,7 @@
     {"nameId": 2109, "baseId": 1869, "autoAttackId": null, "intervalMs": 3000, "range": 3}
   ],
   "waves": [
-    {"source": 4248226, "hpMax": 55, "actors": [4332706, 4332707, 4332708]}
+    {"source": 4248226, "hpMax": 55, "actors": [4332706, 4332707]},
+    {"source": 4248226, "hpMax": 25, "actors": [4332708]}
   ]
 }

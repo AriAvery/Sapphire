@@ -2,6 +2,9 @@
 #include <Territory/InstanceContent.h>
 #include <Territory/Dungeon.h>
 #include <Actor/EventObject.h>
+#include <Actor/Player.h>
+#include <Actor/BNpc.h>
+#include <Util/UtilMath.h>
 #include <Encounter/Encounter.h>
 
 using namespace Sapphire;
@@ -100,6 +103,23 @@ public:
 
     instance.registerEncounterDefinition( World::Encounter::EncounterDefinition::load( "dungeons/pharosSirius/PharosPacks" ),
                                           instance.getAsInstanceContent() )->init();
+    // The upper stair packs are dormant in the layout. Their smaller copies
+    // are summoned by completed Divide casts, never on instance creation.
+    for( auto layout : { 4392980u, 4392982u, 4490981u } )
+      instance.createBNpcFromLayoutId( layout, 0, Common::BNpcType::Enemy );
+    for( uint32_t layout = 4378204; layout <= 4378213; ++layout )
+      instance.createBNpcFromLayoutId( layout, 0, Common::BNpcType::Enemy );
+    for( auto layout : { 4391201u, 4490951u, 4490952u, 4588095u, 4588096u } )
+      instance.createBNpcFromLayoutId( layout, 0, Common::BNpcType::Enemy );
+    instance.createBNpcFromLayoutId( 4392443, 0, Common::BNpcType::Enemy );
+    instance.createBNpcFromLayoutId( 4391141, 0, Common::BNpcType::Enemy );
+    // The second template is stored inside Tyrant's arena. Position its
+    // effect at the upper valve instead of detonating under the checkpoint.
+    if( auto cloud = instance.createBNpcFromLayoutIdNoPush( 4489396, 0, Common::BNpcType::Enemy ) )
+    {
+      cloud->setPos( { 0.f, 140.f, 39.f }, false );
+      instance.pushActor( cloud );
+    }
     instance.getDungeon().load( "pharosSirius" );
   }
 
@@ -111,6 +131,18 @@ public:
 
   void onTalk( InstanceContent& instance, Entity::Player& player, Entity::EventObject& eobj, uint32_t eventId ) override
   {
+    if( eobj.getBaseId() == 2002730 || eobj.getBaseId() == 2002731 )
+    {
+      if( instance.getState() != InstanceContentState::DutyInProgress || !player.isAlive() ||
+          player.getTerritoryId() != instance.getGuId() || eobj.getState() != 4 ||
+          Common::Util::distance( player.getPos(), eobj.getPos() ) > 5.f )
+        return;
+      const auto layout = eobj.getBaseId() == 2002730 ? 4391141u : 4489396u;
+      if( auto cloud = instance.getActiveBNpcByLayoutId( layout ) )
+        instance.removeActor( cloud );
+      eobj.setState( 5 );
+      return;
+    }
     instance.getDungeon().interact( player, eobj );
   }
 

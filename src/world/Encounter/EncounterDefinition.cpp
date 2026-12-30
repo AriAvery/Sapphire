@@ -102,6 +102,20 @@ namespace Sapphire::World::Encounter
       require( fate.contains( "startLayout" ) == ( config.start != FateStart::Immediate ), "Invalid FATE starter" );
       if( fate.contains( "startLayout" ) )
         config.startLayout = positive( fate.at( "startLayout" ) );
+      if( fate.contains( "introDialogue" ) || fate.contains( "activeDialogue" ) )
+      {
+        require( config.start == FateStart::Interaction && completion.at( "type" ) != "deliverItems",
+                 "FATE dialogue requires an interaction starter outside collection" );
+        if( fate.contains( "introDialogue" ) )
+          config.introDialogue = positive( fate.at( "introDialogue" ) );
+        if( fate.contains( "activeDialogue" ) )
+        {
+          require( config.introDialogue, "FATE active dialogue requires an introduction" );
+          config.activeDialogue = positive( fate.at( "activeDialogue" ) );
+        }
+      }
+      require( config.start != FateStart::Interaction || completion.at( "type" ) == "deliverItems" || config.introDialogue,
+               "Non-collection interaction FATE requires an intro dialogue" );
       require( !completion.contains( "targetLayout" ) && !completion.contains( "protectLayout" ),
                "Declare defeat outcomes on actors and use trackHpLayout for health progress" );
     }
@@ -155,9 +169,13 @@ namespace Sapphire::World::Encounter
     if( data.contains( "combatProfiles" ) )
     {
       const auto& profiles = data.at( "combatProfiles" );
-      require( !def.fate.id && profiles.is_array(), "Combat profiles require a territory or encounter timeline" );
+      require( profiles.is_array(), "Expected an array of combat profiles" );
       for( const auto& profile : profiles )
       {
+        if( def.fate.id )
+          require( profile.contains( "baseId" ) && profile.contains( "nameId" ) && profile.contains( "autoAttackId" ) &&
+                   !profile.at( "autoAttackId" ).is_null() && !profile.contains( "roamingHp" ) && !profile.contains( "layoutId" ),
+                   "FATE combat profiles require baseId, nameId and an auto attack and cannot set roamingHp or layoutId" );
         const auto nameId = positive( profile.at( "nameId" ) );
         const auto& attack = profile.at( "autoAttackId" );
         CombatProfile rule{ attack.is_null() ? 0u : positive( attack ), profile.value( "range", 3.f ) };
@@ -269,6 +287,55 @@ namespace Sapphire::World::Encounter
                      "Party movement requires a target and a positive radius up to 50 yalms" );
           }
         }
+        rule.npcSkill = action.value( "npcSkill", false );
+        require( !rule.npcSkill || ( def.ambient && !def.fate.id && rule.baseId ), "Expected a scoped NPC skill" );
+        if( action.contains( "afterAction" ) )
+        {
+          rule.afterAction = positive( action.at( "afterAction" ) );
+          require( rule.npcSkill && rule.rotation.size() == 1 && rule.rotation.front() != rule.afterAction &&
+                   rule.initialDelayMs.has_value(), "Expected an NPC follow-up with a delay" );
+        }
+        if( action.contains( "assistBases" ) )
+        {
+          const auto& bases = action.at( "assistBases" );
+          require( rule.npcSkill && !rule.afterAction && rule.targetSelf && bases.is_array() && !bases.empty(),
+                   "Expected a self-targeted NPC summon and assistant bases" );
+          for( const auto& base : bases )
+            rule.assistBases.push_back( positive( base ) );
+        }
+        // Support actions redirect ambient quest battle targets to nearby allies.
+        if( action.contains( "support" ) )
+        {
+          const auto& support = action.at( "support" );
+          require( def.ambient && !def.fate.id && support.is_object() && !rule.targetSelf &&
+                   !action.contains( "target" ), "Invalid support action" );
+          if( support.contains( "bases" ) )
+          {
+            const auto& bases = support.at( "bases" );
+            require( bases.is_array(), "Expected a support bases array" );
+            for( const auto& base : bases )
+              rule.allyBases.push_back( positive( base ) );
+          }
+          if( support.contains( "player" ) )
+          {
+            const auto& player = support.at( "player" );
+            require( player.is_boolean(), "Expected a boolean support player flag" );
+            rule.includePlayer = player.get< bool >();
+          }
+          require( !rule.allyBases.empty() || rule.includePlayer, "Support requires a base or the player" );
+          if( support.contains( "hpMax" ) )
+          {
+            const auto& hpMax = support.at( "hpMax" );
+            require( hpMax.is_number_integer() && hpMax >= 1 && hpMax <= 100, "Invalid support HP threshold" );
+            rule.allyHpMax = hpMax.get< uint32_t >();
+          }
+          if( support.contains( "skipStatus" ) )
+          {
+            const auto status = positive( support.at( "skipStatus" ) );
+            require( status <= UINT16_MAX, "Invalid support skip status" );
+            rule.skipStatus = static_cast< uint16_t >( status );
+          }
+        }
         auto& rules = def.actions[ positive( action.at( "nameId" ) ) ];
         for( const auto& previous : rules )
         {
@@ -282,6 +349,22 @@ namespace Sapphire::World::Encounter
       }
     }
 
+    for( const auto& [ name, rules ] : def.actions )
+    {
+      for( const auto& rule : rules )
+      {
+        auto parent = rule.afterAction;
+        for( size_t depth = 0; parent; ++depth )
+        {
+          const auto it = std::find_if( rules.begin(), rules.end(), [&]( const auto& candidate ) {
+            return candidate.npcSkill && candidate.baseId == rule.baseId &&
+                   std::find( candidate.rotation.begin(), candidate.rotation.end(), parent ) != candidate.rotation.end();
+          } );
+          require( it != rules.end() && depth < rules.size(), "Missing or cyclic NPC action prerequisite" );
+          parent = it->afterAction;
+        }
+      }
+    }
     def.placeName = data.value( "placeName", 0u );
     const auto& bgm = data.at( "bgm" );
     def.bgmInCombat = bgm.value( "combat", 0u );
@@ -378,6 +461,9 @@ namespace Sapphire::World::Encounter
                "Only an initial supporting actor can follow a retreating boss" );
       require( !npc.remainOnSuccess || ( !def.retreatPhase.empty() && actor.at( "completionRole" ) == "supporting" ),
                "Only supporting actors can remain after a retreat" );
+      npc.combatAlly = actor.value( "combatAlly", false );
+      require( !npc.combatAlly || ( def.fate.id && npc.type == Common::BNpcType::Friendly && !npc.timelineOnly ),
+               "A FATE combat ally must be an initial friendly actor" );
       npc.priorityTarget = actor.value( "priorityTarget", false );
       require( !npc.priorityTarget || npc.type == Common::BNpcType::Enemy,
                "A priority target must be an enemy" );
@@ -595,21 +681,18 @@ namespace Sapphire::World::Encounter
           return npc.layoutId == config.startLayout && !npc.timelineOnly && npc.type == Common::BNpcType::Friendly;
         } ), "FATE starter must be an initial friendly actor" );
       }
-      if( completion.contains( "escortDestination" ) )
+      require( !completion.contains( "escortDestination" ), "Escort requires escortPathId" );
+      if( completion.contains( "escortPathId" ) )
       {
+        const bool interaction = config.start == FateStart::Interaction && config.introDialogue;
         require( completion.at( "type" ) == "defeatCount" && !completion.contains( "trackHpLayout" ) &&
-                 config.start == FateStart::Proximity && config.goal > 1, "Invalid escort objective" );
+                 ( config.start == FateStart::Proximity || interaction ) && config.goal > 1, "Invalid escort objective" );
         require( std::any_of( def.participants.begin(), def.participants.end(), [ & ]( const auto& npc ) {
           return npc.layoutId == config.startLayout && npc.onDefeat.type == FateDefeat::Type::Fail &&
                  !( npc.flags & Entity::Immobile );
         } ), "Escort starter must be mobile and fail on defeat" );
-        const auto dest = point( completion.at( "escortDestination" ) );
-        require( std::hypot( dest.x - def.position.x, dest.z - def.position.z ) <= def.position2.x &&
-                 std::abs( dest.y - def.position.y ) <= def.position2.y, "Escort destination outside FATE" );
-        auto origin = def.spawnPositions.find( config.startLayout );
-        require( origin != def.spawnPositions.end() && ( dest - origin->second ).length() > 4.f,
-                 "Escort must start outside its arrival radius" );
-        config.escortDestination = dest;
+        require( def.spawnPositions.count( config.startLayout ), "Missing escort start" );
+        config.escortPathId = positive( completion.at( "escortPathId" ) );
       }
       if( completion.at( "type" ) == "deliverItems" )
       {

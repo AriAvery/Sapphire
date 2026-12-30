@@ -77,7 +77,7 @@ namespace Sapphire
     std::map< uint8_t, int32_t > m_weatherRateMap;
 
     uint64_t m_lastMobUpdate;
-    uint64_t m_lastUpdate{};
+    uint64_t m_lastNaviUpdate{};
 
     uint64_t m_lastActivityTime{};
 
@@ -126,6 +126,7 @@ namespace Sapphire
     uint64_t getLastActivityTime() const;
 
     std::shared_ptr< Common::CachedServerPath > getServerPath( uint32_t instanceId );
+    std::vector< Common::Vector3 > getServerPathPoints( uint32_t instanceId ) const;
 
     virtual bool init();
 

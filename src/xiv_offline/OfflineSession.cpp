@@ -20,7 +20,10 @@ bool OfflineSession::waitForTick( WorldServer& server )
 {
 #ifdef _WIN32
   if( !m_events.stop )
+  {
+    std::this_thread::sleep_for( std::chrono::milliseconds( 1 ) );
     return true;
+  }
 
   while( server.isRunning() && WaitForSingleObject( m_events.stop, 0 ) != WAIT_OBJECT_0 )
   {
@@ -43,6 +46,7 @@ bool OfflineSession::waitForTick( WorldServer& server )
   }
   return false;
 #else
+  std::this_thread::sleep_for( std::chrono::milliseconds( 1 ) );
   return true;
 #endif
 }

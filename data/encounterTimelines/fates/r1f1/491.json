@@ -3,9 +3,10 @@
   "key": "WishUponaStar491",
   "name": "Wish Upon a Star",
   "arena": {"type": "cylinder", "center": [230.734, 222.096, 301.411], "radius": 50.4974, "height": 30.0599},
-  "completion": {"type": "defeatCount", "count": 4, "escortDestination": [219.292, 222.175, 281.645]},
+  "completion": {"type": "defeatCount", "count": 4, "escortPathId": 4317651},
   "fate": {
-    "start": "proximity",
+    "start": "interaction",
+    "introDialogue": 153,
     "id": 491,
     "level": 36,
     "syncLevel": 41,
@@ -89,5 +90,8 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 114, "baseId": 132, "actionId": 967, "initialDelayMs": 1500, "cooldownMs": 3100, "range": 25}
+  ]
 }
