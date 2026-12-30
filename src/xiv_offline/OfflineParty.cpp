@@ -2881,7 +2881,7 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
     {
       auto pMove = moveCompanion( *pMember, dest, state.pNavigation->getSpeed( i ) );
       if( state.pNavigation->isFalling( i ) )
-        pMove->data().flag2 = Common::MoveState::StartFalling;
+        pMove->data().animationState = Common::MoveState::StartFalling;
       getWorldServer().queueForPlayer( owner.getCharacterId(), pMove );
     }
 

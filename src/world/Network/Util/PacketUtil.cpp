@@ -39,7 +39,7 @@ using namespace Sapphire::Network::ActorControl;
 void Util::Packet::sendConfigFlags( Entity::Player& player )
 {
   auto paramPacket = makeZonePacket< FFXIVIpcConfig >( player.getId() );
-  paramPacket->data().flag = player.getConfigFlags();
+  paramPacket->data().configFlags = player.getConfigFlags();
   server().queueForPlayers( player.getInRangePlayerIds( true ), paramPacket );
 }
 
@@ -290,7 +290,7 @@ void Util::Packet::sendMount( Entity::Player& player )
     // The rider receives the mode bit alongside the existing server conditions.
     auto conditions = std::make_shared< ConditionPacket >( player );
     const auto mode = mountId ? Common::ActorStatus::Mounted : Common::ActorStatus::Idle;
-    conditions->data().flags[ 0 ] = 1u << static_cast< uint8_t >( mode );
+    conditions->data().conditionFlags[ 0 ] = 1u << static_cast< uint8_t >( mode );
     server().queueForPlayer( player.getCharacterId(), conditions );
   }
 

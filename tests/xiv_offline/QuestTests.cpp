@@ -3843,7 +3843,7 @@ namespace Sapphire::World::Tests
     warps.finishWarp( *pPlayer );
     pPlayer->setIsLogin( false );
     Network::Packets::WorldPackets::Server::ConditionPacket snapshot( *pPlayer );
-    if( pPlayer->hasCondition( Flag::BetweenAreas ) || ( snapshot.data().flags[ 4 ] & 0x20 ) )
+    if( pPlayer->hasCondition( Flag::BetweenAreas ) || ( snapshot.data().conditionFlags[ 4 ] & 0x20 ) )
     {
       Logger::error( "FINISH_LOADING left condition 37 set after SetLanguage during login" );
       return false;

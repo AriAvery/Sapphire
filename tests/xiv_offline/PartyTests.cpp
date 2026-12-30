@@ -161,8 +161,9 @@ static bool testCompanionMovement()
   pMember->setRot( 0.f );
   auto pWalk = moveCompanion( *pMember, { 0.f, 0.f, 0.24f }, 2.4f );
   auto pRun = moveCompanion( *pMember, { 0.f, 0.f, 0.91f }, 6.7f );
-  if( pMember->warped || pMember->getPos().z != 0.91f || pWalk->data().flag != Common::MoveType::Walking ||
-      pWalk->data().speed != 24 || pRun->data().flag != Common::MoveType::Running || pRun->data().speed != 67 ||
+  if( pMember->warped || pMember->getPos().z != 0.91f || pWalk->data().animationType != Common::MoveType::Walking ||
+      pWalk->data().animationSpeed != 24 || pRun->data().animationType != Common::MoveType::Running ||
+      pRun->data().animationSpeed != 67 ||
       pRun->getSourceActor() != pMember->getId() || pRun->getTargetActor() != pMember->getId() ||
       pRun->data().pos[ 2 ] != Common::Util::floatToUInt16( 0.91f ) )
     return false;
