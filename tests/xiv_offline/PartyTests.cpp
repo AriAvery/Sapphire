@@ -50,6 +50,7 @@
 #include "Actor/BNpc.h"
 #include "Actor/Player.h"
 #include "CompanionCombat.h"
+#include "CompanionTactics.h"
 #include "CompanionGear.h"
 #include <Manager/LootTableMgr.h>
 #include <StatusEffect/StatusEffect.h>
@@ -2540,6 +2541,17 @@ static bool testLandslide( InstanceContent& area, const Entity::PlayerPtr& owner
   return !fight->outsidePlatform( archer->getPos() );
 }
 
+static InstanceContentPtr createPartyInstance( uint32_t content )
+{
+  for( const auto& [ id, row ] : Common::Service< Data::ExdData >::ref().getRows< Excel::ContentFinderCondition >() )
+    if( row->data().InstanceContentId == content )
+    {
+      auto zone = Common::Service< Manager::TerritoryMgr >::ref().createInstanceContent( id );
+      return zone ? zone->getAsInstanceContent() : nullptr;
+    }
+  return nullptr;
+}
+
 bool OfflinePartyTest::testLightParty( uint32_t content, bool testFall, bool testBreaks )
 {
   SimulationClock::Scope clock( Common::Util::getTimeMs() );
@@ -2548,14 +2560,7 @@ bool OfflinePartyTest::testLightParty( uint32_t content, bool testFall, bool tes
   auto& tasks = Common::Service< Manager::TaskMgr >::ref();
   auto& scripts = Common::Service< Scripting::ScriptMgr >::ref();
   auto& actions = Common::Service< Manager::ActionMgr >::ref();
-  InstanceContentPtr trial;
-  for( const auto& [ id, row ] : Common::Service< Data::ExdData >::ref().getRows< Excel::ContentFinderCondition >() )
-    if( row->data().InstanceContentId == content )
-    {
-      if( auto zone = mgr.createInstanceContent( id ) )
-        trial = zone->getAsInstanceContent();
-      break;
-    }
+  auto trial = createPartyInstance( content );
   if( !trial )
     return false;
   auto fight = trial->getControllerEncounter();
@@ -5403,6 +5408,9 @@ bool OfflinePartyTest::run( const Common::Vector3& start )
 
   pOwner->setLevel( 28 );
   pOwner->resetHp();
+  // Exercise the long cast and evasion path with Swiftcast on cooldown.
+  const auto swiftGroup = exd.getRow< Excel::Action >( 150 )->data().RecastGroup;
+  rosters.at( 125 ).companions[ 1 ].recasts[ swiftGroup ] = 80000;
   update( *pOwner, 20000 );
   auto pRaise = pMedic->getCurrentAction();
   const auto raiseMs = Math::CalcStats::actionTimeMs( *pMedic, Common::ActionCategory::Spell, 8000 );
@@ -5652,7 +5660,8 @@ bool OfflinePartyTest::run( const Common::Vector3& start )
   pOwner->setClassJob( Common::ClassJob::Gladiator );
   pOwner->setLevel( 25 );
   pOwner->resetHp();
-  combat[ 2 ] = { 1, 1, true, "Second Tank" };
+  // Recover the second add with a borrowed Provoke alongside a native one.
+  combat[ 2 ] = { 21, 1, true, "Second Tank" };
   OfflineRoster::applyDefaults( combat[ 2 ] );
   persist( partyFolder + "126.party", OfflineRoster::write( combat ) );
   if( !loginAndCall( *pOwner, 30000 ) )
@@ -5661,7 +5670,7 @@ bool OfflinePartyTest::run( const Common::Vector3& start )
   auto mainTank = defenders[ 0 ].pActor;
   auto healer = defenders[ 1 ].pActor;
   auto offTank = defenders[ 2 ].pActor;
-  if( !mainTank || !healer || !offTank )
+  if( !mainTank || !healer || !offTank || !CompanionCombat::borrowedReady( *offTank, 18, {}, 0 ) )
     return false;
   pHostile->resetHp();
   pHostile->onActionHostile( pOwner, 500 );
@@ -5741,7 +5750,7 @@ bool OfflinePartyTest::run( const Common::Vector3& start )
   if( mainTank->getTargetId() != left->getId() || offTank->getTargetId() != right->getId() ||
       left->hateListGetHighest() != healer || left->hateListGetValue( mainTank ) <= 501 )
     return false;
-  Logger::info( "Tank split, player tank ownership, Provoke transfer and recast fallback passed" );
+  Logger::info( "Tank split, player tank ownership, native and borrowed Provoke and recast fallback passed" );
   for( const auto& enemy : { left, right, pHostile } )
     enemy->setBoundEncounterId( 0 );
   for( auto actor : { pOwner, mainTank, offTank, healer } )
@@ -6131,6 +6140,350 @@ bool OfflinePartyTest::run( const Common::Vector3& start )
     pOwner->setTerritoryId( pZone->getGuId() );
     pOwner->setTerritoryTypeId( pZone->getTerritoryTypeId() );
     Logger::info( "Virtual party pets passed independent casts, healing, attacks, level sync and cleanup" );
+  }
+  {
+    Tests::SimulationClock::Scope rescueClock( Common::Util::getTimeMs() );
+    const auto fail = []( int line ) {
+      Logger::error( "Virtual party KO recovery failed at line {}", line );
+      return false;
+    };
+    pOwner->m_characterId = 131;
+    pOwner->clearInRangeSet();
+    pOwner->setLevel( 50 );
+    refreshStats( *pOwner, ownerGear );
+    pOwner->resetHp();
+    pOwner->removeCondition( Common::PlayerCondition::InCombat );
+    OfflineRoster::Lineup team{};
+    team[ 0 ] = { 31, 1, true, "Fallen" };
+    team[ 1 ] = { 27, 1, true, "Rescuer" };
+    team[ 2 ] = { 26, 1, true, "Backup" };
+    for( auto& slot : team )
+      if( slot.job ) OfflineRoster::applyDefaults( slot );
+    persist( partyFolder + "131.party", OfflineRoster::write( team ) );
+    if( !loginAndCall( *pOwner, Common::Util::getTimeMs() ) ) return fail( __LINE__ );
+    auto fallen = find( FIRST_COMPANION_ID );
+    auto rescuer = find( FIRST_COMPANION_ID + 1 );
+    auto backup = find( FIRST_COMPANION_ID + 2 );
+    if( !fallen || !rescuer || !backup ) return fail( __LINE__ );
+    const auto advance = [&]( int steps ) {
+      for( int step = 0; step < steps; ++step )
+      {
+        rescueClock.advance( 200 );
+        const auto now = Common::Util::getTimeMs();
+        update( *pOwner, now );
+        Common::Service< Manager::TaskMgr >::ref().update( now );
+      }
+    };
+    pOwner->setCondition( Common::PlayerCondition::InCombat );
+    fallen->die();
+    advance( 1 );
+    auto& rescuers = rosters.at( 131 ).companions;
+    if( rescuers[ 1 ].recasts[ swiftGroup ] <= Common::Util::getTimeMs() ||
+        rescuers[ 2 ].recasts[ swiftGroup ] || backup->hasAction() || rescuer->hasAction() )
+      return fail( __LINE__ );
+    advance( 7 );
+    if( !fallen->isAlive() || !fallen->hasStatusEffect( Action::Resurrection::Weakness ) ||
+        rescuer->hasStatusEffect( 167 ) || rescuers[ 2 ].recasts[ swiftGroup ] || backup->hasAction() ||
+        rescuers[ 1 ].recasts[ 58 ] <= Common::Util::getTimeMs() )
+      return fail( __LINE__ );
+    Logger::info( "Borrowed Swiftcast and instant Resurrection consumed one cooldown and reserved one target" );
+    fallen->removeSingleStatusEffectById( Action::Resurrection::Weakness );
+    advance( 12 );
+    fallen->die();
+    advance( 2 );
+    auto cast = rescuer->getCurrentAction();
+    if( !cast || cast->getId() != Action::Resurrection::Resurrect || cast->getTargetId() != fallen->getId() ||
+        ( backup->hasAction() && Action::Resurrection::isSpell( backup->getCurrentAction()->getId() ) ) )
+      return fail( __LINE__ );
+    // Combat ends mid-cast. The KO slot runs first, including on the impact tick.
+    pOwner->removeCondition( Common::PlayerCondition::InCombat );
+    advance( 6 );
+    if( fallen->isAlive() || cast->isInterrupted() ) return fail( __LINE__ );
+    advance( 42 );
+    if( !fallen->isAlive() || !fallen->hasStatusEffect( Action::Resurrection::Weakness ) ||
+        fallen->getHp() == fallen->getMaxHp() ) return fail( __LINE__ );
+
+    // Without a living caster, wait through combat and a rapid re-pull.
+    pOwner->setCondition( Common::PlayerCondition::InCombat );
+    rescuer->die();
+    backup->die();
+    advance( 8 );
+    pOwner->removeCondition( Common::PlayerCondition::InCombat );
+    advance( 1 );
+    pOwner->setCondition( Common::PlayerCondition::InCombat );
+    advance( 8 );
+    if( rescuer->isAlive() || backup->isAlive() ) return fail( __LINE__ );
+    pOwner->removeCondition( Common::PlayerCondition::InCombat );
+    advance( 4 );
+    for( const auto& member : { rescuer, backup } )
+      if( !member->isAlive() || member->getStatus() != Common::ActorStatus::Idle ||
+          member->getHp() != member->getMaxHp() || member->getMp() != member->getMaxMp() ||
+          member->hasStatusEffect( Action::Resurrection::Weakness ) ||
+          !pOwner->hasSpawnedActor( member->getId() ) || Common::Util::distance( member->getPos(), pOwner->getPos() ) > 10.f )
+        return fail( __LINE__ );
+    Logger::info( "Virtual party damage caster rescue, single Raise, deferred impact and post-combat Return passed" );
+
+    // In Toto-Rak the Return landing and the follow destination are different.
+    auto duty = createPartyInstance( 1 );
+    if( !duty || !beginDuty( *pOwner, 7 ) ) return fail( __LINE__ );
+    const auto previous = pOwner->getPos();
+    const auto entrance = duty->getEntrancePosition().first;
+    auto room = duty->getEncounter( "FirstCoeurl" );
+    auto boss = room ? room->getBNpc( 3642541 ) : nullptr;
+    if( !boss ) return fail( __LINE__ );
+    const auto leader = boss->getPos() + Common::Vector3{ -3, 0, 0 };
+    pOwner->setTerritoryId( duty->getGuId() );
+    pOwner->setTerritoryTypeId( duty->getTerritoryTypeId() );
+    pOwner->setPos( leader, false );
+    duty->setState( InstanceContentState::DutyInProgress );
+    advance( 2 );
+    if( !pOwner->hasSpawnedActor( rescuer->getId() ) ) return fail( __LINE__ );
+    rescuer->die();
+    advance( 4 );
+    if( !rescuer->isAlive() || Common::Util::distance( rescuer->getPos(), entrance ) > 10.f ||
+        Common::Util::distance( pOwner->getPos(), leader ) > 0.1f ) return fail( __LINE__ );
+    advance( 2 );
+    if( Common::Util::distance( rescuer->getPos(), leader ) > 10.f ) return fail( __LINE__ );
+    logout( *pOwner );
+    pOwner->setTerritoryId( pZone->getGuId() );
+    pOwner->setTerritoryTypeId( pZone->getTerritoryTypeId() );
+    pOwner->setPos( previous, false );
+    territoryMgr.removeTerritoryInstance( duty->getGuId() );
+    Logger::info( "Virtual party duty entrance Return and regroup passed" );
+  }
+  // Verify that the normal party loop actually delivers the selected stances
+  // through ActionMgr and deferred effects, then removes them on sync.
+  {
+    Tests::SimulationClock::Scope partyClock( Common::Util::getTimeMs() );
+    const auto previous = pOwner->getClass();
+    pOwner->m_characterId = 130;
+    pOwner->setClassJob( Common::ClassJob::Archer );
+    pOwner->setLevel( 60 );
+    refreshStats( *pOwner, ownerGear );
+    pOwner->resetHp();
+    pOwner->removeCondition( Common::PlayerCondition::InCombat );
+    pOwner->setTargetId( Common::INVALID_GAME_OBJECT_ID64 );
+    OfflineRoster::Lineup team{};
+    team[ 0 ] = { 19, 1, true, "Oath" };
+    team[ 1 ] = { 21, 1, true, "Defiance" };
+    team[ 2 ] = { 32, 1, true, "Grit" };
+    team[ 3 ] = { 20, 1, true, "Fists" };
+    team[ 4 ] = { 30, 1, true, "Kiss" };
+    for( auto& slot : team )
+      if( slot.job ) OfflineRoster::applyDefaults( slot );
+    persist( partyFolder + "130.party", OfflineRoster::write( team ) );
+    if( !loginAndCall( *pOwner, Common::Util::getTimeMs() ) ) return false;
+    for( int step = 0; step < 6; ++step )
+    {
+      partyClock.advance( 350 );
+      update( *pOwner, Common::Util::getTimeMs() );
+      resolveHits();
+    }
+    const auto& group = rosters.at( 130 ).companions;
+    constexpr uint16_t statuses[] = { 79, 91, 743, 103, 490 };
+    for( size_t i = 0; i < std::size( statuses ); ++i )
+    {
+      const auto& member = group[ i ].pActor;
+      if( !member || !member->hasStatusEffect( statuses[ i ] ) )
+      {
+        Logger::error( "Party member {} missing stance {} after preparation", i, statuses[ i ] );
+        return false;
+      }
+    }
+    const auto tanksCanProvoke = [&] {
+      return CompanionCombat::borrowedReady( *group[ 1 ].pActor, 18, {}, 0 ) &&
+             CompanionCombat::borrowedReady( *group[ 2 ].pActor, 18, {}, 0 );
+    };
+    if( !tanksCanProvoke() ) return false;
+    pOwner->setLevelSync( 15 );
+    syncLevels( *pOwner );
+    for( size_t i = 0; i < std::size( statuses ); ++i )
+      if( group[ i ].pActor->hasStatusEffect( statuses[ i ] ) ) return false;
+    for( size_t i : { 1, 2 } )
+      if( group[ i ].pActor->getBorrowAction()[ 0 ] != 12 || group[ i ].pActor->getBorrowAction()[ 1 ] ||
+          Action::AdditionalActions::canUse( *group[ i ].pActor, 18 ) ) return false;
+    pOwner->setLevelSync( 0 );
+    syncLevels( *pOwner );
+    if( !tanksCanProvoke() ) return false;
+    logout( *pOwner );
+    pOwner->setClassJob( previous );
+    Logger::info( "Virtual party stance activation and sync-down cleanup passed" );
+  }
+  {
+    using namespace CompanionCombat;
+    using Job = Common::ClassJob;
+    Tests::SimulationClock::Scope tacticsClock( Common::Util::getTimeMs() );
+    const auto fail = []( int line ) {
+      Logger::error( "Virtual party job tactics failed at line {}", line );
+      return false;
+    };
+    Logger::info( "Checking virtual party job choices and level sync" );
+    auto make = [&]( Job job ) {
+      auto actor = Entity::make_Player();
+      actor->setId( 0x10001000 + static_cast< uint32_t >( job ) );
+      actor->m_customize[ Common::CharaLook::Race ] = 1;
+      actor->m_customize[ Common::CharaLook::Tribe ] = 1;
+      actor->initInventory();
+      actor->setClassJob( job );
+      actor->setLevel( 60 );
+      CompanionGear gear;
+      refreshStats( *actor, gear );
+      actor->resetHp();
+      actor->resetMp();
+      actor->setTp( 1000 );
+      return actor;
+    };
+    auto grant = []( const Entity::PlayerPtr& actor, uint16_t status, uint16_t stacks = 0 ) {
+      auto effect = StatusEffect::make_StatusEffect( status, actor, actor, 30000, 3000 );
+      effect->setParam( stacks );
+      actor->addStatusEffect( effect );
+    };
+    const Recasts weaving{ { 58, 2400 } };
+    pHostile->resetHp();
+    for( auto job : { Job::Gladiator, Job::Pugilist, Job::Marauder, Job::Lancer, Job::Archer, Job::Conjurer,
+                      Job::Thaumaturge, Job::Arcanist, Job::Rogue, Job::Paladin, Job::Monk, Job::Warrior,
+                      Job::Dragoon, Job::Bard, Job::Whitemage, Job::Blackmage, Job::Summoner, Job::Scholar,
+                      Job::Ninja, Job::Machinist, Job::Darkknight, Job::Astrologian } )
+    {
+      auto actor = make( job );
+      const auto role = exd.getRow< Excel::ClassJob >( static_cast< uint8_t >( job ) );
+      for( uint8_t level : { 60, 15, 1, 26, 34, 50 } )
+      {
+        actor->setLevel( level );
+        equipCrossClass( *actor );
+        const auto count = exd.getRow< Excel::ParamGrow >( level )->data().ApplyAction / ( role->data().JobIndex ? 2 : 1 );
+        const auto& slots = actor->getBorrowAction();
+        std::set< uint32_t > unique;
+        for( size_t i = 0; i < slots.size(); ++i )
+        {
+          if( !slots[ i ] ) continue;
+          if( i >= count || i != unique.size() || !unique.insert( slots[ i ] ).second ||
+              !Action::AdditionalActions::canUse( *actor, slots[ i ] ) ||
+              exd.getRow< Excel::Action >( slots[ i ] )->data().Level > level ) return fail( __LINE__ );
+        }
+        if( level == 60 && unique.size() != count )
+        {
+          Logger::error( "Cross-class slots for job {} expected {}, got {}", static_cast< int >( job ), count, unique.size() );
+          return fail( __LINE__ );
+        }
+        if( ( job == Job::Warrior || job == Job::Darkknight ) &&
+            borrowedReady( *actor, 18, {}, 0 ) != ( level >= 22 ) ) return fail( __LINE__ );
+      }
+    }
+    auto ranged = make( Job::Bard );
+    equipCrossClass( *ranged );
+    ranged->setTp( 200 );
+    if( borrowedSupport( *ranged, *pHostile, weaving, 0, false ) != 80 ) return fail( __LINE__ );
+    ranged->setTp( 1000 );
+    if( borrowedSupport( *ranged, *pHostile, weaving, 0, false ) != 59 ) return fail( __LINE__ );
+    ranged->setHp( 1 );
+    if( borrowedSupport( *ranged, *pHostile, weaving, 0, false ) != 57 ) return fail( __LINE__ );
+    auto caster = make( Job::Blackmage );
+    equipCrossClass( *caster );
+    if( borrowedSupport( *caster, *pHostile, {}, 0, false ) != 101 ) return fail( __LINE__ );
+    if( !Action::AdditionalActions::update( *caster, 0, 0, 0 ) ||
+        borrowedSupport( *caster, *pHostile, {}, 0, false ) == 101 ) return fail( __LINE__ );
+    Logger::info( "Cross-class slot, donor, sync and tactical checks passed for 22 classes and jobs" );
+    struct Toggle { Job job; uint16_t action, status; };
+    for( const auto& row : { Toggle{ Job::Paladin, 28, 79 }, Toggle{ Job::Warrior, 48, 91 },
+                            Toggle{ Job::Darkknight, 3629, 743 }, Toggle{ Job::Monk, 63, 103 },
+                            Toggle{ Job::Ninja, 2252, 490 }, Toggle{ Job::Bard, 3559, 865 },
+                            Toggle{ Job::Machinist, 2880, 858 }, Toggle{ Job::Astrologian, 3604, 839 } } )
+    {
+      auto actor = make( row.job );
+      auto data = exd.getRow< Excel::Action >( row.action );
+      if( !data || stance( *actor, {}, 0, true, false, true ) != row.action ||
+          stance( *actor, { { data->data().RecastGroup, 500 } }, 0, true, false, true ) == row.action )
+      {
+        Logger::error( "Expected stance {}, got {} at level {} with {} MP", row.action,
+                       stance( *actor, {}, 0, true, false, true ), actor->getEffectiveLevel(), actor->getMp() );
+        return fail( __LINE__ );
+      }
+      actor->setLevelSync( 15 );
+      if( stance( *actor, {}, 0, true, false, true ) == row.action ) return fail( __LINE__ );
+      actor->setLevelSync( 0 );
+      grant( actor, row.status );
+      if( stance( *actor, {}, 0, true, false, true ) == row.action ) return fail( __LINE__ );
+      actor->setLevelSync( 15 );
+      syncStances( *actor );
+      if( actor->hasStatusEffect( row.status ) ) return fail( __LINE__ );
+    }
+    auto paladin = make( Job::Paladin );
+    auto warrior = make( Job::Warrior );
+    auto dark = make( Job::Darkknight );
+    if( stance( *paladin, {}, 0, false, false, true ) != 26 ||
+        stance( *warrior, {}, 0, false, false, true ) != 3548 ) return fail( __LINE__ );
+    grant( dark, 743 );
+    if( stance( *dark, {}, 0, true, false, true ) != 3628 ) return fail( __LINE__ );
+    for( const auto& actor : { paladin, warrior, dark } )
+    {
+      const auto opener = actor == paladin ? 9 : actor == warrior ? 31 : 3617;
+      actor->setLastComboActionId( opener );
+      if( tankAttack( *actor, *pHostile, {}, 0, false ) != ( actor == paladin ? 11 : actor == warrior ? 35 : 3619 ) ||
+          tankAttack( *actor, *pHostile, {}, 0, true ) != ( actor == paladin ? 15 : actor == warrior ? 37 : 3623 ) )
+        return fail( __LINE__ );
+    }
+    paladin->setLastComboActionId( 15 );
+    if( tankAttack( *paladin, *pHostile, {}, 0, true ) != 3538 ) return fail( __LINE__ );
+    grant( warrior, 729 );
+    grant( warrior, 734 );
+    if( tankAttack( *warrior, *pHostile, {}, 0, true ) != 3549 ) return fail( __LINE__ );
+
+    auto white = make( Job::Whitemage );
+    auto scholar = make( Job::Scholar );
+    auto astro = make( Job::Astrologian );
+    if( singleHeal( *white, *paladin, 10, true, weaving, 0, 120 ) != 140 ||
+        singleHeal( *white, *paladin, 40, true, weaving, 0, 120 ) != 3570 ||
+        singleHeal( *white, *paladin, 60, true, {}, 0, 120 ) != 137 ||
+        singleHeal( *astro, *paladin, 25, true, weaving, 0, 3594 ) != 3614 ||
+        stance( *astro, {}, 0, false, true, false ) != 3605 ) return fail( __LINE__ );
+    grant( astro, 839 );
+    if( stance( *astro, {}, 0, false, true, true ) ||
+        singleHeal( *astro, *paladin, 60, true, {}, 0, 3594 ) != 3595 ||
+        singleHeal( *scholar, *paladin, 20, true, {}, 0, 190 ) != 185 ) return fail( __LINE__ );
+    grant( scholar, 304, 1 );
+    if( singleHeal( *scholar, *paladin, 20, true, weaving, 0, 190 ) != 189 ) return fail( __LINE__ );
+    white->setMp( 0 );
+    if( recoverMana( *white, {}, 0 ) != 130 ) return fail( __LINE__ );
+
+    auto mage = make( Job::Blackmage );
+    if( supportAction( *mage, *pHostile, {}, 0, false ) != 3575 ) return fail( __LINE__ );
+    grant( mage, 175 );
+    grant( mage, 868 );
+    if( selectAttack( *mage, *pHostile, {}, 0 ) != 3577 ) return fail( __LINE__ );
+    grant( mage, 165 );
+    if( selectAttack( *mage, *pHostile, {}, 0 ) != 152 ) return fail( __LINE__ );
+    mage->setMp( 0 );
+    if( selectAttack( *mage, *pHostile, {}, 0 ) != 149 ) return fail( __LINE__ );
+    auto summoner = make( Job::Summoner );
+    if( selectAttack( *summoner, *pHostile, {}, 0 ) != 3580 ) return fail( __LINE__ );
+    auto machinist = make( Job::Machinist );
+    grant( machinist, 858 );
+    if( selectAttack( *machinist, *pHostile, weaving, 0 ) != 2874 ) return fail( __LINE__ );
+    auto bard = make( Job::Bard );
+    grant( bard, 865 );
+    for( auto dot : { 124, 129 } )
+      pHostile->addStatusEffect( StatusEffect::make_StatusEffect( dot, bard, pHostile, 2000, 3000 ) );
+    grant( bard, 130 );
+    if( selectAttack( *bard, *pHostile, {}, 0 ) != 3560 ) return fail( __LINE__ );
+    pHostile->removeStatusEffectById( { 124, 129 } );
+
+    auto monk = make( Job::Monk );
+    grant( monk, 107 );
+    if( selectAttack( *monk, *pHostile, {}, 0 ) != 74 ||
+        preferredFacing( *monk, *pHostile, weaving, 0 ) != Action::Facing::Flank ) return fail( __LINE__ );
+    auto dragoon = make( Job::Dragoon );
+    grant( dragoon, 736 );
+    grant( dragoon, 802 );
+    if( selectAttack( *dragoon, *pHostile, {}, 0 ) != 3554 ||
+        preferredFacing( *dragoon, *pHostile, weaving, 0 ) != Action::Facing::Flank ) return fail( __LINE__ );
+    auto ninja = make( Job::Ninja );
+    if( ninjutsu( *ninja, weaving, 0 ) != 2263 ) return fail( __LINE__ );
+    grant( ninja, 496, Action::Ninja::append( 3, 2 ) );
+    if( ninjutsu( *ninja, {}, 0 ) != 2259 ) return fail( __LINE__ );
+    ninja->getStatusEffectById( 496 )->setParam( Action::Ninja::append( Action::Ninja::append( 3, 2 ), 1 ) );
+    if( ninjutsu( *ninja, {}, 0 ) != 2269 ) return fail( __LINE__ );
+    Logger::info( "Virtual party tactics passed for 13 ARR and Heavensward jobs" );
   }
   if( std::getenv( "XIV_ACTION_TEST_ONLY" ) )
     return true;

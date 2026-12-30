@@ -239,7 +239,8 @@
       "targetSelf": true,
       "once": true,
       "selfDestruct": true
-    }
+    },
+    {"nameId": 1640, "baseId": 2211, "actionId": 129, "initialDelayMs": 3000, "cooldownMs": 26000, "range": 30, "npcSkill": true, "support": {"bases": [2211], "player": true, "skipStatus": 151}}
   ],
   "instanceOwned": true
 }

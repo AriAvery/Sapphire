@@ -206,7 +206,37 @@ namespace Sapphire::World::Manager
           gatherer->setPos( collector->getPos(), false );
           pRotation->updatePlayer( fate, *gatherer );
           pRotation->handleCommand( *gatherer, PacketCommand::FATE_INIT_RETURN, id, 0 );
-          if( id == 180 || id == 472 )
+          if( id == 556 )
+          {
+            auto& events = Common::Service< EventMgr >::ref();
+            auto select = [ & ]( uint32_t target ) {
+              gatherer->changeTarget( target );
+              pRotation->updatePlayer( fate, *gatherer );
+              return gatherer->getEvent( Common::FATE_DIRECTOR_ID );
+            };
+            auto away = collector->getPos();
+            away.x += 8.f;
+            gatherer->setPos( away, false );
+            if( select( collector->getId() ) )
+              return false;
+            gatherer->setPos( collector->getPos(), false );
+            if( select( collector->getId() + 1 ) )
+              return false;
+            auto prompt = select( collector->getId() );
+            if( !prompt || !prompt->hasPlayedScene() || prompt->getActorId() != collector->getId() ||
+                !prompt->getScenePlayParams()->getParams( Fate::Introduction ) )
+              return false;
+            events.handleReturnEventScene( *gatherer, Common::FATE_DIRECTOR_ID, Fate::Introduction, 0, 0, {} );
+            if( fate.status != Common::FateStatus::Preparing || select( collector->getId() ) ||
+                select( Common::INVALID_GAME_OBJECT_ID ) || !select( collector->getId() ) )
+              return false;
+            pRotation->handleCommand( *gatherer, PacketCommand::FATE_START, id, collector->getId() );
+            events.handleReturnEventScene( *gatherer, Common::FATE_DIRECTOR_ID, Fate::Introduction, 0, 0, {} );
+            if( fate.status != Common::FateStatus::Active )
+              return false;
+            Logger::info( "Core Blimey target, decline, retry and accept passed" );
+          }
+          else if( id == 180 || id == 472 )
           {
             auto& events = Common::Service< EventMgr >::ref();
             pRotation->interact( *gatherer );
@@ -246,6 +276,19 @@ namespace Sapphire::World::Manager
               node = fate.objects.begin();
           }
           gatherer->setPos( collector->getPos(), false );
+          if( id == 556 )
+          {
+            pRotation->updatePlayer( fate, *gatherer );
+            auto request = gatherer->getEvent( Common::FATE_DIRECTOR_ID );
+            if( !request || request->getActorId() != collector->getId() ||
+                !request->hasPlayedScene() || !request->getScenePlayParams()->getParams( Fate::Request ) )
+              return false;
+            Common::Service< EventMgr >::ref().handleReturnEventScene(
+                *gatherer, Common::FATE_DIRECTOR_ID, Fate::Request, 0, 0, {} );
+            pRotation->updatePlayer( fate, *gatherer );
+            if( gatherer->getEventCount() )
+              return false;
+          }
           if( !fate.deliver( *gatherer, collector->getId(), collection->item, fate.config().goal, now ) )
             return false;
           pRotation->clearPlayer( *gatherer );
@@ -257,6 +300,14 @@ namespace Sapphire::World::Manager
             return false;
           if( defender && !pBoss->hateListHasActor( defender ) )
             return false;
+          if( id == 331 )
+          {
+            auto sergeant = fate.pEncounter->getBNpc( fate.config().startLayout );
+            if( !sergeant || !sergeant->isAlive() || sergeant->getAutoAttackId() != 870 ||
+                sergeant->hateListGetHighest() != pBoss ||
+                !pBoss->hateListHasActor( sergeant ) || sergeant->hasFlag( Entity::AutoAttackDisabled ) )
+              return false;
+          }
           pPlayer->setPos( pBoss->getPos(), false );
           if( !fate.inRange( *pPlayer ) )
             return false;
@@ -774,6 +825,55 @@ namespace Sapphire::World::Manager
       }
     }
     Logger::info( "Seasonal FATE chain sites and delays passed" );
+
+    // Core Blimey and The Ceruleum Road used to occupy both slots in
+    // Northern Thanalan while waiting for someone to speak to their NPCs.
+    {
+      auto zone = Common::Service< TerritoryMgr >::ref().getTerritoryByTypeId( 147 );
+      auto north = zone ? zone->getFateMgr() : nullptr;
+      if( !north || north->m_rotation.maxActive != 2 )
+        return false;
+      auto& collector = north->m_fates.at( 556 );
+      auto& escort = north->m_fates.at( 642 );
+      auto& first = north->m_fates.at( 450 );
+      auto& second = north->m_fates.at( 449 );
+      for( auto& [ id, fate ] : north->m_fates )
+      {
+        if( fate.pEncounter )
+          north->remove( fate );
+        fate.nextStart = id == 556 || id == 642 || id == 450 || id == 449 ? 0 : now + 600000;
+      }
+      north->activate( collector, now );
+      first.started = 1;
+      second.started = 2;
+      escort.started = 0;
+      north->m_nextRoll = 0;
+      if( collector.status != Common::FateStatus::Preparing || !north->eligible( escort, now ) )
+        return false;
+      for( unsigned turn = 0; turn < 8; ++turn )
+      {
+        auto& next = turn % 2 ? second : first;
+        const auto time = now + turn * north->m_rotation.intervalMs;
+        north->roll( time, 1 );
+        if( next.status != Common::FateStatus::Active || escort.pEncounter ||
+            collector.status != Common::FateStatus::Preparing )
+          return false;
+        north->remove( next );
+      }
+      north->remove( collector );
+      // A running event leaves the other slot available for a starter.
+      const auto later = now + 8 * north->m_rotation.intervalMs;
+      north->activate( first, later );
+      north->roll( later, 1 );
+      if( escort.status != Common::FateStatus::Preparing || first.status != Common::FateStatus::Active )
+        return false;
+      north->remove( escort );
+      north->remove( first );
+      for( auto& [ id, fate ] : north->m_fates )
+        fate.nextStart = fate.started = 0;
+      north->m_nextRoll = 0;
+      Logger::info( "Northern Thanalan rotation with waiting starters passed" );
+    }
 
     // ARR chains must wait for delayed activation, then respect any native starter.
     struct ChainStep

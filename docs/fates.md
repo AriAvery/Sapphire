@@ -42,7 +42,7 @@ Only a started event can trigger a failure branch. In the [skill audit](capture-
 
 Talk to the engineer for [Svara’s Flight](https://ffxiv.consolegameswiki.com/wiki/Svara%27s_Flight), the Brass Blade for [Highbridge’s Denouement](https://ffxiv.gamerescape.com/wiki/Attack_on_Highbridge%3A_Denouement), and Addison then Milburh for the first two [Dark Devices](https://ffxiv.consolegameswiki.com/wiki/Dark_Devices_-_The_Bait) stages. A handoff makes the next starter available. A player must still accept the prompt. Declining leaves it available for another attempt.
 
-The 426 timelines have 47 non-collection starters, 24 collectors and 355 immediate starts. Twelve non-collection starters also have dialogue during the fight. The offline shortcut `!fate interact` opens the same scene as talking to the starter. A waiting starter can be reached from outside the combat circle within six yalms. This does not extend combat or reward eligibility.
+The 426 timelines have 47 non-collection starters, 24 collectors and 355 immediate starts. Twelve non-collection starters also have dialogue during the fight. Target a waiting starter within six yalms to open the introduction. For example, target the Amajiina & Sons Draughtsman for Core Blimey in Northern Thanalan. Confirm to begin. If you decline, clear your target and select the starter again. To hand in items, target the collector with items ready. Keeping the same target does not repeatedly open a dismissed prompt. The offline shortcut `!fate interact` opens the same scene as talking to the starter. A waiting starter can be reached from outside the combat circle within six yalms. This does not extend combat or reward eligibility.
 
 The audit used raw 3.3 Fate fields, FateEvent widgets and placed actors. The generated Fate structure has a different row width. Field 13 alone can miss a starter or point to a boss, as in [Peeping Ja](https://ffxiv.gamerescape.com/wiki/Peeping_Ja). Two [Moonfire](https://ffxiv.gamerescape.com/wiki/The_Sarong_Song) starters (913 and 915) use the chaperone template from 918 six yalms west of each center because the seasonal layouts were unavailable. Spandy Balidet (598) stays automatic pending stronger evidence. The linked kobold deacon is over 400 yalms away and no matching prompt was found.
 
@@ -54,7 +54,7 @@ Two more encounters use local combat adaptations because their original battle a
 
 ## FATE enemy combat
 
-The [actor and skill audit](capture-audit/fate-skills.csv) covers all 426 timelines. The review now includes 770 scoped skill assignments across 353 FATEs and 222 basic attack profiles across 216 FATEs. The two sets overlap. There are 359 events with explicit combat rules. Of the 67 without them, 30 have seasonal progression, four have static targets and 33 lack sufficient evidence for new mechanics. Each row represents a distinct hostile NPC name and base in a territory and FATE. The server applies the same profile to the initial spawn and its replacements. A profile changes the ordinary swing. Scheduled skills use a separate timer and an explicit base ID so they cannot leak to a different variant. The original unscoped rules for three events remain in place.
+The [actor and skill audit](capture-audit/fate-skills.csv) covers all 426 timelines. The review now includes 779 hostile skill assignments and the Storm Sergeant?s Overpower across 353 FATEs and 223 basic attack profiles across 216 FATEs. The two sets overlap. There are 359 events with explicit combat rules. Of the 67 without them, 30 have seasonal progression, four have static targets and 33 lack sufficient evidence for new mechanics. Each row represents a distinct hostile NPC name and base in a territory and FATE. The server applies the same profile to the initial spawn and its replacements. A profile changes the ordinary swing. Scheduled skills use a separate timer and an explicit base ID so they cannot leak to a different variant. The original unscoped rules for three events remain in place.
 
 ### Sources and confidence
 
@@ -113,9 +113,9 @@ The optional [territory rotation file](../data/encounterTimelines/fates/f1f1.jso
 | --- | --- | --- |
 | `maxActive` | 4 | Maximum number of preparing and active events together |
 | `intervalMs` | 20000 | Time between draws when a slot is open, at least one 250 ms update |
-| `levelAllowance` | 5 | How far above a player's level the first draw may go before falling back to the full pool |
+| `levelAllowance` | 5 | Level allowance for preferring suitable FATEs on an empty map |
 
-The first draw prefers events where a player is also at or below the sync ceiling. The scheduler skips disabled events, cooldowns and arenas that overlap a running event in both horizontal range and height.
+Ordinary draws prefer eligible events that have been absent longest, including across zone re-entry. An empty map breaks ties in favor of a player within the level allowance and at or below the sync ceiling. Remaining ties are random. When all occupied slots are waiting for players, the last slot is reserved for an automatic start during ordinary draws. Queued chain stages still have priority. Steel Reign retains its random draw and shared cooldown. The scheduler skips disabled events, cooldowns and arenas that overlap a running event in both horizontal range and height.
 
 [FateMgr](../src/world/Manager/FateMgr.cpp) owns the territory rotation, registration, participation and cleanup. Each [Fate](../src/world/Fate/Fate.cpp) holds one run's objective and player records. [Collection interactions](../src/world/Fate/FateCollection.cpp) and [client packets](../src/world/Network/Util/FatePacket.cpp) are separate. Author waves, protected NPCs, defeat effects and other encounter mechanics in the timeline.
 
@@ -179,7 +179,7 @@ Local IDA input MD5s were `d1250f062d15c36a1449d46b9bacf63b` (DX9) and `719d9a64
 
 DX9 E8FFC0 acknowledges loaded data with command 0x32A. E93370 requests context with 0x32C. E8DDA0 requests sync with 0x32D and arguments for ID and enable. The server validates current territory, announcement, range and level. The player and their called companions share participation. Leaving the range drops event enmity and releases a level cap applied by the FATE.
 
-DX9 E93120 sends command 0x329 with a context field and entity ID. Sapphire interprets the first argument as the FATE ID and accepts the second only for the live starter within six world units. The first argument and exact interaction flow still need a 3.3 client test.
+DX9 E93120 sends command 0x329 with the first scene parameter (FATE ID) and entity ID. Sapphire accepts only the live starter within six world units. The registered actor talk check excludes object kind 2 (battle NPC) in both DX9 E91C0D and DX11 140D0C8B4. For these friendly battle NPCs, the server also opens the scene on nearby selection. The graphical prompt and confirmation still need a 3.3 client test.
 
 | Zone IPC | DX9 evidence |
 | --- | --- |

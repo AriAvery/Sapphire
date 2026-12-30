@@ -48,6 +48,7 @@ namespace Sapphire::World
     static void updateGear( Entity::Player& owner, std::size_t slotIndex );
     static void refreshStats( Entity::Player& member, CompanionGear& gear, bool restore = true );
     static void refreshLineup( Entity::Player& owner );
+    static void equipCrossClass( Entity::Player& member );
     static void configureMember( Entity::Player& owner, std::size_t slotIndex );
     static bool summon( Entity::Player& owner, std::size_t slotIndex );
   };

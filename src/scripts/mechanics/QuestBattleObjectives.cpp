@@ -57,7 +57,14 @@ public:
           continue;
 
         if( pNpc->getHateList().empty() )
+        {
+          // A scripted opening target can be deliberately easy to pull off
+          // an ally. Seed that entry before aggro starts the combat rotation.
+          if( pNpc->getBNpcType() == Common::BNpcType::Enemy && pTarget->isBattleNpc() &&
+              args.value( "allowSinglePulls", false ) )
+            pNpc->hateListAdd( pTarget, 1 );
           pNpc->aggro( pTarget );
+        }
         else
           pNpc->hateListAdd( pTarget, 1 );
       }

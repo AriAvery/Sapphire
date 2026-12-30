@@ -287,6 +287,55 @@ namespace Sapphire::World::Encounter
                      "Party movement requires a target and a positive radius up to 50 yalms" );
           }
         }
+        rule.npcSkill = action.value( "npcSkill", false );
+        require( !rule.npcSkill || ( def.ambient && !def.fate.id && rule.baseId ), "Expected a scoped NPC skill" );
+        if( action.contains( "afterAction" ) )
+        {
+          rule.afterAction = positive( action.at( "afterAction" ) );
+          require( rule.npcSkill && rule.rotation.size() == 1 && rule.rotation.front() != rule.afterAction &&
+                   rule.initialDelayMs.has_value(), "Expected an NPC follow-up with a delay" );
+        }
+        if( action.contains( "assistBases" ) )
+        {
+          const auto& bases = action.at( "assistBases" );
+          require( rule.npcSkill && !rule.afterAction && rule.targetSelf && bases.is_array() && !bases.empty(),
+                   "Expected a self-targeted NPC summon and assistant bases" );
+          for( const auto& base : bases )
+            rule.assistBases.push_back( positive( base ) );
+        }
+        // Support actions redirect ambient quest battle targets to nearby allies.
+        if( action.contains( "support" ) )
+        {
+          const auto& support = action.at( "support" );
+          require( def.ambient && !def.fate.id && support.is_object() && !rule.targetSelf &&
+                   !action.contains( "target" ), "Invalid support action" );
+          if( support.contains( "bases" ) )
+          {
+            const auto& bases = support.at( "bases" );
+            require( bases.is_array(), "Expected a support bases array" );
+            for( const auto& base : bases )
+              rule.allyBases.push_back( positive( base ) );
+          }
+          if( support.contains( "player" ) )
+          {
+            const auto& player = support.at( "player" );
+            require( player.is_boolean(), "Expected a boolean support player flag" );
+            rule.includePlayer = player.get< bool >();
+          }
+          require( !rule.allyBases.empty() || rule.includePlayer, "Support requires a base or the player" );
+          if( support.contains( "hpMax" ) )
+          {
+            const auto& hpMax = support.at( "hpMax" );
+            require( hpMax.is_number_integer() && hpMax >= 1 && hpMax <= 100, "Invalid support HP threshold" );
+            rule.allyHpMax = hpMax.get< uint32_t >();
+          }
+          if( support.contains( "skipStatus" ) )
+          {
+            const auto status = positive( support.at( "skipStatus" ) );
+            require( status <= UINT16_MAX, "Invalid support skip status" );
+            rule.skipStatus = static_cast< uint16_t >( status );
+          }
+        }
         auto& rules = def.actions[ positive( action.at( "nameId" ) ) ];
         for( const auto& previous : rules )
         {
@@ -300,6 +349,22 @@ namespace Sapphire::World::Encounter
       }
     }
 
+    for( const auto& [ name, rules ] : def.actions )
+    {
+      for( const auto& rule : rules )
+      {
+        auto parent = rule.afterAction;
+        for( size_t depth = 0; parent; ++depth )
+        {
+          const auto it = std::find_if( rules.begin(), rules.end(), [&]( const auto& candidate ) {
+            return candidate.npcSkill && candidate.baseId == rule.baseId &&
+                   std::find( candidate.rotation.begin(), candidate.rotation.end(), parent ) != candidate.rotation.end();
+          } );
+          require( it != rules.end() && depth < rules.size(), "Missing or cyclic NPC action prerequisite" );
+          parent = it->afterAction;
+        }
+      }
+    }
     def.placeName = data.value( "placeName", 0u );
     const auto& bgm = data.at( "bgm" );
     def.bgmInCombat = bgm.value( "combat", 0u );

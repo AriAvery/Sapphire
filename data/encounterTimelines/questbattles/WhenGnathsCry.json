@@ -164,7 +164,8 @@
     {"nameId": 4316, "baseId": 4572, "actionId": 969, "initialDelayMs": 1500, "cooldownMs": 5500, "range": 25, "fallbackPotency": 95},
     {"nameId": 4317, "baseId": 4573, "actionId": 4481, "initialDelayMs": 1500, "cooldownMs": 6099, "range": 3, "fallbackPotency": 65},
     {"nameId": 4318, "baseId": 4574, "actionId": 4483, "initialDelayMs": 1500, "cooldownMs": 5500, "range": 25, "fallbackPotency": 65},
-    {"nameId": 4319, "baseId": 4575, "actionId": 4482, "initialDelayMs": 1500, "cooldownMs": 7750, "range": 4, "fallbackPotency": 95}
+    {"nameId": 4319, "baseId": 4575, "actionId": 4482, "initialDelayMs": 1500, "cooldownMs": 7750, "range": 4, "fallbackPotency": 95},
+    {"nameId": 4237, "baseId": 4570, "actionId": 1065, "initialDelayMs": 3000, "cooldownMs": 40000, "range": 30, "npcSkill": true, "targetSelf": true}
   ],
   "dutySupport": {"damage": {"statusId": 1041, "damageTaken": -25, "missingHpRegen": 8}},
   "director": {

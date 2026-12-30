@@ -273,7 +273,17 @@
     {"nameId": 2211, "baseId": 2206, "actionId": 169, "initialDelayMs": 1600, "cooldownMs": 20400, "range": 25, "fallbackPotency": 60},
     {"nameId": 2211, "baseId": 2206, "actionId": 1290, "initialDelayMs": 18400, "cooldownMs": 21700, "range": 20, "fallbackPotency": 80},
     {"nameId": 2211, "baseId": 2206, "actionId": 1289, "initialDelayMs": 21700, "cooldownMs": 21700, "range": 25, "fallbackPotency": 85},
-    {"nameId": 1881, "baseId": 2207, "actionId": 798, "initialDelayMs": 4300, "cooldownMs": 6100, "range": 5, "fallbackPotency": 85}
+    {"nameId": 1881, "baseId": 2207, "actionId": 798, "initialDelayMs": 4300, "cooldownMs": 6100, "range": 5, "fallbackPotency": 85},
+    {"nameId": 2211, "baseId": 2206, "actionId": 1159, "initialDelayMs": 3000, "cooldownMs": 26000, "range": 25, "npcSkill": true, "support": {"bases": [2207], "skipStatus": 185}},
+    {"nameId": 2211, "baseId": 2206, "actionId": 1160, "initialDelayMs": 4000, "cooldownMs": 26000, "range": 25, "npcSkill": true, "support": {"bases": [2207], "skipStatus": 187}},
+    {"nameId": 1640, "baseId": 2208, "actionId": 129, "initialDelayMs": 3000, "cooldownMs": 26000, "range": 30, "npcSkill": true, "support": {"bases": [2208], "player": true, "skipStatus": 151}},
+    {"nameId": 1403, "baseId": 2203, "actionId": 789, "initialDelayMs": 18000, "cooldownMs": 40000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1882, "baseId": 2204, "actionId": 119, "initialDelayMs": 8500, "cooldownMs": 10000, "range": 25, "npcSkill": true},
+    {"nameId": 1882, "baseId": 2204, "actionId": 1119, "initialDelayMs": 12500, "cooldownMs": 16000, "range": 25, "npcSkill": true},
+    {"nameId": 1971, "baseId": 2205, "actionId": 482, "initialDelayMs": 12500, "cooldownMs": 20000, "range": 6, "npcSkill": true, "targetSelf": true},
+    {"nameId": 2211, "baseId": 2206, "actionId": 164, "initialDelayMs": 12500, "cooldownMs": 36500, "range": 25, "npcSkill": true},
+    {"nameId": 2211, "baseId": 2206, "actionId": 168, "initialDelayMs": 13500, "cooldownMs": 42500, "range": 25, "npcSkill": true},
+    {"nameId": 2211, "baseId": 2206, "actionId": 1287, "initialDelayMs": 5000, "cooldownMs": 14000, "range": 30, "npcSkill": true, "targetSelf": true}
   ],
   "instanceOwned": true
 }

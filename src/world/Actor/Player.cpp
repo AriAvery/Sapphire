@@ -899,7 +899,8 @@ void Player::setLevelForClass( uint8_t level, Common::ClassJob classjob )
   uint8_t classJobIndex = exdData.getRow< Excel::ClassJob >( static_cast< uint8_t >( classjob ) )->data().WorkIndex;
   const auto previousLevel = static_cast< uint8_t >( m_classArray[ classJobIndex ] );
 
-  if( m_classArray[ classJobIndex ] == 0 )
+  // Transient players share character ID zero. Keep their unlocks in memory.
+  if( m_classArray[ classJobIndex ] == 0 && getCharacterId() != 0 )
     insertDbClass( classJobIndex, level );
 
   m_classArray[ classJobIndex ] = level;

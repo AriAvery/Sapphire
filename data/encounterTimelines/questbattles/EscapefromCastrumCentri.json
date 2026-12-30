@@ -215,7 +215,8 @@
       "completionRole": "supporting",
       "phases": [],
       "subactors": []
-    }
+    },
+    {"id": 18, "name": "UriangerPet", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"}, "layoutId": 4308235, "hp": 2180, "flags": ["NoRoam", "NoDeaggro"], "completionRole": "supporting", "phases": [], "subactors": [], "friendly": true}
   ],
   "eobjs": [],
   "selectors": [],
@@ -259,7 +260,26 @@
     {"nameId": 297, "baseId": 2178, "actionId": 534, "initialDelayMs": 1500, "cooldownMs": 20000, "range": 6, "fallbackPotency": 95},
     {"nameId": 297, "baseId": 2178, "actionId": 535, "initialDelayMs": 8600, "cooldownMs": 11100, "range": 25, "fallbackPotency": 95},
     {"nameId": 297, "baseId": 2178, "actionId": 537, "initialDelayMs": 20400, "cooldownMs": 9500, "range": 25, "fallbackPotency": 95},
-    {"nameId": 2093, "baseId": 2180, "actionId": 127, "initialDelayMs": 1500, "cooldownMs": 9000, "range": 25, "fallbackPotency": 95}
+    {"nameId": 2093, "baseId": 2180, "actionId": 127, "initialDelayMs": 1500, "cooldownMs": 9000, "range": 25, "fallbackPotency": 95},
+    {"nameId": 2090, "baseId": 2175, "actionId": 120, "initialDelayMs": 3000, "cooldownMs": 8500, "range": 30, "npcSkill": true, "support": {"bases": [2170, 2175, 2176], "hpMax": 74}},
+    {"nameId": 2090, "baseId": 2175, "actionId": 135, "initialDelayMs": 4000, "cooldownMs": 18000, "range": 30, "npcSkill": true, "support": {"bases": [2170], "hpMax": 54}},
+    {"nameId": 2093, "baseId": 2180, "actionId": 120, "initialDelayMs": 3000, "cooldownMs": 8500, "range": 30, "npcSkill": true, "support": {"bases": [2178], "hpMax": 74}},
+    {"nameId": 2093, "baseId": 2180, "actionId": 135, "initialDelayMs": 4000, "cooldownMs": 18000, "range": 30, "npcSkill": true, "support": {"bases": [2178], "hpMax": 54}},
+    {"nameId": 620, "baseId": 2044, "actionId": 120, "initialDelayMs": 5000, "cooldownMs": 8500, "range": 30, "npcSkill": true, "support": {"bases": [2044, 2045], "player": true, "hpMax": 74}},
+    {"nameId": 1492, "baseId": 2045, "actionId": 120, "initialDelayMs": 3000, "cooldownMs": 8500, "range": 30, "npcSkill": true, "support": {"bases": [2044], "hpMax": 74}},
+    {"nameId": 2090, "baseId": 2175, "actionId": 129, "initialDelayMs": 5000, "cooldownMs": 26000, "range": 30, "npcSkill": true, "support": {"bases": [2175], "skipStatus": 151}},
+    {"nameId": 2093, "baseId": 2180, "actionId": 129, "initialDelayMs": 5000, "cooldownMs": 26000, "range": 30, "npcSkill": true, "support": {"bases": [2177, 2178, 2180], "skipStatus": 151}},
+    {"nameId": 1492, "baseId": 2045, "actionId": 1159, "initialDelayMs": 4000, "cooldownMs": 26000, "range": 25, "npcSkill": true, "support": {"bases": [2044], "player": true, "skipStatus": 185}},
+    {"nameId": 2093, "baseId": 2169, "actionId": 34, "initialDelayMs": 18000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 2093, "baseId": 2169, "actionId": 43, "initialDelayMs": 12500, "cooldownMs": 30000, "range": 6, "npcSkill": true},
+    {"nameId": 1813, "baseId": 2171, "actionId": 151, "initialDelayMs": 12500, "cooldownMs": 41500, "range": 25, "npcSkill": true},
+    {"nameId": 1813, "baseId": 2171, "actionId": 157, "initialDelayMs": 19000, "cooldownMs": 30500, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1809, "baseId": 2176, "actionId": 12, "initialDelayMs": 19000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1809, "baseId": 2176, "actionId": 17, "initialDelayMs": 10000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 297, "baseId": 2178, "actionId": 538, "initialDelayMs": 2500, "cooldownMs": 20000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 2093, "baseId": 2180, "actionId": 3669, "initialDelayMs": 18000, "cooldownMs": 40000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 620, "baseId": 2044, "actionId": 157, "initialDelayMs": 18000, "cooldownMs": 30500, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1492, "baseId": 2045, "actionId": 1307, "initialDelayMs": 1000, "cooldownMs": 39000, "range": 30, "npcSkill": true, "targetSelf": true, "once": true, "assistBases": [2174]}
   ],
   "director": {
     "name": "Duty",
@@ -283,6 +303,7 @@
                   "Ally1Biggs": ["Enemy11ExcLeader", "Enemy11Lnc01", "Enemy11Thm01"],
                   "Ally1ArmorWedge": ["Enemy11ExcLeader", "Enemy11Lnc01", "Enemy11Thm01"],
                   "Ally1Papalymo": ["Enemy11ExcLeader", "Enemy11Lnc01", "Enemy11Thm01"],
+                  "UriangerPet": ["Enemy11ExcLeader", "Enemy11Lnc01", "Enemy11Thm01"],
                   "Ally1Urianger": ["Enemy11ExcLeader", "Enemy11Lnc01", "Enemy11Thm01"]
                 }
               }
@@ -314,6 +335,7 @@
                       "Ally1Biggs": ["Enemy12Lnc01", "Enemy12Cnj01", "Enemy12Gla01"],
                       "Ally1ArmorWedge": ["Enemy12Lnc01", "Enemy12Cnj01", "Enemy12Gla01"],
                       "Ally1Papalymo": ["Enemy12Lnc01", "Enemy12Cnj01", "Enemy12Gla01"],
+                      "UriangerPet": ["Enemy12Lnc01", "Enemy12Cnj01", "Enemy12Gla01"],
                       "Ally1Urianger": ["Enemy12Lnc01", "Enemy12Cnj01", "Enemy12Gla01"]
                     }
                   }
@@ -343,6 +365,7 @@
                       "Ally1Biggs": ["Enemy21Lnc01", "Enemy21Gla01", "Enemy21Cnj01"],
                       "Ally1ArmorWedge": ["Enemy21Lnc01", "Enemy21Gla01", "Enemy21Cnj01"],
                       "Ally1Papalymo": ["Enemy21Lnc01", "Enemy21Gla01", "Enemy21Cnj01"],
+                      "UriangerPet": ["Enemy21Lnc01", "Enemy21Gla01", "Enemy21Cnj01"],
                       "Ally1Urianger": ["Enemy21Lnc01", "Enemy21Gla01", "Enemy21Cnj01"]
                     }
                   }
@@ -371,6 +394,7 @@
                       "Ally1Biggs": ["Enemy22Kil01", "Enemy22Kil02"],
                       "Ally1ArmorWedge": ["Enemy22Kil01", "Enemy22Kil02"],
                       "Ally1Papalymo": ["Enemy22Kil01", "Enemy22Kil02"],
+                      "UriangerPet": ["Enemy22Kil01", "Enemy22Kil02"],
                       "Ally1Urianger": ["Enemy22Kil01", "Enemy22Kil02"]
                     }
                   }
@@ -399,6 +423,7 @@
                       "Ally1Biggs": ["Enemy23Stl03", "Enemy22Cnj03"],
                       "Ally1ArmorWedge": ["Enemy23Stl03", "Enemy22Cnj03"],
                       "Ally1Papalymo": ["Enemy23Stl03", "Enemy22Cnj03"],
+                      "UriangerPet": ["Enemy23Stl03", "Enemy22Cnj03"],
                       "Ally1Urianger": ["Enemy23Stl03", "Enemy22Cnj03"]
                     }
                   }

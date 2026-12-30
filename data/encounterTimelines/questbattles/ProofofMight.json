@@ -49,7 +49,14 @@
   "selectors": [],
   "mechanics": {"duty": "QuestBattleObjectives"},
   "ambientActions": [
-    {"nameId": 614, "baseId": 547, "actionId": 1316, "initialDelayMs": 26100, "cooldownMs": 14349, "range": 6, "fallbackPotency": 95, "targetSelf": true}
+    {"nameId": 614, "baseId": 547, "actionId": 1316, "initialDelayMs": 26100, "cooldownMs": 14349, "range": 6, "fallbackPotency": 95, "targetSelf": true},
+    {"nameId": 614, "baseId": 547, "actionId": 83, "initialDelayMs": 9000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 614, "baseId": 547, "actionId": 477, "initialDelayMs": 1100, "cooldownMs": 22500, "range": 30, "npcSkill": true, "targetSelf": true, "afterAction": 1317},
+    {"nameId": 614, "baseId": 547, "actionId": 866, "initialDelayMs": 10000, "cooldownMs": 10000, "range": 3, "npcSkill": true, "targetSelf": true},
+    {"nameId": 614, "baseId": 547, "actionId": 1317, "initialDelayMs": 19000, "cooldownMs": 40000, "range": 30, "npcSkill": true, "targetSelf": true, "once": true},
+    {"nameId": 1890, "baseId": 1531, "actionId": 83, "initialDelayMs": 9000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1890, "baseId": 1531, "actionId": 477, "initialDelayMs": 18000, "cooldownMs": 22500, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1890, "baseId": 1531, "actionId": 866, "initialDelayMs": 10000, "cooldownMs": 10000, "range": 3, "npcSkill": true, "targetSelf": true}
   ],
   "director": {
     "name": "Duty",

@@ -254,7 +254,16 @@
     {"nameId": 2064, "baseId": 1639, "actionId": 866, "initialDelayMs": 11700, "cooldownMs": 17699, "range": 3, "fallbackPotency": 95},
     {"nameId": 139, "baseId": 1641, "actionId": 106, "initialDelayMs": 4600, "cooldownMs": 15299, "range": 8, "fallbackPotency": 65},
     {"nameId": 139, "baseId": 1641, "actionId": 97, "initialDelayMs": 5500, "cooldownMs": 18800, "range": 25, "fallbackPotency": 65},
-    {"nameId": 139, "baseId": 1641, "actionId": 100, "initialDelayMs": 13700, "cooldownMs": 14800, "range": 25, "fallbackPotency": 65}
+    {"nameId": 139, "baseId": 1641, "actionId": 100, "initialDelayMs": 13700, "cooldownMs": 14800, "range": 25, "fallbackPotency": 65},
+    {"nameId": 2064, "baseId": 1639, "actionId": 120, "initialDelayMs": 2000, "cooldownMs": 8500, "range": 30, "npcSkill": true, "support": {"bases": [1639], "hpMax": 74}},
+    {"nameId": 80, "baseId": 1646, "actionId": 120, "initialDelayMs": 2000, "cooldownMs": 8500, "range": 30, "npcSkill": true, "support": {"bases": [1640, 1641], "hpMax": 74}},
+    {"nameId": 2064, "baseId": 1639, "actionId": 77, "initialDelayMs": 3500, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 2066, "baseId": 1644, "actionId": 101, "initialDelayMs": 5500, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 57, "baseId": 1645, "actionId": 403, "initialDelayMs": 10000, "cooldownMs": 40000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 122, "baseId": 1640, "actionId": 83, "initialDelayMs": 9000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 122, "baseId": 1640, "actionId": 477, "initialDelayMs": 18000, "cooldownMs": 22500, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 139, "baseId": 1641, "actionId": 101, "initialDelayMs": 6500, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 80, "baseId": 1646, "actionId": 10, "initialDelayMs": 5500, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true}
   ],
   "director": {
     "name": "Duty",

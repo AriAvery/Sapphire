@@ -35,7 +35,7 @@ namespace Sapphire::World::AI
     };
     using Catalogue = std::map< Key, std::vector< Profile > >;
     Catalogue catalogue;
-    std::map< uint32_t, Action::ActionEntry > skillEffects;
+    std::map< uint32_t, Action::ActionEntry > skillEffects, questEffects;
     std::map< Key, DungeonHazard > hazards;
 
     uint32_t number( const nlohmann::json& j, uint32_t low, uint32_t high )
@@ -102,7 +102,9 @@ namespace Sapphire::World::AI
         Action::from_json( status, entry );
         entry.statusRefreshPolicy = 0x11;
         using Flag = Common::StatusEffectFlag;
-        const bool buff = status.value( "caster", false );
+        // Recipient and category are independent for NPCs protecting an ally.
+        const bool caster = status.value( "caster", false );
+        const bool buff = caster || status.value( "ally", false );
         entry.flag = static_cast< uint32_t >( buff ? Flag::BuffCategory : Flag::DebuffCategory ) |
                      static_cast< uint32_t >( Flag::RemoveOnDeath );
         if( status.value( "dispel", false ) )
@@ -110,7 +112,7 @@ namespace Sapphire::World::AI
         if( status.value( "lock", false ) )
           entry.flag |= static_cast< uint32_t >( Flag::LockActions ) | static_cast< uint32_t >( Flag::LockControl ) |
                         static_cast< uint32_t >( Flag::LockMovement );
-        ( buff ? e.statuses.caster : e.statuses.target ).push_back( entry );
+        ( caster ? e.statuses.caster : e.statuses.target ).push_back( entry );
       }
       if( !e.isValid() || ( e.drain && !e.potency ) )
         throw std::invalid_argument( "Missing enemy skill effect" );
@@ -193,18 +195,23 @@ namespace Sapphire::World::AI
     std::ifstream input( "data/enemySkills.json" );
     const auto json = nlohmann::json::parse( input );
     Catalogue checked;
-    decltype( skillEffects ) checkedEffects;
-    // Resolve every effect up front: scoped ambient actions cast skills that no ordinary profile lists.
-    for( const auto& [ key, data ] : json.at( "effects" ).items() )
-    {
-      const auto id = effectKey( key );
-      auto [ it, inserted ] = checkedEffects.try_emplace( id );
-      if( !inserted )
-        throw std::invalid_argument( "Duplicate enemy skill effect " + std::to_string( id ) );
-      if( !Common::Service< Data::ExdData >::ref().getRow< Excel::Action >( id ) )
-        throw std::invalid_argument( "Unknown enemy skill effect action " + std::to_string( id ) );
-      it->second = effects( data );
-    }
+    decltype( skillEffects ) checkedEffects, checkedQuest;
+    // Solo and field variants can share an ID but have different damage scales.
+    auto loadEffects = []( const nlohmann::json& entries, auto& dest ) {
+      for( const auto& [ key, data ] : entries.items() )
+      {
+        const auto id = effectKey( key );
+        auto [ it, inserted ] = dest.try_emplace( id );
+        if( !inserted )
+          throw std::invalid_argument( "Duplicate enemy skill effect " + std::to_string( id ) );
+        if( !Common::Service< Data::ExdData >::ref().getRow< Excel::Action >( id ) )
+          throw std::invalid_argument( "Unknown enemy skill effect action " + std::to_string( id ) );
+        it->second = effects( data );
+      }
+    };
+    loadEffects( json.at( "effects" ), checkedEffects );
+    if( json.contains( "questEffects" ) )
+      loadEffects( json.at( "questEffects" ), checkedQuest );
     for( const auto& row : json.at( "profiles" ) )
     {
       const auto territory = number( row.at( "territory" ), 1, UINT16_MAX );
@@ -281,11 +288,15 @@ namespace Sapphire::World::AI
     hazards.swap( checkedHazards );
     catalogue.swap( checked );
     skillEffects.swap( checkedEffects );
+    questEffects.swap( checkedQuest );
     Logger::info( "Loaded {} ordinary enemy skill profiles", catalogue.size() );
   }
 
-  const Action::ActionEntry* EnemySkills::catalogueEffect( uint32_t actionId )
+  const Action::ActionEntry* EnemySkills::catalogueEffect( uint32_t actionId, bool quest )
   {
+    if( quest )
+      if( const auto it = questEffects.find( actionId ); it != questEffects.end() )
+        return &it->second;
     auto it = skillEffects.find( actionId );
     return it != skillEffects.end() ? &it->second : nullptr;
   }

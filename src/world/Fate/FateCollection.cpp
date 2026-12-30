@@ -58,6 +58,10 @@ namespace Sapphire::World
       return false;
 
     amount = std::min< uint32_t >( amount, stackMax - count );
+    // A previous introduction or empty-inventory conversation must not
+    // suppress the first hand-in if the collector is still selected.
+    if( !count )
+      participants.at( player.getId() ).prompted = false;
     count += static_cast< uint8_t >( amount );
     sendFateInventory( player, config().id, count );
     sendActorControlSelf( player, player.getId(), ObtainFateItem, config().collection->item, amount );
@@ -95,6 +99,14 @@ namespace Sapphire::World
     Manager::server().queueForPlayer( player.getCharacterId(), pPacket );
   }
 
+  void Fate::openDialogue( Entity::Player& player, uint32_t actorId )
+  {
+    auto& events = Common::Service< Manager::EventMgr >::ref();
+    events.eventStart( player, actorId, Common::FATE_DIRECTOR_ID, Event::EventHandler::Talk, 0, 0 );
+    onTalk( player, actorId );
+    events.checkEvent( player, Common::FATE_DIRECTOR_ID );
+  }
+
   void Fate::onTalk( Entity::Player& player, uint32_t actorId )
   {
     const auto& fateConfig = config();
@@ -106,6 +118,7 @@ namespace Sapphire::World
     const auto id = fateConfig.id;
     if( auto pNpc = getStarter( player ); pNpc && pNpc->getId() == actorId )
     {
+      participants.at( player.getId() ).prompted = true;
       if( !collection )
       {
         if( status == Common::FateStatus::Preparing )

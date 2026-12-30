@@ -186,7 +186,10 @@
   "ambientActions": [
     {"nameId": 1962, "baseId": 2069, "actionId": 967, "initialDelayMs": 1500, "cooldownMs": 6499, "range": 25, "fallbackPotency": 95},
     {"nameId": 1961, "baseId": 2068, "actionId": 142, "initialDelayMs": 1500, "cooldownMs": 8299, "range": 25, "fallbackPotency": 95},
-    {"nameId": 1961, "baseId": 2068, "actionId": 146, "initialDelayMs": 12200, "cooldownMs": 14700, "range": 5, "fallbackPotency": 95, "targetSelf": true}
+    {"nameId": 1961, "baseId": 2068, "actionId": 146, "initialDelayMs": 12200, "cooldownMs": 14700, "range": 5, "fallbackPotency": 95, "targetSelf": true},
+    {"nameId": 1962, "baseId": 2069, "actionId": 312, "initialDelayMs": 3000, "cooldownMs": 20000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1963, "baseId": 2070, "actionId": 399, "initialDelayMs": 4500, "cooldownMs": 16000, "range": 6, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1963, "baseId": 2070, "actionId": 400, "initialDelayMs": 5500, "cooldownMs": 40000, "range": 30, "npcSkill": true, "targetSelf": true}
   ],
   "director": {
     "name": "Duty",

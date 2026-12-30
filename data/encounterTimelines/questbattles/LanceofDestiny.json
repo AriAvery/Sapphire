@@ -50,7 +50,8 @@
   "mechanics": {"duty": "QuestBattleObjectives"},
   "ambientActions": [
     {"nameId": 15, "baseId": 1742, "actionId": 334, "initialDelayMs": 6900, "cooldownMs": 8700, "range": 3, "fallbackPotency": 95},
-    {"nameId": 1942, "baseId": 1741, "actionId": 334, "initialDelayMs": 7500, "cooldownMs": 11700, "range": 3, "fallbackPotency": 95}
+    {"nameId": 1942, "baseId": 1741, "actionId": 334, "initialDelayMs": 7500, "cooldownMs": 11700, "range": 3, "fallbackPotency": 95},
+    {"nameId": 1942, "baseId": 1741, "actionId": 335, "initialDelayMs": 18000, "cooldownMs": 20000, "range": 30, "npcSkill": true, "targetSelf": true}
   ],
   "director": {
     "name": "Duty",

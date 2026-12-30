@@ -54,6 +54,21 @@ class FateSkillsTest(unittest.TestCase):
             result.setdefault(key, set()).add(actor.get("name", "").casefold())
         return result
 
+    def friendly_combat_ally_identities(self, fate_path, fate):
+        zone_spawns = self.spawns[fate_path.parent.name]
+        result = {}
+        for actor in fate.get("actors", []):
+            if actor.get("type") != "bnpc":
+                continue
+            if actor.get("friendly") is not True or actor.get("combatAlly") is not True:
+                continue
+            base = zone_spawns.get(str(actor.get("layoutId")))
+            if base is None:
+                continue
+            key = (base["nameId"], base["baseId"])
+            result.setdefault(key, set()).add(actor.get("name", "").casefold())
+        return result
+
     def keys_for_actor_name(self, fate_path, fate, name):
         return {
             key
@@ -78,6 +93,8 @@ class FateSkillsTest(unittest.TestCase):
         for fate_path, fate in zip(self.fate_paths, self.fates):
             fid = fate["fate"]["id"]
             hostile = self.hostile_identities(fate_path, fate)
+            friendly_combat_allies = self.friendly_combat_ally_identities(fate_path, fate)
+            allowed_actors = set(hostile) | set(friendly_combat_allies)
             seen = {}
             rules = fate.get("ambientActions", [])
             self.assertIsInstance(rules, list, f"FATE {fid} ambientActions")
@@ -91,7 +108,8 @@ class FateSkillsTest(unittest.TestCase):
                 self.assertGreater(name_id, 0, f"FATE {fid} invalid nameId")
                 self.assertGreater(base_id, 0, f"FATE {fid} invalid baseId")
                 key = (name_id, base_id)
-                self.assertIn(key, hostile, f"FATE {fid} rule {key} has no hostile actor")
+                self.assertIn(key, allowed_actors,
+                              f"FATE {fid} rule {key} has no hostile actor or friendly combat ally")
                 self.assertIn(type(rule.get("range")), (int, float),
                               f"FATE {fid} invalid range for {key}")
                 self.assertGreater(rule.get("range"), 0, f"FATE {fid} invalid range for {key}")
@@ -205,13 +223,13 @@ class FateSkillsTest(unittest.TestCase):
         for fid in [*range(196, 208), 505, 506]:
             self.assertEqual(self.by_id[fid][1]["fate"]["duration"], 1800, fid)
 
-    def test_auto_attacks_match_hostile_spawns(self):
+    def test_auto_attacks_match_combatants(self):
         for fid, (path, fate) in self.by_id.items():
-            hostile = self.hostile_identities(path, fate)
+            combatants = set(self.hostile_identities(path, fate)) | set(self.friendly_combat_ally_identities(path, fate))
             seen = set()
             for row in fate.get("combatProfiles", []):
                 key = (row["nameId"], row["baseId"])
-                self.assertIn(key, hostile, f"FATE {fid} profile {key} has no hostile actor")
+                self.assertIn(key, combatants, f"FATE {fid} profile {key} has no combatant")
                 self.assertNotIn(key, seen)
                 seen.add(key)
                 self.assertGreater(row["intervalMs"], 0)
@@ -280,6 +298,63 @@ class FateSkillsTest(unittest.TestCase):
                     self.action_ids_for(fate, key),
                     f"FATE {fid} has no hostile ambientActions for Odin {key}",
                 )
+
+    def test_peeping_ja_friendly_sergeant(self):
+        fate_path, fate = self.by_id[331]
+        sergeants = [
+            actor for actor in fate["actors"]
+            if actor.get("layoutId") == 4321584
+        ]
+        self.assertEqual(len(sergeants), 1, "FATE 331 StormSergeant actor")
+        sergeant = sergeants[0]
+        self.assertEqual(sergeant.get("name"), "StormSergeant")
+        self.assertIs(sergeant.get("friendly"), True)
+        self.assertIs(sergeant.get("combatAlly"), True)
+        self.assertEqual(sergeant["hp"], 5275)
+        self.assertEqual([x["autoAttackId"] for x in fate["combatProfiles"]
+                          if (x["nameId"], x["baseId"]) == (1331, 1154)], [870])
+        base = self.spawns[fate_path.parent.name].get("4321584")
+        self.assertIsNotNone(base, "FATE 331 layout 4321584 is not present in zone spawns")
+        self.assertEqual((base["nameId"], base["baseId"]), (1331, 1154))
+        overpower_rules = [
+            rule for rule in fate.get("ambientActions", [])
+            if (rule.get("nameId"), rule.get("baseId")) == (1331, 1154)
+            and 720 in rule_actions(rule)
+        ]
+        self.assertTrue(overpower_rules, "FATE 331 StormSergeant missing Overpower 720")
+        spawns = [
+            timepoint
+            for phase in fate["director"]["phases"]
+            for schedule in phase.get("schedules", [])
+            for timepoint in schedule.get("timepoints", [])
+            if timepoint.get("type") == "bNpcSpawn"
+            and timepoint.get("data", {}).get("spawnActor") == "ScarfaceBugaalJa"
+        ]
+        self.assertEqual(len(spawns), 1, "FATE 331 ScarfaceBugaalJa spawn")
+        self.assertEqual(spawns[0]["data"].get("engageActor"), "StormSergeant")
+
+    def test_fate_336_and_499_scoped_skills(self):
+        fate_336 = self.by_id[336][1]
+        for base_id in range(2950, 2955):
+            actions = [
+                action_id
+                for rule in fate_336.get("ambientActions", [])
+                if rule.get("baseId") == base_id
+                for action_id in rule_actions(rule)
+            ]
+            self.assertIn(2628, actions,
+                          f"FATE 336 baseId {base_id} missing Mystery Waltz 2628")
+        fate_499 = self.by_id[499][1]
+        self.assertIn(
+            423,
+            [
+                action_id
+                for rule in fate_499.get("ambientActions", [])
+                if rule.get("baseId") == 1789
+                for action_id in rule_actions(rule)
+            ],
+            "FATE 499 baseId 1789 missing Coming Storm 423",
+        )
 
 
 if __name__ == "__main__":

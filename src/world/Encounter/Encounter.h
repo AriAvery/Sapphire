@@ -107,6 +107,13 @@ namespace Sapphire::World::Encounter
     uint32_t hpMax;
     bool targetSelf;
     bool randomPlayer{ false };
+    bool npcSkill{ false };
+    uint32_t afterAction{ 0 };
+    std::vector< uint32_t > assistBases;
+    std::vector< uint32_t > allyBases;
+    bool includePlayer{ false };
+    uint32_t allyHpMax{ 100 };
+    uint16_t skipStatus{ 0 };
     uint16_t fallbackPotency{ 0 };
     uint32_t hpMin{ 0 };
     bool once{ false };
@@ -127,6 +134,8 @@ namespace Sapphire::World::Encounter
   struct EncounterActionState
   {
     uint64_t due{ 0 };
+    uint64_t triggerAt{ 0 };
+    Action::ActionPtr triggerCast;
     size_t index{ 0 };
   };
 
@@ -458,6 +467,9 @@ namespace Sapphire::World::Encounter
   protected:
     void runLifecycle( const std::string& event );
     size_t m_nextWave{ 0 };
+    uint64_t m_odinWarnAt{ 0 };
+    uint64_t m_odinNextAt{ 0 };
+    std::vector< std::weak_ptr< Entity::Chara > > m_odinTargets;
     uint64_t m_waveDeadline{ 0 };
     uint64_t m_nextConsume{ 0 };
     uint32_t m_consumingLayout{ 0 };

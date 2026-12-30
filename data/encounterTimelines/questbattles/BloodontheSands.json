@@ -278,7 +278,10 @@
   "selectors": [],
   "mechanics": {"duty": "QuestBattleObjectives"},
   "instanceOwned": true,
-  "ambientActions": [{"nameId": 4193, "baseId": 4351, "actionId": 2875, "initialDelayMs": 45000, "cooldownMs": 51200, "range": 25, "fallbackPotency": 65}],
+  "ambientActions": [
+    {"nameId": 4193, "baseId": 4351, "actionId": 2875, "initialDelayMs": 45000, "cooldownMs": 51200, "range": 25, "fallbackPotency": 65},
+    {"nameId": 4193, "baseId": 4351, "actionId": 2877, "initialDelayMs": 12500, "cooldownMs": 37000, "range": 3, "npcSkill": true}
+  ],
   "dutySupport": {"damage": {"statusId": 1041, "damageTaken": -25, "missingHpRegen": 8}},
   "director": {
     "name": "Duty",

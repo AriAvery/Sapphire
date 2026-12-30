@@ -28,8 +28,9 @@
       "type": "bnpc",
       "binding": {"source": "definition", "activation": "initial"},
       "layoutId": 4321584,
-      "hp": 1,
-      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Invincible"],
+      "hp": 5275,
+      "flags": ["NoRoam"],
+      "combatAlly": true,
       "completionRole": "supporting",
       "friendly": true,
       "phases": [],
@@ -65,7 +66,7 @@
             "description": "Peeping Ja",
             "loopType": "none",
             "loopCount": 1,
-            "timepoints": [{"id": 1, "type": "bNpcSpawn", "startTime": 0, "data": {"spawnActor": "ScarfaceBugaalJa"}}]
+            "timepoints": [{"id": 1, "type": "bNpcSpawn", "startTime": 0, "data": {"spawnActor": "ScarfaceBugaalJa", "engageActor": "StormSergeant"}}]
           }
         ]
       }
@@ -76,9 +77,11 @@
   "mechanics": {},
   "ambientActions": [
     {"nameId": 1522, "baseId": 2151, "actionId": 474, "initialDelayMs": 4500, "cooldownMs": 30000, "range": 25, "targetSelf": true},
-    {"nameId": 1522, "baseId": 2151, "actionId": 720, "initialDelayMs": 8500, "cooldownMs": 13000, "range": 6, "targetSelf": true}
+    {"nameId": 1522, "baseId": 2151, "actionId": 720, "initialDelayMs": 8500, "cooldownMs": 13000, "range": 6, "targetSelf": true},
+    {"nameId": 1331, "baseId": 1154, "actionId": 720, "initialDelayMs": 7500, "cooldownMs": 13000, "range": 6, "targetSelf": true}
   ],
   "combatProfiles": [
+    {"nameId": 1331, "baseId": 1154, "autoAttackId": 870, "range": 3, "intervalMs": 3000},
     {"nameId": 1522, "baseId": 2151, "autoAttackId": 870, "range": 3, "intervalMs": 3000}
   ]
 }

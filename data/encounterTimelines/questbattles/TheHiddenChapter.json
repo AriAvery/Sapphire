@@ -136,7 +136,8 @@
     "duty": "QuestBattleObjectives"
   },
   "ambientActions": [
-    {"nameId": 783, "baseId": 680, "actionId": 382, "initialDelayMs": 1500, "cooldownMs": 5500, "range": 6, "fallbackPotency": 65, "targetSelf": true}
+    {"nameId": 783, "baseId": 680, "actionId": 382, "initialDelayMs": 1500, "cooldownMs": 5500, "range": 6, "fallbackPotency": 65, "targetSelf": true},
+    {"nameId": 781, "baseId": 671, "actionId": 325, "initialDelayMs": 2500, "cooldownMs": 7000, "range": 10, "npcSkill": true, "targetSelf": true}
   ],
   "director": {
     "name": "Duty",

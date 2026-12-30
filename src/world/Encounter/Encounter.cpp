@@ -1,4 +1,5 @@
 #include "Encounter.h"
+#include "QuestNpcMovement.h"
 #include <Navi/NavPolicy.h>
 #include <Navi/NaviProvider.h>
 
@@ -91,6 +92,9 @@ namespace Sapphire::World::Encounter
       throw std::runtime_error( "Missing timeline " + m_definition.timeline );
     m_pTimeline->setEncounter( shared_from_this() );
     m_nextWave = 0;
+    m_odinWarnAt = 0;
+    m_odinNextAt = 0;
+    m_odinTargets.clear();
     m_nextSwitch = 0;
     m_staggerUntil.clear();
     m_partRegenerated = false;
@@ -1039,6 +1043,22 @@ namespace Sapphire::World::Encounter
     if( m_definition.waves.empty() || m_status == EncounterStatus::FAIL )
       return;
 
+    const bool odin = m_pTeri->getTerritoryTypeId() == 394 && m_definition.waves.front().source == 72002701;
+    if( odin )
+    {
+      auto boss = getBNpc( 72002701 );
+      if( !boss || !boss->isAlive() || boss->getHpPercent() <= 15 )
+      {
+        // Cancel pending landings and leave the final cast free to start.
+        m_odinWarnAt = 0;
+        m_odinTargets.clear();
+        m_nextWave = m_completedWaves = m_definition.waves.size();
+      }
+      else if( m_status == EncounterStatus::ACTIVE && m_nextWave == m_definition.waves.size() &&
+               m_completedWaves == m_nextWave && time >= m_odinNextAt )
+        m_nextWave = m_completedWaves = 0;
+    }
+
     for( auto it = m_staggerUntil.begin(); it != m_staggerUntil.end(); )
     {
       if( time < it->second )
@@ -1072,18 +1092,22 @@ namespace Sapphire::World::Encounter
       } );
     };
 
-    auto requiredAndAlive = [ this ]( uint32_t layout ) {
+    auto blocksWave = [ this, odin ]( uint32_t layout ) {
       auto pNpc = getBNpc( layout );
-      return pNpc && pNpc->isAlive() && m_bossBnpcs.count( pNpc->getId() );
+      // Spears block another throw, but surviving spears cannot block a clear.
+      return pNpc && pNpc->isAlive() && ( odin || m_bossBnpcs.count( pNpc->getId() ) );
     };
     auto spawn = [ this ]( const std::vector< uint32_t >& layouts, std::optional< Entity::CharaPtr > pTarget,
-                           const Common::Vector3* pPosition = nullptr ) {
-      for( auto layout : layouts )
+                           const Common::Vector3* pPosition = nullptr,
+                           const std::vector< Common::Vector3 >* pLandings = nullptr ) {
+      for( size_t i = 0; i < layouts.size(); ++i )
       {
-        auto pNpc = spawnParticipant( layout, 0, 0, 0, pPosition, 0.f, pTarget );
+        // Per layout landings win; unassigned layouts keep the shared position.
+        const auto pPos = pLandings && i < pLandings->size() ? &( *pLandings )[ i ] : pPosition;
+        auto pNpc = spawnParticipant( layouts[ i ], 0, 0, 0, pPos, 0.f, pTarget );
         if( !pNpc )
         {
-          Logger::error( "Encounter {} failed to spawn wave layout {}", m_definition.key, layout );
+          Logger::error( "Encounter {} failed to spawn wave layout {}", m_definition.key, layouts[ i ] );
           setStatus( EncounterStatus::FAIL );
           return false;
         }
@@ -1113,7 +1137,7 @@ namespace Sapphire::World::Encounter
         return;
       // Only the tethering adds shield the source. Other adds can outlive that phase.
       const auto& blocking = previous.protectors.empty() ? previous.layouts : previous.protectors;
-      if( std::any_of( blocking.begin(), blocking.end(), requiredAndAlive ) || m_nextSwitch < previous.switches.size() )
+      if( std::any_of( blocking.begin(), blocking.end(), blocksWave ) || m_nextSwitch < previous.switches.size() )
       {
         if( m_waveDeadline && time >= m_waveDeadline )
         {
@@ -1180,6 +1204,38 @@ namespace Sapphire::World::Encounter
       while( m_nextWave < m_definition.waves.size() && m_definition.waves[ m_nextWave ].source == wave.source )
         ++m_nextWave;
       return;
+    }
+
+    if( odin )
+    {
+      if( m_odinWarnAt )
+      {
+        if( time < m_odinWarnAt + 3000 )
+          return;
+      }
+      else
+      {
+        if( m_status != EncounterStatus::ACTIVE || pSource->getHpPercent() > wave.hpMax )
+          return;
+        std::vector< uint32_t > chosen;
+        m_odinTargets.clear();
+        for( size_t i = 0; i < wave.layouts.size() && i < 3; ++i )
+        {
+          auto pVictim = randomParticipant( *pSource, [ & ]( const auto& pCandidate ) {
+            return isPositionInside( pCandidate->getPos() ) &&
+                   std::find( chosen.begin(), chosen.end(), pCandidate->getId() ) == chosen.end();
+          } );
+          if( !pVictim )
+            break;
+          chosen.push_back( pVictim->getId() );
+          m_odinTargets.emplace_back( pVictim );
+          if( auto pPlayer = pVictim->getAsPlayer() )
+            Manager::PlayerMgr::sendServerNotice( *pPlayer, "Gungnir will strike your position in 3 seconds." );
+        }
+        m_odinWarnAt = time;
+        m_odinNextAt = time + 45000;
+        return;
+      }
     }
 
     // Isgebind visits one window at a time. A fast burn can cross several
@@ -1281,8 +1337,31 @@ namespace Sapphire::World::Encounter
     std::optional< Entity::CharaPtr > engageTarget = pTarget;
     if( wave.regeneratePart && !pTarget )
       engageTarget.reset();
-    if( spawn( wave.layouts, engageTarget, wave.spawnAtSource || pCaptive ? &position : nullptr ) )
+    // Odin's warned targets keep their current landing at impact. Missing
+    // targets fall back to the layout positions for any unfilled spears.
+    std::vector< Common::Vector3 > landings;
+    if( odin )
     {
+      for( const auto& pWeak : m_odinTargets )
+        if( auto pVictim = pWeak.lock(); pVictim && pVictim->isAlive() &&
+            pVictim->getTerritoryId() == pSource->getTerritoryId() && isPositionInside( pVictim->getPos() ) )
+          landings.push_back( pVictim->getPos() );
+      m_odinTargets.clear();
+      m_odinWarnAt = 0;
+    }
+    if( spawn( wave.layouts, engageTarget, wave.spawnAtSource || pCaptive ? &position : nullptr,
+               landings.empty() ? nullptr : &landings ) )
+    {
+      if( odin )
+      {
+        // Arm one Gungnir action per completed warning, including repeat throws.
+        auto rules = m_definition.actions.find( pSource->getBNpcNameId() );
+        if( rules != m_definition.actions.end() )
+          for( size_t i = 0; i < rules->second.size(); ++i )
+            if( rules->second[ i ].rotation.front() == 3151 )
+              m_actionStates.erase( ( static_cast< uint64_t >( pSource->getId() ) << 32 ) | i );
+        m_nextActionUpdate = 0;
+      }
       if( wave.source == 4272307 && !m_pTeri->getPlayers().empty() )
         if( auto instance = m_pTeri->getAsInstanceContent() )
           instance->sendEventLogMessage( *m_pTeri->getPlayers().begin()->second, *instance, 2096, { 1585, 1588 } );
@@ -1903,6 +1982,9 @@ namespace Sapphire::World::Encounter
     if( m_definition.actions.empty() || time < m_nextActionUpdate )
       return;
 
+    const bool quest = m_definition.ambient && m_pTeri->getAsQuestBattle();
+    // Warp only after iterating the players' visibility sets.
+    std::vector< std::tuple< Entity::BNpcPtr, Entity::CharaPtr, uint32_t > > moves;
     // Resolve Tumult and the 3.2 s Water and Thunder intervals without rounding to half seconds.
     const bool navel = m_definition.key == "Titan" && m_pTeri->getTerritoryTypeId() == 206;
     const bool howlingEye = m_definition.key == "Garuda" && m_pTeri->getTerritoryTypeId() == 208;
@@ -1948,7 +2030,8 @@ namespace Sapphire::World::Encounter
       for( const auto& pActor : pPlayer->getInRangeActors() )
       {
         auto pEnemy = pActor->getAsBNpc();
-        if( !pEnemy || pEnemy->getState() != Entity::BNpcState::Combat || !pEnemy->isAlive() ||
+        if( !pEnemy || !pEnemy->isAlive() ||
+            ( pEnemy->getState() != Entity::BNpcState::Combat && !( quest && pPlayer->isInCombat() ) ) ||
             m_staggerUntil.count( pEnemy->getLayoutId() ) ||
             ( pEnemy->getLayoutId() == 4599073 && m_bray.start ) ||
             ( manorHard && ( ( pEnemy->getLayoutId() == 4509150 && m_consumingLayout ) ||
@@ -1987,12 +2070,19 @@ namespace Sapphire::World::Encounter
         if( praetorium && ( pEnemy->hasFlag( Entity::Untargetable ) || pEnemy->getBNpcBaseId() == 2037 ) )
           owner = getBNpc( m_definition.participants.front().layoutId );
         auto pHighest = ( owner ? owner : pEnemy )->hateListGetHighest();
-        if( !pHighest || !pHighest->isAlive() || ( !pEnemy->getCanSwapTarget() && pEnemy->getTargetId() != pHighest->getId() ) )
+        const bool engaged = pEnemy->getState() == Entity::BNpcState::Combat && pHighest && pHighest->isAlive() &&
+                             ( pEnemy->getCanSwapTarget() || pEnemy->getTargetId() == pHighest->getId() );
+        if( !engaged && !quest )
           continue;
 
         for( size_t index = 0; index < rules->second.size(); ++index )
         {
           const auto& rule = rules->second[ index ];
+          const bool support = rule.includePlayer || !rule.allyBases.empty();
+          // A quest healer can assist a combatant without acquiring personal enmity.
+          if( ( !engaged && !support ) || ( ( rule.npcSkill || support ) &&
+              ( !quest || getBNpc( pEnemy->getLayoutId() ) != pEnemy ) ) )
+            continue;
           if( darkhold )
           {
             const auto action = rule.rotation.front();
@@ -2040,6 +2130,44 @@ namespace Sapphire::World::Encounter
           if( hpPercent < rule.hpMin || hpPercent > rule.hpMax )
             continue;
           auto& state = m_actionStates[ ( static_cast< uint64_t >( pEnemy->getId() ) << 32 ) | index ];
+          if( rule.afterAction )
+          {
+            // A setup cast arms only this actor's follow-up. Stuns, interrupted casts
+            // and missed windows must not release an attack on the next wave.
+            if( !state.triggerAt )
+              continue;
+            if( time > state.triggerAt + 10000 || ( state.triggerCast && state.triggerCast->isInterrupted() ) )
+            {
+              state.triggerAt = 0;
+              state.triggerCast.reset();
+              continue;
+            }
+            if( time < state.triggerAt )
+              continue;
+          }
+          if( !rule.assistBases.empty() && state.triggerAt && time >= state.triggerAt )
+          {
+            // Wave scripts own the summoned actors and their defeat requirements.
+            // Have the live helpers assist their summoner without spawning a second copy.
+            const bool cancelled = state.triggerCast && state.triggerCast->isInterrupted();
+            bool assisted = false;
+            if( !cancelled && time <= state.triggerAt + 30000 )
+              for( const auto& [ layout, helper ] : m_bnpcs )
+              {
+                if( !helper || helper == pEnemy || !helper->isAlive() || !pEnemy->isFriendly( *helper ) ||
+                    helper->hasFlag( Entity::Untargetable ) || !helper->isHostile( *pHighest ) ||
+                    std::find( rule.assistBases.begin(), rule.assistBases.end(), helper->getBNpcBaseId() ) == rule.assistBases.end() )
+                  continue;
+                if( !helper->hateListHasActor( pHighest ) )
+                  helper->aggro( pHighest );
+                assisted = true;
+              }
+            if( assisted || cancelled || time > state.triggerAt + 30000 )
+            {
+              state.triggerCast.reset();
+              state.triggerAt = 0;
+            }
+          }
           // Chimera can repeat a voice or breath. Pick once per cast, including
           // the opener, and keep that choice through range and casting retries.
           const bool randomChimera = cuttersCry && pEnemy->getLayoutId() == 4090098 && rule.rotation.size() > 1;
@@ -2109,6 +2237,24 @@ namespace Sapphire::World::Encounter
                    ( !lostCity || rule.rotation[ state.index ] != 1845 || candidate != pHighest ) &&
                    ( !rule.prisonLayout || ( candidate != pHighest && !candidate->hasStatusEffect( rule.captiveStatus ) ) );
           } ) : pHighest;
+          if( support )
+          {
+            pTarget.reset();
+            auto consider = [&]( const Entity::CharaPtr& ally ) {
+              if( !ally || !ally->isAlive() || !pEnemy->isFriendly( *ally ) || !inRange( ally ) ||
+                  ally->getHpPercent() > rule.allyHpMax || ( rule.skipStatus && ally->hasStatusEffect( rule.skipStatus ) ) )
+                return;
+              if( !pTarget || ally->getHpPercent() < pTarget->getHpPercent() ||
+                  ( ally->getHpPercent() == pTarget->getHpPercent() && ally->getId() < pTarget->getId() ) )
+                pTarget = ally;
+            };
+            if( rule.includePlayer )
+              consider( pPlayer );
+            for( const auto& [ layout, ally ] : m_bnpcs )
+              if( ally && !ally->hasFlag( Entity::Untargetable ) &&
+                  std::find( rule.allyBases.begin(), rule.allyBases.end(), ally->getBNpcBaseId() ) != rule.allyBases.end() )
+                consider( ally );
+          }
           if( pharos && pEnemy->getBNpcBaseId() == 2289 && pTarget && pTarget->hasStatusEffect( 378 ) )
             continue;
           if( pharos && pEnemy->getBNpcBaseId() == 2293 )
@@ -2119,10 +2265,13 @@ namespace Sapphire::World::Encounter
           }
           const bool primaryGround = pharos && ( rule.rotation.front() == 1494 || rule.rotation.front() == 1499 );
           if( pTarget && inRange( pTarget ) &&
-              ( rule.targetSelf || primaryGround || ( rule.randomPlayer && !pEnemy->hasFlag( Entity::TurningDisabled ) ) ||
+              ( support || rule.targetSelf || primaryGround || ( rule.randomPlayer && !pEnemy->hasFlag( Entity::TurningDisabled ) ) ||
                 pEnemy->isFacingTarget( *pTarget, 0.9f ) ) )
           {
             auto actionId = rule.rotation[ state.index ];
+            if( actionId == 3151 && m_pTeri->getTerritoryTypeId() == 394 && pEnemy->getLayoutId() == 72002701 &&
+                ( m_odinWarnAt || m_nextWave == 0 || m_completedWaves != 0 ) )
+              continue;
             if( deepcroftHard && actionId == 2396 )
               if( auto power = pEnemy->getStatusEffectById( 443 ) )
                 actionId = power->getParam() >= 3 ? 2350 : power->getParam() == 2 ? 2325 : 2320;
@@ -2224,11 +2373,15 @@ namespace Sapphire::World::Encounter
               targetId = lady->getId();
             }
             const bool weight = navel && actionId == 973;
-            // Only base-specific FATE rules opt into the NPC effects. Keep legacy rules unchanged.
-            const bool catalogue = ( m_definition.fate.id && rule.baseId ) ||
+            // Use NPC effects only for scoped rules. Legacy quest actions keep their own scripts.
+            const bool catalogue = rule.npcSkill || ( m_definition.fate.id && rule.baseId ) ||
                                    ( pEnemy->getTerritoryTypeId() == 332 && pEnemy->getBNpcBaseId() == 1872 ) ||
                                    ( ( castrum || praetorium ) && actionId == 10 );
-            const auto* effects = catalogue ? AI::EnemySkills::catalogueEffect( actionId ) : nullptr;
+            const auto* effects = catalogue ? AI::EnemySkills::catalogueEffect( actionId, rule.npcSkill ) : nullptr;
+            // For job skills use their data without executing player-only scripts or spending job resources.
+            // Provoke already has a shared enmity script that supports NPC sources.
+            if( rule.npcSkill && !effects && actionId != 18 )
+              effects = Action::ActionLut::validEntryExists( actionId ) ? &Action::ActionLut::getEntry( actionId ) : &encounterSignal;
             // Sticky Tongue is a gap closer. Match the ordinary toad profile's minimum distance.
             if( m_definition.fate.id && effects && effects->drawIn &&
                 Common::Util::distance( pEnemy->getPos(), pTarget->getPos() ) < 5.f )
@@ -2240,6 +2393,26 @@ namespace Sapphire::World::Encounter
             if( !castStarted )
               continue;
 
+            if( rule.npcSkill )
+            {
+              if( actionId == 1291 || actionId == 2262 || actionId == 4743 )
+                moves.emplace_back( pEnemy, pTarget, actionId );
+              const auto impact = time + pAction->data().CastTime * 100;
+              state.triggerAt = rule.assistBases.empty() ? 0 : impact;
+              state.triggerCast = rule.assistBases.empty() ? nullptr : pEnemy->getCurrentAction();
+              for( size_t next = 0; next < rules->second.size(); ++next )
+              {
+                const auto& follow = rules->second[ next ];
+                if( follow.afterAction != actionId || follow.baseId != rule.baseId )
+                  continue;
+                auto& queued = m_actionStates[ ( static_cast< uint64_t >( pEnemy->getId() ) << 32 ) | next ];
+                if( queued.due == UINT64_MAX )
+                  continue;
+                queued.triggerAt = impact + follow.initialDelayMs.value();
+                queued.due = queued.triggerAt;
+                queued.triggerCast = pEnemy->getCurrentAction();
+              }
+            }
             if( steelReign && actionId == 778 )
               armGungnir( *pEnemy, time );
             if( m_definition.fate.id == 506 && actionId == 776 && pEnemy->getBNpcNameId() == 655 )
@@ -2491,6 +2664,8 @@ namespace Sapphire::World::Encounter
         }
       }
     }
+    for( const auto& [ caster, opponent, skill ] : moves )
+      moveQuestNpc( *caster, *opponent, skill );
   }
 
   namespace

@@ -195,7 +195,17 @@
     {"nameId": 1884, "baseId": 1518, "actionId": 141, "initialDelayMs": 17700, "cooldownMs": 20200, "range": 25, "fallbackPotency": 95},
     {"nameId": 1885, "baseId": 1519, "actionId": 866, "initialDelayMs": 9700, "cooldownMs": 10350, "range": 3, "fallbackPotency": 95},
     {"nameId": 1886, "baseId": 1521, "actionId": 720, "initialDelayMs": 12400, "cooldownMs": 14900, "range": 6, "fallbackPotency": 95},
-    {"nameId": 1886, "baseId": 1521, "actionId": 1003, "initialDelayMs": 40200, "cooldownMs": 42700, "range": 5, "fallbackPotency": 95, "targetSelf": true}
+    {"nameId": 1886, "baseId": 1521, "actionId": 1003, "initialDelayMs": 40200, "cooldownMs": 42700, "range": 5, "fallbackPotency": 95, "targetSelf": true},
+    {"nameId": 1531, "baseId": 1520, "actionId": 120, "initialDelayMs": 2000, "cooldownMs": 8500, "range": 30, "npcSkill": true, "support": {"bases": [1520], "hpMax": 74}},
+    {"nameId": 1883, "baseId": 1517, "actionId": 10, "initialDelayMs": 5500, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1883, "baseId": 1517, "actionId": 1056, "initialDelayMs": 18000, "cooldownMs": 40000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1885, "baseId": 1519, "actionId": 83, "initialDelayMs": 11000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1885, "baseId": 1519, "actionId": 477, "initialDelayMs": 18000, "cooldownMs": 22500, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1886, "baseId": 1521, "actionId": 32, "initialDelayMs": 8000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1886, "baseId": 1521, "actionId": 34, "initialDelayMs": 18000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1531, "baseId": 1520, "actionId": 14, "initialDelayMs": 6000, "cooldownMs": 12500, "range": 5, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1531, "baseId": 1520, "actionId": 32, "initialDelayMs": 8000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1531, "baseId": 1520, "actionId": 34, "initialDelayMs": 18000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true}
   ],
   "director": {
     "name": "Duty",

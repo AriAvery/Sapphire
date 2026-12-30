@@ -305,8 +305,25 @@
     {"nameId": 4427, "baseId": 4209, "actionId": 119, "initialDelayMs": 1500, "cooldownMs": 13200, "range": 25, "fallbackPotency": 95},
     {"nameId": 4427, "baseId": 4209, "actionId": 127, "initialDelayMs": 3500, "cooldownMs": 25000, "range": 25, "fallbackPotency": 95},
     {"nameId": 4179, "baseId": 4165, "actionId": 3340, "initialDelayMs": 1500, "cooldownMs": 22049, "range": 6, "fallbackPotency": 95},
-    {"nameId": 4179, "baseId": 4165, "actionId": 4803, "initialDelayMs": 45000, "cooldownMs": 26099, "range": 50, "fallbackPotency": 95},
-    {"nameId": 4180, "baseId": 4235, "actionId": 967, "initialDelayMs": 1500, "cooldownMs": 5500, "range": 25, "fallbackPotency": 95}
+    {"nameId": 4179, "baseId": 4165, "actionId": 4803, "initialDelayMs": 1800, "cooldownMs": 1000, "range": 50, "fallbackPotency": 95, "npcSkill": true, "afterAction": 4802},
+    {"nameId": 4180, "baseId": 4235, "actionId": 967, "initialDelayMs": 1500, "cooldownMs": 5500, "range": 25, "fallbackPotency": 95},
+    {"nameId": 1453, "baseId": 4208, "actionId": 135, "initialDelayMs": 3000, "cooldownMs": 18000, "range": 30, "npcSkill": true, "support": {"bases": [4208], "hpMax": 54}},
+    {"nameId": 4427, "baseId": 4209, "actionId": 135, "initialDelayMs": 5000, "cooldownMs": 18000, "range": 30, "npcSkill": true, "support": {"bases": [4206, 4208], "hpMax": 54}},
+    {"nameId": 1453, "baseId": 4208, "actionId": 129, "initialDelayMs": 4000, "cooldownMs": 26000, "range": 30, "npcSkill": true, "support": {"bases": [4206, 4208], "player": true, "skipStatus": 151}},
+    {"nameId": 4427, "baseId": 4209, "actionId": 129, "initialDelayMs": 6000, "cooldownMs": 26000, "range": 30, "npcSkill": true, "support": {"bases": [4206, 4209], "player": true, "skipStatus": 151}},
+    {"nameId": 4179, "baseId": 4165, "actionId": 4802, "initialDelayMs": 18000, "cooldownMs": 37000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4173, "baseId": 4232, "actionId": 157, "initialDelayMs": 18000, "cooldownMs": 30500, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4173, "baseId": 4232, "actionId": 161, "initialDelayMs": 19000, "cooldownMs": 30000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4180, "baseId": 4235, "actionId": 312, "initialDelayMs": 3000, "cooldownMs": 20000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 2098, "baseId": 4206, "actionId": 151, "initialDelayMs": 12500, "cooldownMs": 41500, "range": 25, "npcSkill": true},
+    {"nameId": 2098, "baseId": 4206, "actionId": 157, "initialDelayMs": 18000, "cooldownMs": 30500, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 2099, "baseId": 4207, "actionId": 10, "initialDelayMs": 5500, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 2099, "baseId": 4207, "actionId": 17, "initialDelayMs": 8000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 2099, "baseId": 4207, "actionId": 424, "initialDelayMs": 18000, "cooldownMs": 60000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1453, "baseId": 4208, "actionId": 3669, "initialDelayMs": 18000, "cooldownMs": 40000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4427, "baseId": 4209, "actionId": 3669, "initialDelayMs": 18000, "cooldownMs": 40000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4178, "baseId": 4210, "actionId": 151, "initialDelayMs": 14500, "cooldownMs": 41500, "range": 25, "npcSkill": true},
+    {"nameId": 4178, "baseId": 4210, "actionId": 157, "initialDelayMs": 19000, "cooldownMs": 30500, "range": 30, "npcSkill": true, "targetSelf": true}
   ],
   "dutySupport": {"damage": {"statusId": 1041, "damageTaken": -25, "missingHpRegen": 8}},
   "director": {
@@ -361,7 +378,7 @@
                 "data": {
                   "instance": "duty",
                   "function": "heal",
-                  "args": {"caster": "DAZA_01", "targets": ["player", "LALAI_01", "KAZAGGCHAH_01", "DOZOLMELOC_01"], "belowPercent": 75, "actionId": 120}
+                  "args": {"caster": "DAZA_01", "targets": ["player", "LALAI_01", "KAZAGGCHAH_01", "DOZOLMELOC_01", "DAZA_01"], "belowPercent": 75, "actionId": 120}
                 }
               }
             ]
@@ -382,7 +399,7 @@
                   "function": "heal",
                   "args": {
                     "caster": "ZHAIANELHAH_01",
-                    "targets": ["player", "LALAI_01", "KAZAGGCHAH_01", "DOZOLMELOC_01", "DAZA_01"],
+                    "targets": ["player", "LALAI_01", "KAZAGGCHAH_01", "DOZOLMELOC_01", "DAZA_01", "ZHAIANELHAH_01"],
                     "belowPercent": 75,
                     "actionId": 120
                   }

@@ -114,7 +114,8 @@
     {"nameId": 1374, "baseId": 904, "actionId": 121, "initialDelayMs": 1500, "cooldownMs": 43000, "range": 25, "fallbackPotency": 65},
     {"nameId": 1374, "baseId": 904, "actionId": 119, "initialDelayMs": 1500, "cooldownMs": 13200, "range": 25, "fallbackPotency": 95},
     {"nameId": 1374, "baseId": 904, "actionId": 127, "initialDelayMs": 3600, "cooldownMs": 17750, "range": 25, "fallbackPotency": 95},
-    {"nameId": 1374, "baseId": 904, "actionId": 132, "initialDelayMs": 10600, "cooldownMs": 32200, "range": 25, "fallbackPotency": 95}
+    {"nameId": 1374, "baseId": 904, "actionId": 132, "initialDelayMs": 10600, "cooldownMs": 32200, "range": 25, "fallbackPotency": 95},
+    {"nameId": 1374, "baseId": 904, "actionId": 129, "initialDelayMs": 5000, "cooldownMs": 26000, "range": 30, "npcSkill": true, "support": {"bases": [904], "player": true, "skipStatus": 151}}
   ],
   "director": {
     "name": "Duty",

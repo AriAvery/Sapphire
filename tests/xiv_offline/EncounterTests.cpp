@@ -1452,7 +1452,9 @@ namespace Sapphire::World::Tests
         if( name == "copperbell" && ( !pPlayer->getEvent( eventId ) || !pPlayer->getEvent( eventId )->isEventAction() ||
                                      pPlayer->getEvent( eventId )->getActorId() != pObject->getId() ) )
           throw std::runtime_error( "Copperbell cast lost its interaction target" );
-        if( ( name != "tamtara" && name != "copperbell" && name != "totorak" && name != "haukke" ) || cast->getId() != 24 || !cast->getCastTime() || pObject->getPermissionInvisibility() )
+        if( ( name != "tamtara" && name != "copperbell" && name != "totorak" && name != "haukke" &&
+              !( name == "stoneVigil" && key.find( "Bertha" ) == 0 && cast->getCastTime() == 2000 ) ) ||
+            cast->getId() != 24 || !cast->getCastTime() || pObject->getPermissionInvisibility() )
           throw std::runtime_error( "Invalid dungeon interaction" );
         if( cancel )
           cast->interrupt();
@@ -1730,8 +1732,24 @@ namespace Sapphire::World::Tests
       tick();
       if( instance.getActiveBNpcByLayoutId( layouts[ 0 ] ) )
         return failed( __LINE__ );
+      auto gust = ice ? instance.getEObjByName( layouts[ 0 ] == 4004499 ? "Blizzard1" :
+                                               layouts[ 0 ] == 4002759 ? "Blizzard2" : "Blizzard3" ) : nullptr;
+      if( ice && ( !gust || gust->getPermissionInvisibility() != 7 || gust->getAnimation() != 2 ) )
+        return failed( __LINE__ );
       pPlayer->setPos( trigger, false );
       tick();
+      if( ice )
+      {
+        if( !gust || gust->getPermissionInvisibility() || gust->getAnimation() != 3 )
+          return failed( __LINE__ );
+        now += 1800;
+        tick();
+        if( gust->getPermissionInvisibility() || gust->getAnimation() != 3 )
+          return failed( __LINE__ );
+        tick();
+        if( gust->getPermissionInvisibility() != 7 || gust->getAnimation() != 2 )
+          return failed( __LINE__ );
+      }
       for( auto layout : layouts )
       {
         if( !layout )
@@ -1916,25 +1934,51 @@ namespace Sapphire::World::Tests
       pPlayer->setPos( pad->getPos(), false );
       dungeon.interact( *pPlayer, *pad );
       tick();
-      if( pad->getAnimation() != 12 || !dungeon.isCurrentObjective( key ) )
+      if( pad->getAnimation() != 3 || pad->getState() != 18 || pad->getPermissionInvisibility() || !dungeon.isCurrentObjective( key ) )
         return false;
       now += 3000;
       pPlayer->setPos( pad->getPos() + Common::Vector3{ 5, 0, 0 }, false );
       tick();
-      if( pad->getAnimation() != 3 )
+      if( pad->getAnimation() != 3 || pad->getState() != 3 )
         return false;
       pPlayer->setPos( pad->getPos(), false );
       tick();
-      now += 3800;
-      tick();
-      if( pad->getAnimation() != 12 || pad->getPermissionInvisibility() )
+      for( int i = 0; i < 99; ++i )
+      {
+        tick();
+        if( pad->getAnimation() != 3 || pad->getState() != 18 || pad->getPermissionInvisibility() )
+          return false;
+      }
+      if( !dungeon.isCurrentObjective( key ) )
         return false;
       tick();
       return pad->getAnimation() == 4 && pad->getPermissionInvisibility() == 7 && !dungeon.isCurrentObjective( key );
     };
     uint8_t manorFlags = 0;
+    auto checkObjectives = [&]( uint8_t completed ) {
+      if( contentId == 13 )
+        return instance.getDirectorVar( 2 ) == ( completed & 7 ) &&
+               instance.getDirectorVar( 3 ) == completed && !instance.getDirectorVar( 0 );
+      if( contentId == 11 )
+        return instance.getDirectorVar( 0 ) == completed &&
+               instance.getDirectorVar( 1 ) == ( ( ( completed << 1 ) | 1 ) & 7 );
+      return !completed || instance.getDirectorVar( 0 ) == completed;
+    };
+    uint8_t expectedMask = 0;
     for( const auto& step : route.at( "steps" ) )
     {
+      if( contentId == 30 )
+      {
+        const auto key = step.value( "encounter", std::string{} );
+        const unsigned rescued = key == "FleeingTonberries" ? 0 : key == "SilverscalesStabler" ? 1 :
+                                 key == "TonberryRefuge" ? 2 : 3;
+        if( instance.getDirectorVar( 1 ) != rescued || instance.getDirectorVar( 3 ) != ( expectedMask >= 31 ? 2 : 0 ) )
+          return failed( __LINE__ );
+      }
+      if( !checkObjectives( expectedMask ) )
+        return failed( __LINE__ );
+      if( step.contains( "objectiveMask" ) )
+        expectedMask = step.at( "objectiveMask" ).get< uint8_t >();
       if( contentId == 9 && step.contains( "skipIf" ) )
       {
         if( !gateMatches( "RewardDoor", !solveScales ) )
@@ -2274,7 +2318,7 @@ namespace Sapphire::World::Tests
           use( key );
         }
         if( name == "stoneVigil" && ( !gateMatches( "Strongroomgate", false ) || !dungeon.getCheckpoint() ||
-                                      dungeon.getCheckpoint()->z != -217.f || instance.getDirectorVar( 0 ) != 5 ) )
+                                      dungeon.getCheckpoint()->z != -217.f || instance.getDirectorVar( 0 ) != 3 ) )
           return failed( __LINE__ );
         if( name == "tamtara" )
           for( const auto& gate : gates )
@@ -2326,6 +2370,26 @@ namespace Sapphire::World::Tests
               !hasDeepcroftAction( def, 73, 988, 0, 26000, 80 ) ||
               !hasDeepcroftAction( def, 73, 987, 1000, 61500, 49 ) ) )
           return failed( __LINE__ );
+        if( name == "amdaporKeepHard" && key == "RuinsGarden" )
+        {
+          auto passage = Common::Service< InstanceObjectCache >::ref().getGimmickRect( 189, 5031997 );
+          if( !passage || instance.getDirectorVar( 0 ) != 1 || !dungeon.getCheckpoint() ||
+              dungeon.getCoffers( *pPlayer ).size() != 1 || !gateMatches( "sgvf_f1d7_b0574", false ) )
+            return failed( __LINE__ );
+          pPlayer->setPos( { -94.5f, 3.f, 39.4f }, false );
+          pPlayer->setConnected( true );
+          pPlayer->setLoadingComplete( true );
+          Common::Service< Scripting::ScriptMgr >::ref().onEnterEventRange( instance, *pPlayer, *passage );
+          auto& tasks = Common::Service< Manager::TaskMgr >::ref();
+          const auto start = Common::Util::getTimeMs();
+          tasks.update( start );
+          tasks.update( start + 1100 );
+          if( !Common::Service< Manager::WarpMgr >::ref().finishWarp( *pPlayer ) ||
+              Common::Util::distance( pPlayer->getPos(), *dungeon.getCheckpoint() ) > 0.1f )
+            return failed( __LINE__ );
+          pPlayer->setConnected( false );
+          Logger::info( "Amdapor passage after Anchag reached the upper garden" );
+        }
         if( key == "ChudoYudo" &&
             ( !checkVigilTrap( { 32, 8, 242 }, { 4240190 } ) ||
               !checkVigilTrap( { -24, 8, 168 }, { 4240192 } ) ) )
@@ -2344,6 +2408,21 @@ namespace Sapphire::World::Tests
         {
           if( actor.timelineOnly )
             continue;
+          if( contentId == 29 || contentId == 30 || contentId == 20013 || contentId == 20027 )
+          {
+            auto enemy = pFight->getBNpc( actor.layoutId );
+            if( !enemy )
+              return failed( __LINE__ );
+            // Pair the 3.3 name rows with the base IDs in the archived reports.
+            // A valid but unrelated base still spawns and can pass a clear test.
+            const auto row = enemy->getBNpcNameId();
+            const auto base = enemy->getBNpcBaseId();
+            const auto expected = contentId == 29 ? row + ( row < 3272 ? 186 : 152 ) :
+                                  contentId == 30 ? row + ( row < 3091 ? 461 : 439 ) :
+                                  contentId == 20013 ? 2319u : 116u;
+            if( base != expected || !NpcSpawnPacket( *enemy, *pPlayer ).data().ModelCharaId )
+              return failed( __LINE__ );
+          }
           auto exp = dungeonBossBaseExp( instance.getTerritoryTypeId(), actor.layoutId );
           if( !exp )
             continue;
@@ -4445,6 +4524,9 @@ namespace Sapphire::World::Tests
                   ( i < 2 && pFight->getBNpc( def.waves.at( i + 1 ).layouts.front() ) ) ||
                   boss->getInvincibilityType() != Common::InvincibilityNone )
                 return failed( __LINE__ );
+              use( names[ i ], true );
+              if( snow->isInterrupted() || dragon->hasFlag( Entity::PassiveObject ) || !dragon->isAlive() )
+                return failed( __LINE__ );
               use( names[ i ] );
               if( !dragon->isAlive() || !snow->isInterrupted() || dragon->getCurrentAction() ||
                   !dragon->hasFlag( Entity::PassiveObject ) || dragon->hateListGetHighest() )
@@ -4469,6 +4551,293 @@ namespace Sapphire::World::Tests
             return failed( __LINE__ );
         }
         pFight->reset();
+        if( ( contentId == 29 && key == "Anchag" ) || ( contentId == 30 && key == "ManxomeMolaaJaJa" ) ||
+            contentId == 20027 || contentId == 20013 )
+        {
+          const auto root = def.participants.front().layoutId;
+          auto boss = pFight->getBNpc( root );
+          if( !boss )
+            return failed( __LINE__ );
+          auto victim = makeCombatTarget( boss );
+          victim->setLevel( 50 );
+          equipAdventurer( *victim, {} );
+          victim->resetHp();
+          victim->setPos( boss->getPos() + Common::Vector3{ 2.f, 0.f, 0.f }, false );
+          if( !instance.getPlayer( victim->getId() ) )
+            instance.pushActor( victim );
+          boss->addInRangeActor( victim );
+          victim->addInRangeActor( boss );
+          pFight->onEnterRange( victim );
+          boss->aggro( victim );
+          tick();
+          if( pFight->getStatus() != EncounterStatus::ACTIVE )
+            return failed( __LINE__ );
+          auto cast = [&]( uint32_t id ) {
+            Action::Action ability( boss, id, 0 );
+            ability.setTargetId( victim->getId() );
+            if( !ability.init() )
+              return false;
+            ability.execute();
+            return true;
+          };
+          if( contentId == 29 )
+          {
+            auto cover = instance.getEObjByName( "sgpl_f1d7_a1_gar0" );
+            if( !cover || cover->getPermissionInvisibility() || !cast( 3168 ) )
+              return failed( __LINE__ );
+            const auto hp = victim->getHp();
+            const auto pos = cover->getPos();
+            victim->setPos( pos + Common::Vector3{ 1.f, 0.f, 1.f }, false );
+            for( int i = 0; i < 4; ++i )
+            {
+              now += i ? 900 : 2900;
+              tick();
+              if( victim->getHp() != hp || ( cover->getPermissionInvisibility() != 0 ) != ( i == 3 ) )
+                return failed( __LINE__ );
+            }
+            victim->setPos( boss->getPos() + Common::Vector3{ 2.f, 0.f, 0.f }, false );
+            if( !cast( 3168 ) )
+              return failed( __LINE__ );
+            victim->setPos( pos + Common::Vector3{ 1.f, 0.f, 1.f }, false );
+            now += 2900;
+            tick();
+            if( victim->getHp() + 150 != hp )
+            {
+              Logger::error( "Exposed Yggr HP {} -> {}, max {}", hp, victim->getHp(), victim->getMaxHp() );
+              return failed( __LINE__ );
+            }
+            Logger::info( "Anchag cover, statue depletion and exposed Yggr pulse passed" );
+          }
+          if( contentId == 30 )
+          {
+            victim->setHp( 1 );
+            if( !cast( 3230 ) || !victim->hasStatusEffect( 210 ) )
+              return failed( __LINE__ );
+            tick();
+            if( !victim->hasStatusEffect( 210 ) )
+              return failed( __LINE__ );
+            victim->resetHp();
+            tick();
+            if( victim->hasStatusEffect( 210 ) || !victim->isAlive() )
+              return failed( __LINE__ );
+            victim->setHp( 1 );
+            if( !cast( 3230 ) )
+              return failed( __LINE__ );
+            now += 9800;
+            tick();
+            if( !victim->isAlive() || !victim->hasStatusEffect( 210 ) )
+              return failed( __LINE__ );
+            tick();
+            if( victim->isAlive() || victim->hasStatusEffect( 210 ) )
+              return failed( __LINE__ );
+            victim->resetHp();
+            Logger::info( "Soul Douse cleared at full HP and killed at deadline without healing" );
+          }
+          if( contentId == 20027 )
+          {
+            std::array< Entity::PlayerPtr, 2 > others;
+            for( size_t i = 0; i < others.size(); ++i )
+            {
+              auto extra = Entity::make_Player();
+              extra->setId( 0x10000070 + i );
+              extra->setTerritoryId( instance.getGuId() );
+              extra->setTerritoryTypeId( instance.getTerritoryTypeId() );
+              extra->setHp( 100 );
+              extra->setPos( boss->getPos() + Common::Vector3{ -4.f, 0.f, 4.f + 5.f * i }, false );
+              boss->onActionHostile( extra, 5 );
+              others[ i ] = extra;
+            }
+            boss->setHp( boss->getMaxHp() / 2 );
+            tick();
+            const auto warning = now;
+            const auto firstSpear = def.waves.front().layouts.front();
+            victim->setPos( boss->getPos() + Common::Vector3{ 7.f, 0.f, 0.f }, false );
+            now += 2800;
+            tick();
+            if( pFight->getBNpc( firstSpear ) )
+              return failed( __LINE__ );
+            tick();
+            for( const auto& member : { victim, others[ 0 ], others[ 1 ] } )
+            {
+              unsigned matches = 0;
+              for( auto layout : def.waves.front().layouts )
+                if( auto spear = pFight->getBNpc( layout ); spear &&
+                    Common::Util::distance( spear->getPos(), member->getPos() ) < 0.1f )
+                  ++matches;
+              if( matches != 1 )
+                return failed( __LINE__ );
+            }
+            auto clearSpears = [ & ] {
+              for( auto layout : def.waves.front().layouts )
+                if( auto spear = pFight->getBNpc( layout ) )
+                  spear->takeDamage( spear->getHp(), true );
+              tick();
+            };
+            const auto firstId = pFight->getBNpc( firstSpear )->getId();
+            clearSpears();
+            now = warning + 44900;
+            tick();
+            now += 2800;
+            tick();
+            if( auto spear = pFight->getBNpc( firstSpear ); spear && spear->isAlive() )
+              return failed( __LINE__ );
+            tick();
+            auto repeat = pFight->getBNpc( firstSpear );
+            if( !repeat || !repeat->isAlive() || repeat->getId() == firstId )
+              return failed( __LINE__ );
+            clearSpears();
+            now = warning + 89900;
+            tick();
+            boss->setHp( boss->getMaxHp() * 15 / 100 );
+            now += 3000;
+            tick();
+            if( auto spear = pFight->getBNpc( firstSpear ); spear && spear->isAlive() )
+              return failed( __LINE__ );
+            Logger::info( "Urth's Fount Gungnir tracked three targets, repeated and stopped at 15 percent" );
+          }
+          if( contentId == 20013 )
+          {
+            auto orbCount = [ & ] {
+              unsigned count = 0;
+              for( const auto& orb : dungeon.ultimaOrbs() )
+                count += orb ? 1u : 0u;
+              return count;
+            };
+            const auto center = pFight->getArenaCenter();
+            if( dungeon.ultimaDone() || dungeon.ultimaMoveAt() || orbCount() )
+              return failed( __LINE__ );
+            // Keep the boss and its timeline casts out of reach of the orb checks.
+            boss->setFlag( Entity::AutoAttackDisabled );
+            boss->setPos( center + Common::Vector3{ 0.f, 0.f, 24.f }, false );
+            boss->setHp( boss->getMaxHp() * 31 / 100 );
+            tick();
+            if( dungeon.ultimaDone() || dungeon.ultimaMoveAt() || orbCount() )
+              return failed( __LINE__ );
+            boss->setHp( boss->getMaxHp() * 30 / 100 );
+            tick();
+            std::set< uint32_t > ids;
+            for( const auto& orb : dungeon.ultimaOrbs() )
+              if( !orb || !orb->isAlive() || orb->getLayoutId() != 4391951 || !ids.insert( orb->getId() ).second )
+                return failed( __LINE__ );
+            if( ids.size() != 4 || dungeon.ultimaMoveAt() != now + 3000 || dungeon.ultimaDone() )
+              return failed( __LINE__ );
+            std::array< Common::Vector3, 4 > starts{};
+            for( unsigned i = 0; i < 4; ++i )
+              starts[ i ] = dungeon.ultimaOrbs()[ i ]->getPos();
+            victim->setPos( center + Common::Vector3{ 0.f, 0.f, -20.f }, false );
+            now += 3100;
+            tick();
+            for( unsigned i = 0; i < 4; ++i )
+            {
+              const auto& orb = dungeon.ultimaOrbs()[ i ];
+              if( !orb || Common::Util::distance( orb->getPos(), center ) >=
+                             Common::Util::distance( starts[ i ], center ) - 0.1f )
+                return failed( __LINE__ );
+            }
+            const auto contact = dungeon.ultimaOrbs()[ 0 ]->getPos();
+            victim->setPos( contact, false );
+            std::array< Entity::PlayerPtr, 2 > extra;
+            for( size_t i = 0; i < extra.size(); ++i )
+            {
+              auto player = makeCombatTarget( boss );
+              player->setId( 0x10000074 + i );
+              player->setLevel( 50 );
+              equipAdventurer( *player, {} );
+              player->resetHp();
+              player->setPos( contact + Common::Vector3{ 0.f, 0.f, i ? 8.f : 2.f }, false );
+              extra[ i ] = player;
+            }
+            victim->resetHp();
+            const auto victimHp = victim->getHp(), nearHp = extra[ 0 ]->getHp(), farHp = extra[ 1 ]->getHp();
+            instance.pushActor( extra[ 0 ] );
+            instance.pushActor( extra[ 1 ] );
+            tick();
+            const auto& orbs = dungeon.ultimaOrbs();
+            if( orbs[ 0 ] || orbs[ 1 ] || !orbs[ 2 ] || !orbs[ 3 ] || !orbs[ 2 ]->isAlive() ||
+                !orbs[ 3 ]->isAlive() || dungeon.ultimaDone() )
+              return failed( __LINE__ );
+            constexpr uint32_t share = 1800;
+            if( victimHp - victim->getHp() != std::min( victimHp, share ) ||
+                nearHp - extra[ 0 ]->getHp() != std::min( nearHp, share ) || extra[ 1 ]->getHp() != farHp )
+              return failed( __LINE__ );
+            const auto remainStart = orbs[ 2 ]->getPos();
+            tick();
+            if( !dungeon.ultimaOrbs()[ 2 ] ||
+                Common::Util::distance( remainStart, dungeon.ultimaOrbs()[ 2 ]->getPos() ) < 0.1f )
+              return failed( __LINE__ );
+            victim->resetHp();
+            extra[ 0 ]->resetHp();
+            extra[ 1 ]->resetHp();
+            extra[ 1 ]->setPos( center + Common::Vector3{ 40.f, 0.f, 0.f }, false );
+            now = dungeon.ultimaMoveAt() + 14000 - 100;
+            tick();
+            if( !dungeon.ultimaDone() || orbCount() || victim->isAlive() || extra[ 0 ]->isAlive() ||
+                extra[ 1 ]->getHp() != farHp || instance.getActiveBNpcByLayoutId( 4391951 ) )
+              return failed( __LINE__ );
+            victim->resetHp();
+            extra[ 0 ]->resetHp();
+            extra[ 1 ]->resetHp();
+            pFight->setStatus( EncounterStatus::FAIL );
+            auto restartUltima = [ & ] {
+              pFight->reset();
+              tick();
+              if( dungeon.ultimaDone() || orbCount() || instance.getActiveBNpcByLayoutId( 4391951 ) )
+                return false;
+              boss = pFight->getBNpc( root );
+              if( !boss )
+                return false;
+              victim->setPos( boss->getPos() + Common::Vector3{ 2.f, 0.f, 0.f }, false );
+              boss->addInRangeActor( victim );
+              victim->addInRangeActor( boss );
+              pFight->onEnterRange( victim );
+              boss->aggro( victim );
+              tick();
+              if( pFight->getStatus() != EncounterStatus::ACTIVE )
+                return false;
+              boss->setHp( boss->getMaxHp() * 30 / 100 );
+              tick();
+              if( dungeon.ultimaDone() || orbCount() != 4 )
+                return false;
+              return true;
+            };
+            if( !restartUltima() )
+              return failed( __LINE__ );
+            pFight->setStatus( EncounterStatus::FAIL );
+            tick();
+            if( dungeon.ultimaDone() || orbCount() || instance.getActiveBNpcByLayoutId( 4391951 ) )
+              return failed( __LINE__ );
+            if( !restartUltima() )
+              return failed( __LINE__ );
+            // On a fresh pull, soak both pairs from their opposite ends.
+            for( unsigned index : { 1u, 3u } )
+            {
+              if( !orbs[ index ] )
+                return failed( __LINE__ );
+              for( const auto& member : { victim, extra[ 0 ], extra[ 1 ] } )
+              {
+                member->resetHp();
+                member->setPos( orbs[ index ]->getPos(), false );
+              }
+              tick();
+              if( orbCount() != ( index == 1 ? 2u : 0u ) )
+                return failed( __LINE__ );
+            }
+            now += 18000;
+            tick();
+            if( !dungeon.ultimaDone() || orbCount() || instance.getActiveBNpcByLayoutId( 4391951 ) )
+              return failed( __LINE__ );
+            instance.removeActor( extra[ 0 ] );
+            instance.removeActor( extra[ 1 ] );
+            Logger::info( "Ultima shared hits, arena-only wipe, reset and both pair soaks passed" );
+          }
+          if( pFight->getStatus() == EncounterStatus::ACTIVE )
+            pFight->setStatus( EncounterStatus::FAIL );
+          instance.removeActor( victim );
+          pFight->reset();
+          tick();
+          if( contentId == 29 && instance.getEObjByName( "sgpl_f1d7_a1_gar0" )->getPermissionInvisibility() )
+            return failed( __LINE__ );
+        }
         if( contentId == 27 && ( key == "Wandil" || key == "Yeti" || key == "Fenrir" ) )
         {
           const auto layout = key == "Wandil" ? 70002712 : key == "Yeti" ? 70002727 : 70002743;
@@ -5321,8 +5690,20 @@ namespace Sapphire::World::Tests
               if( !pFight->isLocked() )
                 pFight->onLockout();
             }
+            if( contentId == 20027 )
+            {
+              pFight->onEnterRange( pPlayer );
+              tick();
+              if( pFight->getStatus() != EncounterStatus::ACTIVE )
+                return failed( __LINE__ );
+            }
             pBoss->setHp( pBoss->getMaxHp() * wave.hpMax / 100 );
             tick();
+            if( contentId == 20027 )
+            {
+              now += 2900; // Allow Gungnir's three-second warning to expire.
+              tick();
+            }
             if( key == "Titan" && name == "navel" )
               for( int i = 0; i < 164; ++i )
                 tick();
@@ -5553,6 +5934,13 @@ namespace Sapphire::World::Tests
                   return failed( __LINE__ );
                 continue;
               }
+              if( contentId == 20027 )
+              {
+                auto spear = pFight->getBNpc( layout );
+                if( !spear || !spear->isAlive() )
+                  return failed( __LINE__ );
+                continue;
+              }
               defeat( layout );
               if( key == "Tioman" && layout == 70003740 )
               {
@@ -5694,6 +6082,25 @@ namespace Sapphire::World::Tests
           if( pFight->getStatus() != EncounterStatus::SUCCESS )
             return failed( __LINE__ );
         }
+        if( contentId == 20027 )
+        {
+          const auto spearLayout = def.waves.front().layouts.front();
+          auto spear = pFight->getBNpc( spearLayout );
+          auto boss = pFight->getBNpc( def.waves.front().source );
+          if( !spear || !spear->isAlive() || !boss )
+            return failed( __LINE__ );
+          now += 46000;
+          tick();
+          if( pFight->getBNpc( spearLayout ) != spear )
+            return failed( __LINE__ );
+          boss->setHp( boss->getMaxHp() * 15 / 100 );
+          tick();
+          defeat( boss->getLayoutId() );
+          tick();
+          if( pFight->getStatus() != EncounterStatus::SUCCESS || instance.getActiveBNpcByLayoutId( spearLayout ) )
+            return failed( __LINE__ );
+          Logger::info( "Odin cleared with live Gungnirs and removed the remaining spears" );
+        }
         if( !def.waves.empty() && def.waves.back().source && key != "GilTurtle" &&
             pFight->getStatus() != EncounterStatus::SUCCESS &&
             pFight->getBNpc( def.waves.back().source )->getInvincibilityType() != Common::InvincibilityNone )
@@ -5709,6 +6116,18 @@ namespace Sapphire::World::Tests
         }
         if( pFight->getStatus() != EncounterStatus::SUCCESS )
           return failed( __LINE__ );
+        if( contentId == 20013 )
+        {
+          // The lethal tick can start the orb phase without a party; clear it.
+          if( dungeon.ultimaMoveAt() || dungeon.ultimaDone() ||
+              dungeon.ultimaOrbs()[ 0 ] || dungeon.ultimaOrbs()[ 1 ] ||
+              dungeon.ultimaOrbs()[ 2 ] || dungeon.ultimaOrbs()[ 3 ] )
+            tick();
+          if( dungeon.ultimaMoveAt() || dungeon.ultimaDone() ||
+              dungeon.ultimaOrbs()[ 0 ] || dungeon.ultimaOrbs()[ 1 ] ||
+              dungeon.ultimaOrbs()[ 2 ] || dungeon.ultimaOrbs()[ 3 ] )
+            return failed( __LINE__ );
+        }
         if( name == "stoneVigil" )
         {
           const auto gate = key == "ChudoYudo" ? "sgbg_r1d1_t1_fwal1" : "sgbg_r1d1_t1_fwal1_1";
@@ -5724,6 +6143,10 @@ namespace Sapphire::World::Tests
       }
     }
     tick();
+    if( !checkObjectives( expectedMask ) ||
+        ( contentId == 11 && expectedMask != 7 ) || ( contentId == 13 && expectedMask != 15 ) ||
+        ( contentId == 29 && expectedMask != 7 ) || ( contentId == 30 && expectedMask != 127 ) )
+      return failed( __LINE__ );
     if( name == "brayflox" && instance.getDirectorVar( 0 ) != 31 )
       return failed( __LINE__ );
     const auto firstOpened = now + 60000;
@@ -6725,7 +7148,7 @@ namespace Sapphire::World::Tests
       return false;
     }
     auto& mgr = Common::Service< Manager::TerritoryMgr >::ref();
-    for( const auto contentId : { 5u, 14u, 10u, 17u, 18u, 19u, 20u, 21u, 22u, 23u, 24u, 25u, 26u, 28u, 20008u, 20009u, 20010u, 1u, 2u, 3u, 4u, 6u, 8u, 10001u, 10002u, 10003u, 10005u, 10006u, 10007u, 10008u, 20001u, 20002u,
+    for( const auto contentId : { 5u, 14u, 10u, 17u, 18u, 19u, 20u, 21u, 22u, 23u, 24u, 25u, 26u, 28u, 29u, 30u, 20013u, 20027u, 20008u, 20009u, 20010u, 1u, 2u, 3u, 4u, 6u, 8u, 10001u, 10002u, 10003u, 10005u, 10006u, 10007u, 10008u, 20001u, 20002u,
                              10011u, 10012u, 10013u, 10014u, 12u, 11u, 13u, 20003u, 20007u, 15u, 16u,
                              9u, 27u, 32u, 34u, 37u, 39u, 10004u, 10009u, 10010u, 20004u, 20005u, 20006u, 20019u, 20020u, 20011u, 20017u, 20022u, 20024u, 20028u, 20029u, 20031u, 20033u, 31u, 38u, 20035u } )
     {
@@ -6853,6 +7276,10 @@ namespace Sapphire::World::Tests
         { 15, "castrumMeridianum" },
         { 16, "thePraetorium" },
         { 27, "snowcloak" },
+        { 29, "amdaporKeepHard" },
+        { 30, "theWanderersPalaceHard" },
+        { 20013, "ultimasBane" },
+        { 20027, "urthsFount" },
         { 32, "theKeeperoftheLake" },
         { 34, "theVault" },
         { 37, "sohmAl" },

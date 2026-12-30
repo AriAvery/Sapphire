@@ -99,7 +99,8 @@
       "completionRole": "supporting",
       "phases": [],
       "subactors": []
-    }
+    },
+    {"id": 5, "name": "Wyrmhound", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1", "position": [-899.0, 228.23, -2.5]}, "layoutId": 4256796, "hp": 1515, "flags": ["NoRoam", "NoDeaggro"], "completionRole": "supporting", "phases": [], "subactors": []}
   ],
   "eobjs": [],
   "selectors": [],
@@ -112,7 +113,15 @@
     {"nameId": 2083, "baseId": 1746, "actionId": 1162, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 3, "fallbackPotency": 95},
     {"nameId": 656, "baseId": 1749, "actionId": 1136, "initialDelayMs": 1500, "cooldownMs": 8700, "range": 8, "fallbackPotency": 95},
     {"nameId": 2084, "baseId": 1747, "actionId": 738, "initialDelayMs": 1500, "cooldownMs": 19000, "range": 25, "fallbackPotency": 95},
-    {"nameId": 2084, "baseId": 1747, "actionId": 737, "initialDelayMs": 14200, "cooldownMs": 17600, "range": 3, "fallbackPotency": 65}
+    {"nameId": 2084, "baseId": 1747, "actionId": 737, "initialDelayMs": 14200, "cooldownMs": 17600, "range": 3, "fallbackPotency": 65},
+    {"nameId": 1293, "baseId": 1748, "actionId": 497, "initialDelayMs": 5500, "cooldownMs": 11000, "range": 3, "targetSelf": true, "npcSkill": true, "fallbackPotency": 65},
+    {"nameId": 1293, "baseId": 1748, "actionId": 499, "initialDelayMs": 14500, "cooldownMs": 30000, "range": 6, "targetSelf": true, "npcSkill": true, "fallbackPotency": 65},
+    {"nameId": 2083, "baseId": 1746, "actionId": 1159, "initialDelayMs": 3000, "cooldownMs": 26000, "range": 25, "npcSkill": true, "support": {"bases": [1748], "skipStatus": 185}},
+    {"nameId": 2083, "baseId": 1746, "actionId": 1160, "initialDelayMs": 5000, "cooldownMs": 26000, "range": 25, "npcSkill": true, "support": {"bases": [1748], "skipStatus": 187}},
+    {"nameId": 2083, "baseId": 1746, "actionId": 164, "initialDelayMs": 12500, "cooldownMs": 36500, "range": 25, "npcSkill": true},
+    {"nameId": 2083, "baseId": 1746, "actionId": 169, "initialDelayMs": 11500, "cooldownMs": 90000, "range": 25, "npcSkill": true},
+    {"nameId": 2083, "baseId": 1746, "actionId": 1163, "initialDelayMs": 9000, "cooldownMs": 29000, "range": 30, "npcSkill": true, "targetSelf": true, "once": true, "assistBases": [1748]},
+    {"nameId": 2084, "baseId": 1747, "actionId": 1164, "initialDelayMs": 12500, "cooldownMs": 24500, "range": 25, "npcSkill": true}
   ],
   "director": {
     "name": "Duty",
@@ -130,6 +139,7 @@
               "args": {
                 "event": "Wave1",
                 "engage": {
+                  "Wyrmhound": ["player"],
                   "Enemy4256791": [
                     "player"
                   ]
@@ -147,7 +157,7 @@
             "condition": "allDefeated",
             "paramData": {
               "actors": [
-                "Enemy4256791"
+                "Enemy4256791", "Wyrmhound"
               ]
             },
             "action": {

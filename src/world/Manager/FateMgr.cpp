@@ -4,6 +4,7 @@
 #include <atomic>
 #include <filesystem>
 #include <fstream>
+#include <tuple>
 
 #include <AI/Controller/Controller.h>
 #include <Action/Action.h>
@@ -234,30 +235,50 @@ namespace Sapphire::World::Manager
     m_nextRoll = time + m_rotation.intervalMs;
     const auto& players = m_territory.getPlayers();
     std::vector< Fate* > candidates;
-    bool preferNearby = false;
+    // A waiting NPC occupies a slot for up to fifteen minutes. If none of
+    // the occupied slots has started, keep the last slot for a running FATE.
+    const bool needImmediate = active && active + 1 == m_rotation.maxActive &&
+        std::none_of( m_fates.begin(), m_fates.end(), []( const auto& entry ) {
+          return entry.second.status == Common::FateStatus::Active;
+        } );
     for( auto& [ id, fate ] : m_fates )
     {
       if( m_followUps.count( id ) || !eligible( fate, time ) )
         continue;
-
-      const bool nearby = !active && std::any_of( players.begin(), players.end(), [ & ]( const auto& entry ) {
-        const auto level = entry.second->getLevel();
-        return fate.config().level <= level + m_rotation.levelAllowance && level <= fate.config().syncLevel;
-      } );
-      if( nearby && !preferNearby )
-      {
-        candidates.clear();
-        preferNearby = true;
-      }
-      if( nearby || !preferNearby )
-        candidates.push_back( &fate );
+      if( needImmediate && fate.config().start != Encounter::FateStart::Immediate )
+        continue;
+      candidates.push_back( &fate );
     }
     if( candidates.empty() )
       return;
 
+    // Keep the original level preference and lottery for Steel Reign.
+    // Rank ordinary roots by last appearance (retained on zone exit),
+    // breaking ties by level on an empty map, then randomly.
+    auto matchesLevel = [ & ]( const Fate* candidate ) {
+      return !active && std::any_of( players.begin(), players.end(), [ & ]( const auto& entry ) {
+        const auto level = entry.second->getLevel();
+        return candidate->config().level <= level + m_rotation.levelAllowance && level <= candidate->config().syncLevel;
+      } );
+    };
     auto& rng = Common::Service< Common::Random::RNGMgr >::ref();
-    const auto index = rng.getRandGenerator< size_t >( 0, candidates.size() - 1 ).next();
-    auto& chosen = *candidates[ index ];
+    auto draw = [ & ]( size_t count ) { return candidates[ rng.getRandGenerator< size_t >( 0, count - 1 ).next() ]; };
+    auto split = std::partition( candidates.begin(), candidates.end(), matchesLevel );
+    auto pick = draw( split == candidates.begin() ? candidates.size() : split - candidates.begin() );
+    if( !isSteelReign( pick->config().id ) )
+    {
+      auto rank = [ & ]( const Fate* candidate ) {
+        return std::make_tuple( isSteelReign( candidate->config().id ), candidate->started, !matchesLevel( candidate ) );
+      };
+      auto best = rank( *std::min_element( candidates.begin(), candidates.end(), [ & ]( auto a, auto b ) {
+        return rank( a ) < rank( b );
+      } ) );
+      auto end = std::partition( candidates.begin(), candidates.end(), [ & ]( auto candidate ) {
+        return rank( candidate ) == best;
+      } );
+      pick = draw( end - candidates.begin() );
+    }
+    auto& chosen = *pick;
     if( isSteelReign( chosen.config().id ) )
     {
       // Territory updates can race after the eligibility check.
@@ -478,11 +499,10 @@ namespace Sapphire::World::Manager
       sendActorControlSelf( player, player.getId(), DirectorInit, Common::FATE_DIRECTOR_ID, UINT16_MAX );
     if( fate.participants.try_emplace( player.getId() ).second )
     {
-      if( fate.status == Common::FateStatus::Starting )
-      {
-        sendFateTransition( player, fate );
-      }
+      // State and timer controls look up an already registered FATE.
       sendActorControlSelf( player, player.getId(), CreateFate, id );
+      if( fate.status == Common::FateStatus::Starting )
+        sendFateTransition( player, fate );
     }
     if( !fate.isInitialized( player.getId() ) )
       return;
@@ -494,6 +514,24 @@ namespace Sapphire::World::Manager
     }
     else if( !player.getFateId() && player.getLevel() <= fate.config().syncLevel && fate.inRange( player ) )
       setParticipation( player, id, 0 );
+
+    // The 3.3 FATE talk check skips battle NPCs. Handle a nearby player
+    // targeting the actual starter even if no EventHandlerTalk arrives.
+    // Never auto-accept the prompt, or reopen it every tick on refusal.
+    if( !fate.config().startLayout || !fate.pEncounter )
+      return;
+    auto& participant = fate.participants.at( player.getId() );
+    const auto starter = fate.getStarter( player );
+    if( !starter || player.getTargetId() != starter->getId() )
+    {
+      participant.prompted = false;
+      return;
+    }
+    const bool waiting = fate.status == Common::FateStatus::Preparing;
+    const bool delivery = fate.config().collection && participant.itemCount && fate.status == Common::FateStatus::Active;
+    if( !participant.prompted && ( waiting || delivery ) && !player.getEventCount() &&
+        fate.canInteract( player, Common::Util::getTimeMs() ) )
+      fate.openDialogue( player, starter->getId() );
   }
 
   void FateMgr::setParticipation( Entity::Player& player, uint16_t id, uint8_t syncLevel )
@@ -550,7 +588,6 @@ namespace Sapphire::World::Manager
   {
     if( !player.isAlive() || player.getEventCount() )
       return;
-    auto& eventMgr = Common::Service< EventMgr >::ref();
     const auto now = Common::Util::getTimeMs();
     for( auto& [ id, fate ] : m_fates )
     {
@@ -562,9 +599,7 @@ namespace Sapphire::World::Manager
                                  ( fate.status == Common::FateStatus::Active && config.activeDialogue );
       if( !pNpc || ( !config.collection && !dialogueScene ) )
         continue;
-      eventMgr.eventStart( player, pNpc->getId(), Common::FATE_DIRECTOR_ID, Event::EventHandler::Talk, 0, 0 );
-      fate.onTalk( player, pNpc->getId() );
-      eventMgr.checkEvent( player, Common::FATE_DIRECTOR_ID );
+      fate.openDialogue( player, pNpc->getId() );
       return;
     }
     sendChat( player, Common::ChatType::SystemMessage, "Move closer to the FATE NPC." );

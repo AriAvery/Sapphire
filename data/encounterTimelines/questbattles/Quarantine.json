@@ -49,7 +49,9 @@
     {"nameId": 4107, "baseId": 4331, "actionId": 482, "initialDelayMs": 38400, "cooldownMs": 41400, "range": 6, "fallbackPotency": 95, "targetSelf": true},
     {"nameId": 4107, "baseId": 4331, "actionId": 1418, "initialDelayMs": 45000, "cooldownMs": 41600, "range": 12, "fallbackPotency": 95},
     {"nameId": 4107, "baseId": 4331, "actionId": 1419, "initialDelayMs": 45000, "cooldownMs": 59600, "range": 14, "fallbackPotency": 95},
-    {"nameId": 4107, "baseId": 4331, "actionId": 1416, "initialDelayMs": 45000, "cooldownMs": 59500, "range": 3, "fallbackPotency": 65}
+    {"nameId": 4107, "baseId": 4331, "actionId": 1416, "initialDelayMs": 45000, "cooldownMs": 59500, "range": 3, "fallbackPotency": 65},
+    {"nameId": 2147, "baseId": 4330, "actionId": 14, "initialDelayMs": 6000, "cooldownMs": 12500, "range": 5, "npcSkill": true, "targetSelf": true},
+    {"nameId": 2147, "baseId": 4330, "actionId": 32, "initialDelayMs": 8000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true}
   ],
   "director": {
     "name": "Duty",
@@ -84,7 +86,7 @@
                 "data": {
                   "instance": "duty",
                   "function": "heal",
-                  "args": {"caster": "ALKAZOLKA_01", "targets": ["player"], "belowPercent": 75, "actionId": 120}
+                  "args": {"caster": "ALKAZOLKA_01", "targets": ["player", "ALKAZOLKA_01"], "belowPercent": 75, "actionId": 120}
                 }
               }
             ]

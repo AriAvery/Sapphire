@@ -43,6 +43,7 @@
 #include "Network/GameConnection.h"
 #include <Network/CommonActorControl.h>
 #include "Network/PacketWrappers/ActorCastPacket.h"
+#include "Network/PacketWrappers/EffectPacket1.h"
 #include "Network/PacketWrappers/ActorControlPacket.h"
 #include "Network/PacketWrappers/ActorControlSelfPacket.h"
 #include "Network/PacketWrappers/ActorControlTargetPacket.h"
@@ -1227,7 +1228,21 @@ void Action::Action::execute()
   if( !hasClientsideTarget() )
     buildActionResults();
   else if( auto player = m_pSource->getAsPlayer() )
+  {
+    // Client-owned quest objects have no Chara to damage. Acknowledge a
+    // weaponskill against its full layout handle before starting the event.
+    if( getId() == 53 && ( m_targetId >> 32 ) == 1 )
+    {
+      auto packet = Network::Packets::WorldPackets::Server::makeEffectPacket1(
+        player->getId(), static_cast< uint32_t >( m_targetId ), getId() );
+      packet->data().MainTarget = packet->data().Target = m_targetId;
+      packet->setRotation( player->getRotUInt16() );
+      packet->setRequestId( m_requestId );
+      packet->setResultId( m_resultId );
+      server().queueForPlayer( player->getCharacterId(), packet );
+    }
     server().playerEvents().eventObjectHit.publish( { *player, m_targetId, getId() } );
+  }
 
   // The action slot clears on this tick. Preserve the omen heading independently
   // of hit targets, including a complete miss, without holding the parent of a subactor.
@@ -2233,6 +2248,22 @@ bool Action::Action::checkCast( RequestFailure* failure ) const
         break;
       case 52: case 3552:
         if( !player->hasStatusEffect( Defiance ) && !player->hasStatusEffect( Deliverance ) ) return false;
+        break;
+      case 53: // Bootshine against the trial stones in Harder than Rock.
+        if( hasClientsideTarget() )
+        {
+          const auto layout = static_cast< uint32_t >( m_targetId );
+          if( layout < 4068717 || layout > 4068720 )
+            break;
+          const auto quest = player->getQuest( 66090 );
+          const auto row = Common::Service< Data::ExdData >::ref().getRow< Excel::Level >( layout );
+          if( !quest || quest->getSeq() != 3 || !row || row->data().TerritoryType != player->getTerritoryTypeId() )
+            return false;
+          const auto& level = row->data();
+          if( Common::Util::distance( player->getPos(), { level.TransX, level.TransY, level.TransZ } ) >
+              m_range + player->getRadius() )
+            return false;
+        }
         break;
       case 120: // Validate the recipient before spending a Cure proc.
         if( hasClientsideTarget() )

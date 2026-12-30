@@ -174,7 +174,16 @@
     {"nameId": 4269, "baseId": 4427, "actionId": 3619, "initialDelayMs": 24000, "cooldownMs": 26500, "range": 4, "fallbackPotency": 65},
     {"nameId": 4269, "baseId": 4427, "actionId": 3791, "initialDelayMs": 21900, "cooldownMs": 24400, "range": 25, "fallbackPotency": 95},
     {"nameId": 4269, "baseId": 4427, "actionId": 3627, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 4, "fallbackPotency": 65},
-    {"nameId": 4271, "baseId": 4429, "actionId": 1874, "initialDelayMs": 1500, "cooldownMs": 5500, "range": 25, "fallbackPotency": 95}
+    {"nameId": 4271, "baseId": 4429, "actionId": 1874, "initialDelayMs": 1500, "cooldownMs": 5500, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4269, "baseId": 4427, "actionId": 3628, "initialDelayMs": 1000, "cooldownMs": 40000, "range": 30, "npcSkill": true, "targetSelf": true, "once": true},
+    {"nameId": 4269, "baseId": 4427, "actionId": 3629, "initialDelayMs": 2000, "cooldownMs": 40000, "range": 30, "npcSkill": true, "targetSelf": true, "once": true},
+    {"nameId": 4269, "baseId": 4427, "actionId": 3636, "initialDelayMs": 18000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4269, "baseId": 4427, "actionId": 4743, "initialDelayMs": 21000, "cooldownMs": 20000, "range": 40, "npcSkill": true},
+    {"nameId": 2085, "baseId": 4425, "actionId": 14, "initialDelayMs": 6000, "cooldownMs": 12500, "range": 5, "npcSkill": true, "targetSelf": true},
+    {"nameId": 2085, "baseId": 4425, "actionId": 17, "initialDelayMs": 8000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 2086, "baseId": 4426, "actionId": 101, "initialDelayMs": 4500, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 2086, "baseId": 4426, "actionId": 107, "initialDelayMs": 8000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 2086, "baseId": 4431, "actionId": 3669, "initialDelayMs": 18000, "cooldownMs": 40000, "range": 30, "npcSkill": true, "targetSelf": true}
   ],
   "director": {
     "name": "Duty",
@@ -206,7 +215,7 @@
               {
                 "type": "mechanic",
                 "startTime": 1500,
-                "data": {"instance": "duty", "function": "heal", "args": {"caster": "CNJ_01", "targets": ["player"], "belowPercent": 75, "actionId": 120}}
+                "data": {"instance": "duty", "function": "heal", "args": {"caster": "CNJ_01", "targets": ["player", "BUKA_01"], "belowPercent": 75, "actionId": 120}}
               }
             ]
           }

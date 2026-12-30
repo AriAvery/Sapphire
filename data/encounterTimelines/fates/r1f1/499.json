@@ -113,7 +113,8 @@
     {"nameId": 1438, "baseId": 1791, "actionId": 120, "initialDelayMs": 2000, "cooldownMs": 22000, "range": 25, "targetSelf": true, "hpMax": 60},
     {"nameId": 1438, "baseId": 1791, "actionId": 316, "initialDelayMs": 4500, "cooldownMs": 30000, "range": 25, "targetSelf": true},
     {"nameId": 1438, "baseId": 1791, "actionId": 424, "initialDelayMs": 14000, "cooldownMs": 21000, "range": 3, "targetSelf": true},
-    {"nameId": 1438, "baseId": 1791, "actionId": 969, "initialDelayMs": 9000, "cooldownMs": 3100, "range": 25}
+    {"nameId": 1438, "baseId": 1791, "actionId": 969, "initialDelayMs": 9000, "cooldownMs": 3100, "range": 25},
+    {"nameId": 1436, "baseId": 1789, "actionId": 423, "initialDelayMs": 7500, "cooldownMs": 21000, "range": 30, "targetSelf": true}
   ],
   "combatProfiles": [
     {"nameId": 1435, "baseId": 1788, "autoAttackId": 870, "range": 3, "intervalMs": 3000},

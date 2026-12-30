@@ -65,6 +65,7 @@ namespace Sapphire::World
       return pObject;
     };
     std::set< std::string > bindings;
+    std::optional< uint8_t > previousMask;
     for( const auto& data : route.at( "steps" ) )
     {
       Step step;
@@ -131,7 +132,26 @@ namespace Sapphire::World
         step.destination = point( data.at( "destination" ) );
       if( data.contains( "checkpoint" ) )
         step.checkpoint = point( data.at( "checkpoint" ) );
-      if( data.contains( "sequence" ) )
+      if( data.contains( "objectiveMask" ) )
+      {
+        // Route masks represent completed objectives. Native directors can
+        // store the completed and revealed rows in different bytes.
+        if( !m_scriptedDirector || data.contains( "sequence" ) )
+          throw std::invalid_argument( name + " invalid objectiveMask" );
+        const auto& mask = data.at( "objectiveMask" );
+        if( !mask.is_number_integer() )
+          throw std::invalid_argument( name + " invalid objectiveMask" );
+        const auto raw = mask.is_number_unsigned() ? mask.get< uint64_t >() :
+                         static_cast< uint64_t >( mask.get< int64_t >() );
+        if( raw < 1 || raw > 255 )
+          throw std::invalid_argument( name + " invalid objectiveMask" );
+        const auto value = static_cast< uint8_t >( raw );
+        if( previousMask && ( ( value & *previousMask ) != *previousMask || value == *previousMask ) )
+          throw std::invalid_argument( name + " objectiveMask must be a strict superset" );
+        previousMask = value;
+        step.sequence = value;
+      }
+      else if( data.contains( "sequence" ) )
       {
         // Generic routes write progression into byte zero, which can instead
         // hold a script's inventory count or objective bitmask.
@@ -189,6 +209,9 @@ namespace Sapphire::World
         pExit->setHidden( true );
       if( auto pShortcut = m_instance.getEObjByName( "Shortcut" ) )
         pShortcut->setHidden( true );
+      // Stone Vigil hides every row until its visibility mask is sent.
+      if( m_instance.getInstanceContentId() == 11 )
+        m_instance.setVar( 1, 1 );
       initObjectives();
       for( auto& lift : m_lifts )
         setLiftControls( lift );
@@ -234,10 +257,36 @@ namespace Sapphire::World
   {
     auto& step = m_steps[ m_step ];
     m_partyDestination.reset();
+    if( m_instance.getInstanceContentId() == 30 && !step.encounters.empty() )
+    {
+      // The fleeing and captive tonberries have independent HUD counters.
+      const auto& key = step.encounters.front();
+      if( key == "FleeingTonberries" || key == "SilverscalesStabler" || key == "TonberryRefuge" )
+        m_instance.setVar( 1, m_instance.getDirectorVar( 1 ) + 1 );
+    }
     for( const auto& key : step.open )
       openGate( key );
     if( step.sequence )
-      m_instance.setVar( 0, *step.sequence );
+    {
+      const auto completed = *step.sequence;
+      switch( m_instance.getInstanceContentId() )
+      {
+        case 11:
+          // Reveal the next row as soon as the preceding boss dies.
+          m_instance.setVar( 1, ( ( completed << 1 ) | 1 ) & 7 );
+          m_instance.setVar( 0, completed );
+          break;
+        case 13:
+          // The Grand Hall row is always visible. Subsequent rows are
+          // unlocked by bits 0..2 in byte 2. Byte 3 checks them off.
+          m_instance.setVar( 2, completed & 7 );
+          m_instance.setVar( 3, completed );
+          break;
+        default:
+          m_instance.setVar( 0, completed );
+          break;
+      }
+    }
     if( step.checkpoint )
     {
       m_checkpoint = step.checkpoint;
@@ -270,6 +319,8 @@ namespace Sapphire::World
       updateTerminals( tickCount );
       updateDarkhold( tickCount );
     }
+    if( m_instance.getInstanceContentId() == 29 )
+      updateYggr( tickCount );
     for( auto it = m_optional.begin(); it != m_optional.end(); )
     {
       auto fight = m_instance.getEncounter( *it );
@@ -294,6 +345,8 @@ namespace Sapphire::World
           updateGaruda( tickCount );
         if( m_instance.getInstanceContentId() == 20007 && key == "Rhitahtyn" )
           updateWestwind( tickCount );
+        if( m_instance.getInstanceContentId() == 20013 && key == "UltimaWeapon" )
+          updateUltima( tickCount );
         if( m_instance.getInstanceContentId() == 37 && key == "Tioman" )
           updateTioman( tickCount );
         if( m_instance.getInstanceContentId() == 11 )
@@ -504,6 +557,8 @@ namespace Sapphire::World
     if( !isCurrentObjective( name ) )
       return;
     m_used.insert( name );
+    if( m_instance.getInstanceContentId() == 30 && ( name == "Asylumcell" || name == "Asylumcell_1" ) )
+      m_instance.setVar( 3, static_cast< uint8_t >( m_used.size() ) );
     if( !step.destination || step.objects.size() != 1 )
       object.setHidden( true );
     if( m_used.size() == step.objects.size() )

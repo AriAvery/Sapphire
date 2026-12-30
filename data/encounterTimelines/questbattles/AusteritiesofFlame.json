@@ -246,7 +246,9 @@
       "fallbackPotency": 105,
       "targetSelf": true
     },
-    {"nameId": 1970, "baseId": 1515, "actionId": 966, "initialDelayMs": 1200, "cooldownMs": 3300, "range": 25, "fallbackPotency": 50}
+    {"nameId": 1970, "baseId": 1515, "actionId": 966, "initialDelayMs": 1200, "cooldownMs": 3300, "range": 25, "fallbackPotency": 50},
+    {"nameId": 1640, "baseId": 1514, "actionId": 129, "initialDelayMs": 3000, "cooldownMs": 26000, "range": 30, "npcSkill": true, "support": {"bases": [1514], "player": true, "skipStatus": 151}},
+    {"nameId": 1402, "baseId": 1513, "actionId": 1323, "initialDelayMs": 18000, "cooldownMs": 40000, "range": 30, "npcSkill": true, "targetSelf": true}
   ],
   "instanceOwned": true
 }

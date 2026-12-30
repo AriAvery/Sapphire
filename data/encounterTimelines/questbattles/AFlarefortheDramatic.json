@@ -156,7 +156,15 @@
       "range": 35,
       "fallbackPotency": 85,
       "target": "randomPlayer"
-    }
+    },
+    {"nameId": 3885, "baseId": 4837, "actionId": 135, "initialDelayMs": 2000, "cooldownMs": 18000, "range": 30, "npcSkill": true, "support": {"bases": [4835], "hpMax": 54}},
+    {"nameId": 3885, "baseId": 4837, "actionId": 129, "initialDelayMs": 3000, "cooldownMs": 26000, "range": 30, "npcSkill": true, "support": {"bases": [4834, 4837], "skipStatus": 151}},
+    {"nameId": 1640, "baseId": 4832, "actionId": 129, "initialDelayMs": 3000, "cooldownMs": 26000, "range": 30, "npcSkill": true, "support": {"bases": [4832, 4833], "player": true, "skipStatus": 151}},
+    {"nameId": 3884, "baseId": 4836, "actionId": 142, "initialDelayMs": 12500, "cooldownMs": 8500, "range": 25, "npcSkill": true},
+    {"nameId": 3884, "baseId": 4836, "actionId": 151, "initialDelayMs": 13500, "cooldownMs": 41500, "range": 25, "npcSkill": true},
+    {"nameId": 3885, "baseId": 4837, "actionId": 132, "initialDelayMs": 12500, "cooldownMs": 32500, "range": 25, "npcSkill": true},
+    {"nameId": 3881, "baseId": 4833, "actionId": 17, "initialDelayMs": 8000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 3881, "baseId": 4833, "actionId": 19, "initialDelayMs": 18000, "cooldownMs": 68500, "range": 30, "npcSkill": true, "targetSelf": true}
   ],
   "instanceOwned": true,
   "dutySupport": {"damage": {"statusId": 1041, "damageTaken": -25, "missingHpRegen": 8}},

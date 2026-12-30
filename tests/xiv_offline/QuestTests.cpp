@@ -625,6 +625,74 @@ namespace Sapphire::World::Tests
         } );
         if( checked.size() != seen + allies || pBattle->getState() != Event::Director::DutyInProgress )
           return failed( __LINE__ );
+        if( battleId == 61 && wave.front() == 4256791 && !wipe )
+        {
+          // Guillaime must apply Eye for an Eye to the wyrmhound, never to the player he is attacking.
+          auto caster = actor( 4256791 );
+          auto hound = actor( 4256796 );
+          if( !caster || !hound || !caster->isFriendly( *hound ) || caster->isFriendly( *pPlayer ) )
+            return failed( __LINE__ );
+          pPlayer->setPos( caster->getPos(), false );
+          pBattle->pushActor( pPlayer );
+          pPlayer->addInRangeActor( caster );
+          caster->addInRangeActor( pPlayer );
+          caster->addInRangeActor( hound );
+          hound->addInRangeActor( caster );
+          advance( 600 );
+          advance( 3100 );
+          auto& tasks = Common::Service< Manager::TaskMgr >::ref();
+          const auto impact = Common::Util::getTimeMs();
+          tasks.update( impact );
+          tasks.update( impact + 2000 );
+          if( !hound->hasStatusEffect( 185 ) || pPlayer->hasStatusEffect( 185 ) || caster->hasStatusEffect( 185 ) )
+            return failed( __LINE__ );
+        }
+        if( battleId == 71 && wave.front() == 4268988 && !wipe )
+        {
+          auto boss = actor( wave.front() );
+          if( !boss )
+            return failed( __LINE__ );
+          pPlayer->setPos( boss->getPos(), false );
+          pBattle->pushActor( pPlayer );
+          pPlayer->addInRangeActor( boss );
+          boss->addInRangeActor( pPlayer );
+          // Five Easy Pieces. Focus requires a completed Spirit Pulse, then
+          // Blast Wave waits for the full Focus cast plus the recorded delay.
+          uint64_t pulse = 0, focus = 0, blast = 0;
+          for( int tick = 0; tick < 60 && !blast; ++tick )
+          {
+            advance( 500 );
+            auto cast = boss->getCurrentAction();
+            if( !cast )
+              continue;
+            if( cast->getId() == 1094 )
+              pulse = now;
+            if( cast->getId() == 1095 )
+            {
+              if( !pulse || now < pulse + 7100 )
+                return failed( __LINE__ );
+              focus = now;
+            }
+            if( cast->getId() == 1443 )
+            {
+              if( !focus || now < focus + 5650 )
+                return failed( __LINE__ );
+              blast = now;
+            }
+            // Gutripper's post-cast facing lock uses wall time, independent
+            // of the encounter clock. Interrupt that unrelated cone here.
+            if( cast->getId() == 865 )
+              cast->interrupt();
+            else
+              cast->execute();
+            boss->setCurrentAction( nullptr );
+          }
+          if( !blast )
+          {
+            Logger::error( "Missing Blast Wave at {}, Spirit Pulse {}, Ultimate Focus {}", now, pulse, focus );
+            return failed( __LINE__ );
+          }
+        }
         // A scripted hate entry alone does not make an ally attackable by the player.
         if( battleId == 13 )
         {
@@ -695,7 +763,20 @@ namespace Sapphire::World::Tests
               Entity::applyCombatDamage( *pEnemy, pPlayer, pEnemy->getHp(), 1, false );
             continue;
           }
-          if( allies ? !pEnemy->hateListHasActor( pPlayer ) : pEnemy->hateListGetHighest() != pPlayer )
+          if( battleId == 20 )
+          {
+            // Each wave starts on Aldis. Taking one opponent off him leaves the others alone.
+            auto aldis = actor( 3993254 );
+            if( !aldis || pEnemy->hateListGetHighest() != aldis || pEnemy->getTargetId() != aldis->getId() )
+              return failed( __LINE__ );
+            if( layout == wave.front() )
+            {
+              pEnemy->onActionHostile( pPlayer, 10 );
+              if( pEnemy->hateListGetHighest() != pPlayer || pEnemy->getTargetId() != pPlayer->getId() )
+                return failed( __LINE__ );
+            }
+          }
+          else if( allies ? !pEnemy->hateListHasActor( pPlayer ) : pEnemy->hateListGetHighest() != pPlayer )
             return failed( __LINE__ );
           if( !wipe )
             pEnemy->setHp( 0 );
@@ -1109,7 +1190,10 @@ namespace Sapphire::World::Tests
         return failed( __LINE__ );
       events.eventFinish( *pPlayer, director, 1 );
     }
-    pBattle->onLeaveTerritory( *pPlayer );
+    if( ( battleId == 61 || battleId == 71 ) && !wipe )
+      pBattle->removeActor( pPlayer );
+    else
+      pBattle->onLeaveTerritory( *pPlayer );
     if( waves.empty() && !recordedIntro && !wipe && !grotto && !sultantree && !spirithold && !gladiator )
     {
       const uint16_t territory = copper ? 130 : inferno ? 146
@@ -1264,7 +1348,7 @@ namespace Sapphire::World::Tests
       { 66628, 80, "AusteritiesofEarth", 1, 2, { { 4301671, 4301672, 4301673, 4301681, 4301682, 4301700 }, { 4301698, 4301699 } } },
       { 65751, 97, "OnceUponaTimeinDoma", 5, 6, { { 5045545 }, { 5045698, 5045699 }, { 5045717 } } },
       { 66448, 60, "IntheEyesofGodsandMen", 3, 255, { { 4261259, 4261275, 4261276 }, { 4261302, 4261303 }, { 4261305 } } },
-      { 66477, 61, "TheHereticamongUs", 1, 255, { { 4256791 }, { 4256804, 4256805 }, { 4291248 } } },
+      { 66477, 61, "TheHereticamongUs", 1, 255, { { 4256791, 4256796 }, { 4256804, 4256805 }, { 4291248 } } },
       { 66503, 86, "HistoryRepeating", 3, 4, { { 4294343, 4294345, 4294347 }, { 4294439, 4294440, 4294441 }, { 4294750, 4294751 }, { 4294755, 4294756, 4294758 }, { 4294766 } } },
       { 65662, 90, "StrayintotheShadows", 6, 7, { { 5032415 }, { 5032416, 5032417 }, { 5032445, 5032447 } } },
       { 65680, 91, "StifledScreams", 5, 255, { { 5041156, 5041169 }, { 5041160, 5041168 }, { 5041172, 5041171 } } },
@@ -1786,6 +1870,111 @@ namespace Sapphire::World::Tests
       events.handleReturnEventScene( player, id, scene, Common::EVENT_SCENE_SUCCESS, 2, { result, 0 } );
       return true;
     };
+    {
+      constexpr uint32_t id = 66079, monument = 4081044;
+      auto player = Entity::make_Player();
+      player->setId( 0x1000000f );
+      player->setClassJob( Common::ClassJob::Marauder );
+      player->setLevel( 10 );
+      player->setLoadingComplete( true );
+      player->initInventory();
+      auto& quest = player->getQuestByIndex( 0 );
+      quest = Quest( static_cast< uint16_t >( id ), 1, 0 );
+      auto failed = [&]( int line ) {
+        Logger::error( "Lurkers in the Grotto sequence {} failed at {}", quest.getSeq(), line );
+        return false;
+      };
+      if( !enter( *player, monument ) ) return failed( __LINE__ );
+      // Declining the prompt must leave the monument usable.
+      for( int attempt = 0; attempt < 2; ++attempt )
+      {
+        if( !talk( *player, monument, id ) || !player->getCurrentAction() ||
+            player->getCurrentAction()->getId() != 16 )
+          return failed( __LINE__ );
+        player->getCurrentAction()->execute();
+        player->setCurrentAction( nullptr );
+        events.checkEvent( *player, id );
+        if( !answer( *player, id, 2, 0 ) || !answer( *player, id, 3, attempt ) ||
+            player->getEvent( id ) || quest.getSeq() != 1 ||
+            ( player->getPrevTerritoryTypeId() == 134 ) != ( attempt == 1 ) )
+          return failed( __LINE__ );
+      }
+      // The duty victory and wipe paths are covered by testQuestBattles.
+      auto& warps = Common::Service< Manager::WarpMgr >::ref();
+      warps.cancelWarp( *player );
+      player->setLoadingComplete( true );
+      quest.setSeq( 2 );
+      events.eventStart( *player, player->getId(), id, Event::EventHandler::EnterTerritory, 0, 134 );
+      scripts.onEnterTerritory( *player, id, 0, 0 );
+      if( !answer( *player, id, 4, 0 ) || quest.getSeq() != 255 || quest.getUI8BH() != 1 )
+        return failed( __LINE__ );
+      warps.cancelWarp( *player );
+      Logger::info( "Lurkers in the Grotto monument, retry and return passed" );
+    }
+    {
+      constexpr uint32_t id = 66090;
+      constexpr uint32_t sprites[] = { 4068746, 4068756, 4068761, 4068766 };
+      auto player = Entity::make_Player();
+      player->setId( 0x1000000f );
+      player->initInventory();
+      player->setClassJob( Common::ClassJob::Pugilist );
+      player->setLevel( 5 );
+      player->setLookAt( Common::CharaLook::Tribe, 1 );
+      player->calculateStats();
+      player->resetHp();
+      player->setTp( 1000 );
+      auto& quest = player->getQuestByIndex( 0 );
+      quest = Quest( static_cast< uint16_t >( id ), 3, 0 );
+      quest.setUI8CL( 1 );
+      auto failed = [&]( int line ) {
+        Logger::error( "Harder than Rock sequence {}, count {} failed at {}", quest.getSeq(), quest.getUI8AH(), line );
+        return false;
+      };
+      for( uint32_t i = 0; i < 4; ++i )
+      {
+        const auto layout = 4068717u + i;
+        const auto target = ( 1ull << 32 ) | layout;
+        if( !enter( *player, layout ) ) return failed( __LINE__ );
+        auto zone = territories.getTerritoryByGuId( player->getTerritoryId() );
+        auto sprite = [&] { return zone->getActiveBNpcByLayoutIdAndTriggerOwner( sprites[ i ], player->getId() ); };
+        scripts.onPlayerEventObjectHit( { *player, target, 54 } );
+        if( sprite() || player->getEvent( id ) ) return failed( __LINE__ );
+        if( i == 0 )
+        {
+          const auto pos = player->getPos();
+          Action::Action missed( player, 53, 1 );
+          missed.setTargetId( target );
+          if( !missed.init() || !missed.preCheck() ) return failed( __LINE__ );
+          player->setPos( pos + Common::Vector3{ 100.f, 0.f, 0.f }, false );
+          missed.execute();
+          if( !missed.isInterrupted() || sprite() || player->getEvent( id ) ) return failed( __LINE__ );
+          player->setPos( pos, false );
+        }
+        Action::Action hit( player, 53, 1 );
+        hit.setTargetId( target );
+        if( !hit.init() || !hit.preCheck() ) return failed( __LINE__ );
+        hit.execute();
+        auto enemy = sprite();
+        auto event = player->getEvent( id );
+        const uint16_t scene = 14 + i * 2;
+        if( hit.isInterrupted() || !enemy || enemy->getQuestTriggerId() != layout ||
+            !event || event->getActorId() != target || event->getEventType() != Event::EventHandler::ActionResult ||
+            !event->acceptsReturn( scene ) || quest.getUI8AH() != i )
+          return failed( __LINE__ );
+        // Even a canceled message cannot undo the ambush. Repeated hits and kills count once.
+        const auto result = i == 0 ? Common::EVENT_SCENE_ERROR_USER_CANCEL : Common::EVENT_SCENE_SUCCESS;
+        events.handleReturnEventScene( *player, id, scene, result, 0, {} );
+        scripts.onPlayerEventObjectHit( { *player, target, 53 } );
+        if( player->getEvent( id ) || sprite() != enemy ) return failed( __LINE__ );
+        scripts.onBNpcKill( { *player, *enemy } );
+        scripts.onBNpcKill( { *player, *enemy } );
+        enemy->hateListClear();
+        zone->removeActor( enemy );
+        if( i < 3 && ( quest.getSeq() != 3 || quest.getUI8AH() != i + 1 ) ) return failed( __LINE__ );
+      }
+      if( quest.getSeq() != 255 || quest.getUI8BH() != 4 ) return failed( __LINE__ );
+      Logger::info( "Harder than Rock Bootshine and four unique sprite kills passed" );
+    }
     auto preview = [ & ]( Entity::Player& player, uint32_t layout, uint32_t id, const char* requirement ) {
       auto row = exd.getRow< Excel::Quest >( id );
       if( !row )
@@ -2106,6 +2295,16 @@ namespace Sapphire::World::Tests
       { 67548, 5924268, 21, Common::ClassJob::Astrologian },
       { 67589, 5922556, 5, Common::ClassJob::Darkknight }
     };
+    // Existing test databases can already contain character-zero rows.
+    // Unlocking jobs on fresh in-memory players must not create any more.
+    auto transientClassCount = []() -> int {
+      auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
+      auto rows = db.query( "SELECT COUNT(*) FROM characlass WHERE CharacterId = 0" );
+      return rows && rows->next() ? static_cast< int >( rows->getUInt( 1 ) ) : -1;
+    };
+    const auto initialClasses = transientClassCount();
+    if( initialClasses < 0 )
+      return false;
     for( const auto& row : jobRewards )
     {
       auto player = std::make_shared< Entity::Player >();
@@ -2127,6 +2326,11 @@ namespace Sapphire::World::Tests
                        player->getLevelForClass( row.job ), player->getLevel() );
         return false;
       }
+    }
+    if( transientClassCount() != initialClasses )
+    {
+      Logger::error( "Transient job unlocks changed the number of saved classes" );
+      return false;
     }
     Logger::info( "Heavensward job crystals and starting levels passed" );
 

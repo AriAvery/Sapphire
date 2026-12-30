@@ -149,7 +149,15 @@
     {"nameId": 67, "baseId": 1658, "actionId": 11, "initialDelayMs": 5300, "cooldownMs": 19800, "range": 4, "fallbackPotency": 65},
     {"nameId": 2063, "baseId": 1585, "actionId": 606, "initialDelayMs": 5500, "cooldownMs": 30900, "range": 6, "fallbackPotency": 95},
     {"nameId": 583, "baseId": 1582, "actionId": 9, "initialDelayMs": 7700, "cooldownMs": 19900, "range": 4, "fallbackPotency": 65},
-    {"nameId": 583, "baseId": 1582, "actionId": 11, "initialDelayMs": 14900, "cooldownMs": 15299, "range": 4, "fallbackPotency": 65}
+    {"nameId": 583, "baseId": 1582, "actionId": 11, "initialDelayMs": 14900, "cooldownMs": 15299, "range": 4, "fallbackPotency": 65},
+    {"nameId": 68, "baseId": 1583, "actionId": 120, "initialDelayMs": 3000, "cooldownMs": 8500, "range": 30, "npcSkill": true, "support": {"bases": [1582, 1583], "hpMax": 74}},
+    {"nameId": 583, "baseId": 1582, "actionId": 10, "initialDelayMs": 5500, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 583, "baseId": 1582, "actionId": 20, "initialDelayMs": 12500, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 583, "baseId": 1582, "actionId": 430, "initialDelayMs": 18000, "cooldownMs": 40000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 2063, "baseId": 1585, "actionId": 604, "initialDelayMs": 3000, "cooldownMs": 31000, "range": 12, "npcSkill": true, "targetSelf": true},
+    {"nameId": 67, "baseId": 1658, "actionId": 10, "initialDelayMs": 6500, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 67, "baseId": 1658, "actionId": 20, "initialDelayMs": 12500, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 67, "baseId": 1658, "actionId": 430, "initialDelayMs": 18000, "cooldownMs": 40000, "range": 30, "npcSkill": true, "targetSelf": true}
   ],
   "director": {
     "name": "Duty",

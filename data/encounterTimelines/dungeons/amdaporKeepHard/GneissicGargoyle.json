@@ -1,0 +1,135 @@
+{
+  "version": 31,
+  "key": "GneissicGargoyle",
+  "name": "GneissicGargoyle",
+  "arena": {
+    "type": "cylinder",
+    "center": [
+      200,
+      0,
+      0
+    ],
+    "radius": 30,
+    "height": 14
+  },
+  "completion": {
+    "type": "allRequiredDefeated"
+  },
+  "linkParticipants": true,
+  "lockout": {
+    "enabled": false,
+    "delayMs": 15000,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "GneissicGargoyle1",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial"
+      },
+      "layoutId": 70002922,
+      "hp": 13800,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "GneissicGargoyle2",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial"
+      },
+      "layoutId": 70002923,
+      "hp": 3800,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 3,
+      "name": "GneissicGargoyle3",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70002924,
+      "hp": 3500,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 4,
+      "name": "GneissicGargoyle4",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70002925,
+      "hp": 3500,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    }
+  ],
+  "actions": [
+    {
+      "nameId": 3267,
+      "actionId": 3193,
+      "cooldownMs": 13000,
+      "range": 40,
+      "fallbackPotency": 145,
+      "initialDelayMs": 4000
+    },
+    {
+      "nameId": 3268,
+      "actionId": 3198,
+      "cooldownMs": 16000,
+      "range": 40,
+      "fallbackPotency": 135,
+      "initialDelayMs": 6000,
+      "targetSelf": true
+    }
+  ],
+  "waves": [
+    {
+      "hpMax": 65,
+      "actors": [
+        70002924,
+        70002925
+      ],
+      "source": 70002922
+    }
+  ]
+}
