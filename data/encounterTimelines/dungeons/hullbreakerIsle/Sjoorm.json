@@ -5,11 +5,11 @@
   "arena": {
     "type": "cylinder",
     "center": [
-      -87.63,
-      44.3,
-      -124.86
+      -80,
+      44.2,
+      -124.5
     ],
-    "radius": 37,
+    "radius": 25,
     "height": 23
   },
   "completion": {
@@ -30,40 +30,134 @@
   "actors": [
     {
       "id": 1,
-      "name": "Sjoorm1",
+      "name": "Sjoorm",
       "type": "bnpc",
       "binding": {
         "source": "definition",
         "activation": "initial"
       },
       "layoutId": 4685199,
-      "hp": 17500,
+      "hp": 66171,
       "flags": [
         "NoRoam"
       ],
       "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": [
+        {
+          "name": "Spittle0"
+        },
+        {
+          "name": "Spittle1"
+        },
+        {
+          "name": "Spittle2"
+        },
+        {
+          "name": "Spittle3"
+        },
+        {
+          "name": "Ripple"
+        },
+        {
+          "name": "Whirlpool"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Bubble1",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4725425,
+      "hp": 2778,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled",
+        "Untargetable",
+        "Invincible"
+      ],
+      "completionRole": "supporting",
       "triggers": [],
       "phases": [],
       "subactors": []
     },
     {
-      "id": 2,
-      "name": "Sjoorm2",
+      "id": 3,
+      "name": "Bubble2",
       "type": "bnpc",
       "binding": {
         "source": "definition",
-        "activation": "initial"
+        "activation": "timeline"
       },
-      "layoutId": 4725425,
-      "hp": 2100,
+      "layoutId": 70002302,
+      "hp": 2778,
       "flags": [
-        "NoRoam"
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled",
+        "Untargetable",
+        "Invincible"
       ],
-      "completionRole": "required",
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "Bubble3",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70002303,
+      "hp": 2778,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled",
+        "Untargetable",
+        "Invincible"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "Bubble4",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70002304,
+      "hp": 2778,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled",
+        "Untargetable",
+        "Invincible"
+      ],
+      "completionRole": "supporting",
       "triggers": [],
       "phases": [],
       "subactors": []
     }
   ],
-  "actions": []
+  "actions": [
+    {"nameId": 2903, "baseId": 2994, "actionId": 2228, "initialDelayMs": 63700, "cooldownMs": 80000, "range": 40, "fallbackPotency": 170, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 2903, "baseId": 2994, "autoAttackId": 870, "intervalMs": 3000, "range": 3}
+  ]
 }

@@ -5,7 +5,9 @@
   "arena": {"type": "cylinder", "center": [352.239, -3.05277, 75.4743], "radius": 40.0, "height": 10.0},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4321583},
   "fate": {
-    "start": "immediate",
+    "start": "interaction",
+    "introDialogue": 166,
+    "startLayout": 4321584,
     "id": 331,
     "level": 33,
     "syncLevel": 38,
@@ -20,6 +22,20 @@
   "bgm": {},
   "lifecycle": {},
   "actors": [
+    {
+      "id": 2,
+      "name": "StormSergeant",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 4321584,
+      "hp": 5275,
+      "flags": ["NoRoam"],
+      "combatAlly": true,
+      "completionRole": "supporting",
+      "friendly": true,
+      "phases": [],
+      "subactors": []
+    },
     {
       "id": 1,
       "name": "ScarfaceBugaalJa",
@@ -50,7 +66,7 @@
             "description": "Peeping Ja",
             "loopType": "none",
             "loopCount": 1,
-            "timepoints": [{"id": 1, "type": "bNpcSpawn", "startTime": 0, "data": {"spawnActor": "ScarfaceBugaalJa"}}]
+            "timepoints": [{"id": 1, "type": "bNpcSpawn", "startTime": 0, "data": {"spawnActor": "ScarfaceBugaalJa", "engageActor": "StormSergeant"}}]
           }
         ]
       }
@@ -58,5 +74,14 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 1522, "baseId": 2151, "actionId": 474, "initialDelayMs": 4500, "cooldownMs": 30000, "range": 25, "targetSelf": true},
+    {"nameId": 1522, "baseId": 2151, "actionId": 720, "initialDelayMs": 8500, "cooldownMs": 13000, "range": 6, "targetSelf": true},
+    {"nameId": 1331, "baseId": 1154, "actionId": 720, "initialDelayMs": 7500, "cooldownMs": 13000, "range": 6, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 1331, "baseId": 1154, "autoAttackId": 870, "range": 3, "intervalMs": 3000},
+    {"nameId": 1522, "baseId": 2151, "autoAttackId": 870, "range": 3, "intervalMs": 3000}
+  ]
 }

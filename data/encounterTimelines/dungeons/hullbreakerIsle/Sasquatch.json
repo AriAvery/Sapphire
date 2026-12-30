@@ -1,15 +1,15 @@
 {
   "version": 31,
   "key": "Sasquatch",
-  "name": "sasquatch",
+  "name": "Sasquatch",
   "arena": {
     "type": "cylinder",
     "center": [
-      220.23,
-      64.68,
-      -24.92
+      220.25,
+      64.7,
+      -12.1
     ],
-    "radius": 37,
+    "radius": 29,
     "height": 23
   },
   "completion": {
@@ -30,14 +30,14 @@
   "actors": [
     {
       "id": 1,
-      "name": "Sasquatch1",
+      "name": "Sasquatch",
       "type": "bnpc",
       "binding": {
         "source": "definition",
         "activation": "initial"
       },
       "layoutId": 4685196,
-      "hp": 15000,
+      "hp": 61088,
       "flags": [
         "NoRoam"
       ],
@@ -48,22 +48,60 @@
     },
     {
       "id": 2,
-      "name": "Sasquatch2",
+      "name": "Smallfoot1",
       "type": "bnpc",
       "binding": {
         "source": "definition",
-        "activation": "initial"
+        "activation": "timeline",
+        "position": [
+          214,
+          64.72,
+          -24
+        ]
       },
       "layoutId": 4719793,
-      "hp": 2100,
+      "hp": 1611,
       "flags": [
         "NoRoam"
       ],
-      "completionRole": "required",
+      "completionRole": "supporting",
       "triggers": [],
       "phases": [],
-      "subactors": []
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 3,
+      "name": "Smallfoot2",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline",
+        "position": [
+          226,
+          64.72,
+          -24
+        ]
+      },
+      "layoutId": 70002301,
+      "hp": 1611,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
     }
   ],
-  "actions": []
+  "actions": [
+    {"nameId": 2901, "baseId": 2968, "actionId": 2205, "initialDelayMs": 8000, "cooldownMs": 20800, "range": 6, "fallbackPotency": 145},
+    {"nameId": 2901, "baseId": 2968, "actionId": 2206, "initialDelayMs": 39000, "cooldownMs": 22000, "range": 50, "fallbackPotency": 160, "target": "randomPlayer"},
+    {"nameId": 2901, "baseId": 2968, "actionId": 2208, "initialDelayMs": 50000, "cooldownMs": 30000, "range": 50, "fallbackPotency": 120, "target": "randomPlayer"}
+  ],
+  "combatProfiles": [
+    {"nameId": 2901, "baseId": 2968, "autoAttackId": 870, "intervalMs": 3000, "range": 3},
+    {"nameId": 2902, "baseId": 2969, "autoAttackId": 872, "intervalMs": 3000, "range": 3}
+  ]
 }

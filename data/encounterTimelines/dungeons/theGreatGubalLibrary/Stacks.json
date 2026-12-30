@@ -1,0 +1,56 @@
+{
+  "version": 31,
+  "key": "Stacks",
+  "name": "Gubal falcon",
+  "arena": {"type": "cylinder", "center": [-330, 0, 0], "radius": 36, "height": 20},
+  "completion": {"type": "allRequiredDefeated"},
+  "linkParticipants": true,
+  "lockout": {"enabled": false, "delayMs": 15000, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "Stacks1",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 78003101,
+      "hp": 8200,
+      "flags": ["NoRoam"],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "Stacks2",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 78003102,
+      "hp": 6900,
+      "flags": ["NoRoam"],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 3,
+      "name": "Stacks3",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 78003103,
+      "hp": 6900,
+      "flags": ["NoRoam"],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "actions": []
+}

@@ -1,3 +1,4 @@
+#include <Database/CharacterFlags.h>
 #include <set>
 #include <sstream>
 
@@ -17,6 +18,7 @@
 #include "Inventory/Item.h"
 #include "Inventory/ItemContainer.h"
 #include "Manager/ItemMgr.h"
+#include "PlayerChange.h"
 #include "Quest/Quest.h"
 #include "Quest/QuestRewards.h"
 #include <Util/Util.h>
@@ -35,68 +37,60 @@ bool Player::loadFromDb( uint64_t characterId, bool forLogin )
   m_characterId = characterId;
 
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto stmt = db.getPreparedStatement( Db::ZoneDbStatements::CHARA_SEL );  
-
-  stmt->set( 1, characterId );
-  auto res = db.query( stmt );
-
-  if( !res || !res->next() )
+  auto res = db.queryOne( Db::CHARA_SEL, characterId );
+  if( !res )
     return false;
 
-  m_id = res->getUInt( "EntityId" );
+  m_id = res->get< uint32_t >( "EntityId" );
 
-  auto name = res->getString( "Name" );
+  auto name = res->get< std::string >( "Name" );
   std::strncpy( m_name, name.c_str(), sizeof( m_name ) - 1 );
   m_name[ sizeof( m_name ) - 1 ] = '\0';
 
-  auto zoneId = res->getUInt( "TerritoryType" );
-  m_territoryId = res->getUInt( "TerritoryId" );
-  m_prevTerritoryTypeId = res->getUInt( "OTerritoryType" );
-  m_prevTerritoryId = res->getUInt( "OTerritoryId" );
+  auto zoneId = res->get< uint32_t >( "TerritoryType" );
+  m_territoryId = res->get< uint32_t >( "TerritoryId" );
+  m_prevTerritoryTypeId = res->get< uint32_t >( "OTerritoryType" );
+  m_prevTerritoryId = res->get< uint32_t >( "OTerritoryId" );
 
   // Position
-  m_pos.x = res->getFloat( "PosX" );
-  m_pos.y = res->getFloat( "PosY" );
-  m_pos.z = res->getFloat( "PosZ" );
-  setRot( res->getFloat( "PosR" ) );
+  m_pos.x = res->get< float >( "PosX" );
+  m_pos.y = res->get< float >( "PosY" );
+  m_pos.z = res->get< float >( "PosZ" );
+  setRot( res->get< float >( "PosR" ) );
 
-  m_prevPos.x = res->getFloat( "OPosX" );
-  m_prevPos.y = res->getFloat( "OPosY" );
-  m_prevPos.z = res->getFloat( "OPosZ" );
-  m_prevRot = res->getFloat( "OPosR" );
+  m_prevPos.x = res->get< float >( "OPosX" );
+  m_prevPos.y = res->get< float >( "OPosY" );
+  m_prevPos.z = res->get< float >( "OPosZ" );
+  m_prevRot = res->get< float >( "OPosR" );
 
   m_territoryTypeId = zoneId;
 
   // Model
-  auto custom = res->getBlobVector( "Customize" );
-  const auto copyLen = std::min( custom.size(), sizeof( m_customize ) );
-  std::memcpy( m_customize, custom.data(), copyLen );
-  if( custom.size() != sizeof( m_customize ) )
-    Logger::error( "Invalid Customize blob size for character#{}", m_characterId );
+  res->readBlob( "Customize", m_customize );
 
   // Minimal info
 
-  m_guardianDeity = res->getUInt8( "GuardianDeity" );
-  m_birthDay = res->getUInt8( "BirthDay" );
-  m_birthMonth = res->getUInt8( "BirthMonth" );
-  m_status = static_cast< ActorStatus >( res->getUInt( "Status" ) );
-  m_emoteMode = res->getUInt( "EmoteModeType" );
+  m_guardianDeity = res->get< uint8_t >( "GuardianDeity" );
+  m_birthDay = res->get< uint8_t >( "BirthDay" );
+  m_birthMonth = res->get< uint8_t >( "BirthMonth" );
+  m_status = static_cast< ActorStatus >( res->get< uint32_t >( "Status" ) );
+  m_emoteMode = res->get< uint32_t >( "EmoteModeType" );
 
-  m_activeTitle = res->getUInt16( "ActiveTitle" );
+  m_activeTitle = res->get< uint16_t >( "ActiveTitle" );
 
-  m_class = static_cast< ClassJob >( res->getUInt( "Class" ) );
-  m_homePoint = res->getUInt8( "Homepoint" );
-  m_firstClass = static_cast< ClassJob >( res->getUInt( "FirstClass" ) );
+  m_class = static_cast< ClassJob >( res->get< uint32_t >( "Class" ) );
+  m_homePoint = res->get< uint8_t >( "Homepoint" );
+  m_firstClass = static_cast< ClassJob >( res->get< uint32_t >( "FirstClass" ) );
 
   // Additional data
-  m_voice = res->getUInt8( "Voice" );
-  m_startTown = res->getUInt8( "StartTown" );
-  m_playTime = res->getUInt( "TotalPlayTime" );
-  m_restedExp.restore( res->getUInt( "RestPoint" ), 0, 0, false );
+  m_voice = res->get< uint8_t >( "Voice" );
+  m_startTown = res->get< uint8_t >( "StartTown" );
+  m_playTime = res->get< uint32_t >( "TotalPlayTime" );
+  m_restedExp.restore( res->get< uint32_t >( "RestPoint" ), 0, 0, false );
 
-  m_bNewGame = res->getBoolean( "IsNewGame" );
-  m_bNewAdventurer = res->getBoolean( "IsNewAdventurer" );
-  m_openingSequence = res->getUInt8( "OpeningSequence" );
+  m_bNewGame = res->get< bool >( "IsNewGame" );
+  m_bNewAdventurer = res->get< bool >( "IsNewAdventurer" );
+  m_openingSequence = res->get< uint8_t >( "OpeningSequence" );
 
   // check if opening sequence should be skipped
   auto& server = Common::Service< World::WorldServer >::ref();
@@ -104,50 +98,42 @@ bool Player::loadFromDb( uint64_t characterId, bool forLogin )
   if( m_openingSequence < 2 && skipOpening )
     m_openingSequence = 2;
 
-  m_gc = res->getUInt8( "GrandCompany" );
-  m_cfPenaltyUntil = res->getUInt( "CFPenaltyUntil" );
-  m_activeTitle = res->getUInt16( "ActiveTitle" );
+  m_gc = res->get< uint8_t >( "GrandCompany" );
+  m_cfPenaltyUntil = res->get< uint32_t >( "CFPenaltyUntil" );
+  m_activeTitle = res->get< uint16_t >( "ActiveTitle" );
 
-  m_gmRank = res->getUInt8( "GMRank" );
+  m_gmRank = res->get< uint8_t >( "GMRank" );
 
-  m_equippedMannequin = res->getUInt8( "EquippedMannequin" );
+  m_equippedMannequin = res->get< uint8_t >( "EquippedMannequin" );
 
-  m_configFlags = res->getUInt8( "EquipDisplayFlags" );
+  m_configFlags = res->get< uint8_t >( "EquipDisplayFlags" );
 
-  m_pose = res->getUInt8( "Pose" );
+  m_pose = res->get< uint8_t >( "Pose" );
 
   // Blobs
 
-  auto howTo = res->getBlobVector( "HowTo" );
-  memcpy( reinterpret_cast< char* >( m_howTo.data() ), howTo.data(), howTo.size() );
+  Db::readCharacterFlags( *res, "HowTo", m_howTo, 33 );
+  Db::readCharacterFlags( *res, "QuestCompleteFlags", m_questCompleteFlags, 476 );
+  Db::readCharacterFlags( *res, "Aetheryte", m_aetheryte, 17 );
+  const auto questTracking = res->blob( "QuestTracking" );
 
-  auto questCompleteFlags = res->getBlobVector( "QuestCompleteFlags" );
-  m_questCompleteFlags.fill( 0 );
-  std::copy_n( questCompleteFlags.begin(), std::min( questCompleteFlags.size(), m_questCompleteFlags.size() ),
-               m_questCompleteFlags.begin() );
-
-  const auto questTracking = res->getBlobVector( "QuestTracking" );
-
-  auto aetheryte = res->getBlobVector( "Aetheryte" );
-  memcpy( reinterpret_cast< char* >( m_aetheryte.data() ), aetheryte.data(), aetheryte.size() );
-
-  m_buddyName = res->getString( "BuddyName" );
-  const auto buddyByte = [&]( const char* field ) { return static_cast< uint8_t >( res->getUInt( field ) ); };
-  m_battleBuddy.restore( { res->getUInt( "BuddyExp" ), buddyByte( "BuddyRank" ), buddyByte( "BuddyCap" ),
+  m_buddyName = res->get< std::string >( "BuddyName" );
+  const auto buddyByte = [&]( std::string_view field ) { return res->get< uint8_t >( field ); };
+  m_battleBuddy.restore( { res->get< uint32_t >( "BuddyExp" ), buddyByte( "BuddyRank" ), buddyByte( "BuddyCap" ),
                             { buddyByte( "BuddyDefender" ), buddyByte( "BuddyAttacker" ), buddyByte( "BuddyHealer" ) } } );
-  const auto stands = res->getBlobVector( "ChocoboTaxiStands" );
+  const auto stands = res->blob( "ChocoboTaxiStands" );
   if( stands.size() == m_chocoboTaxiStands.size() )
     std::copy( stands.begin(), stands.end(), m_chocoboTaxiStands.begin() );
 
-  const auto dutyUnlocks = res->getBlobVector( "DutyUnlocks" );
-  const auto entries = res->getBlobVector( "LeveJournal" );
-  const auto history = res->getBlobVector( "LeveHistory" );
+  const auto dutyUnlocks = res->blob( "DutyUnlocks" );
+  const auto entries = res->blob( "LeveJournal" );
+  const auto history = res->blob( "LeveHistory" );
   m_leveJournal.load( { entries.begin(), entries.end() }, { history.begin(), history.end() },
-                      res->getUInt( "LeveRefresh" ), res->getUInt( "LeveAllowances" ) );
-  const auto dutyClears = res->getBlobVector( "DutyClears" );
+                      res->get< uint32_t >( "LeveRefresh" ), res->get< uint32_t >( "LeveAllowances" ) );
+  const auto dutyClears = res->blob( "DutyClears" );
   m_dutyProgress.load( { dutyUnlocks.begin(), dutyUnlocks.end() }, { dutyClears.begin(), dutyClears.end() } );
 
-  const auto unlocks = res->getBlobVector( "Unlocks" );
+  const auto unlocks = res->blob( "Unlocks" );
   m_unlocks.fill( 0 );
   std::copy_n( unlocks.begin(), std::min( unlocks.size(), m_unlocks.size() ), m_unlocks.begin() );
 
@@ -167,35 +153,24 @@ bool Player::loadFromDb( uint64_t characterId, bool forLogin )
     }
   }
 
-  auto discovery = res->getBlobVector( "Discovery" );
-  memcpy( reinterpret_cast< char* >( m_discovery.data() ), discovery.data(), discovery.size() );
-
-  auto titleList = res->getBlobVector( "TitleList" );
-  memcpy( reinterpret_cast< char* >( m_titleList.data() ), titleList.data(), titleList.size() );
-
-  auto minionGuide = res->getBlobVector( "Minions" );
-  memcpy( reinterpret_cast< char* >( m_minionGuide.data() ), minionGuide.data(), minionGuide.size() );
-
-  auto mountGuide = res->getBlobVector( "Mounts" );
-  memcpy( reinterpret_cast< char* >( m_mountGuide.data() ), mountGuide.data(), mountGuide.size() );
-
-  auto orchestrion = res->getBlobVector( "Orchestrion" );
-  memcpy( reinterpret_cast< char* >( m_orchestrion.data() ), orchestrion.data(), orchestrion.size() );
-
-  auto gcRank = res->getBlobVector( "GrandCompanyRank" );
-  memcpy( m_gcRank.data(), gcRank.data(), gcRank.size() );
+  Db::readCharacterFlags( *res, "Discovery", m_discovery, 421 );
+  Db::readCharacterFlags( *res, "Minions", m_minionGuide, 40 );
+  Db::readCharacterFlags( *res, "Mounts", m_mountGuide, 17 );
+  res->readBlob( "TitleList", m_titleList );
+  res->readBlob( "Orchestrion", m_orchestrion );
+  res->readBlob( "GrandCompanyRank", m_gcRank );
 
   // Stats
-  m_hp = res->getUInt( "Hp" );
-  m_mp = res->getUInt( "Mp" );
-  m_tp = res->getUInt( "Tp" );
-  m_mount = res->getUInt8( "Mount" );
-  const World::Action::ItemAction::SavedMeal meal{ res->getUInt16( "MealParam" ), res->getUInt( "MealRemainingMs" ) };
-  res.reset();
+  m_hp = res->get< uint32_t >( "Hp" );
+  m_mp = res->get< uint32_t >( "Mp" );
+  m_tp = res->get< uint32_t >( "Tp" );
+  m_mount = res->get< uint8_t >( "Mount" );
+  const World::Action::ItemAction::SavedMeal meal{ res->get< uint16_t >( "MealParam" ), res->get< uint32_t >( "MealRemainingMs" ) };
 
   if( !loadTribalJournal() || !loadActiveQuests() || !loadClassData() || !loadSearchInfo() || !loadHuntingLog() || !loadFriendList() || !loadBlacklist() || !loadAchievements() )
   {
     Logger::error( "chara#{0} data corrupt!", m_characterId );
+    return false;
   }
 
   m_questTracking.restore( questTracking.data(), questTracking.size(), [this]( auto slot ) {
@@ -225,27 +200,23 @@ bool Player::loadFromDb( uint64_t characterId, bool forLogin )
   if( m_hp == 0 )
     m_status = ActorStatus::Dead;
 
-  syncLastDBWrite();
-
-  return true;
+  return syncLastDBWrite();
 }
 
 bool Player::loadTribalJournal()
 {
   m_tribalJournal = {};
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto result = db.query( fmt::format( "SELECT * FROM charatribaljournal WHERE CharacterId = {}", m_characterId ) );
-  if( !result )
-    return false;
-  if( result->next() )
+  auto result = db.queryOne( fmt::format( "SELECT * FROM charatribaljournal WHERE CharacterId = {}", m_characterId ) );
+  if( result )
   {
     auto& journal = m_tribalJournal;
-    journal.reputation = { static_cast< uint16_t >( result->getUInt( "Amaljaa" ) ), static_cast< uint16_t >( result->getUInt( "Sylph" ) ),
-                           static_cast< uint16_t >( result->getUInt( "Kobold" ) ), static_cast< uint16_t >( result->getUInt( "Sahagin" ) ),
-                           static_cast< uint16_t >( result->getUInt( "Ixal" ) ) };
-    journal.day = result->getUInt( "ResetDay" );
-    journal.morbidTurnInDay = result->getUInt( "MorbidTurnInDay" );
-    std::istringstream input( result->getString( "Accepted" ) );
+    journal.reputation = { static_cast< uint16_t >( result->get< uint32_t >( "Amaljaa" ) ), static_cast< uint16_t >( result->get< uint32_t >( "Sylph" ) ),
+                           static_cast< uint16_t >( result->get< uint32_t >( "Kobold" ) ), static_cast< uint16_t >( result->get< uint32_t >( "Sahagin" ) ),
+                           static_cast< uint16_t >( result->get< uint32_t >( "Ixal" ) ) };
+    journal.day = result->get< uint32_t >( "ResetDay" );
+    journal.morbidTurnInDay = result->get< uint32_t >( "MorbidTurnInDay" );
+    std::istringstream input( result->get< std::string >( "Accepted" ) );
     uint16_t quest;
     while( input >> quest )
       if( !journal.accept( quest, journal.day ) )
@@ -260,13 +231,12 @@ void Player::saveTribalJournal() const
 {
   if( !m_characterId )
     return;
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
   std::ostringstream ids;
   for( auto quest : m_tribalJournal.accepted )
     if( quest )
       ids << quest << ' ';
   const auto& rep = m_tribalJournal.reputation;
-  db.directExecute( fmt::format(
+  writePlayer( m_change, fmt::format(
     "REPLACE INTO charatribaljournal (CharacterId, ResetDay, Accepted, Amaljaa, Sylph, Kobold, Sahagin, Ixal, MorbidTurnInDay) "
     "VALUES ({}, {}, '{}', {}, {}, {}, {}, {}, {})", m_characterId, m_tribalJournal.day,
     ids.str(), rep[ 0 ], rep[ 1 ], rep[ 2 ], rep[ 3 ], rep[ 4 ], m_tribalJournal.morbidTurnInDay ) );
@@ -275,30 +245,25 @@ void Player::saveTribalJournal() const
 bool Player::loadActiveQuests()
 {
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto stmt = db.getPreparedStatement( Db::ZoneDbStatements::CHARA_SEL_QUEST );
-
-  stmt->setUInt64( 1, m_characterId );
-  auto res = db.query( stmt );
-  if( !res )
-    return false;
+  auto rows = db.query( Db::CHARA_SEL_QUEST, m_characterId );
 
   m_questNotices = {};
   for( size_t idx = 0; idx < 30; ++ idx )
     m_quests[ idx ] = World::Quest();
 
-  while( res->next() )
+  for( auto res : rows )
   {
-    auto slotId = res->getUInt8( 2 );
+    auto slotId = res.get< uint8_t >( 2 );
     if( slotId >= m_quests.size() )
       continue;
 
-    auto quest = World::Quest( res->getUInt16( 3 ), res->getUInt8( 4 ), res->getUInt8( 5 ) );
-    quest.setUI8A( res->getUInt8( 6 ) );
-    quest.setUI8B( res->getUInt8( 7 ) );
-    quest.setUI8C( res->getUInt8( 8 ) );
-    quest.setUI8D( res->getUInt8( 9 ) );
-    quest.setUI8E( res->getUInt8( 10 ) );
-    quest.setUI8F( res->getUInt8( 11 ) );
+    auto quest = World::Quest( res.get< uint16_t >( 3 ), res.get< uint8_t >( 4 ), res.get< uint8_t >( 5 ) );
+    quest.setUI8A( res.get< uint8_t >( 6 ) );
+    quest.setUI8B( res.get< uint8_t >( 7 ) );
+    quest.setUI8C( res.get< uint8_t >( 8 ) );
+    quest.setUI8D( res.get< uint8_t >( 9 ) );
+    quest.setUI8E( res.get< uint8_t >( 10 ) );
+    quest.setUI8F( res.get< uint8_t >( 11 ) );
     if( !quest.getId() || !quest.getSeq() || hasQuest( quest.getId() ) || m_quests[ slotId ].getId() )
     {
       Logger::warn( "Ignoring invalid quest {} in slot {} for character {}", quest.getId(), slotId, m_characterId );
@@ -315,43 +280,33 @@ bool Player::loadActiveQuests()
 bool Player::loadAchievements()
 {
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto stmt = db.getPreparedStatement( Db::ZoneDbStatements::CHARA_ACHIEV_SEL );
-
-  stmt->setUInt64( 1, m_characterId );
-  auto res = db.query( stmt );
-  if( !res )
+  auto rows = db.query( Db::ZoneDbStatements::CHARA_ACHIEV_SEL, m_characterId );
+  if( rows.size() != 1 )
     return false;
-
-  while( res->next() )
+  for( auto row : rows )
   {
-    auto unlock = res->getBlobVector( "UnlockList" );
-    auto progressData = res->getBlobVector( "ProgressData" );
-    auto history = res->getBlobVector( "HistoryList" );
-
-    // todo: throw this in util (used in LS etc)
-    auto func = []( std::unordered_map< uint32_t, uint32_t >& outData, std::vector< char >& inData )
-    {
-      if( !inData.empty() )
-      {
-        size_t entryCount = inData.size() / sizeof( uint32_t );
-        
-
-        for( auto i = 0; i < entryCount; ++i )
-        {
-          auto key = *reinterpret_cast< const uint32_t* >( &inData[ i * 4 ] );
-          i += 1;
-          auto val = *reinterpret_cast< const uint32_t* >( &inData[ i * 4 ] );
-          outData[ key ] = val;
-        }
-      }
-    };
-
+    // progress data is a packed list of ( key, value ) uint32 pairs
+    auto progressData = row.blob( "ProgressData" );
     std::unordered_map< uint32_t, uint32_t > progressMap;
-    func( progressMap, progressData );
-    
-    memcpy( reinterpret_cast< char* >( m_achievementData.unlockList.data() ), unlock.data(), unlock.size() );
-    m_achievementData.progressData = progressMap;
-    memcpy( reinterpret_cast< char* >( m_achievementData.history.data() ), history.data(), history.size() );
+    for( size_t offset = 0; offset + 2 * sizeof( uint32_t ) <= progressData.size(); offset += 2 * sizeof( uint32_t ) )
+    {
+      uint32_t key, val;
+      std::memcpy( &key, progressData.data() + offset, sizeof( key ) );
+      std::memcpy( &val, progressData.data() + offset + sizeof( key ), sizeof( val ) );
+      progressMap[ key ] = val;
+    }
+
+    row.readBlob( "UnlockList", m_achievementData.unlockList );
+    m_achievementData.progressData = std::move( progressMap );
+
+    // characters created by older versions were given a 20 byte all-zero history blob
+    // while the history is 10 bytes; an empty history in either form is valid
+    constexpr size_t legacyHistorySize = 20;
+    auto history = row.blob( "HistoryList" );
+    if( history.size() == legacyHistorySize && std::all_of( history.begin(), history.end(), []( uint8_t b ) { return b == 0; } ) )
+      m_achievementData.history.fill( 0 );
+    else
+      row.readBlob( "HistoryList", m_achievementData.history );
   }
 
   return true;
@@ -361,22 +316,18 @@ bool Player::loadClassData()
 {
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
   // ClassIdx, Exp, Lvl, BorrowAction, PhysicalBonus
-  auto stmt = db.getPreparedStatement( Db::ZoneDbStatements::CHARA_CLASS_SEL );
-  stmt->setUInt64( 1, m_characterId );
-  auto res = db.query( stmt );
-  if( !res )
-    return false;
+  auto rows = db.query( Db::CHARA_CLASS_SEL, m_characterId );
 
-  while( res->next() )
+  for( auto res : rows )
   {
-    auto index = res->getUInt16( 1 );
+    auto index = res.get< uint16_t >( 1 );
     if( index >= m_classArray.size() || index >= m_expArray.size() || index >= m_borrowActions.size() )
       continue;
 
-    auto exp = res->getUInt( 2 );
-    auto lvl = res->getUInt8( 3 );
-    auto borrowAction = res->getBlobVector( "BorrowAction" );
-    auto points = res->getBlobVector( "PhysicalBonus" );
+    auto exp = res.get< uint32_t >( 2 );
+    auto lvl = res.get< uint8_t >( 3 );
+    auto borrowAction = res.blob( "BorrowAction" );
+    auto points = res.blob( "PhysicalBonus" );
     auto& bonus = m_physicalBonuses[ index ];
     bonus.fill( 0 );
     if( points.size() == bonus.size() )
@@ -386,31 +337,29 @@ bool Player::loadClassData()
     m_expArray[ index ] = exp;
     auto& actions = m_borrowActions[ index ];
     actions.fill( 0 );
-    if( !borrowAction.empty() )
+    if( borrowAction.size() != 0 )
       std::memcpy( actions.data(), borrowAction.data(), std::min( borrowAction.size(), sizeof( actions ) ) );
   }
 
-  return true;
+  return getLevelForClass( getClass() ) != 0;
 }
 
 bool Player::loadSearchInfo()
 {
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto stmt = db.getPreparedStatement( Db::ZoneDbStatements::CHARA_SEL_SEARCHINFO );
-  stmt->setUInt64( 1, m_characterId );
-  auto res = db.query( stmt );
+  auto row = db.queryOne( Db::ZoneDbStatements::CHARA_SEL_SEARCHINFO, m_characterId );
 
-  if( !res || !res->next() )
+  if( !row )
   {
     Logger::error( "Failed to load search info for character#{}", m_characterId );
     return false;
   }
 
-  m_searchSelectClass = res->getUInt8( 2 );
-  m_searchSelectRegion = res->getUInt8( 3 );
+  m_searchSelectClass = row->get< uint8_t >( 2 );
+  m_searchSelectRegion = row->get< uint8_t >( 3 );
 
   // todo: internally use an std::string instead of a char[]
-  auto searchMessage = res->getString( 4 );
+  auto searchMessage = row->text( 4 );
   std::memset( m_searchMessage, 0, sizeof( m_searchMessage ) );
   std::copy_n( searchMessage.data(), std::min( searchMessage.size(), sizeof( m_searchMessage ) - 1 ), m_searchMessage );
 
@@ -421,281 +370,220 @@ bool Player::loadSearchInfo()
 bool Player::loadHuntingLog()
 {
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto stmt = db.getPreparedStatement( Db::ZoneDbStatements::CHARA_MONSTERNOTE_SEL );
-  stmt->setUInt64( 1, m_characterId );
-  auto res = db.query( stmt );
+  auto row = db.queryOne( Db::ZoneDbStatements::CHARA_MONSTERNOTE_SEL, m_characterId );
 
-  if( !res || !res->next() )
+  if( !row )
   {
     Logger::error( "Failed to load hunting log data for character#{}", m_characterId );
     return false;
   }
 
+  // each category is the rank byte followed by the entries
   for( auto i = 0; i < 12; ++i )
   {
-    std::string catStr = fmt::format( "Category_{}", i );
-    auto cat = res->getBlobVector( catStr );
-    m_huntingLogEntries[i].rank = cat[0];
-    memcpy( reinterpret_cast< char* >( m_huntingLogEntries[i].entries ), cat.data() + 1, cat.size() - 1 );
+    auto cat = row->blob( fmt::format( "Category_{}", i ) );
+    auto& entry = m_huntingLogEntries[ i ];
+    static_assert( sizeof( entry ) == 41 );
+    if( cat.size() > sizeof( entry ) )
+      throw Mysql::Error( "Oversized hunting log category" );
+    entry = {};
+    std::memcpy( &entry, cat.data(), cat.size() );
   }
   return true;
 }
 
 void Player::updateSql()
 {
-  ////// Update player data
-  updateDbChara();
-
-  ////// Searchinfo
-  updateDbSearchInfo();
-
-  ////// QUESTS
-  updateDbAllQuests();
-
-  ////// Class
-  updateDbClass();
-
-  ////// MonterNote
-  updateDbMonsterNote();
-
-  ////// FriendList
-  updateDbFriendList();
-
-  ////// Blacklist
-  updateDbBlacklist();
-
-  ////// Achievement
-  updateDbAchievement();
-
-  ///// Store last write
-  syncLastDBWrite();
+  // Complete the snapshot before another save or a login can observe it.
+  commitChange( [&]( Db::Transaction& )
+  {
+    updateDbChara();
+    updateDbSearchInfo();
+    updateDbAllQuests();
+    updateDbClass();
+    updateDbMonsterNote();
+    updateDbFriendList();
+    updateDbBlacklist();
+    updateDbAchievement();
+    return true;
+  } );
 }
 
 void Player::updateDbChara() const
 {
-  auto& db = Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  /*"Hp 1, Mp 2, Tp 3, Gp 4, Mode 5, Mount 6, InvincibleGM 7, Voice 8, "
-  "Customize 9, ModelMainWeapon 10, ModelSubWeapon 11, ModelSystemWeapon 12, "
-  "ModelEquip 13, EmoteModeType 14, Language 15, IsNewGame 16, IsNewAdventurer 17, "
-  "TerritoryType 18, TerritoryId 19, PosX 20, PosY 21, PosZ 22, PosR 23, "
-  "OTerritoryType 24, OTerritoryId 25, OPosX 26, OPosY 27, OPosZ 28, OPosR 29, "
-  "Class 30, Status 31, TotalPlayTime 32, HomePoint 33, FavoritePoint 34, RestPoint 35, "
-  "ActiveTitle 36, TitleList 37, Achievement 38, Aetheryte 39, HowTo 40, Minions 41, Mounts 42, Orchestrion 43, "
-  "EquippedMannequin 44, ConfigFlags 45, QuestCompleteFlags 46, OpeningSequence 47, "
-  "QuestTracking 48, GrandCompany 49, GrandCompanyRank 50, Discovery 51, GMRank 52, Unlocks 53, "
-  "CFPenaltyUntil 54, Pose 55, DutyUnlocks 56, DutyClears 57, ChocoboTaxiStands 58, "
-  "LeveJournal 59, LeveHistory 60, LeveRefresh 61, LeveAllowances 62, BuddyName 63, buddy progress 64-69, "
-  "MealParam 70, MealRemainingMs 71, CharacterId 72"*/
-
-  auto stmt = db.getPreparedStatement( Db::CHARA_UP );
-
-  stmt->setInt( 1, getHp() );
-  stmt->setInt( 2, getMp() );
-  stmt->setInt( 3, getTp() ); // TP
-  stmt->setInt( 4, 0 ); // GP
-  stmt->setInt( 5, 0 ); // Mode
-  stmt->setUInt( 6, m_mount ); // Mount
-  stmt->setInt( 7, 0 ); // InvicibleGM
-  stmt->setInt( 8, m_voice );
 
   std::vector< uint8_t > customVec( sizeof( m_customize ) );
   std::memcpy( customVec.data(), m_customize, sizeof( m_customize ) );
-  stmt->setBinary( 9, customVec );
-
-  stmt->setInt64( 10, m_modelMainWeapon );
-  stmt->setInt64( 11, m_modelSubWeapon );
-  stmt->setInt64( 12, m_modelSystemWeapon );
 
   std::vector< uint8_t > modelVec( sizeof( m_modelEquip ) );
   std::memcpy( modelVec.data(), m_modelEquip, sizeof( m_modelEquip ) );
-  stmt->setBinary( 13, modelVec );
-
-  stmt->setInt( 14, m_emoteMode ); // EmodeModeType
-  stmt->setInt( 15, 0 ); // Language
-
-  stmt->setInt( 16, static_cast< uint32_t >( m_bNewGame ) );
-  stmt->setInt( 17, static_cast< uint32_t >( m_bNewAdventurer ) );
-
-  stmt->setInt( 18, m_territoryTypeId ); // TerritoryType
-  stmt->setInt( 19, m_territoryId ); // TerritoryId
-  stmt->setDouble( 20, m_pos.x );
-  stmt->setDouble( 21, m_pos.y );
-  stmt->setDouble( 22, m_pos.z );
-  stmt->setDouble( 23, getRot() );
-
-  stmt->setInt( 24, m_prevTerritoryTypeId ); // OTerritoryType
-  stmt->setInt( 25, m_prevTerritoryId ); // OTerritoryId
-  stmt->setDouble( 26, m_prevPos.x );
-  stmt->setDouble( 27, m_prevPos.y );
-  stmt->setDouble( 28, m_prevPos.z );
-  stmt->setDouble( 29, m_prevRot );
-
-  stmt->setInt( 30, static_cast< uint8_t >( getClass() ) );
-  stmt->setInt( 31, static_cast< uint8_t >( getStatus() ) );
-  stmt->setInt( 32, m_playTime );
-  stmt->setInt( 33, m_homePoint );
-
-  stmt->setBinary( 34, { 0, 0, 0 } ); // FavoritePoint
-  stmt->setUInt( 35, getRestPoint() );
-  stmt->setInt( 36, m_activeTitle ); // ActiveTitle
 
   std::vector< uint8_t > titleListVec( sizeof( m_titleList ) );
   std::memcpy( titleListVec.data(), m_titleList.data(), m_titleList.size() );
-  stmt->setBinary( 37, titleListVec );
 
   std::vector< uint8_t > aetheryteVec( m_aetheryte.size() );
   std::memcpy( aetheryteVec.data(), m_aetheryte.data(), m_aetheryte.size() );
-  stmt->setBinary( 38, aetheryteVec );
 
   std::vector< uint8_t > howToVec( sizeof( m_howTo ) );
   std::memcpy( howToVec.data(), m_howTo.data(), m_howTo.size() );
-  stmt->setBinary( 39, howToVec );
 
   std::vector< uint8_t > minionsVec( sizeof( m_minionGuide ) );
   std::memcpy( minionsVec.data(), m_minionGuide.data(), m_minionGuide.size() );
-  stmt->setBinary( 40, minionsVec );
 
   std::vector< uint8_t > mountsVec( sizeof( m_mountGuide ) );
   std::memcpy( mountsVec.data(), m_mountGuide.data(), m_mountGuide.size() );
-  stmt->setBinary( 41, mountsVec );
 
   std::vector< uint8_t > orchestrionVec( m_orchestrion.size() );
   std::memcpy( orchestrionVec.data(), m_orchestrion.data(), m_orchestrion.size() );
-  stmt->setBinary( 42, orchestrionVec );
 
-  stmt->setInt( 43, m_equippedMannequin ); // EquippedMannequin
-
-  stmt->setInt( 44, 0 ); // DisplayFlags
   std::vector< uint8_t > questCompleteVec( m_questCompleteFlags.size() );
   std::memcpy( questCompleteVec.data(), m_questCompleteFlags.data(), m_questCompleteFlags.size() );
-  stmt->setBinary( 45, questCompleteVec );
 
-  stmt->setInt( 46, m_openingSequence );
-
-  auto questTrackerVec = m_questTracking.save();
-  stmt->setBinary( 47, questTrackerVec );
-
-  stmt->setInt( 48, m_gc ); // DisplayFlags
-
-  stmt->setBinary( 49, { m_gcRank[ 0 ], m_gcRank[ 1 ], m_gcRank[ 2 ] } );
+  const auto& dutyUnlocks = m_dutyProgress.unlocks();
+  const auto& dutyClears = m_dutyProgress.clears();
+  const auto& buddy = m_battleBuddy.progress();
+  const auto meal = World::Action::ItemAction::saveMeal( *this );
 
   std::vector< uint8_t > discoveryVec( m_discovery.size() );
   std::memcpy( discoveryVec.data(), m_discovery.data(), m_discovery.size() );
-  stmt->setBinary( 50, discoveryVec );
-
-  stmt->setInt( 51, m_gmRank );
-
-  stmt->setInt( 52, m_configFlags );
 
   std::vector< uint8_t > unlockVec( m_unlocks.size() );
   std::memcpy( unlockVec.data(), m_unlocks.data(), m_unlocks.size() );
-  stmt->setBinary( 53, unlockVec );
 
-  stmt->setInt( 54, m_cfPenaltyUntil );
-
-  stmt->setInt( 55, m_pose );
-
-  const auto& unlocks = m_dutyProgress.unlocks();
-  const auto& clears = m_dutyProgress.clears();
-  stmt->setBinary( 56, std::vector< uint8_t >( unlocks.begin(), unlocks.end() ) );
-  stmt->setBinary( 57, std::vector< uint8_t >( clears.begin(), clears.end() ) );
-  stmt->setBinary( 58, std::vector< uint8_t >( m_chocoboTaxiStands.begin(), m_chocoboTaxiStands.end() ) );
-  stmt->setBinary( 59, m_leveJournal.saveSlots() );
-  stmt->setBinary( 60, std::vector< uint8_t >( m_leveJournal.completed.begin(), m_leveJournal.completed.end() ) );
-  stmt->setUInt( 61, m_leveJournal.lastRefresh );
-  stmt->setUInt( 62, m_leveJournal.allowances );
-  stmt->setString( 63, m_buddyName );
-  const auto& buddy = m_battleBuddy.progress();
-  stmt->setUInt( 64, buddy.exp );
-  stmt->setUInt( 65, buddy.rank );
-  stmt->setUInt( 66, buddy.cap );
-  for( size_t i = 0; i < buddy.skills.size(); ++i )
-    stmt->setUInt( 67 + i, buddy.skills[ i ] );
-  const auto meal = World::Action::ItemAction::saveMeal( *this );
-  stmt->setUInt( 70, meal.param );
-  stmt->setUInt( 71, meal.remainingMs );
-  stmt->setUInt64( 72, m_characterId );
-
-  db.execute( stmt );
+  writePlayer( m_change, Db::CHARA_UP,
+              getHp(), // 1
+              getMp(), // 2
+              getTp(), // 3 TP
+              0, // 4 GP
+              0, // 5 Mode
+              m_mount, // 6 Mount
+              0, // 7 InvicibleGM
+              m_voice, // 8
+              std::move( customVec ), // 9 Customize
+              m_modelMainWeapon, // 10
+              m_modelSubWeapon, // 11
+              m_modelSystemWeapon, // 12
+              std::move( modelVec ), // 13 ModelEquip
+              m_emoteMode, // 14 EmodeModeType
+              0, // 15 Language
+              m_bNewGame, // 16
+              m_bNewAdventurer, // 17
+              m_territoryTypeId, // 18 TerritoryType
+              m_territoryId, // 19 TerritoryId
+              m_pos.x, // 20
+              m_pos.y, // 21
+              m_pos.z, // 22
+              getRot(), // 23
+              m_prevTerritoryTypeId, // 24 OTerritoryType
+              m_prevTerritoryId, // 25 OTerritoryId
+              m_prevPos.x, // 26
+              m_prevPos.y, // 27
+              m_prevPos.z, // 28
+              m_prevRot, // 29
+              static_cast< uint8_t >( getClass() ), // 30
+              static_cast< uint8_t >( getStatus() ), // 31
+              m_playTime, // 32
+              m_homePoint, // 33
+              std::vector< uint8_t >{ 0, 0, 0 }, // 34 FavoritePoint
+              getRestPoint(), // 35
+              m_activeTitle, // 36 ActiveTitle
+              std::move( titleListVec ), // 37
+              std::move( aetheryteVec ), // 38
+              std::move( howToVec ), // 39
+              std::move( minionsVec ), // 40
+              std::move( mountsVec ), // 41
+              std::move( orchestrionVec ), // 42
+              m_equippedMannequin, // 43 EquippedMannequin
+              std::move( questCompleteVec ),
+              m_openingSequence,
+              m_questTracking.save(),
+              m_gc,
+              std::vector< uint8_t >{ m_gcRank[ 0 ], m_gcRank[ 1 ], m_gcRank[ 2 ] },
+              std::move( discoveryVec ),
+              m_gmRank,
+              m_configFlags, // EquipDisplayFlags; leave the independent ConfigFlags column untouched.
+              std::move( unlockVec ),
+              m_cfPenaltyUntil,
+              m_pose,
+              std::vector< uint8_t >( dutyUnlocks.begin(), dutyUnlocks.end() ),
+              std::vector< uint8_t >( dutyClears.begin(), dutyClears.end() ),
+              std::vector< uint8_t >( m_chocoboTaxiStands.begin(), m_chocoboTaxiStands.end() ),
+              m_leveJournal.saveSlots(),
+              std::vector< uint8_t >( m_leveJournal.completed.begin(), m_leveJournal.completed.end() ),
+              m_leveJournal.lastRefresh, m_leveJournal.allowances,
+              m_buddyName, buddy.exp, buddy.rank, buddy.cap,
+              buddy.skills[ 0 ], buddy.skills[ 1 ], buddy.skills[ 2 ],
+              meal.param, meal.remainingMs, m_characterId );
 }
 
 void Player::updateDbClass() const
 {
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
   auto& exdData = Common::Service< Data::ExdData >::ref();
   uint8_t classJobIndex = exdData.getRow< Excel::ClassJob >( static_cast<uint8_t>( getClass() ) )->data().WorkIndex;
   auto& borrowAction = m_borrowActions[ classJobIndex ];
 
   const auto& bonus = m_physicalBonuses[ classJobIndex ];
-  auto stmtS = db.getPreparedStatement( Db::CHARA_CLASS_UP );
-  stmtS->setInt( 1, getCurrentExp() );
-  stmtS->setInt( 2, getLevel() );
-
   std::vector< uint8_t > borrowActionVec( sizeof( borrowAction ) );
   std::memcpy( borrowActionVec.data(), borrowAction.data(), borrowActionVec.size() );
-  stmtS->setBinary( 3, borrowActionVec );
-  std::vector< uint8_t > bonusVec( bonus.begin(), bonus.end() );
-  stmtS->setBinary( 4, bonusVec );
-  stmtS->setUInt64( 5, m_characterId );
-  stmtS->setInt( 6, classJobIndex );
-  db.execute( stmtS );
+
+  writePlayer( m_change, Db::CHARA_CLASS_UP, getCurrentExp(), getLevel(), std::move( borrowActionVec ),
+                   std::vector< uint8_t >( bonus.begin(), bonus.end() ), m_characterId, classJobIndex );
 }
 
 void Player::updateDbMonsterNote()
 {
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
   // Category_0-11
-  auto stmt = db.getPreparedStatement( Db::CHARA_MONSTERNOTE_UP );
-  //std::array< std::vector< uint8_t >, 12 > vectors;
-  std::vector< uint8_t > vector( 41 );
-  for( uint8_t i = 0; i < m_huntingLogEntries.size(); ++i )
+  std::array< std::vector< uint8_t >, Common::ARRSIZE_MONSTERNOTE > categories;
+  for( size_t i = 0; i < categories.size(); ++i )
   {
+    auto& vector = categories[ i ];
+    vector.resize( 41 );
     vector[ 0 ] = m_huntingLogEntries[ i ].rank;
 
     std::memcpy( &vector[ 1 ], reinterpret_cast< uint8_t* >( m_huntingLogEntries[ i ].entries ), 40 );
-    stmt->setBinary( i + 1, vector );
   }
-  stmt->setUInt64( 13, m_characterId );
-  db.execute( stmt );
+
+  writePlayer( m_change, Db::CHARA_MONSTERNOTE_UP,
+              std::move( categories[ 0 ] ), // Category_0
+              std::move( categories[ 1 ] ),
+              std::move( categories[ 2 ] ),
+              std::move( categories[ 3 ] ),
+              std::move( categories[ 4 ] ),
+              std::move( categories[ 5 ] ),
+              std::move( categories[ 6 ] ),
+              std::move( categories[ 7 ] ),
+              std::move( categories[ 8 ] ),
+              std::move( categories[ 9 ] ),
+              std::move( categories[ 10 ] ),
+              std::move( categories[ 11 ] ), // Category_11
+              m_characterId );
 }
 
 void Player::updateDbFriendList()
 {
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-
-  auto stmt = db.getPreparedStatement( Db::CHARA_FRIENDLIST_UP );
 
   std::vector< uint8_t > friendIds( 1600 );
   std::vector< uint8_t > inviteIds( 1600 );
 
   std::memcpy( friendIds.data(), m_friendList.data(), 1600 );
   std::memcpy( inviteIds.data(), m_friendInviteList.data(), 1600 );
-  stmt->setBinary( 1, friendIds );
-  stmt->setBinary( 2, inviteIds );
-  stmt->setUInt64( 3, m_characterId );
-  db.execute( stmt );
+
+  writePlayer( m_change, Db::CHARA_FRIENDLIST_UP, std::move( friendIds ), std::move( inviteIds ), m_characterId );
 }
 
 
 void Player::updateDbBlacklist()
 {
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-
-  auto stmt = db.getPreparedStatement( Db::CHARA_BLACKLIST_UP );
 
   std::vector< uint8_t > blIds( 1600 );
 
   std::memcpy( blIds.data(), m_blacklist.data(), 1600 );
-  stmt->setBinary( 1, blIds );
-  stmt->setUInt64( 2, m_characterId );
-  db.execute( stmt );
+
+  writePlayer( m_change, Db::CHARA_BLACKLIST_UP, std::move( blIds ), m_characterId );
 }
 
 void Player::updateDbAchievement()
 {
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-
-  auto stmt = db.getPreparedStatement( Db::CHARA_ACHIEV_UP );
 
   std::vector< uint32_t > flattenMap;
   flattenMap.reserve( m_achievementData.progressData.size() * 2 );
@@ -713,72 +601,48 @@ void Player::updateDbAchievement()
   std::memcpy( progressList.data(), flattenMap.data(), progressList.size() );
   std::memcpy( history.data(), m_achievementData.history.data(), history.size() );
 
-  stmt->setBinary( 1, unlockList );
-  stmt->setBinary( 2, progressList );
-  stmt->setBinary( 3, history );
-  stmt->setUInt64( 4, m_characterId );
-  db.execute( stmt );
+  writePlayer( m_change, Db::CHARA_ACHIEV_UP, std::move( unlockList ), std::move( progressList ), std::move( history ), m_characterId );
 }
 
 
 void Player::insertDbClass( const uint8_t classJobIndex, uint8_t level ) const
 {
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto stmtClass = db.getPreparedStatement( Db::CHARA_CLASS_INS );
-  auto& borrowAction = m_borrowActions[ classJobIndex ];
-
-  stmtClass->setUInt64( 1, m_characterId );
-  stmtClass->setInt( 2, classJobIndex );
-  stmtClass->setInt( 3, 0 );
-  stmtClass->setInt( 4, level );
+  const auto& borrowAction = m_borrowActions[ classJobIndex ];
   std::vector< uint8_t > borrowActionVec( sizeof( borrowAction ) );
   std::memcpy( borrowActionVec.data(), borrowAction.data(), borrowActionVec.size() );
-  stmtClass->setBinary( 5, borrowActionVec );
-  db.directExecute( stmtClass );
+  db.execute( Db::CHARA_CLASS_INS, m_characterId, classJobIndex, 0, level, borrowActionVec );
 }
 
 void Player::updateDbSearchInfo() const
 {
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto stmtS = db.getPreparedStatement( Db::CHARA_SEARCHINFO_UP_SELECTCLASS );
-  stmtS->setInt( 1, m_searchSelectClass );
-  stmtS->setUInt64( 2, m_characterId );
-  db.execute( stmtS );
+  writePlayer( m_change, Db::CHARA_SEARCHINFO_UP_SELECTCLASS, m_searchSelectClass, m_characterId );
 
-  auto stmtS1 = db.getPreparedStatement( Db::CHARA_SEARCHINFO_UP_SELECTREGION );
-  stmtS1->setInt( 1, m_searchSelectRegion );
-  stmtS1->setUInt64( 2, m_characterId );
-  db.execute( stmtS1 );
+  writePlayer( m_change, Db::CHARA_SEARCHINFO_UP_SELECTREGION, m_searchSelectRegion, m_characterId );
 
-  auto stmtS2 = db.getPreparedStatement( Db::CHARA_SEARCHINFO_UP_SEARCHCOMMENT );
-  stmtS2->setString( 1, std::string( m_searchMessage ) );
-  stmtS2->setUInt64( 2, m_characterId );
-  db.execute( stmtS2 );
+  writePlayer( m_change, Db::CHARA_SEARCHINFO_UP_SEARCHCOMMENT, std::string( m_searchMessage ), m_characterId );
 }
 
 void Player::updateDbAllQuests() const
 {
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
   for( int32_t i = 0; i < 30; i++ )
   {
     if( m_quests[ i ].getId() == 0 )
       continue;
 
-    auto stmtS3 = db.getPreparedStatement( Db::CHARA_QUEST_UP );
-    stmtS3->setInt( 1, m_quests[ i ].getSeq() );
-    stmtS3->setInt( 2, m_quests[ i ].getFlags() );
-    stmtS3->setInt( 3, m_quests[ i ].getUI8A() );
-    stmtS3->setInt( 4, m_quests[ i ].getUI8B() );
-    stmtS3->setInt( 5, m_quests[ i ].getUI8C() );
-    stmtS3->setInt( 6, m_quests[ i ].getUI8D() );
-    stmtS3->setInt( 7, m_quests[ i ].getUI8E() );
-    stmtS3->setInt( 8, m_quests[ i ].getUI8F() );
-    // todo: do we remove this col from the db? was padding but now unused in 2.x
-    stmtS3->setInt( 9, 0 );
-    stmtS3->setUInt64( 10, m_characterId );
-    stmtS3->setInt( 11, m_quests[ i ].getId() );
-    db.execute( stmtS3 );
-
+    writePlayer( m_change, Db::CHARA_QUEST_UP,
+                m_quests[ i ].getSeq(),
+                m_quests[ i ].getFlags(),
+                m_quests[ i ].getUI8A(),
+                m_quests[ i ].getUI8B(),
+                m_quests[ i ].getUI8C(),
+                m_quests[ i ].getUI8D(),
+                m_quests[ i ].getUI8E(),
+                m_quests[ i ].getUI8F(),
+                // todo: do we remove this col from the db? was padding but now unused in 2.x
+                0,
+                m_characterId,
+                m_quests[ i ].getId() );
   }
 }
 
@@ -786,77 +650,47 @@ void Player::deleteDbQuest( uint16_t questId ) const
 {
   // Finish deleting the old row before the next accepted quest reuses
   // its slot. Separate database workers can otherwise reverse the writes.
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto stmt = db.getPreparedStatement( Db::CHARA_QUEST_DEL );
-  stmt->setUInt64( 1, m_characterId );
-  stmt->setInt( 2, questId );
-  db.directExecute( stmt );
+  writePlayer( m_change, Db::CHARA_QUEST_DEL, m_characterId, questId );
 }
 
 void Player::insertDbQuest( uint16_t questId, uint8_t index, uint8_t seq ) const
 {
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto stmt = db.getPreparedStatement( Db::CHARA_QUEST_INS );
-  stmt->setUInt64( 1, m_characterId );
-  stmt->setInt( 2, index );
-  stmt->setInt( 3, questId );
-  stmt->setInt( 4, seq );
-  stmt->setInt( 5, 0 );
-  stmt->setInt( 6, 0 );
-  stmt->setInt( 7, 0 );
-  stmt->setInt( 8, 0 );
-  stmt->setInt( 9, 0 );
-  stmt->setInt( 10, 0 );
-  stmt->setInt( 11, 0 );
-  stmt->setInt( 12, 0 );
-  db.directExecute( stmt );
+  db.execute( Db::CHARA_QUEST_INS, m_characterId, index, questId, seq, 0, 0, 0, 0, 0, 0, 0, 0 );
 }
 
 void Player::insertDbQuest( const World::Quest& quest, uint8_t index ) const
 {
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto stmt = db.getPreparedStatement( Db::CHARA_QUEST_INS );
-  stmt->setUInt64( 1, m_characterId );
-  stmt->setInt( 2, index );
-  stmt->setInt( 3, quest.getId() );
-  stmt->setInt( 4, quest.getSeq() );
-  stmt->setInt( 5, quest.getFlags() );
-  stmt->setInt( 6, quest.getUI8A() );
-  stmt->setInt( 7, quest.getUI8B() );
-  stmt->setInt( 8, quest.getUI8C() );
-  stmt->setInt( 9, quest.getUI8D() );
-  stmt->setInt( 10, quest.getUI8E() );
-  stmt->setInt( 11, quest.getUI8F() );
-  stmt->setInt( 12, 0 );
-  db.directExecute( stmt );
+  db.execute( Db::CHARA_QUEST_INS,
+              m_characterId,
+              index,
+              quest.getId(),
+              quest.getSeq(),
+              quest.getFlags(),
+              quest.getUI8A(),
+              quest.getUI8B(),
+              quest.getUI8C(),
+              quest.getUI8D(),
+              quest.getUI8E(),
+              quest.getUI8F(),
+              0 );
 }
 
 ItemPtr Player::createItem( uint32_t catalogId, uint32_t quantity, bool isHq )
 {
-  auto& exdData = Common::Service< Data::ExdData >::ref();
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto& itemMgr = Common::Service< World::Manager::ItemMgr >::ref();
-
-  auto itemInfo = exdData.getRow< Excel::Item >( catalogId );
-
-  if( !itemInfo )
+  if( !Common::Service< Data::ExdData >::ref().getRow< Excel::Item >( catalogId ) )
     return nullptr;
 
-  uint8_t flags = isHq ? 1 : 0;
-
-  ItemPtr pItem = make_Item( itemMgr.getNextUId(), catalogId, isHq );
-
-  pItem->setStackSize( quantity );
-
-  // The next award may immediately query MAX(ItemId) or merge into this stack.
-  db.directExecute( "INSERT INTO charaglobalitem ( CharacterId, itemId, catalogId, stack, flags ) VALUES ( " +
-                     std::to_string( m_characterId ) + ", " +
-                     std::to_string( pItem->getUId() ) + ", " +
-                     std::to_string( pItem->getId() ) + ", " +
-                     std::to_string( quantity ) + ", " +
-                     std::to_string( flags ) + ");" );
-
-  return pItem;
+  ItemPtr item;
+  commitChange( [&]( Db::Transaction& tx )
+  {
+    tx.execute( Db::CHARA_ITEMGLOBAL_INS, m_characterId, catalogId, quantity, isHq );
+    item = make_Item( tx.lastInsertId(), catalogId, isHq );
+    item->setStackSize( quantity );
+    return true;
+  } );
+  return item;
 }
 
 namespace
@@ -896,14 +730,14 @@ namespace
       const auto leftId = leftItem ? leftItem->getUId() : 0;
       const auto rightId = rightItem ? rightItem->getUId() : 0;
       // Move only the references, atomically, if both saved slots still match.
-      db.directExecute( fmt::format(
+      db.execute( fmt::format(
         "UPDATE {} SET a.container_{} = {}, b.container_{} = {} WHERE {} "
         "AND COALESCE(a.container_{}, 0) = {} AND COALESCE(b.container_{}, 0) = {}",
         tabs, leftSlot, rightId, rightSlot, leftId, owner, leftSlot, leftId, rightSlot, rightId ) );
-      auto result = db.query( fmt::format(
+      auto result = db.queryOne( fmt::format(
         "SELECT 1 FROM {} WHERE {} AND a.container_{} = {} AND b.container_{} = {}",
         tabs, owner, leftSlot, rightId, rightSlot, leftId ) );
-      if( !result || !result->next() )
+      if( !result )
         break;
 
       left.setItem( leftSlot, rightItem );
@@ -925,7 +759,7 @@ namespace
     const auto containers = fmt::format(
       "charaiteminventory b JOIN charaiteminventory c ON c.CharacterId = b.CharacterId AND c.storageId = {}", storage );
     const auto source = fmt::format( "b.CharacterId = {} AND b.storageId = {}", characterId, bag );
-    db.directExecute( fmt::format(
+    db.execute( fmt::format(
       "UPDATE {} JOIN charaglobalitem i ON i.CharacterId = b.CharacterId AND i.itemId = b.container_{} "
       "SET c.container_{} = {}, b.container_{} = 0 "
       "WHERE {} AND i.itemId = {} AND i.catalogId = {} AND i.deleted = 0 AND COALESCE(c.container_{}, 0) IN (0, {})",
@@ -933,9 +767,9 @@ namespace
 
     // A missing container or a different stack in the destination must leave
     // the bag intact. Only mirror a confirmed move into the login snapshot.
-    auto result = db.query( fmt::format( "SELECT 1 FROM {} WHERE {} AND b.container_{} = 0 AND c.container_{} = {}",
+    auto result = db.queryOne( fmt::format( "SELECT 1 FROM {} WHERE {} AND b.container_{} = 0 AND c.container_{} = {}",
                                          containers, source, slot, dest, item.getUId() ) );
-    return result && result->next();
+    return result.has_value();
   }
 }// namespace
 
@@ -945,23 +779,20 @@ bool Player::loadInventory()
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
   //////////////////////////////////////////////////////////////////////////////////////////////////////
   // load active gearset
-  auto res = db.query( "SELECT storageId, container_0, container_1, container_2, container_3, "
+  auto resRows = db.query( "SELECT storageId, container_0, container_1, container_2, container_3, "
                          "container_4, container_5, container_6, container_7, "
                          "container_8, container_9, container_10, container_11, "
                          "container_12, container_13 "
                          "FROM charaitemgearset " \
                                "WHERE CharacterId =  " + std::to_string( m_characterId ) + " " \
                                "ORDER BY storageId ASC;" );
-  if( !res )
-    return false;
-
-  while( res->next() )
+  for( auto res : resRows )
   {
-    uint16_t storageId = res->getUInt16( 1 );
+    uint16_t storageId = res.get< uint16_t >( 1 );
 
     for( uint32_t i = 1; i <= 14; i++ )
     {
-      uint64_t uItemId = res->getUInt64( i + 1 );
+      uint64_t uItemId = res.get< uint64_t >( i + 1 );
       if( uItemId == 0 )
         continue;
 
@@ -974,11 +805,10 @@ bool Player::loadInventory()
     }
   }
 
-  res.reset();
 
   ///////////////////////////////////////////////////////////////////////////////////////////////////////
   // Load everything
-  auto bagRes = db.query( "SELECT storageId, "
+  auto bagResRows = db.query( "SELECT storageId, "
                             "container_0, container_1, container_2, container_3, container_4, "
                             "container_5, container_6, container_7, container_8, container_9, "
                             "container_10, container_11, container_12, container_13, container_14, "
@@ -989,15 +819,12 @@ bool Player::loadInventory()
                             "FROM charaiteminventory " \
                                   "WHERE CharacterId =  " + std::to_string( m_characterId ) + " " \
                                   "ORDER BY storageId ASC;" );
-  if( !bagRes )
-    return false;
-
-  while( bagRes->next() )
+  for( auto bagRes : bagResRows )
   {
-    uint16_t storageId = bagRes->getUInt16( 1 );
+    uint16_t storageId = bagRes.get< uint16_t >( 1 );
     for( uint32_t i = 1; i <= m_storageMap[ storageId ]->getMaxSize(); i++ )
     {
-      uint64_t uItemId = bagRes->getUInt64( i + 1 );
+      uint64_t uItemId = bagRes.get< uint64_t >( i + 1 );
       if( uItemId == 0 )
         continue;
 
@@ -1010,7 +837,6 @@ bool Player::loadInventory()
     }
   }
 
-  bagRes.reset();
 
   repairAccessoryTabs( m_characterId, *m_storageMap[ ArmoryEar ], *m_storageMap[ ArmoryNeck ] );
   // Only repair misplaced armoury items. Bags and both equipped ring slots
@@ -1043,22 +869,19 @@ bool Player::loadInventory()
     }
   }
 
-  auto currencyRes = db.query(fmt::format("SELECT storageId, "
+  auto currencyResRows = db.query(fmt::format("SELECT storageId, "
     "container_0, container_1, container_2, container_3, container_4, "
     "container_5, container_6, container_7, container_8, container_9, "
     "container_10, container_11 "
     "FROM charaitemcurrency " \
     "WHERE CharacterId = {0} " \
     "ORDER BY storageId ASC;", std::to_string(m_characterId)));
-  if( !currencyRes )
-    return false;
-
-  while ( currencyRes->next() )
+  for( auto currencyRes : currencyResRows )
   {
-    uint16_t storageId = currencyRes->getUInt16( 1 );
+    uint16_t storageId = currencyRes.get< uint16_t >( 1 );
     for( uint32_t i = 1; i <= m_storageMap[ storageId ]->getMaxSize(); i++ )
     {
-      uint32_t money = currencyRes->getUInt( i + 1 );
+      uint32_t money = currencyRes.get< uint32_t >( i + 1 );
       auto slot = i - 1;
       auto currItem = m_storageMap[ Currency ]->getItem( slot );
 
@@ -1068,7 +891,8 @@ bool Player::loadInventory()
 
       if( !currItem )
       {
-        currItem = createItem( currencyTypeToItem( static_cast< Common::CurrencyType >( i ) ) );
+        // Currency slots are balances, not rows in charaglobalitem.
+        currItem = make_Item( 0, currencyTypeToItem( static_cast< Common::CurrencyType >( i ) ) );
         m_storageMap[ Currency ]->setItem( slot, currItem );
       }
 
@@ -1082,24 +906,16 @@ bool Player::loadInventory()
 bool Player::loadFriendList()
 {
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto stmt = db.getPreparedStatement( Db::ZoneDbStatements::CHARA_FRIENDLIST_SEL );
-  stmt->setUInt64( 1, m_characterId );
-  auto res = db.query( stmt );
+  auto row = db.queryOne( Db::ZoneDbStatements::CHARA_FRIENDLIST_SEL, m_characterId );
 
-  if( !res || !res->next() )
+  if( !row )
   {
     Logger::error( "Failed to load friendlist data for character#{}", m_characterId );
     return false;
   }
 
-  auto friendList = res->getBlobVector( "CharacterIdList" );
-  auto friendInviteList = res->getBlobVector( "InviteDataList" );
-
-  if( !friendList.empty() )
-    std::memcpy( m_friendList.data(), friendList.data(), friendList.size() );
-
-  if( !friendInviteList.empty() )
-    std::memcpy( m_friendInviteList.data(), friendInviteList.data(), friendInviteList.size() );
+  row->readBlob( "CharacterIdList", m_friendList );
+  row->readBlob( "InviteDataList", m_friendInviteList );
 
   return true;
 }
@@ -1107,39 +923,37 @@ bool Player::loadFriendList()
 bool Player::loadBlacklist()
 {
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto stmt = db.getPreparedStatement( Db::ZoneDbStatements::CHARA_BLACKLIST_SEL );
-  stmt->setUInt64( 1, m_characterId );
-  auto res = db.query( stmt );
+  auto row = db.queryOne( Db::ZoneDbStatements::CHARA_BLACKLIST_SEL, m_characterId );
 
-  if( !res || !res->next() )
+  if( !row )
   {
     Logger::error( "Failed to load blacklist data for character#{}", m_characterId );
     return false;
   }
 
-  auto blacklist = res->getBlobVector( "CharacterIdList" );
-
-  if( !blacklist.empty() )
-    std::memcpy( m_blacklist.data(), blacklist.data(), blacklist.size() );
+  row->readBlob( "CharacterIdList", m_blacklist );
 
   return true;
 }
 
 
-bool Player::syncLastDBWrite()
+bool Player::syncLastDBWrite() try
 {
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto res = db.query( "SELECT UNIX_TIMESTAMP(UPDATE_DATE) FROM charainfo WHERE characterid = " + std::to_string( m_characterId ) );
+  auto row = db.queryOne( "SELECT UNIX_TIMESTAMP(UPDATE_DATE) FROM charainfo WHERE characterid = " + std::to_string( m_characterId ) );
 
-  if( !res || !res->next() )
+  if( !row )
   {
     Logger::error( "Failed to load update date for character#{}", m_characterId );
     return false;
   }
 
-  auto lastWrite = res->getUInt64( 1 );
-
-  m_lastDBWrite = lastWrite;
+  m_lastDBWrite = row->get< uint64_t >( 1 );
 
   return true;
+}
+catch( const Mysql::Error& error )
+{
+  Logger::error( "Failed to read last write for character {}: {}", m_characterId, error.what() );
+  return false;
 }

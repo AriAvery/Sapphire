@@ -10,7 +10,7 @@
     "level": 50,
     "syncLevel": 53,
     "rangeId": 4297340,
-    "duration": 900,
+    "duration": 1800,
     "cooldown": 480,
     "exp": 18135,
     "gil": 100,
@@ -27,11 +27,12 @@
       "binding": {"source": "definition", "activation": "timeline"},
       "layoutId": 4297360,
       "onDefeat": [{"type": "advanceFate", "data": {"amount": 1}}],
-      "hp": 31500,
-      "flags": ["NoRoam"],
+      "hp": 63000,
+      "initialHp": 31500,
+      "flags": ["NoRoam", "StayAlive"],
       "completionRole": "supporting",
       "phases": [],
-      "subactors": []
+      "subactors": [{"name": "Charybdis0"}, {"name": "Charybdis1"}, {"name": "Charybdis2"}, {"name": "Charybdis3"}, {"name": "Charybdis4"}]
     }
   ],
   "director": {
@@ -58,5 +59,15 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 655, "baseId": 733, "actionId": 776, "initialDelayMs": 0, "cooldownMs": 60000, "range": 40, "targetSelf": true, "fallbackPotency": 1, "hpMax": 1, "once": true},
+    {"nameId": 655, "baseId": 733, "actionId": 770, "initialDelayMs": 8600, "cooldownMs": 29700, "range": 6},
+    {"nameId": 655, "baseId": 733, "actionId": 773, "initialDelayMs": 16800, "cooldownMs": 52600, "range": 6, "fallbackPotency": 140},
+    {"nameId": 655, "baseId": 733, "actionId": 772, "initialDelayMs": 30000, "cooldownMs": 35000, "range": 60, "fallbackPotency": 120},
+    {"nameId": 655, "baseId": 733, "actionId": 775, "initialDelayMs": 50300, "cooldownMs": 29600, "range": 35, "targetSelf": true, "fallbackPotency": 175}
+  ],
+  "combatProfiles": [
+    {"nameId": 655, "baseId": 733, "autoAttackId": 1325, "range": 5, "intervalMs": 3100}
+  ]
 }

@@ -45,10 +45,9 @@ bool Sapphire::HousingZone::init()
 
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
   {
-    auto res = db.query( "SELECT * FROM landset WHERE landsetid = " + std::to_string( m_landSetId ) );
-    if( !res || !res->next() )
+    if( !db.queryOne( "SELECT * FROM landset WHERE landsetid = " + std::to_string( m_landSetId ) ) )
     {
-      db.directExecute( "INSERT INTO landset ( landsetid ) VALUES ( " + std::to_string( m_landSetId ) + " );" );
+      db.execute( "INSERT INTO landset ( landsetid ) VALUES ( " + std::to_string( m_landSetId ) + " );" );
     }
   }
 
@@ -128,6 +127,7 @@ bool Sapphire::HousingZone::init()
     {
       // TODO: m_houseId is uint64_t but house takes uint32_t?
       auto house = make_House( entry.m_houseId, m_landSetId, land->getLandIdent(), entry.m_estateName, entry.m_estateComment );
+      house->setHasAetheryte( entry.m_hasAetheryte );
       housingMgr.updateHouseModels( house );
       land->setHouse( house );
     }

@@ -315,14 +315,16 @@ MapMgr::EventSet MapMgr::getMarkers( Entity::Player& player, UpdateMode mode )
 namespace
 {
   // The client also sets HideOfferIcon throughout the post-ARR story.
-  // Follow the prerequisite tree through the first Ishgard offer.
+  // Trace prerequisites from the supported job and story endpoints.
   // The usual registration, visibility and acceptance checks still apply.
   bool onProgressionRoute( uint32_t questId )
   {
     static const auto route = [] {
       auto& exd = Sapphire::Common::Service< Sapphire::Data::ExdData >::ref();
       std::unordered_set< uint32_t > ids;
-      std::vector< uint32_t > pending{ 67116, 65771, 66590, 66596, 66602, 66608, 66614, 66620, 66626, 66632, 66638 };
+      std::vector< uint32_t > pending{ 67116, 65771, 66590, 66596, 66602, 66608, 66614, 66620, 66626, 66632, 66638,
+                                      67641, 66137, 67212, 67219, 67224, 67231, 67248, 67254, 67561,
+                                      67567, 67573, 67600, 67699 };
       while( !pending.empty() )
       {
         const auto id = pending.back();

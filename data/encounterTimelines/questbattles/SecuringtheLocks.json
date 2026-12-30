@@ -1,0 +1,940 @@
+{
+  "version": 31,
+  "key": "SecuringtheLocks",
+  "name": "Securing the Locks",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "STEPHANIVIEN_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5901097,
+      "hp": 11207,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 2,
+      "name": "JOYE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5901098,
+      "hp": 11207,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 3,
+      "name": "GROUP_A_BALLISTA_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5901106,
+      "hp": 8005,
+      "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 4,
+      "name": "GROUP_B_BALLISTA_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5901116,
+      "hp": 8005,
+      "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 5,
+      "name": "GROUP_C_BALLISTA_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5901121,
+      "hp": 8005,
+      "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 6,
+      "name": "GROUP_A_HAILLENARTE_SPEAR_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5901108,
+      "hp": 3202,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 7,
+      "name": "GROUP_A_HAILLENARTE_SPEAR_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5901109,
+      "hp": 3202,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 8,
+      "name": "GROUP_B_HAILLENARTE_SPEAR_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5901118,
+      "hp": 3202,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 9,
+      "name": "GROUP_B_HAILLENARTE_SPEAR_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5901119,
+      "hp": 3202,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 10,
+      "name": "GROUP_C_HAILLENARTE_SPEAR_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5901123,
+      "hp": 3202,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 11,
+      "name": "GROUP_C_HAILLENARTE_SPEAR_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5901124,
+      "hp": 3202,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 12,
+      "name": "GROUP_A_HAILLENARTE_SWORD_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5901107,
+      "hp": 3202,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 13,
+      "name": "GROUP_A_HAILLENARTE_GUARD_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5901110,
+      "hp": 3202,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 14,
+      "name": "GROUP_B_HAILLENARTE_SWORD_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5901117,
+      "hp": 3202,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 15,
+      "name": "GROUP_B_HAILLENARTE_GUARD_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5901120,
+      "hp": 3202,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 16,
+      "name": "GROUP_C_HAILLENARTE_SWORD_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5901122,
+      "hp": 3202,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 17,
+      "name": "GROUP_C_HAILLENARTE_GUARD_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5901125,
+      "hp": 3202,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 18,
+      "name": "PACK_A_WYVERN_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5901132,
+      "hp": 7204,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 19,
+      "name": "PACK_A_THRUSTAEVIS_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5901135,
+      "hp": 6003,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 20,
+      "name": "PACK_A_THRUSTAEVIS_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5901136,
+      "hp": 6003,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 21,
+      "name": "PACK_B_WYVERN_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5901137,
+      "hp": 7204,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 22,
+      "name": "PACK_B_DRAGONFLY_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5901138,
+      "hp": 4002,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 23,
+      "name": "PACK_B_THRUSTAEVIS_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5901139,
+      "hp": 6003,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 24,
+      "name": "PACK_C_WYVERN_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5901140,
+      "hp": 7204,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 25,
+      "name": "PACK_C_DRAGONFLY_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5901141,
+      "hp": 4002,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 26,
+      "name": "PACK_C_DRAGONFLY_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5901142,
+      "hp": 4002,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 27,
+      "name": "PACK_D_WYVERN_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 5901143,
+      "hp": 7204,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 28,
+      "name": "PACK_D_WYVERN_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 5901144,
+      "hp": 7204,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 29,
+      "name": "PACK_D_WYVERN_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 5901145,
+      "hp": 7204,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 30,
+      "name": "PACK_D_DRAGONFLY_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 5901146,
+      "hp": 4002,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 31,
+      "name": "PACK_D_DRAGONFLY_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 5901147,
+      "hp": 4002,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 32,
+      "name": "PACK_E_WYVERN_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 5901148,
+      "hp": 7204,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 33,
+      "name": "PACK_E_WYVERN_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 5901149,
+      "hp": 7204,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 34,
+      "name": "PACK_E_DRAGONFLY_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 5901150,
+      "hp": 4002,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 35,
+      "name": "PACK_E_DRAGONFLY_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 5901151,
+      "hp": 4002,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 36,
+      "name": "PACK_F_WYVERN_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave6"},
+      "layoutId": 5901154,
+      "hp": 7204,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 37,
+      "name": "PACK_F_THRUSTAEVIS_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave6"},
+      "layoutId": 5901155,
+      "hp": 6003,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 38,
+      "name": "PACK_G_WYVERN_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave7"},
+      "layoutId": 5901159,
+      "hp": 7204,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 39,
+      "name": "PACK_G_WYVERN_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave7"},
+      "layoutId": 5901160,
+      "hp": 7204,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 40,
+      "name": "PACK_G_DRAGONFLY_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave7"},
+      "layoutId": 5901161,
+      "hp": 4002,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 41,
+      "name": "PACK_G_DRAGONFLY_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave7"},
+      "layoutId": 5901162,
+      "hp": 4002,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 42,
+      "name": "PACK_G_THRUSTAEVIS_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave7"},
+      "layoutId": 5901163,
+      "hp": 6003,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 43,
+      "name": "SVARA_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave8"},
+      "layoutId": 5901165,
+      "hp": 59237,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {"duty": "QuestBattleObjectives"},
+  "instanceOwned": true,
+  "ambientActions": [
+    {"nameId": 4193, "baseId": 4327, "actionId": 2875, "initialDelayMs": 6300, "cooldownMs": 51500, "range": 25, "fallbackPotency": 65},
+    {"nameId": 4199, "baseId": 4320, "actionId": 4271, "initialDelayMs": 1500, "cooldownMs": 17699, "range": 50, "fallbackPotency": 65},
+    {"nameId": 4203, "baseId": 4325, "actionId": 78, "initialDelayMs": 1500, "cooldownMs": 14400, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4203, "baseId": 4325, "actionId": 75, "initialDelayMs": 1800, "cooldownMs": 16399, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4203, "baseId": 4325, "actionId": 84, "initialDelayMs": 7800, "cooldownMs": 20850, "range": 4, "fallbackPotency": 65},
+    {"nameId": 3888, "baseId": 4326, "actionId": 9, "initialDelayMs": 1500, "cooldownMs": 18599, "range": 4, "fallbackPotency": 65},
+    {"nameId": 3888, "baseId": 4326, "actionId": 11, "initialDelayMs": 5600, "cooldownMs": 19299, "range": 4, "fallbackPotency": 65},
+    {"nameId": 3888, "baseId": 4326, "actionId": 21, "initialDelayMs": 12100, "cooldownMs": 22000, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4200, "baseId": 4321, "actionId": 1136, "initialDelayMs": 1500, "cooldownMs": 9200, "range": 8, "fallbackPotency": 95},
+    {"nameId": 4201, "baseId": 4322, "actionId": 737, "initialDelayMs": 1500, "cooldownMs": 5500, "range": 3, "fallbackPotency": 65},
+    {"nameId": 4201, "baseId": 4322, "actionId": 738, "initialDelayMs": 1500, "cooldownMs": 9499, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4202, "baseId": 4323, "actionId": 920, "initialDelayMs": 2400, "cooldownMs": 7399, "range": 25, "fallbackPotency": 65},
+    {"nameId": 1440, "baseId": 4324, "actionId": 4826, "initialDelayMs": 1500, "cooldownMs": 7350, "range": 50, "fallbackPotency": 95},
+    {"nameId": 1440, "baseId": 4324, "actionId": 4827, "initialDelayMs": 18500, "cooldownMs": 22050, "range": 30, "fallbackPotency": 95, "targetSelf": true},
+    {"nameId": 4204, "baseId": 4328, "actionId": 964, "initialDelayMs": 2000, "cooldownMs": 12000, "range": 30, "npcSkill": true, "support": {"bases": [4320, 4325, 4326], "hpMax": 74}},
+    {"nameId": 1440, "baseId": 4324, "actionId": 564, "initialDelayMs": 2500, "cooldownMs": 16000, "range": 10, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4203, "baseId": 4325, "actionId": 83, "initialDelayMs": 9000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 3888, "baseId": 4326, "actionId": 10, "initialDelayMs": 6500, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 3888, "baseId": 4326, "actionId": 14, "initialDelayMs": 8000, "cooldownMs": 12500, "range": 5, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4193, "baseId": 4327, "actionId": 2877, "initialDelayMs": 12500, "cooldownMs": 37000, "range": 3, "npcSkill": true}
+  ],
+  "dutySupport": {"damage": {"statusId": 1041, "damageTaken": -25, "missingHpRegen": 8}},
+  "director": {
+    "name": "Duty",
+    "phases": [
+      {
+        "id": 1,
+        "name": "Securing the Locks",
+        "onEnter": [
+          {
+            "type": "mechanic",
+            "startTime": 0,
+            "data": {
+              "instance": "duty",
+              "function": "formation",
+              "args": {
+                "event": "Wave1",
+                "enemies": ["PACK_A_WYVERN_01", "PACK_A_THRUSTAEVIS_01", "PACK_A_THRUSTAEVIS_02"],
+                "allies": [
+                  "STEPHANIVIEN_01",
+                  "JOYE_01",
+                  "GROUP_A_BALLISTA_01",
+                  "GROUP_B_BALLISTA_01",
+                  "GROUP_C_BALLISTA_01",
+                  "GROUP_A_HAILLENARTE_SPEAR_01",
+                  "GROUP_A_HAILLENARTE_SPEAR_02",
+                  "GROUP_B_HAILLENARTE_SPEAR_01",
+                  "GROUP_B_HAILLENARTE_SPEAR_02",
+                  "GROUP_C_HAILLENARTE_SPEAR_01",
+                  "GROUP_C_HAILLENARTE_SPEAR_02",
+                  "GROUP_A_HAILLENARTE_SWORD_01",
+                  "GROUP_A_HAILLENARTE_GUARD_01",
+                  "GROUP_B_HAILLENARTE_SWORD_01",
+                  "GROUP_B_HAILLENARTE_GUARD_01",
+                  "GROUP_C_HAILLENARTE_SWORD_01",
+                  "GROUP_C_HAILLENARTE_GUARD_01"
+                ],
+                "protect": ["STEPHANIVIEN_01", "JOYE_01"]
+              }
+            }
+          }
+        ],
+        "onExit": [],
+        "schedules": [],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["STEPHANIVIEN_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"failed": true}}}
+            }
+          },
+          {
+            "id": 2,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["JOYE_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"failed": true}}}
+            }
+          },
+          {
+            "id": 3,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["PACK_A_WYVERN_01", "PACK_A_THRUSTAEVIS_01", "PACK_A_THRUSTAEVIS_02"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave2",
+                    "enemies": ["PACK_B_WYVERN_01", "PACK_B_DRAGONFLY_01", "PACK_B_THRUSTAEVIS_01"],
+                    "allies": [
+                      "STEPHANIVIEN_01",
+                      "JOYE_01",
+                      "GROUP_A_BALLISTA_01",
+                      "GROUP_B_BALLISTA_01",
+                      "GROUP_C_BALLISTA_01",
+                      "GROUP_A_HAILLENARTE_SPEAR_01",
+                      "GROUP_A_HAILLENARTE_SPEAR_02",
+                      "GROUP_B_HAILLENARTE_SPEAR_01",
+                      "GROUP_B_HAILLENARTE_SPEAR_02",
+                      "GROUP_C_HAILLENARTE_SPEAR_01",
+                      "GROUP_C_HAILLENARTE_SPEAR_02",
+                      "GROUP_A_HAILLENARTE_SWORD_01",
+                      "GROUP_A_HAILLENARTE_GUARD_01",
+                      "GROUP_B_HAILLENARTE_SWORD_01",
+                      "GROUP_B_HAILLENARTE_GUARD_01",
+                      "GROUP_C_HAILLENARTE_SWORD_01",
+                      "GROUP_C_HAILLENARTE_GUARD_01"
+                    ],
+                    "protect": ["STEPHANIVIEN_01", "JOYE_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 4,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["PACK_B_WYVERN_01", "PACK_B_DRAGONFLY_01", "PACK_B_THRUSTAEVIS_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave3",
+                    "enemies": ["PACK_C_WYVERN_01", "PACK_C_DRAGONFLY_01", "PACK_C_DRAGONFLY_02"],
+                    "allies": [
+                      "STEPHANIVIEN_01",
+                      "JOYE_01",
+                      "GROUP_A_BALLISTA_01",
+                      "GROUP_B_BALLISTA_01",
+                      "GROUP_C_BALLISTA_01",
+                      "GROUP_A_HAILLENARTE_SPEAR_01",
+                      "GROUP_A_HAILLENARTE_SPEAR_02",
+                      "GROUP_B_HAILLENARTE_SPEAR_01",
+                      "GROUP_B_HAILLENARTE_SPEAR_02",
+                      "GROUP_C_HAILLENARTE_SPEAR_01",
+                      "GROUP_C_HAILLENARTE_SPEAR_02",
+                      "GROUP_A_HAILLENARTE_SWORD_01",
+                      "GROUP_A_HAILLENARTE_GUARD_01",
+                      "GROUP_B_HAILLENARTE_SWORD_01",
+                      "GROUP_B_HAILLENARTE_GUARD_01",
+                      "GROUP_C_HAILLENARTE_SWORD_01",
+                      "GROUP_C_HAILLENARTE_GUARD_01"
+                    ],
+                    "protect": ["STEPHANIVIEN_01", "JOYE_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 5,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["PACK_C_WYVERN_01", "PACK_C_DRAGONFLY_01", "PACK_C_DRAGONFLY_02"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave4",
+                    "enemies": ["PACK_D_WYVERN_01", "PACK_D_WYVERN_02", "PACK_D_WYVERN_03", "PACK_D_DRAGONFLY_01", "PACK_D_DRAGONFLY_02"],
+                    "allies": [
+                      "STEPHANIVIEN_01",
+                      "JOYE_01",
+                      "GROUP_A_BALLISTA_01",
+                      "GROUP_B_BALLISTA_01",
+                      "GROUP_C_BALLISTA_01",
+                      "GROUP_A_HAILLENARTE_SPEAR_01",
+                      "GROUP_A_HAILLENARTE_SPEAR_02",
+                      "GROUP_B_HAILLENARTE_SPEAR_01",
+                      "GROUP_B_HAILLENARTE_SPEAR_02",
+                      "GROUP_C_HAILLENARTE_SPEAR_01",
+                      "GROUP_C_HAILLENARTE_SPEAR_02",
+                      "GROUP_A_HAILLENARTE_SWORD_01",
+                      "GROUP_A_HAILLENARTE_GUARD_01",
+                      "GROUP_B_HAILLENARTE_SWORD_01",
+                      "GROUP_B_HAILLENARTE_GUARD_01",
+                      "GROUP_C_HAILLENARTE_SWORD_01",
+                      "GROUP_C_HAILLENARTE_GUARD_01"
+                    ],
+                    "protect": ["STEPHANIVIEN_01", "JOYE_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 6,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["PACK_D_WYVERN_01", "PACK_D_WYVERN_02", "PACK_D_WYVERN_03", "PACK_D_DRAGONFLY_01", "PACK_D_DRAGONFLY_02"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave5",
+                    "enemies": ["PACK_E_WYVERN_01", "PACK_E_WYVERN_02", "PACK_E_DRAGONFLY_01", "PACK_E_DRAGONFLY_02"],
+                    "allies": [
+                      "STEPHANIVIEN_01",
+                      "JOYE_01",
+                      "GROUP_A_BALLISTA_01",
+                      "GROUP_B_BALLISTA_01",
+                      "GROUP_C_BALLISTA_01",
+                      "GROUP_A_HAILLENARTE_SPEAR_01",
+                      "GROUP_A_HAILLENARTE_SPEAR_02",
+                      "GROUP_B_HAILLENARTE_SPEAR_01",
+                      "GROUP_B_HAILLENARTE_SPEAR_02",
+                      "GROUP_C_HAILLENARTE_SPEAR_01",
+                      "GROUP_C_HAILLENARTE_SPEAR_02",
+                      "GROUP_A_HAILLENARTE_SWORD_01",
+                      "GROUP_A_HAILLENARTE_GUARD_01",
+                      "GROUP_B_HAILLENARTE_SWORD_01",
+                      "GROUP_B_HAILLENARTE_GUARD_01",
+                      "GROUP_C_HAILLENARTE_SWORD_01",
+                      "GROUP_C_HAILLENARTE_GUARD_01"
+                    ],
+                    "protect": ["STEPHANIVIEN_01", "JOYE_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 7,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["PACK_E_WYVERN_01", "PACK_E_WYVERN_02", "PACK_E_DRAGONFLY_01", "PACK_E_DRAGONFLY_02"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave6",
+                    "enemies": ["PACK_F_WYVERN_01", "PACK_F_THRUSTAEVIS_01"],
+                    "allies": [
+                      "STEPHANIVIEN_01",
+                      "JOYE_01",
+                      "GROUP_A_BALLISTA_01",
+                      "GROUP_B_BALLISTA_01",
+                      "GROUP_C_BALLISTA_01",
+                      "GROUP_A_HAILLENARTE_SPEAR_01",
+                      "GROUP_A_HAILLENARTE_SPEAR_02",
+                      "GROUP_B_HAILLENARTE_SPEAR_01",
+                      "GROUP_B_HAILLENARTE_SPEAR_02",
+                      "GROUP_C_HAILLENARTE_SPEAR_01",
+                      "GROUP_C_HAILLENARTE_SPEAR_02",
+                      "GROUP_A_HAILLENARTE_SWORD_01",
+                      "GROUP_A_HAILLENARTE_GUARD_01",
+                      "GROUP_B_HAILLENARTE_SWORD_01",
+                      "GROUP_B_HAILLENARTE_GUARD_01",
+                      "GROUP_C_HAILLENARTE_SWORD_01",
+                      "GROUP_C_HAILLENARTE_GUARD_01"
+                    ],
+                    "protect": ["STEPHANIVIEN_01", "JOYE_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 8,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["PACK_F_WYVERN_01", "PACK_F_THRUSTAEVIS_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave7",
+                    "enemies": ["PACK_G_WYVERN_01", "PACK_G_WYVERN_02", "PACK_G_DRAGONFLY_01", "PACK_G_DRAGONFLY_02", "PACK_G_THRUSTAEVIS_01"],
+                    "allies": [
+                      "STEPHANIVIEN_01",
+                      "JOYE_01",
+                      "GROUP_A_BALLISTA_01",
+                      "GROUP_B_BALLISTA_01",
+                      "GROUP_C_BALLISTA_01",
+                      "GROUP_A_HAILLENARTE_SPEAR_01",
+                      "GROUP_A_HAILLENARTE_SPEAR_02",
+                      "GROUP_B_HAILLENARTE_SPEAR_01",
+                      "GROUP_B_HAILLENARTE_SPEAR_02",
+                      "GROUP_C_HAILLENARTE_SPEAR_01",
+                      "GROUP_C_HAILLENARTE_SPEAR_02",
+                      "GROUP_A_HAILLENARTE_SWORD_01",
+                      "GROUP_A_HAILLENARTE_GUARD_01",
+                      "GROUP_B_HAILLENARTE_SWORD_01",
+                      "GROUP_B_HAILLENARTE_GUARD_01",
+                      "GROUP_C_HAILLENARTE_SWORD_01",
+                      "GROUP_C_HAILLENARTE_GUARD_01"
+                    ],
+                    "protect": ["STEPHANIVIEN_01", "JOYE_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 9,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["PACK_G_WYVERN_01", "PACK_G_WYVERN_02", "PACK_G_DRAGONFLY_01", "PACK_G_DRAGONFLY_02", "PACK_G_THRUSTAEVIS_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave8",
+                    "enemies": ["SVARA_01"],
+                    "allies": [
+                      "STEPHANIVIEN_01",
+                      "JOYE_01",
+                      "GROUP_A_BALLISTA_01",
+                      "GROUP_B_BALLISTA_01",
+                      "GROUP_C_BALLISTA_01",
+                      "GROUP_A_HAILLENARTE_SPEAR_01",
+                      "GROUP_A_HAILLENARTE_SPEAR_02",
+                      "GROUP_B_HAILLENARTE_SPEAR_01",
+                      "GROUP_B_HAILLENARTE_SPEAR_02",
+                      "GROUP_C_HAILLENARTE_SPEAR_01",
+                      "GROUP_C_HAILLENARTE_SPEAR_02",
+                      "GROUP_A_HAILLENARTE_SWORD_01",
+                      "GROUP_A_HAILLENARTE_GUARD_01",
+                      "GROUP_B_HAILLENARTE_SWORD_01",
+                      "GROUP_B_HAILLENARTE_GUARD_01",
+                      "GROUP_C_HAILLENARTE_SWORD_01",
+                      "GROUP_C_HAILLENARTE_GUARD_01"
+                    ],
+                    "protect": ["STEPHANIVIEN_01", "JOYE_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 10,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["SVARA_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {"instance": "duty", "function": "finish", "args": {"scene": 0, "protect": ["STEPHANIVIEN_01", "JOYE_01"]}}
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

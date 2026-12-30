@@ -1,5 +1,6 @@
 #include <ScriptObject.h>
 #include <Territory/InstanceContent.h>
+#include <Territory/Dungeon.h>
 #include <Actor/EventObject.h>
 
 using namespace Sapphire;
@@ -163,82 +164,15 @@ public:
 
     pEObj = instance.addEObj( "sgvf_a2d1_b0940", 2007178, 6275911, 6275973, 4, { 230.467407f, -456.457886f, 79.306190f }, 1.000000f, 0.000000f, 0 );
     // States -> fire_off (mask: 1) fire_on (mask: 2) fire_on2 (mask: 4)
+    instance.addEObj( "Transfer1", 2000700, 0, 78003801, 4, { -100.f, 395.f, -296.f }, 1.f, 0.f, 0 );
+    instance.addEObj( "Transfer2", 2000700, 0, 78003802, 4, { 261.f, 225.f, 272.f }, 1.f, 0.f, 0 );
+    instance.addEObj( "Transfer3", 2000700, 0, 78003803, 4, { 230.f, -96.f, -186.f }, 1.f, 0.f, 0 );
+    instance.getDungeon().load( "theAetherochemicalResearchFacility" );
   }
 
-  void onReset( InstanceContent& instance ) override
-  {
-  }
-
-  void onUpdate( InstanceContent& instance, uint64_t tickCount ) override
-  {
-  }
-
-  void onStateChange( InstanceContent& instance, InstanceContentState oldState, InstanceContentState newState ) override
-  {
-  }
-
-  //
-  // onTalk
-  //
   void onTalk( InstanceContent& instance, Entity::Player& player, Entity::EventObject& eobj, uint32_t eventId ) override
   {
-  }
-
-  void onTalk( InstanceContent& instance, Entity::Player& player, uint32_t eventId, uint64_t actorId ) override
-  {
-  }
-
-  //
-  // Teri / Position handling
-  //
-  void onEnterTerritory( InstanceContent& instance, Entity::Player& player, uint32_t eventId, uint16_t param1, uint16_t param2 ) override
-  {
-  }
-
-  void onLeaveTerritory( InstanceContent& instance, Entity::Player& player ) override
-  {
-  }
-
-  void onEnterMapRange( InstanceContent& instance, Entity::Player& player, const MapRangeEntry& mapRange ) override
-  {
-  }
-
-  void onExitMapRange( InstanceContent& instance, Entity::Player& player, const MapRangeEntry& mapRange ) override
-  {
-  }
-
-  void onEnterEventRange( InstanceContent& instance, Entity::Player& player, const InstanceObjectCache::GimmickRect& gimmickRect ) override
-  {
-  }
-
-  void onExitEventRange( InstanceContent& instance, Entity::Player& player, const InstanceObjectCache::GimmickRect& gimmickRect ) override
-  {
-  }
-
-  //
-  // Director and Custom Vars
-  //
-  void onDirectorSeqChange( InstanceContent& instance, uint8_t seq ) override
-  {
-  }
-
-  void onDirectorFlagChange( InstanceContent& instance, uint8_t flag ) override
-  {
-  }
-
-  void onDirectorVarChange( InstanceContent& instance, uint8_t var, uint8_t val ) override
-  {
-  }
-
-  void onCustomVarChange( InstanceContent& instance, uint32_t var, uint64_t val ) override
-  {
-  }
-
-  //
-  // Actor Events
-  //
-  void onActorDeath( InstanceContent& instance, Entity::Chara& chara ) override
-  {
+    instance.getDungeon().interact( player, eobj );
   }
 };
 

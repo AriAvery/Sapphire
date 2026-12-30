@@ -1,0 +1,329 @@
+{
+  "version": 31,
+  "key": "AFlarefortheDramatic",
+  "name": "A Flare for the Dramatic",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "Ymhitra",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5907982,
+      "hp": 9961,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 2,
+      "name": "Wolf",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5907983,
+      "hp": 23021,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 3,
+      "name": "Chalice",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5907984,
+      "hp": 115217,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "Sword",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5907985,
+      "hp": 7304,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "Staff",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5907986,
+      "hp": 7304,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 6,
+      "name": "Pentacle",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5907987,
+      "hp": 5534,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 7,
+      "name": "Comet",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5907988,
+      "hp": 1106800,
+      "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible", "Invisible"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 8,
+      "name": "Pitch",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5920798,
+      "hp": 11068,
+      "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible", "Invisible"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {"duty": "QuestBattleObjectives"},
+  "ambientActions": [
+    {"nameId": 1640, "baseId": 4832, "rotation": [119, 127, 121], "initialDelayMs": 5000, "cooldownMs": 9700, "range": 25, "fallbackPotency": 65},
+    {"nameId": 3881, "baseId": 4833, "rotation": [9, 11, 21], "initialDelayMs": 6000, "cooldownMs": 6200, "range": 5, "fallbackPotency": 95},
+    {"nameId": 3881, "baseId": 4833, "actionId": 1098, "initialDelayMs": 12000, "cooldownMs": 18100, "range": 6, "fallbackPotency": 90},
+    {"nameId": 3883, "baseId": 4835, "actionId": 1098, "initialDelayMs": 3500, "cooldownMs": 14200, "range": 6, "fallbackPotency": 65},
+    {
+      "nameId": 3884,
+      "baseId": 4836,
+      "rotation": [141, 148, 147, 152],
+      "initialDelayMs": 3100,
+      "cooldownMs": 6000,
+      "range": 25,
+      "fallbackPotency": 75
+    },
+    {"nameId": 3885, "baseId": 4837, "actionId": 127, "initialDelayMs": 4700, "cooldownMs": 8300, "range": 25, "fallbackPotency": 65},
+    {"nameId": 3882, "baseId": 4834, "actionId": 3431, "initialDelayMs": 1500, "cooldownMs": 4100, "range": 25, "fallbackPotency": 45},
+    {
+      "nameId": 3882,
+      "baseId": 4834,
+      "actionId": 5049,
+      "initialDelayMs": 5400,
+      "cooldownMs": 25000,
+      "range": 35,
+      "fallbackPotency": 90,
+      "target": "randomPlayer"
+    },
+    {
+      "nameId": 3882,
+      "baseId": 4834,
+      "actionId": 4839,
+      "initialDelayMs": 65300,
+      "cooldownMs": 32300,
+      "range": 40,
+      "fallbackPotency": 115,
+      "target": "randomPlayer"
+    },
+    {"nameId": 3882, "baseId": 4834, "actionId": 5051, "initialDelayMs": 83000, "cooldownMs": 52000, "range": 45, "targetSelf": true},
+    {
+      "nameId": 3882,
+      "baseId": 4834,
+      "actionId": 4840,
+      "initialDelayMs": 95200,
+      "cooldownMs": 52000,
+      "range": 35,
+      "fallbackPotency": 85,
+      "target": "randomPlayer"
+    },
+    {"nameId": 3885, "baseId": 4837, "actionId": 135, "initialDelayMs": 2000, "cooldownMs": 18000, "range": 30, "npcSkill": true, "support": {"bases": [4835], "hpMax": 54}},
+    {"nameId": 3885, "baseId": 4837, "actionId": 129, "initialDelayMs": 3000, "cooldownMs": 26000, "range": 30, "npcSkill": true, "support": {"bases": [4834, 4837], "skipStatus": 151}},
+    {"nameId": 1640, "baseId": 4832, "actionId": 129, "initialDelayMs": 3000, "cooldownMs": 26000, "range": 30, "npcSkill": true, "support": {"bases": [4832, 4833], "player": true, "skipStatus": 151}},
+    {"nameId": 3884, "baseId": 4836, "actionId": 142, "initialDelayMs": 12500, "cooldownMs": 8500, "range": 25, "npcSkill": true},
+    {"nameId": 3884, "baseId": 4836, "actionId": 151, "initialDelayMs": 13500, "cooldownMs": 41500, "range": 25, "npcSkill": true},
+    {"nameId": 3885, "baseId": 4837, "actionId": 132, "initialDelayMs": 12500, "cooldownMs": 32500, "range": 25, "npcSkill": true},
+    {"nameId": 3881, "baseId": 4833, "actionId": 17, "initialDelayMs": 8000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 3881, "baseId": 4833, "actionId": 19, "initialDelayMs": 18000, "cooldownMs": 68500, "range": 30, "npcSkill": true, "targetSelf": true}
+  ],
+  "instanceOwned": true,
+  "dutySupport": {"damage": {"statusId": 1041, "damageTaken": -25, "missingHpRegen": 8}},
+  "director": {
+    "name": "Duty",
+    "phases": [
+      {
+        "id": 1,
+        "name": "A Flare for the Dramatic",
+        "onEnter": [
+          {
+            "type": "mechanic",
+            "startTime": 0,
+            "data": {
+              "instance": "duty",
+              "function": "wave",
+              "args": {
+                "event": "Wave1",
+                "engage": {
+                  "Sword": ["Wolf", "player"],
+                  "Staff": ["Wolf", "player"],
+                  "Pentacle": ["Wolf", "player"],
+                  "Chalice": ["Wolf", "player"],
+                  "Ymhitra": ["Sword", "Staff", "Pentacle", "Chalice"],
+                  "Wolf": ["Sword", "Staff", "Pentacle", "Chalice"]
+                }
+              }
+            }
+          }
+        ],
+        "onExit": [],
+        "schedules": [
+          {
+            "id": 1,
+            "name": "Y'mhitra healing",
+            "description": "Y'mhitra healing",
+            "loopType": "infinite",
+            "loopCount": 0,
+            "loopIntervalMs": 6700,
+            "timepoints": [
+              {
+                "type": "mechanic",
+                "startTime": 1500,
+                "data": {
+                  "instance": "duty",
+                  "function": "heal",
+                  "args": {"caster": "Ymhitra", "targets": ["player", "Ymhitra", "Wolf"], "belowPercent": 75, "actionId": 120}
+                }
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "name": "Pentacle healing",
+            "description": "Pentacle healing",
+            "loopType": "infinite",
+            "loopCount": 0,
+            "loopIntervalMs": 9100,
+            "timepoints": [
+              {
+                "type": "mechanic",
+                "startTime": 5200,
+                "data": {
+                  "instance": "duty",
+                  "function": "heal",
+                  "args": {"caster": "Pentacle", "targets": ["Chalice", "Sword", "Staff", "Pentacle"], "belowPercent": 65, "actionId": 120}
+                }
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "name": "Sea of Pitch",
+            "description": "Sea of Pitch",
+            "loopType": "infinite",
+            "loopCount": 0,
+            "loopIntervalMs": 41200,
+            "timepoints": [
+              {
+                "type": "mechanic",
+                "startTime": 20500,
+                "data": {"instance": "duty", "function": "flare", "args": {"source": "Chalice", "actionId": 4841, "potency": 0}}
+              },
+              {
+                "type": "mechanic",
+                "startTime": 26700,
+                "data": {"instance": "duty", "function": "flare", "args": {"source": "Pitch", "actionId": 962, "potency": 85}}
+              }
+            ]
+          },
+          {
+            "id": 4,
+            "name": "Doomsday Comet",
+            "description": "Doomsday Comet",
+            "loopType": "infinite",
+            "loopCount": 0,
+            "loopIntervalMs": 130000,
+            "timepoints": [
+              {
+                "type": "mechanic",
+                "startTime": 41700,
+                "data": {"instance": "duty", "function": "flare", "args": {"source": "Chalice", "actionId": 4842, "potency": 0}}
+              },
+              {
+                "type": "mechanic",
+                "startTime": 50700,
+                "data": {"instance": "duty", "function": "flare", "args": {"source": "Comet", "actionId": 4843, "potency": 120}}
+              },
+              {
+                "type": "mechanic",
+                "startTime": 59900,
+                "data": {"instance": "duty", "function": "flare", "args": {"source": "Comet", "actionId": 4844, "potency": 75}}
+              },
+              {
+                "type": "mechanic",
+                "startTime": 72200,
+                "data": {"instance": "duty", "function": "flare", "args": {"source": "Chalice", "actionId": 4842, "potency": 0}}
+              },
+              {
+                "type": "mechanic",
+                "startTime": 81200,
+                "data": {"instance": "duty", "function": "flare", "args": {"source": "Comet", "actionId": 4843, "potency": 120}}
+              },
+              {
+                "type": "mechanic",
+                "startTime": 96400,
+                "data": {"instance": "duty", "function": "flare", "args": {"source": "Comet", "actionId": 4844, "potency": 75}}
+              },
+              {
+                "type": "mechanic",
+                "startTime": 109900,
+                "data": {"instance": "duty", "function": "flare", "args": {"source": "Chalice", "actionId": 4842, "potency": 0}}
+              },
+              {
+                "type": "mechanic",
+                "startTime": 118900,
+                "data": {"instance": "duty", "function": "flare", "args": {"source": "Comet", "actionId": 4843, "potency": 120}}
+              },
+              {
+                "type": "mechanic",
+                "startTime": 128100,
+                "data": {"instance": "duty", "function": "flare", "args": {"source": "Comet", "actionId": 4844, "potency": 75}}
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["Chalice", "Sword", "Staff", "Pentacle"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"scene": 0}}}
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -38,6 +38,42 @@ using namespace Sapphire::Network;
 using namespace Sapphire::Network::Packets;
 using namespace Sapphire::Network::Packets::WorldPackets::Server;
 
+namespace
+{
+  uint64_t estateKey( Common::LandIdent ident )
+  {
+    uint64_t key;
+    static_assert( sizeof( key ) == sizeof( ident ) );
+    std::memcpy( &key, &ident, sizeof( key ) );
+    return key;
+  }
+
+  // Slot inserts must fail on a conflict rather than evict an existing furnishing.
+  void putSlot( Db::Transaction& tx, Entity::Player& player, Common::LandIdent ident,
+                const ItemContainerPtr& container, uint16_t slot, const ItemPtr& item )
+  {
+    tx.execute( Db::LAND_INV_UP, estateKey( ident ), container->getId(), slot, item->getUId() );
+    player.changeSlot( container, slot, item );
+  }
+
+  void clearSlot( Db::Transaction& tx, Entity::Player& player, Common::LandIdent ident,
+                  const ItemContainerPtr& container, uint16_t slot, const ItemPtr& item )
+  {
+    if( tx.execute( Db::LAND_INV_DEL, estateKey( ident ), container->getId(), slot, item->getUId() ) != 1 )
+      throw Mysql::Error( "Estate inventory changed during transfer" );
+    tx.execute( Db::LAND_INV_DEL_ITEMPOS, item->getUId() );
+    player.changeSlot( container, slot, nullptr );
+  }
+
+  void moveFurnishing( Inventory::HousingItem& item, Common::Vector3 pos, float rot )
+  {
+    auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
+    db.execute( Db::LAND_INV_MOVE, pos.x, pos.y, pos.z, rot, item.getUId() );
+    item.setPos( pos );
+    item.setRot( rot );
+  }
+}
+
 HousingMgr::HousingMgr()
 {
   m_containerMap[ 0 ] = std::make_pair( Common::InventoryType::HousingInteriorPlacedItems1, Common::InventoryType::HousingInteriorStoreroom1 );
@@ -118,38 +154,36 @@ bool HousingMgr::loadEstateInventories()
 
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
 
-  auto stmt = db.getPreparedStatement( Db::LAND_INV_SEL_ALL );
-  auto res = db.query( stmt );
-  if( !res )
-    return false;
-
   uint32_t itemCount = 0;
-  while( res->next() )
+  for( auto row : db.query( Db::LAND_INV_SEL_ALL ) )
   {
     //uint64_t uId, uint32_t catalogId, uint64_t model1, uint64_t model2, bool isHq
-    auto ident = res->getUInt64( "LandIdent" );
-    auto containerId = res->getUInt16( "ContainerId" );
-    auto itemId = res->getUInt64( "ItemId" );
-    auto slot = res->getUInt16( "SlotId" );
-    auto catalogId = res->getUInt( "catalogId" );
-    auto stain = res->getUInt8( "stain" );
-    auto characterId = res->getUInt64( "CharacterId" );
-
+    auto ident = row.get< uint64_t >( "LandIdent" );
+    auto containerId = row.get< uint16_t >( "ContainerId" );
+    auto itemId = row.get< uint64_t >( "ItemId" );
+    auto slot = row.get< uint16_t >( "SlotId" );
+    auto catalogId = row.get< uint32_t >( "catalogId" );
+    auto stain = row.get< uint8_t >( "stain" );
+    if( !catalogId )
+    {
+      Logger::error( "Missing item {} in estate {}", itemId, ident );
+      return false;
+    }
     auto item = Inventory::make_HousingItem( itemId, catalogId );
     item->setStain( stain );
-    item->setStackSize( 1 );
-    // todo: need to set the owner character id on the item
+    item->setStackSize( row.get< uint32_t >( "stack" ) );
+    item->setHq( ( row.get< uint32_t >( "flags" ) & 1 ) != 0 );
 
     // set world pos on item if its in an placed item container
     if( isPlacedItemsInventory( static_cast< Common::InventoryType >( containerId ) ) )
     {
       item->setPos( {
-        res->getFloat( "PosX" ),
-        res->getFloat( "PosY" ),
-        res->getFloat( "PosZ" )
+        row.get< float >( "PosX" ),
+        row.get< float >( "PosY" ),
+        row.get< float >( "PosZ" )
       } );
 
-      item->setRot( res->getFloat( "Rotation" ) );
+      item->setRot( row.get< float >( "Rotation" ) );
     }
 
     ContainerIdToContainerMap& estateInv = m_estateInventories[ ident ];
@@ -178,35 +212,30 @@ void HousingMgr::initLandCache()
 {
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
 
-  auto stmt = db.getPreparedStatement( Db::LAND_SEL_ALL );
-  auto res = db.query( stmt );
-  if( !res )
-    return;
-
-  while( res->next() )
+  for( auto row : db.query( Db::LAND_SEL_ALL ) )
   {
     LandCacheEntry entry;
 
     // land stuff
-    entry.m_landSetId = res->getUInt64( "LandSetId" );
-    entry.m_landId = static_cast< uint16_t >( res->getUInt( "LandId" ) );
+    entry.m_landSetId = row.get< uint64_t >( "LandSetId" );
+    entry.m_landId = static_cast< uint16_t >( row.get< uint32_t >( "LandId" ) );
 
-    entry.m_type = static_cast< Common::LandType >( res->getUInt( "Type" ) );
-    entry.m_size = static_cast< Common::HouseSize >( res->getUInt8( "Size" ) );
-    entry.m_status = static_cast< Common::HouseStatus >( res->getUInt8( "Status" ) );
-    entry.m_currentPrice = res->getUInt64( "LandPrice" );
-    entry.m_updateTime = res->getUInt64( "UpdateTime" );
-    entry.m_ownerId = res->getUInt64( "OwnerId" );
+    entry.m_type = static_cast< Common::LandType >( row.get< uint32_t >( "Type" ) );
+    entry.m_size = static_cast< Common::HouseSize >( row.get< uint8_t >( "Size" ) );
+    entry.m_status = static_cast< Common::HouseStatus >( row.get< uint8_t >( "Status" ) );
+    entry.m_currentPrice = row.get< uint64_t >( "LandPrice" );
+    entry.m_updateTime = row.get< uint64_t >( "UpdateTime" );
+    entry.m_ownerId = row.get< uint64_t >( "OwnerId" );
 
-    entry.m_houseId = res->getUInt64( "HouseId" );
+    entry.m_houseId = row.get< uint64_t >( "HouseId" );
 
     // house stuff
-    entry.m_estateWelcome = res->getString( "Welcome" );
-    entry.m_estateComment = res->getString( "Comment" );
-    entry.m_estateName = res->getString( "HouseName" );
-    entry.m_buildTime = res->getUInt64( "BuildTime" );
-    entry.m_endorsements = res->getUInt64( "Endorsements" );
-    entry.m_hasAetheryte = res->getBoolean( "Aetheryte" );
+    entry.m_estateWelcome = row.get< std::string >( "Welcome" );
+    entry.m_estateComment = row.get< std::string >( "Comment" );
+    entry.m_estateName = row.get< std::string >( "HouseName" );
+    entry.m_buildTime = row.get< uint64_t >( "BuildTime" );
+    entry.m_endorsements = row.get< uint64_t >( "Endorsements" );
+    entry.m_hasAetheryte = row.get< bool >( "Aetheryte" );
 
     m_landCache[ entry.m_landSetId ].push_back( entry );
 
@@ -277,16 +306,6 @@ void HousingMgr::initLandCache()
   }
 }
 
-uint64_t HousingMgr::getNextHouseId()
-{
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto pQR = db.query( "SELECT MAX( HouseId ) FROM house" );
-
-  if( !pQR || !pQR->next() )
-    return 0;
-
-  return pQR->getUInt64( 1 ) + 1;
-}
 
 uint32_t HousingMgr::toLandSetId( int16_t territoryTypeId, int16_t wardId ) const
 {
@@ -297,18 +316,21 @@ LandPtr HousingMgr::getLandByOwnerId( uint64_t id )
 {
 
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto res = db.query( "SELECT LandSetId, LandId FROM land WHERE OwnerId = " + std::to_string( id ) );
+  auto row = db.queryOne( "SELECT LandSetId, LandId FROM land WHERE OwnerId = " + std::to_string( id ) );
 
-  if( !res || !res->next() )
+  if( !row )
     return nullptr;
 
+  auto landSetId = row->get< uint32_t >( 1 );
+  auto landId = row->get< uint32_t >( 2 );
+
   auto& teriMgr = Common::Service< TerritoryMgr >::ref();
-  auto pTeri = teriMgr.getTerritoryByGuId( res->getUInt( 1 ) );
+  auto pTeri = teriMgr.getTerritoryByGuId( landSetId );
   auto hZone = std::dynamic_pointer_cast< HousingZone >( pTeri );
   if( !hZone )
     return nullptr;
 
-  return hZone->getLand( static_cast< uint8_t >( res->getUInt( 2 ) ) );
+  return hZone->getLand( static_cast< uint8_t >( landId ) );
 }
 
 void HousingMgr::sendLandSignOwned( Entity::Player& player, const Common::LandIdent ident )
@@ -574,16 +596,9 @@ void HousingMgr::sendEstateGreeting( Entity::Player& player, const Common::LandI
   server.queueForPlayer( player.getCharacterId(), greetingPacket );
 }
 
-bool HousingMgr::initHouseModels( Entity::Player& player, LandPtr land, uint32_t presetCatalogId )
+bool HousingMgr::initHouseModels( Db::Transaction& tx, Entity::Player& player, Common::LandIdent ident, uint32_t presetCatalogId )
 {
-  auto house = land->getHouse();
-  assert( house );
-
-  // add containers to inv collection
-  auto& houseInventory = getEstateInventory( house->getLandIdent() );
-  houseInventory[ Common::InventoryType::HousingInteriorAppearance ];// = intContainer;
-  houseInventory[ Common::InventoryType::HousingExteriorAppearance ];// = extContainer;
-
+  auto& houseInventory = getEstateInventory( ident );
   auto& exdData = Common::Service< Sapphire::Data::ExdData >::ref();
   auto preset = exdData.getRow< Excel::HousingPreset >( getItemAdditionalData( presetCatalogId ) );
   if( !preset )
@@ -594,14 +609,10 @@ bool HousingMgr::initHouseModels( Entity::Player& player, LandPtr land, uint32_t
   if( !player.findFirstItemWithId( presetCatalogId, foundItem ) )
     return false;
 
-  auto item = getHousingItemFromPlayer( player, foundItem.first, foundItem.second );
-  if( !item )
+  auto permit = player.dropInventoryItem( foundItem.first, foundItem.second );
+  if( !permit || permit->getStackSize() != 1 )
     return false;
-
-  // move preset item into ext appearance container
-  houseInventory[ Common::InventoryType::HousingExteriorAppearance ]->setItem( Common::HouseExteriorSlot::HousePermit, item );
-
-  // high iq shit
+  putSlot( tx, player, ident, houseInventory.at( Common::HousingExteriorAppearance ), Common::HousePermit, permit );
   auto invMap = std::map< uint16_t, std::map< uint32_t, int32_t > >
   {
     // external
@@ -637,9 +648,7 @@ bool HousingMgr::initHouseModels( Entity::Player& player, LandPtr land, uint32_t
     }
   };
 
-  auto& invMgr = Common::Service< InventoryMgr >::ref();
-
-  // create and link items
+  // Create and link all parts before publishing the house.
   for( auto& destContainer : invMap )
   {
     auto& container = houseInventory[ destContainer.first ];
@@ -650,77 +659,44 @@ bool HousingMgr::initHouseModels( Entity::Player& player, LandPtr land, uint32_t
       if( itemIt.second == 0 )
         continue;
 
-      auto pItem = invMgr.createItem( player, static_cast< uint32_t >( itemIt.second ) );
+      auto pItem = player.createItem( static_cast< uint32_t >( itemIt.second ) );
+      if( !pItem )
+        return false;
 
-      container->setItem( static_cast< uint8_t >( itemIt.first ), pItem );
+      putSlot( tx, player, ident, container, itemIt.first, pItem );
     }
-
-    invMgr.saveHousingContainer( land->getLandIdent(), container );
   }
-
-  // lift off
-  updateHouseModels( house );
-
   return true;
-}
-
-void HousingMgr::createHouse( Sapphire::HousePtr house ) const
-{
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-
-  auto stmt = db.getPreparedStatement( Db::HOUSING_HOUSE_INS );
-  // LandSetId, HouseId, HouseName
-
-  stmt->setUInt( 1, house->getLandSetId() );
-  stmt->setUInt( 2, house->getId() );
-  stmt->setString( 3, house->getHouseName() );
-
-  db.execute( stmt );
-}
-
-void HousingMgr::deleteHouse( Sapphire::HousePtr house ) const
-{
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto stmt = db.getPreparedStatement( Db::HOUSING_HOUSE_DEL );
-  stmt->setUInt( 1, house->getId() );
-  db.execute( stmt );
 }
 
 void HousingMgr::buildPresetEstate( Entity::Player& player, HousingZone& zone, uint8_t plotNum, uint32_t presetCatalogId )
 {
-  auto& server = Common::Service< World::WorldServer >::ref();
-
   auto pLand = zone.getLand( plotNum );
-  if( !pLand || !hasPermission( player, *pLand, 0 ) )
+  if( !pLand || pLand->getHouse() || !hasPermission( player, *pLand, 0 ) )
     return;
-
-  // create house
-  auto ident = pLand->getLandIdent();
-  // TODO: getNextHouseId returns uint64_t but house id is uint32_t?
-  auto house = make_House( getNextHouseId(), pLand->getLandSetId(), ident, "Estate #" + std::to_string( ident.landId + 1 ), "" );
+  const auto ident = pLand->getLandIdent();
+  const auto name = "Estate #" + std::to_string( ident.landId + 1 );
+  HousePtr house;
+  if( !player.commitChange( [&]( Db::Transaction& tx )
+  {
+    tx.execute( Db::HOUSING_HOUSE_INS, pLand->getLandSetId(), name );
+    const auto id = tx.lastInsertId();
+    if( tx.execute( Db::HOUSING_LINK, id, Common::HouseStatus::PrivateEstate, Common::LandType::Private,
+                    pLand->getLandSetId(), ident.landId, pLand->getOwnerId(), 0 ) != 1 )
+      return false;
+    house = make_House( id, pLand->getLandSetId(), ident, name, "" );
+    return initHouseModels( tx, player, ident, presetCatalogId );
+  } ) )
+    return;
 
   pLand->setHouse( house );
-
-  // create inventory items
-  if( !initHouseModels( player, pLand, presetCatalogId ) )
-  {
-    pLand->setHouse( nullptr );
-    Logger::error( "House failed building because of initHouseModels failed" );
-    return;
-  }
-
-  auto& eventMgr = Common::Service< World::Manager::EventMgr >::ref();
-
-  createHouse( house );
-
+  updateHouseModels( house );
   pLand->setStatus( Common::HouseStatus::PrivateEstate );
   pLand->setLandType( Common::LandType::Private );
   zone.sendLandUpdate( plotNum );
-
   Network::Util::Packet::sendActorControl( player, player.getId(), ActorControl::BuildPresetResponse, plotNum );
 
-  pLand->updateLandDb();
-
+  auto& eventMgr = Common::Service< World::Manager::EventMgr >::ref();
   // start house built event
   // CmnDefHousingBuildHouse_00149
   eventMgr.eventStart( player, player.getId(), 0x000B0095, Event::EventHandler::EventType::Housing, 1, 1 );
@@ -974,257 +950,88 @@ uint32_t HousingMgr::getItemAdditionalData( uint32_t catalogId )
 
 bool HousingMgr::isPlacedItemsInventory( Sapphire::Common::InventoryType type )
 {
-  return type == Common::InventoryType::HousingExteriorPlacedItems  ||
-         type == Common::InventoryType::HousingInteriorPlacedItems1 ||
-         type == Common::InventoryType::HousingInteriorPlacedItems2 ||
-         type == Common::InventoryType::HousingInteriorPlacedItems3 ||
-         type == Common::InventoryType::HousingInteriorPlacedItems4 ||
-         type == Common::InventoryType::HousingInteriorPlacedItems5 ||
-         type == Common::InventoryType::HousingInteriorPlacedItems6;
+  return type == Common::HousingExteriorPlacedItems ||
+         std::find( m_internalPlacedItemContainers.begin(), m_internalPlacedItemContainers.end(), type ) !=
+             m_internalPlacedItemContainers.end();
 }
 
 void HousingMgr::reqPlaceHousingItem( Entity::Player& player, uint16_t landId, uint16_t containerId, uint8_t slotId,
                                       Common::Vector3 pos, float rotation )
 {
-  auto& server = Common::Service< World::WorldServer >::ref();
-  auto& teriMgr = Common::Service< TerritoryMgr >::ref();
-  auto pZone = teriMgr.getTerritoryByGuId( player.getTerritoryId() );
-
-  // retail process is:
-  //  - unlink item from current container
-  //  - add it to destination container
-  //  - resend container
-  //  - send spawn packet
-  //  - send actrl 3f3, all params are 0
-
-  LandPtr land;
-  bool isOutside = false;
-
-  // inside housing territory
-  if( auto zone = std::dynamic_pointer_cast< HousingZone >( pZone ) )
-  {
-    land = zone->getLand( static_cast< uint8_t >( landId ) );
-
-    isOutside = true;
-  }
-  // otherwise, inside a house. landId is 0 when inside a plot
-  else if( auto zone = std::dynamic_pointer_cast< Territory::Housing::HousingInteriorTerritory >( pZone ) )
-  {
-    // todo: this whole process is retarded and needs to be fixed
-    // perhaps maintain a list of estates by ident inside housingmgr?
-    auto ident = zone->getLandIdent();
-    auto landSetId = toLandSetId( ident.territoryTypeId, ident.wardNum );
-
-    auto pTeri = teriMgr.getTerritoryByGuId( landSetId );
-    auto hZone = std::dynamic_pointer_cast< HousingZone >( pTeri );
-
-    land = hZone->getLand( static_cast< uint8_t >( ident.landId ) );
-  }
-  // wtf?
-  else
-    return;
-
-  if( !land || !hasPermission( player, *land, 0 ) )
-    return;
-
-  // todo: check item position and make sure it's not outside the plot
-  // anecdotal evidence on reddit seems to imply retail uses a radius based check
-
-  // unlink item
-  Inventory::HousingItemPtr item;
-
-  if( containerId == Common::InventoryType::Bag0 ||
-      containerId == Common::InventoryType::Bag1 ||
-      containerId == Common::InventoryType::Bag2 ||
-      containerId == Common::InventoryType::Bag3 )
-  {
-    item = getHousingItemFromPlayer( player, static_cast< Common::InventoryType >( containerId ), slotId );
-    if( !item )
-      return;
-
-    // set params
-    item->setPos( pos );
-    item->setRot( rotation );
-  }
-  else
-  {
-    PlayerMgr::sendUrgent( player, "The inventory you are using to place an item is not supported." );
-    return;
-  }
-
-  auto ident = land->getLandIdent();
-
-  bool status = false;
-
-  if( isOutside )
-    status = placeExternalItem( player, item, ident );
-  else
-    status = placeInteriorItem( player, item );
-
-  if( status )
-    Network::Util::Packet::sendActorControlSelf( player, player.getId(), 0x3f3 );
-  else
-    PlayerMgr::sendUrgent( player, "An internal error occurred when placing the item." );
+  depositItem( player, landId, containerId, slotId, &pos, rotation );
 }
 
 void HousingMgr::reqPlaceItemInStore( Entity::Player& player, uint16_t landId, uint16_t containerId, uint8_t slotId )
 {
+  depositItem( player, landId, containerId, slotId, nullptr, 0 );
+}
+
+void HousingMgr::depositItem( Entity::Player& player, uint16_t landId, uint16_t bag, uint8_t slot,
+                              const Common::Vector3* position, float rotation )
+{
+  if( bag > Common::Bag3 || !player.isValidInventoryContainer( bag ) )
+    return;
+  auto source = player.getItemAt( bag, slot );
+  if( !source || source->getStackSize() != 1 )
+    return;
+
+  auto& territories = Common::Service< TerritoryMgr >::ref();
+  auto zone = territories.getTerritoryByGuId( player.getTerritoryId() );
+  auto exterior = std::dynamic_pointer_cast< HousingZone >( zone );
+  auto interior = std::dynamic_pointer_cast< Territory::Housing::HousingInteriorTerritory >( zone );
   LandPtr land;
-  bool isOutside = false;
-
-  auto& teriMgr = Common::Service< World::Manager::TerritoryMgr >::ref();
-  auto pZone = teriMgr.getTerritoryByGuId( player.getTerritoryId() );
-
-  if( auto zone = std::dynamic_pointer_cast< HousingZone >( pZone ) )
+  if( exterior )
+    land = exterior->getLand( static_cast< uint8_t >( landId ) );
+  else if( interior )
   {
-    land = zone->getLand( static_cast< uint8_t >( landId ) );
-    isOutside = true;
+    const auto ident = interior->getLandIdent();
+    auto ward = std::dynamic_pointer_cast< HousingZone >(
+      territories.getTerritoryByGuId( toLandSetId( ident.territoryTypeId, ident.wardNum ) ) );
+    if( ward )
+      land = ward->getLand( static_cast< uint8_t >( ident.landId ) );
   }
-  else if( auto zone = std::dynamic_pointer_cast< Territory::Housing::HousingInteriorTerritory >( pZone ) )
-  {
-    // todo: this whole process is retarded and needs to be fixed
-    // perhaps maintain a list of estates by ident inside housingmgr?
-    auto ident = zone->getLandIdent();
-    auto landSetId = toLandSetId( ident.territoryTypeId, ident.wardNum );
-
-    auto pTeri = teriMgr.getTerritoryByGuId( landSetId );
-    auto hZone = std::dynamic_pointer_cast< HousingZone >( pTeri );
-    if( !hZone )
-      return;
-
-    land = hZone->getLand( static_cast< uint8_t >( ident.landId ) );
-  }
-
   if( !land || !hasPermission( player, *land, 0 ) )
     return;
 
-  auto& invMgr = Common::Service< InventoryMgr >::ref();
-  auto ident = land->getLandIdent();
-  auto& containers = getEstateInventory( ident );
-
-  if( isOutside )
+  const auto ident = land->getLandIdent();
+  Inventory::InventoryContainerPair dest;
+  const auto& inside = position ? m_internalPlacedItemContainers : m_internalStoreroomContainers;
+  auto container = getFreeEstateInventorySlot( ident, dest, exterior ?
+      Inventory::InventoryTypeList{ position ? Common::HousingExteriorPlacedItems : Common::HousingExteriorStoreroom } : inside );
+  if( !container )
   {
-    auto& container = containers[ Common::InventoryType::HousingExteriorStoreroom ];
-
-    auto freeSlot = container->getFreeSlot();
-    if( freeSlot == -1 )
-      return;
-
-    auto item = getHousingItemFromPlayer( player, static_cast< Common::InventoryType >( containerId ), slotId );
-    if( !item )
-      return;
-
-    container->setItem( static_cast< uint8_t >( freeSlot ), item );
-    invMgr.sendInventoryContainer( player, container );
-    invMgr.saveHousingContainer( ident, container );
+    PlayerMgr::sendUrgent( player, "The estate inventory is full." );
+    return;
   }
+
+  auto item = Inventory::make_HousingItem( source->getUId(), source->getId() );
+  static_cast< Item& >( *item ) = *source;
+  if( !player.commitChange( [&]( Db::Transaction& tx )
+  {
+    if( player.dropInventoryItem( static_cast< Common::InventoryType >( bag ), slot ) != source )
+      return false;
+    putSlot( tx, player, ident, container, dest.second, item );
+    if( position )
+    {
+      item->setPos( *position );
+      item->setRot( rotation );
+      tx.execute( Db::LAND_INV_UP_ITEMPOS, item->getUId(), position->x, position->y, position->z, rotation );
+    }
+    return true;
+  } ) )
+    return;
+
+  Common::Service< InventoryMgr >::ref().sendInventoryContainer( player, container );
+  if( !position )
+    return;
+  if( exterior )
+    exterior->spawnYardObject( ident.landId, dest.second, *item );
   else
   {
-    for( auto houseContainer : m_internalStoreroomContainers )
-    {
-      auto it = containers.find( houseContainer );
-      if( it == containers.end() )
-        continue;
-
-      auto container = it->second;
-      auto freeSlot = container->getFreeSlot();
-      if( freeSlot == -1 )
-      {
-        continue;
-      }
-
-      auto item = getHousingItemFromPlayer( player, static_cast< Common::InventoryType >( containerId ), slotId );
-      if( !item )
-        return;
-
-      container->setItem( static_cast< uint8_t >( freeSlot ), item );
-      invMgr.sendInventoryContainer( player, container );
-      invMgr.saveHousingContainer( ident, container );
-    }
+    const auto index = std::find( inside.begin(), inside.end(), dest.first ) - inside.begin();
+    interior->spawnHousingObject( static_cast< uint8_t >( index ), dest.second, dest.first, item );
   }
-}
-
-bool HousingMgr::placeExternalItem( Entity::Player& player, Inventory::HousingItemPtr item, Common::LandIdent ident )
-{
-  auto& invMgr = Common::Service< InventoryMgr >::ref();
-
-  auto& container = getEstateInventory( ident )[ Common::InventoryType::HousingExteriorPlacedItems ];
-
-  auto freeSlot = container->getFreeSlot();
-
-  // todo: what happens when this fails? at the moment the player will just lose the item
-  if( freeSlot == -1 )
-    return false;
-
-  // add item to inv
-  container->setItem( static_cast< uint8_t >( freeSlot ), item );
-
-  // we need to save the item again as removing it from the container on the player will remove it from charaglobalitem
-  // todo: this needs to be handled a bit better as it might be possible to overwrite another item that is created in the meantime
-  invMgr.saveItem( player, item );
-
-  invMgr.sendInventoryContainer( player, container );
-  invMgr.saveHousingContainer( ident, container );
-  invMgr.updateHousingItemPosition( item );
-
-  auto& teriMgr = Common::Service< TerritoryMgr >::ref();
-  auto pZone = teriMgr.getTerritoryByGuId( player.getTerritoryId() );
-
-  // add to zone and spawn
-  auto zone = std::dynamic_pointer_cast< HousingZone >( pZone );
-  assert( zone );
-
-  zone->spawnYardObject( ident.landId, static_cast< uint16_t >( freeSlot ), *item );
-
-  return true;
-}
-
-bool HousingMgr::placeInteriorItem( Entity::Player& player, Inventory::HousingItemPtr item )
-{
-  auto& invMgr = Common::Service< InventoryMgr >::ref();
-  auto& teriMgr = Common::Service< World::Manager::TerritoryMgr >::ref();
-  auto pZone = teriMgr.getTerritoryByGuId( player.getTerritoryId() );
-
-  auto zone = std::dynamic_pointer_cast< Territory::Housing::HousingInteriorTerritory >( pZone );
-  assert( zone );
-
-  auto ident = zone->getLandIdent();
-
-  auto& containers = getEstateInventory( ident );
-
-  // find first free container
-  uint8_t containerIdx = 0;
-  for( auto containerId : m_internalPlacedItemContainers )
-  {
-    auto it = containers.find( containerId );
-    if( it == containers.end() )
-      continue;
-
-    auto container = it->second;
-    auto freeSlot = container->getFreeSlot();
-    if( freeSlot == -1 )
-    {
-      containerIdx++;
-      continue;
-    }
-
-    // have a free slot
-    container->setItem( static_cast< uint8_t >( freeSlot ), item );
-
-    // resend container
-    invMgr.sendInventoryContainer( player, container );
-    invMgr.saveHousingContainer( ident, container );
-    invMgr.updateHousingItemPosition( item );
-
-    zone = std::dynamic_pointer_cast< Territory::Housing::HousingInteriorTerritory >( pZone );
-    assert( zone );
-
-    zone->spawnHousingObject( containerIdx, static_cast< uint16_t >( freeSlot ), containerId, item );
-
-    return true;
-  }
-
-  return false;
+  Network::Util::Packet::sendActorControlSelf( player, player.getId(), 0x3f3 );
 }
 
 Common::Furniture HousingMgr::getYardObjectForItem( Inventory::HousingItemPtr item ) const
@@ -1287,7 +1094,7 @@ void HousingMgr::reqMoveHousingItem( Entity::Player& player, Common::LandIdent i
   const auto block = static_cast< uint8_t >( ident.landId );
   const auto location = ( static_cast< uint32_t >( block ) << 16 ) | storage;
 
-  auto land = ward ? ward->getLand( block ) : nullptr;
+  auto land = ward ? ward->getLand( ident.landId ) : nullptr;
   const auto current = room ? room->getLandIdent() : ident;
   const bool inEstate = room ? current.landId == ident.landId && current.wardNum == ident.wardNum &&
                                current.territoryTypeId == ident.territoryTypeId
@@ -1310,9 +1117,7 @@ void HousingMgr::reqMoveHousingItem( Entity::Player& player, Common::LandIdent i
     return;
   }
 
-  item->setPos( pos );
-  item->setRot( rot );
-  Common::Service< InventoryMgr >::ref().updateHousingItemPosition( item );
+  moveFurnishing( *item, pos, rot );
 
   if( room )
   {
@@ -1377,62 +1182,13 @@ bool HousingMgr::removeInternalItem( Entity::Player& player, Territory::Housing:
   else
     containerIdx = -1;
 
-  // its possible to remove an item from any container in basically all these remove functions
-  // eg, remove a permit and reuse it elsewhere
-  // I'm not going to bother fixing it for now, but worth noting for future reference
-
+  if( containerIdx == -1 && std::find( m_internalStoreroomContainers.begin(), m_internalStoreroomContainers.end(),
+                                      containerId ) == m_internalStoreroomContainers.end() )
+    return false;
   auto it = containers.find( containerId );
-  if( it == containers.end() )
+  if( it == containers.end() || !withdrawItem( player, terri.getLandIdent(), it->second, slotId, sendToStoreroom, false ) )
     return false;
 
-  auto container = it->second;
-
-  auto item = std::dynamic_pointer_cast< Inventory::HousingItem >( container->getItem( static_cast< uint8_t >( slotId ) ) );
-  if( !item )
-    return false;
-
-  if( !sendToStoreroom )
-  {
-    // make sure the player has a free inv slot first
-    Inventory::InventoryContainerPair containerPair;
-    if( !player.getFreeInventoryContainerSlot( containerPair ) )
-      return false;
-
-    auto& invMgr = Common::Service< InventoryMgr >::ref();
-
-    // remove it from housing inventory
-    container->removeItem( static_cast< uint8_t >( slotId ) );
-    invMgr.sendInventoryContainer( player, container );
-    invMgr.removeHousingItemPosition( *item );
-    invMgr.removeItemFromHousingContainer( terri.getLandIdent(), containerId, slotId );
-
-    // add to player inv
-    player.insertInventoryItem( containerPair.first, containerPair.second, item );
-
-    // todo: set item as bound/unsellable/untradable
-  }
-  else
-  {
-    ItemContainerPtr freeContainer;
-    Inventory::InventoryContainerPair freeSlotPair;
-    freeContainer = getFreeEstateInventorySlot( terri.getLandIdent(), freeSlotPair, m_internalStoreroomContainers );
-
-    if( !freeContainer )
-      return false;
-
-    auto& invMgr = Common::Service< InventoryMgr >::ref();
-
-    container->removeItem( static_cast< uint8_t >( slotId ) );
-    invMgr.sendInventoryContainer( player, container );
-    invMgr.removeHousingItemPosition( *item );
-    invMgr.removeItemFromHousingContainer( terri.getLandIdent(), containerId, slotId );
-
-    freeContainer->setItem( static_cast< uint8_t >( slotId ), item );
-    invMgr.sendInventoryContainer( player, freeContainer );
-    invMgr.saveHousingContainer( terri.getLandIdent(), freeContainer );
-  }
-
-  // despawn
   if( containerIdx != -1 )
   {
     auto arraySlot = ( containerIdx * 50 ) + slotId;
@@ -1451,50 +1207,11 @@ bool HousingMgr::removeExternalItem( Entity::Player& player, HousingZone& terri,
   if( it == containers.end() )
     return false;
 
-  auto& sourceContainer = it->second;
-
-  auto item = std::dynamic_pointer_cast< Inventory::HousingItem >( sourceContainer->getItem( slotId ) );
-  if( !item )
+  if( containerType != Common::HousingExteriorPlacedItems && containerType != Common::HousingExteriorStoreroom )
     return false;
-
-  bool shouldDespawnItem = containerType != Common::InventoryType::HousingExteriorStoreroom;
-
-  auto& invMgr = Common::Service< InventoryMgr >::ref();
-
-  if( sendToStoreroom )
-  {
-    auto& storeroomContainer = containers[ containerType ];
-    auto freeSlot = storeroomContainer->getFreeSlot();
-
-    if( freeSlot == -1 )
-      return false;
-
-    sourceContainer->removeItem( slotId );
-    invMgr.sendInventoryContainer( player, sourceContainer );
-    invMgr.removeItemFromHousingContainer( land.getLandIdent(), sourceContainer->getId(), slotId );
-    invMgr.removeHousingItemPosition( *item );
-
-    storeroomContainer->setItem( static_cast< uint8_t >( freeSlot ), item );
-    invMgr.sendInventoryContainer( player, storeroomContainer );
-    invMgr.saveHousingContainer( land.getLandIdent(), storeroomContainer );
-  }
-  else
-  {
-    Inventory::InventoryContainerPair containerPair;
-    if( !player.getFreeInventoryContainerSlot( containerPair ) )
-      return false;
-
-    // remove from housing inv
-    sourceContainer->removeItem( slotId );
-    invMgr.sendInventoryContainer( player, sourceContainer );
-    invMgr.removeHousingItemPosition( *item );
-    invMgr.removeItemFromHousingContainer( land.getLandIdent(), sourceContainer->getId(), slotId );
-
-    // add to player inv
-    player.insertInventoryItem( containerPair.first, containerPair.second, item );
-  }
-
-  if( shouldDespawnItem )
+  if( !withdrawItem( player, land.getLandIdent(), it->second, slotId, sendToStoreroom, true ) )
+    return false;
+  if( containerType == Common::HousingExteriorPlacedItems )
     terri.despawnYardObject( land.getLandIdent().landId, slotId );
 
   return true;
@@ -1602,13 +1319,43 @@ bool HousingMgr::hasPermission( Entity::Player& player, Sapphire::Land& land, ui
   return false;
 }
 
-Inventory::HousingItemPtr HousingMgr::getHousingItemFromPlayer( Entity::Player& player, Common::InventoryType type, uint8_t slot )
+bool HousingMgr::withdrawItem( Entity::Player& player, Common::LandIdent ident, ItemContainerPtr source,
+                               uint16_t slot, bool toStore, bool exterior )
 {
-  auto tmpItem = player.dropInventoryItem( type, slot );
-  if( !tmpItem )
-    return nullptr;
+  auto item = source->getItem( slot );
+  if( !item )
+    return false;
+  Inventory::InventoryContainerPair dest;
+  ItemContainerPtr store;
+  if( toStore )
+  {
+    if( !isPlacedItemsInventory( static_cast< Common::InventoryType >( source->getId() ) ) )
+      return false;
+    store = getFreeEstateInventorySlot( ident, dest, exterior ?
+        Inventory::InventoryTypeList{ Common::HousingExteriorStoreroom } : m_internalStoreroomContainers );
+    if( !store )
+      return false;
+  }
+  else if( !player.getFreeInventoryContainerSlot( dest ) )
+    return false;
 
-  return Inventory::make_HousingItem( tmpItem->getUId(), tmpItem->getId() );
+  player.commitChange( [&]( Db::Transaction& tx )
+  {
+    clearSlot( tx, player, ident, source, slot, item );
+    if( store )
+      putSlot( tx, player, ident, store, dest.second, item );
+    else
+    {
+      tx.execute( Db::LAND_INV_OWNER, player.getCharacterId(), item->getUId() );
+      player.insertInventoryItem( dest.first, dest.second, item );
+    }
+    return true;
+  } );
+  auto& inventories = Common::Service< InventoryMgr >::ref();
+  inventories.sendInventoryContainer( player, source );
+  if( store )
+    inventories.sendInventoryContainer( player, store );
+  return true;
 }
 
 void HousingMgr::removeHouse( Entity::Player& player, uint16_t plot )
@@ -1639,45 +1386,41 @@ void HousingMgr::removeHouse( Entity::Player& player, uint16_t plot )
   if( !land || !land->getHouse() )
     return;
 
-  auto& interiorContainer = getEstateInventory( land->getLandIdent() )[ Common::InventoryType::HousingInteriorAppearance ];
-  auto& invMgr = Common::Service< InventoryMgr >::ref();
-
-  std::unordered_map< Common::InventoryType, ItemContainerPtr > changedContainerSet = {};
-
-  for( int i = 0; i < interiorContainer->getMaxSize(); i++ )
+  const auto ident = land->getLandIdent();
+  auto& estate = getEstateInventory( ident );
+  std::set< ItemContainerPtr > modified;
+  if( !player.commitChange( [&]( Db::Transaction& tx )
   {
-    auto item = interiorContainer->getItem( i );
-    if( !item )
-      continue;
+    const auto houseId = land->getHouse()->getId();
+    if( tx.execute( Db::HOUSING_LINK, 0, Common::HouseStatus::Sold, land->getLandType(), land->getLandSetId(),
+                    ident.landId, land->getOwnerId(), houseId ) != 1 )
+      return false;
 
-    Inventory::InventoryContainerPair freeSlotPair;
-    auto freeContainer = getFreeEstateInventorySlot( land->getLandIdent(), freeSlotPair, m_internalStoreroomContainers );
-    if ( !freeContainer )
+    for( auto type : { Common::HousingInteriorAppearance, Common::HousingExteriorAppearance } )
     {
-      // not sure what to do
-      interiorContainer->removeItem( i, true );
+      auto source = estate.at( type );
+      while( !source->getItemMap().empty() )
+      {
+        const auto [ slot, item ] = *source->getItemMap().begin();
+        Inventory::InventoryContainerPair dest;
+        auto store = getFreeEstateInventorySlot( ident, dest, type == Common::HousingExteriorAppearance ?
+            Inventory::InventoryTypeList{ Common::HousingExteriorStoreroom } : m_internalStoreroomContainers );
+        if( !store )
+          return false;
+        clearSlot( tx, player, ident, source, slot, item );
+        putSlot( tx, player, ident, store, dest.second, item );
+        modified.insert( source );
+        modified.insert( store );
+      }
     }
-    else
-    {
-      interiorContainer->removeItem( i, false );
-      freeContainer->setItem( freeSlotPair.second , item );
-      changedContainerSet[ freeSlotPair.first ] = freeContainer;
-    }
-  }
+    return tx.execute( Db::HOUSING_HOUSE_DEL, houseId ) == 1;
+  } ) )
+    return;
 
-  invMgr.sendInventoryContainer( player, interiorContainer );
-  invMgr.saveHousingContainer( land->getLandIdent(), interiorContainer );
-  for( auto& entry : changedContainerSet )
-  {
-    invMgr.sendInventoryContainer( player, entry.second );
-    invMgr.saveHousingContainer( land->getLandIdent(), entry.second );
-  }
-
-  deleteHouse( land->getHouse() );
   land->setHouse( nullptr );
-
   land->setStatus( Common::HouseStatus::Sold );
-  land->updateLandDb();
+  for( const auto& container : modified )
+    Common::Service< InventoryMgr >::ref().sendInventoryContainer( player, container );
   terri->sendLandUpdate( plot );
 
   player.setLandFlags( Common::LandFlagsSlot::Private, Common::HOUSING_LAND_STATUS::HOUSING_LAND_STATUS_NOINIT, land->getLandIdent() );

@@ -51,7 +51,7 @@
         "SenseInfo": {"senseRangeRate":0,"territoryRange":0,"SenseRange":[14,0],"Sense":[1,0]}
       },
       "5072146": {
-        "baseInfo": {"instanceId":5072146,"baseId":3467,"nameId":3155,"position":[-41.0316,39.9939,13.199],"rotation":-0.0848059,"level":29,"activeType":3,"boundInstanceId":0,"fateLayoutLabelId":0,"equipmentId":0,"customizeId":0,"bnpcRankId":0},
+        "baseInfo": {"instanceId":5072146,"baseId":3467,"nameId":3157,"position":[-41.0316,39.9939,13.199],"rotation":-0.0848059,"level":29,"activeType":3,"boundInstanceId":0,"fateLayoutLabelId":0,"equipmentId":0,"customizeId":0,"bnpcRankId":0},
         "popInfo": {"repopId":1,"invalidRepop":0,"nonpopInitZone":0,"nonpop":1,"popWeather":0,"popTimeStart":0,"popTimeEnd":0,"popInterval":120,"popRate":1,"popEvent":0,"horizontalPopRange":0,"verticalPopRange":1},
         "linkData": {"linkGroup":0,"linkFamily":0,"linkRange":0,"linkCountLimit":0,"linkParent":0,"linkOverride":0,"linkReply":0},
         "Behaviour": {"moveAI":0,"normalAI":0,"wanderingRange":0,"routeId":0,"territoryRange":0,"dropItem":0,"serverPathId":0},

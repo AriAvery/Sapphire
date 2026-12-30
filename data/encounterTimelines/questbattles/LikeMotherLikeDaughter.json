@@ -230,7 +230,7 @@
                 "data": {
                   "instance": "duty",
                   "function": "heal",
-                  "args": {"caster": "Wulfiue", "targets": ["player", "Wulfiue", "Nolanel", "Joacin"], "belowPercent": 70, "actionId": 120}
+                  "args": {"caster": "Wulfiue", "targets": ["player", "Wulfiue", "Nolanel", "Joacin", "ElementalWater"], "belowPercent": 70, "actionId": 120}
                 }
               }
             ]
@@ -249,7 +249,7 @@
                 "data": {
                   "instance": "duty",
                   "function": "heal",
-                  "args": {"caster": "Nolanel", "targets": ["player", "Wulfiue", "Nolanel", "Joacin"], "belowPercent": 70, "actionId": 120}
+                  "args": {"caster": "Nolanel", "targets": ["player", "Wulfiue", "Nolanel", "Joacin", "ElementalWater"], "belowPercent": 70, "actionId": 120}
                 }
               }
             ]
@@ -287,7 +287,7 @@
                 "data": {
                   "instance": "duty",
                   "function": "heal",
-                  "args": {"caster": "ElementalWind", "targets": ["player", "Wulfiue", "Nolanel", "Joacin"], "belowPercent": 70, "actionId": 120}
+                  "args": {"caster": "ElementalWind", "targets": ["player", "Wulfiue", "Nolanel", "Joacin", "ElementalThunder", "ElementalWater"], "belowPercent": 70, "actionId": 120}
                 }
               }
             ]
@@ -306,7 +306,7 @@
                 "data": {
                   "instance": "duty",
                   "function": "heal",
-                  "args": {"caster": "ElementalWater", "targets": ["player", "Wulfiue", "Nolanel", "Joacin"], "belowPercent": 70, "actionId": 120}
+                  "args": {"caster": "ElementalWater", "targets": ["player", "Wulfiue", "Nolanel", "Joacin", "ElementalWater"], "belowPercent": 70, "actionId": 120}
                 }
               }
             ]
@@ -420,7 +420,17 @@
     {"nameId": 1921, "actionId": 373, "range": 5, "cooldownMs": 12000, "initialDelayMs": 3500},
     {"nameId": 117, "actionId": 144, "range": 25, "cooldownMs": 12000, "initialDelayMs": 3500},
     {"nameId": 115, "actionId": 121, "range": 25, "cooldownMs": 12000, "initialDelayMs": 3500},
-    {"nameId": 56, "actionId": 1016, "range": 25, "cooldownMs": 12000, "initialDelayMs": 3500}
+    {"nameId": 56, "actionId": 1016, "range": 25, "cooldownMs": 12000, "initialDelayMs": 3500},
+    {"nameId": 1920, "baseId": 1684, "actionId": 863, "initialDelayMs": 12500, "cooldownMs": 17500, "range": 25, "npcSkill": true},
+    {"nameId": 1923, "baseId": 1687, "actionId": 416, "initialDelayMs": 5500, "cooldownMs": 20000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1419, "baseId": 1688, "actionId": 119, "initialDelayMs": 8500, "cooldownMs": 10000, "range": 25, "npcSkill": true},
+    {"nameId": 1419, "baseId": 1688, "actionId": 121, "initialDelayMs": 12500, "cooldownMs": 19500, "range": 25, "npcSkill": true},
+    {"nameId": 1425, "baseId": 1689, "actionId": 119, "initialDelayMs": 8500, "cooldownMs": 10000, "range": 25, "npcSkill": true},
+    {"nameId": 1425, "baseId": 1689, "actionId": 121, "initialDelayMs": 12500, "cooldownMs": 19500, "range": 25, "npcSkill": true},
+    {"nameId": 1426, "baseId": 1690, "actionId": 119, "initialDelayMs": 8500, "cooldownMs": 10000, "range": 25, "npcSkill": true},
+    {"nameId": 115, "baseId": 1691, "actionId": 1118, "initialDelayMs": 12500, "cooldownMs": 12500, "range": 25, "npcSkill": true},
+    {"nameId": 117, "baseId": 1692, "actionId": 313, "initialDelayMs": 1500, "cooldownMs": 37500, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 56, "baseId": 1693, "actionId": 1120, "initialDelayMs": 1500, "cooldownMs": 14000, "range": 25, "npcSkill": true}
   ],
   "combatProfiles": [
     {"nameId": 1919, "autoAttackId": 970, "range": 3},

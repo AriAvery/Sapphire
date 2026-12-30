@@ -1,0 +1,100 @@
+{
+  "version": 31,
+  "key": "SlithyZoloolJa",
+  "name": "SlithyZoloolJa",
+  "arena": {
+    "type": "cylinder",
+    "center": [
+      43,
+      0,
+      -231
+    ],
+    "radius": 30,
+    "height": 14
+  },
+  "completion": {
+    "type": "allRequiredDefeated"
+  },
+  "linkParticipants": true,
+  "lockout": {
+    "enabled": false,
+    "delayMs": 15000,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "SlithyZoloolJa1",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial"
+      },
+      "layoutId": 70003019,
+      "hp": 46800,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "actions": [
+    {
+      "nameId": 3093,
+      "actionId": 3217,
+      "cooldownMs": 10000,
+      "range": 40,
+      "fallbackPotency": 175,
+      "initialDelayMs": 3000
+    },
+    {
+      "nameId": 3093,
+      "actionId": 3218,
+      "cooldownMs": 14000,
+      "range": 40,
+      "fallbackPotency": 145,
+      "initialDelayMs": 8000,
+      "target": "randomPlayer",
+      "party": {
+        "response": "spread",
+        "radius": 6
+      }
+    },
+    {
+      "nameId": 3093,
+      "actionId": 3219,
+      "cooldownMs": 22000,
+      "range": 40,
+      "fallbackPotency": 125,
+      "initialDelayMs": 16000,
+      "target": "randomPlayer"
+    },
+    {
+      "nameId": 3093,
+      "actionId": 3220,
+      "cooldownMs": 29000,
+      "range": 40,
+      "fallbackPotency": 1,
+      "initialDelayMs": 6000,
+      "targetSelf": true
+    },
+    {
+      "nameId": 3093,
+      "actionId": 3221,
+      "cooldownMs": 29000,
+      "range": 40,
+      "fallbackPotency": 1,
+      "initialDelayMs": 22000,
+      "targetSelf": true
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "scriptedDirector": true,
+  "steps": [
+    {
+      "encounter": "UltimaWeapon",
+      "objectiveMask": 1
+    }
+  ],
+  "treasure": [
+    {
+      "encounter": "UltimaWeapon",
+      "layoutId": 4391944,
+      "table": "ultimas_bane"
+    }
+  ]
+}

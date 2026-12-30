@@ -66,6 +66,8 @@ namespace Sapphire
 
     uint32_t getQuestId() const;
 
+    void addDutyEffect( const std::shared_ptr< StatusEffect::StatusEffect >& effect );
+
     void fail();
     void success( uint16_t scene = 6 );
 
@@ -101,7 +103,7 @@ namespace Sapphire
     std::string m_timelinePath;
     uint16_t m_introScene{ 1 };
     uint8_t m_pendingSequence{ 0 };
-    std::weak_ptr< StatusEffect::StatusEffect > m_pDutySupport;
+    std::vector< std::weak_ptr< StatusEffect::StatusEffect > > m_dutyEffects;
     uint64_t m_instanceExpireTime{ 0 };
     uint64_t m_instanceCommenceTime;
     uint64_t m_instanceFailTime;

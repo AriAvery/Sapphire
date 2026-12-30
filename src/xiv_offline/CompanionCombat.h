@@ -8,12 +8,15 @@
 #include <Service.h>
 #include <Util/Util.h>
 #include "Action/Action.h"
+#include "Action/AdditionalActions.h"
 #include "Action/NpcTiming.h"
 #include "Actor/BNpc.h"
 #include "Actor/Player.h"
 #include "Math/CalcStats.h"
 #include "StatusEffect/StatusEffect.h"
 #include "Action/Job/Arcanist.h"
+#include "Action/Job/BlackMagic.h"
+#include "Action/Job/Dragoon.h"
 
 namespace Sapphire::World::CompanionCombat
 {
@@ -36,12 +39,15 @@ namespace Sapphire::World::CompanionCombat
       return !player.hasStatusEffect( 808 ) && Action::Arcanist::spend( player, 807, false );
     if( id == 3582 )
       return player.hasStatusEffect( 808 );
-    if( id == 186 && player.hasStatusEffect( 166 ) )
+    if( ( id == 3629 && player.hasStatusEffect( 743 ) ) || Action::BlackMagic::freeCast( player, id ) ||
+        ( id == 135 && player.getEffectiveLevel() >= 32 && player.hasStatusEffect( 155 ) ) ||
+        ( id == 186 && player.hasStatusEffect( 166 ) ) )
       return true;
     switch( static_cast< Common::ActionPrimaryCostType >( data.CostType ) )
     {
       case Common::ActionPrimaryCostType::StatusEffect:
-        return data.CostValue != 304 || Action::Arcanist::spend( player, 304, false );
+        return data.CostValue == 304 ? Action::Arcanist::spend( player, 304, false )
+                                     : player.hasStatusEffect( data.CostValue );
       case Common::ActionPrimaryCostType::TacticsPoints:
       case Common::ActionPrimaryCostType::TacticsPoints1:
         return player.getTp() >= data.CostValue;
@@ -56,6 +62,13 @@ namespace Sapphire::World::CompanionCombat
       default:
         return true;
     }
+  }
+
+  inline bool borrowedReady( Entity::Player& player, uint16_t id, const Recasts& recasts, uint64_t tick )
+  {
+    const auto& slots = player.getBorrowAction();
+    return std::find( slots.begin(), slots.end(), id ) != slots.end() &&
+           Action::AdditionalActions::canUse( player, id ) && ready( player, id, recasts, tick );
   }
 
   inline uint16_t cleanseAction( Common::ClassJob job )
@@ -133,10 +146,42 @@ namespace Sapphire::World::CompanionCombat
         break;
       case ClassJob::Marauder:
       case ClassJob::Warrior:
-        id = 41;// Overpower
+        if( player.hasStatusEffect( 91 ) && player.hasStatusEffect( 97 ) && ready( player, 51, recasts, tickCount ) )
+        {
+          id = 51; // Steel Cyclone
+          self = true;
+        }
+        else
+          id = 41;// Overpower
         break;
       case ClassJob::Darkknight:
         id = 3621;// Unleash
+        self = true;
+        break;
+      case ClassJob::Pugilist:
+      case ClassJob::Monk:
+        if( !player.hasStatusEffect( 109 ) ) return 0;
+        id = 70; // Rockbreaker
+        break;
+      case ClassJob::Ninja:
+      case ClassJob::Rogue:
+        id = 2254; // Death Blossom
+        self = true;
+        break;
+      case ClassJob::Arcanist:
+      case ClassJob::Summoner:
+        if( Action::Arcanist::spend( player, 304, false ) )
+        {
+          if( Action::Arcanist::fester( player, enemy ) >= 200 && ready( player, 174, recasts, tickCount ) )
+            id = 174; // Spread this caster's DoTs with Bane.
+          else if( player.getClass() == ClassJob::Summoner && ready( player, 3578, recasts, tickCount ) )
+            id = 3578; // Painflare
+        }
+        if( id ) break;
+        [[fallthrough]];
+      case ClassJob::Conjurer:
+        if( !borrowedReady( player, 146, recasts, tickCount ) || player.getMp() * 2 < player.getMaxMp() ) return 0;
+        id = 146; // Blizzard II only for a nearby pack
         self = true;
         break;
       case ClassJob::Lancer:
@@ -145,10 +190,10 @@ namespace Sapphire::World::CompanionCombat
         break;
       case ClassJob::Archer:
       case ClassJob::Bard:
-        id = player.getLevel() >= 50 ? 111 : 106;// Wide Volley or Quick Nock
+        id = player.getEffectiveLevel() >= 50 ? 111 : 106;// Wide Volley or Quick Nock
         break;
       case ClassJob::Machinist:
-        id = player.getLevel() >= 46 ? 2871 : 2870;// Grenado Shot or Spread Shot
+        id = player.getEffectiveLevel() >= 46 ? 2871 : 2870;// Grenado Shot or Spread Shot
         break;
       case ClassJob::Whitemage:
         id = 139;// Holy
@@ -159,6 +204,9 @@ namespace Sapphire::World::CompanionCombat
         break;
       case ClassJob::Thaumaturge:
       case ClassJob::Blackmage:
+        // Let the single-target rotation recover MP and leave Umbral Ice.
+        if( player.hasStatusEffect( 176 ) || player.hasStatusEffect( 177 ) || player.hasStatusEffect( 178 ) )
+          return 0;
         id = 147;// Fire II
         break;
       default:
@@ -205,6 +253,10 @@ namespace Sapphire::World::CompanionCombat
     const bool finishing = enemy.getHp() * 5ull < enemy.getMaxHp();
     const bool lowMp = player.getMp() * 4 < player.getMaxMp();
 
+    if( ( job == ClassJob::Scholar || job == ClassJob::Astrologian ) && !lowMp && !finishing &&
+        refresh( 143 ) && borrowedReady( player, 121, recasts, tickCount ) )
+      return 121; // Aero
+
     switch( job )
     {
       case ClassJob::Gladiator:
@@ -247,15 +299,25 @@ namespace Sapphire::World::CompanionCombat
           if( available( 54 ) )
             return 54;// True Strike
         }
-        return firstReady( { 53 } );// Bootshine
+        if( job == ClassJob::Monk && !finishing && player.hasStatusEffect( 107 ) &&
+            refresh( 98 ) && available( 74 ) )
+          return 74; // Dragon Kick only debuffs in Opo-opo form.
+        return firstReady( { 53, 64, 67 } ); // Bootshine, then weave Steel Peak or Howling Fist
 
       case ClassJob::Lancer:
       case ClassJob::Dragoon:
+        if( job == ClassJob::Dragoon )
+        {
+          for( uint16_t id : { 3554, 3556 } )
+            if( available( id ) && Action::Dragoon::canUse( player, id ) ) return id;
+          if( !available( 75 ) && Action::Dragoon::remaining( player, 736 ) > 14000 && available( 3555 ) )
+            return 3555; // Geirskogul costs ten seconds of Blood of the Dragon.
+        }
         if( auto combo = firstReady( { 84, 78, 88, 87 } ) )
           return combo;
         if( buff( 115 ) && available( 79 ) )
           return 79;// Heavy Thrust
-        if( !finishing && refresh( 118 ) && player.getLevel() >= 50 && available( 81 ) )
+        if( !finishing && refresh( 118 ) && player.getEffectiveLevel() >= 50 && available( 81 ) )
           return 81;// Impulse Drive, Disembowel, Chaos Thrust
         if( !finishing && refresh( 119 ) && available( 91 ) )
           return 91;// Phlebotomize
@@ -265,11 +327,19 @@ namespace Sapphire::World::CompanionCombat
 
       case ClassJob::Rogue:
       case ClassJob::Ninja:
+        if( player.hasStatusEffect( 507 ) && available( 2258 ) ) return 2258; // Trick Attack
         if( finishing && available( 2246 ) )
           return 2246;// Assassinate
         if( !finishing && refresh( 508 ) && available( 2257 ) )
           return 2257;// Shadow Fang
-        return firstReady( { 2255, 2242, 2240 } );
+        if( auto huton = player.getStatusEffectById( 500 ); huton &&
+            Action::Arcanist::remaining( *huton ) <= 35000 && available( 3563 ) ) return 3563;
+        if( !finishing && !enemy.hasStatusEffect( 491 ) && !enemy.hasStatusEffect( 90 ) && available( 2251 ) )
+          return 2251; // Dancing Edge
+        if( auto combo = firstReady( { 2255, 2242 } ) ) return combo;
+        if( !finishing && refresh( 492 ) && available( 2244 ) ) return 2244; // Mutilate
+        if( !available( 2240 ) && job == ClassJob::Ninja && available( 3566 ) ) return 3566;
+        return firstReady( { 2240, 2248 } );
 
       case ClassJob::Archer:
       case ClassJob::Bard:
@@ -277,6 +347,16 @@ namespace Sapphire::World::CompanionCombat
           return 103;// Misery's End
         if( ( buff( 130 ) || player.hasStatusEffect( 122 ) ) && available( 98 ) )
           return 98;// Straight Shot
+        if( job == ClassJob::Bard )
+        {
+          const bool bites = Action::Arcanist::owned( player, enemy, 129 ) &&
+                             Action::Arcanist::owned( player, enemy, 124 );
+          const bool minuet = player.hasStatusEffect( 865 );
+          if( !finishing && minuet && bites && ( refresh( 124 ) || refresh( 129 ) ) && available( 3560 ) )
+            return 3560; // Iron Jaws refreshes both personal DoTs.
+          if( !available( 97 ) && bites && available( 3562 ) ) return 3562;
+          if( !available( 97 ) && minuet && available( 3558 ) ) return 3558;
+        }
         if( !finishing && refresh( 129 ) && available( 113 ) )
           return 113;// Windbite
         if( !finishing && refresh( 124 ) && available( 100 ) )
@@ -292,12 +372,19 @@ namespace Sapphire::World::CompanionCombat
           return 2872;// Hot Shot
         if( !finishing && refresh( 854 ) && available( 2869 ) )
           return 2869;// Lead Shot
+        if( !available( 2866 ) )
+        {
+          if( finishing && available( 2875 ) ) return 2875;
+          if( !finishing && !buff( 855 ) && available( 2878 ) ) return 2878; // Wildfire
+          if( player.hasStatusEffect( 858 ) ) return firstReady( { 2874, 2890 } );
+        }
         return firstReady( { 2866 } );// Split Shot
 
       case ClassJob::Conjurer:
       case ClassJob::Whitemage:
         if( !lowMp && !finishing )
         {
+          if( job == ClassJob::Whitemage && refresh( 798 ) && available( 3572 ) ) return 3572;
           if( refresh( 144 ) && available( 132 ) )
             return 132;// Aero II
           if( refresh( 143 ) && available( 121 ) )
@@ -310,12 +397,25 @@ namespace Sapphire::World::CompanionCombat
       case ClassJob::Thaumaturge:
       case ClassJob::Blackmage:
       {
-        const bool ice = player.hasStatusEffect( 176 ) || player.hasStatusEffect( 177 ) || player.hasStatusEffect( 178 );
-        if( !finishing && !lowMp && refresh( 161 ) && available( 144 ) )
-          return 144;// Thunder
+        auto source = player.getAsChara();
+        const auto fire = Action::THM::getAstralFire( source );
+        const auto ice = Action::THM::getUmbralIce( source );
+        const auto enochian = player.getStatusEffectById( 868 );
+        if( player.hasStatusEffect( 164 ) )
+          if( auto thunder = firstReady( { 153, 148, 144 } ) ) return thunder;
+        if( player.hasStatusEffect( 165 ) && !lowMp && available( 152 ) ) return 152;
+        if( fire && lowMp )
+          return firstReady( { 154, 142, 149 } ); // Transpose if even ice is unaffordable.
+        if( ice && enochian && Action::Arcanist::remaining( *enochian ) < 12000 && available( 3576 ) )
+          return 3576;
+        if( !finishing && !fire && !lowMp && refresh( 161 ) && refresh( 162 ) && refresh( 163 ) && available( 144 ) )
+          return 144;
         if( lowMp || ( ice && player.getMp() * 5 < player.getMaxMp() * 4 ) )
-          return firstReady( { 142 } );// Blizzard
-        return firstReady( { 141, 142 } );// Fire until we need to recover MP
+          return firstReady( { 154, 142 } );
+        if( !fire && available( 152 ) ) return 152;
+        if( fire && enochian && Action::Arcanist::remaining( *fire ) > 5500 && available( 3577 ) )
+          return 3577;
+        return firstReady( { 141, 154, 142 } );
       }
 
       case ClassJob::Arcanist:

@@ -935,7 +935,7 @@ namespace Sapphire::World::Encounter
         if( pBNpc )
         {
           Network::Util::Packet::sendActorControl( pBNpc->getInRangePlayerIds(), pBNpc->getId(),
-                                                   Network::ActorControl::PlayActionTimeline, action );
+                                                   Network::ActorControl::PlayCharacterActionTimeline, action );
         }
       }
       break;

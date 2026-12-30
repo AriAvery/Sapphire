@@ -40,7 +40,6 @@ namespace Sapphire::Network::ActorControl
     SetPhysicalBonus = 0x1D,
     SetPartState = 0x1E,
     SetBNpcState = 0x1F,
-    TargetMark = 0x1F6,
     ActionCost = 0x0D,
     DeathAnimation = 0x0E,
     CastInterrupt = 0x0F,
@@ -237,21 +236,26 @@ namespace Sapphire::Network::ActorControl
      */ 
     AetherReductionDlg = 0x17D,
 
-    PlayActionTimeline = 0x197,
-    /*!
-     * param1 = state
-     * param2 = actorid
-     */
-    SetSharedGroupTimelineState = 0x199,
-    Unk6 = 0x19C,
-    PlaySharedGroupTimeline = 0x19D,
+    PlayCharacterActionTimeline = 0x197,
+    WarpEventResultAlias = 0x198, // Same exit result and landing index as 0xD0.
+
+    SetSharedGroupTimelineState = 0x199, // Timeline mask. A stand uses the third and fourth fields for its selector and layout ID.
+    PlaySharedGroupTimeline = 0x19A, // Timeline slot and seek time in milliseconds.
+    EndActionTimeline = 0x19B,
+    PlayActionTimeline = 0x19C,
+    SynchronizeSharedGroupTimelines = 0x19D, // Stored state and playback mask.
+
+    SetShow = 0x19E,
+    SetHide = 0x19F,
+    SetEventObjectUserData = 0x1A0,
 
     SetTitle = 0x1F4,
     TitleGained = 0x1F5,
-
+    ReceiveMarking = 0x1F6,
     SetHateLetter = 0x1F7,
     SetStatusIcon = 0x1F8,
     LimitBreakGauge = 0x1F9, // Max level, amount, build type (chop sound), lb type(0=pve lb 1=pvp lb)
+    ReceiveMarkingError = 0x1FA,
     SetHomepoint = 0x1FB,
     SetFavorite = 0x1FC,
     LearnTeleport = 0x1FD,
@@ -302,12 +306,11 @@ namespace Sapphire::Network::ActorControl
 
     GilTrailMsg = 0x211,
 
-    HuntingLogRankUnlock = 0x21D,
-    HuntingLogEntryUpdate = 0x21E,
-    HuntingLogSectionFinish = 0x21F,
-    HuntingLogRankFinish = 0x220,
-
-
+    UnlockHuntingLogRank = 0x21D, // Base class ID and displayed rank.
+    UpdateHuntingLogEntry = 0x21E, // MonsterNote row, target slot and cumulative kill count.
+    CompleteHuntingLogEntry = 0x21F, // MonsterNote row and base class or Grand Company ID.
+    CompleteHuntingLogRank = 0x220, // Log category and zero-based rank.
+    UnlockGrandCompanyHuntingLogRank = 0x221, // Grand Company ID and displayed rank.
 
     SetConfigFlags = 0x260,
     ToggleWireframeRendering = 0x261,
@@ -323,9 +326,9 @@ namespace Sapphire::Network::ActorControl
     SetFestival = 0x386, // param1: festival.exd index
 
     SetCycleTimes = 0x38B,
-    ReceiveDismountResult = 0x393,
-
     SetPublicInstanceIndex = 0x38D,
+    SetGsWeeklyLotOffsetTime = 0x390,
+    ReceiveDismountResult = 0x393,
     ToggleOrchestrionUnlock = 0x396,
 
     EventBattleDialog = 0x39C,

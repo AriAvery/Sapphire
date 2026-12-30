@@ -39,6 +39,7 @@ add_custom_target( copy_runtime_files ALL
 file( COPY ${CMAKE_SOURCE_DIR}/data DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY} )
 
 option( SAPPHIRE_BUILD_TOOLKIT "Build the Sapphire Toolkit" ON )
+include( CTest )
 
 ##############################
 #             Git            #
@@ -131,17 +132,9 @@ add_subdirectory( "deps/datReader" )
 add_subdirectory( "deps/datReaderPs3" )
 add_subdirectory( "deps/mysqlConnector" )
 set(RECASTNAVIGATION_DT_POLYREF64 ON CACHE BOOL "Use 64bit polyrefs instead of 32bit for Detour" FORCE)
+set(RECASTNAVIGATION_TESTS OFF CACHE BOOL "Disable Recast's upstream tests" FORCE)
 add_subdirectory( "deps/recastnavigation" )
 include( cmake/falling.cmake )
-
-if( TARGET Tests )
-  # Keep Catch2 exceptions enabled after Recast's raw /EHs-c- flag.
-  if( MSVC )
-    target_compile_options( Tests PRIVATE /EHsc- /U_HAS_EXCEPTIONS )
-  else()
-    target_compile_options( Tests PRIVATE -fexceptions )
-  endif()
-endif()
 
 if( SAPPHIRE_BUILD_TOOLKIT )
   # Build GLM as a static library
@@ -184,4 +177,10 @@ add_subdirectory( "src/tools" )
 add_subdirectory( "src/xiv_offline" )
 
 set( CMAKE_FOLDER "tests" )
+set( SAPPHIRE_TEST_DB_CONFIG "" CACHE FILEPATH "Development global.ini for the MariaDB integration tests" )
+if( BUILD_TESTING AND SAPPHIRE_TEST_DB_CONFIG )
+  set_target_properties( database_results_test database_transactions_test PROPERTIES EXCLUDE_FROM_ALL FALSE )
+  add_test( NAME sapphire_database_results COMMAND database_results_test "${SAPPHIRE_TEST_DB_CONFIG}" )
+  add_test( NAME sapphire_database_transactions COMMAND database_transactions_test "${SAPPHIRE_TEST_DB_CONFIG}" )
+endif()
 add_subdirectory( "tests/xiv_offline" EXCLUDE_FROM_ALL )

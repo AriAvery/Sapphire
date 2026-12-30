@@ -2,6 +2,7 @@
 #include <Territory/InstanceContent.h>
 #include <Territory/Dungeon.h>
 #include <Actor/EventObject.h>
+#include <Encounter/Encounter.h>
 
 using namespace Sapphire;
 
@@ -84,16 +85,34 @@ public:
     pEObj->addCollisionBox( { -43.944740, -0.050000, -96.018532 }, -0.000000, 13.000000, 9.156706, 0.250000 );
 
 
+    // The three courtyard Berthas are separate from the four gun positions in the keep.
+    for( unsigned i = 0; i < 4; ++i )
+    {
+      Common::Vector3 pos{ i % 2 ? 11.f : -11.f, 4.f, i >= 2 ? -229.f : -249.f };
+      auto gun = instance.addEObj( "KeepBertha" + std::to_string( i ), 2003540, 0, 9250050 + i, 4, pos, 1.f, 0.f, 0 );
+      gun->setPermissionInvisibility( 0 );
+    }
+    auto definition = World::Encounter::EncounterDefinition::load( "dungeons/theStoneVigilHard/StoneVigilHardPacks" );
+    instance.registerEncounterDefinition( definition, instance.getAsInstanceContent() )->init();
+
     instance.getDungeon().load( "theStoneVigilHard" );
   }
 
   void onUpdate( InstanceContent& instance, uint64_t tickCount ) override
   {
-
+    if( instance.getState() == InstanceContentState::DutyInProgress )
+      instance.getEncounter( "StoneVigilHardPacks" )->update( tickCount );
   }
 
   void onTalk( InstanceContent& instance, Entity::Player& player, Entity::EventObject& eobj, uint32_t eventId ) override
   {
+    for( unsigned i = 0; i < 4; ++i )
+      if( eobj.getName() == "KeepBertha" + std::to_string( i ) )
+      {
+        if( auto fight = instance.getEncounter( "CucaFera" ) )
+          fight->fireBertha( i, player );
+        return;
+      }
     instance.getDungeon().interact( player, eobj );
   }
 

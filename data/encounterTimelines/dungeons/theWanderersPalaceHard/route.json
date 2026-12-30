@@ -1,0 +1,127 @@
+{
+  "scriptedDirector": true,
+  "steps": [
+    {
+      "encounter": "FleeingTonberries",
+      "open": [
+        "unknown_1"
+      ]
+    },
+    {
+      "encounter": "SilverscalesStabler",
+      "open": [
+        "unknown_2"
+      ]
+    },
+    {
+      "encounter": "TonberryRefuge",
+      "open": [
+        "unknown_3"
+      ],
+      "objectiveMask": 1
+    },
+    {
+      "encounter": "FrumiousKoheelJa",
+      "checkpoint": [
+        125,
+        -12,
+        97
+      ],
+      "open": [
+        "sgvf_w_lvd_b0250"
+      ],
+      "objectiveMask": 3
+    },
+    {
+      "encounter": "DefensiveLine",
+      "open": [
+        "unknown_4"
+      ],
+      "objectiveMask": 7
+    },
+    {
+      "encounter": "Barricade",
+      "open": [
+        "unknown_5"
+      ]
+    },
+    {
+      "encounter": "SlithyZoloolJa",
+      "checkpoint": [
+        43,
+        0,
+        -243
+      ],
+      "open": [
+        "sgvf_w_lvd_b0118_2"
+      ],
+      "objectiveMask": 15
+    },
+    {
+      "encounter": "SilverscalesLurker"
+    },
+    {
+      "objects": [
+        "Asylumcell",
+        "Asylumcell_1"
+      ],
+      "objectiveMask": 31,
+      "open": [
+        "unknown_6"
+      ]
+    },
+    {
+      "objects": [
+        "Drainagevalve"
+      ],
+      "open": [
+        "unknown_9",
+        "unknown_10"
+      ]
+    },
+    {
+      "encounter": "PurulentAbscess"
+    },
+    {
+      "objects": [
+        "Nymiandevice"
+      ],
+      "open": [
+        "unknown_7",
+        "unknown_8"
+      ],
+      "objectiveMask": 63,
+      "checkpoint": [
+        156,
+        -7,
+        -352
+      ]
+    },
+    {
+      "encounter": "ManxomeMolaaJaJa",
+      "objectiveMask": 127
+    }
+  ],
+  "treasure": [
+    {
+      "encounter": "FrumiousKoheelJa",
+      "layoutId": 4898156,
+      "table": "einhander"
+    },
+    {
+      "encounter": "SlithyZoloolJa",
+      "layoutId": 4898157,
+      "table": "magitekgunship"
+    },
+    {
+      "encounter": "SlithyZoloolJa",
+      "layoutId": 4898158,
+      "table": "magitekgunship"
+    },
+    {
+      "encounter": "ManxomeMolaaJaJa",
+      "layoutId": 4898155,
+      "table": "midgardsormr"
+    }
+  ]
+}
