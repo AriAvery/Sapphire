@@ -40,6 +40,7 @@ namespace Sapphire::World
     std::optional< Common::Vector3 > entranceGoal() const;
     const std::optional< Common::Vector3 >& partyDestination() const { return m_partyDestination; }
     void applyDoom( Entity::CharaPtr source, Entity::CharaPtr target );
+    void startYggr( Entity::CharaPtr source, Entity::CharaPtr target );
     Entity::EventObjectPtr cleansingFruit( Entity::Player& player ) const;
     Entity::EventObjectPtr nearestLamp( const Common::Vector3& from ) const;
     bool extinguishLamp( Entity::Player& player, Entity::EventObject& lamp );
@@ -53,6 +54,9 @@ namespace Sapphire::World
     const Common::Vector3* missileWarning() const { return m_westwind.strikeAt ? &m_westwind.strikePos : nullptr; }
     const std::optional< Common::Vector3 >& sandPillar() const { return m_worm.pillar; }
     const std::optional< Common::Vector3 >& earthbreak() const { return m_worm.breach; }
+    const auto& ultimaOrbs() const { return m_ultima.orbs; }
+    uint64_t ultimaMoveAt() const { return m_ultima.moveAt; }
+    bool ultimaDone() const { return m_ultima.done; }
 
   private:
     struct Lift {
@@ -96,6 +100,7 @@ namespace Sapphire::World
       float rotation;
       uint32_t id{ 0 };
       bool opened{ false };
+      uint64_t removeAt{ 0 };
     };
 
     void beginStep();
@@ -123,9 +128,8 @@ namespace Sapphire::World
     void movePatrolEye( uint64_t now );
     struct Darkhold {
       Entity::BNpcPtr patrol;
-      std::vector< Common::Vector3 > path;
-      size_t waypoint{ 0 };
-      bool returning{ false }, warned{ false };
+      bool warned{ false };
+      bool cellHint{ false }, hallHint{ false }, holdHint{ false };
       uint64_t movedAt{ 0 }, pulseAt{ 0 }, changeAt{ 0 };
       unsigned light{ 3 };
     } m_darkhold;
@@ -161,6 +165,16 @@ namespace Sapphire::World
       Common::Vector3 strikePos{}, firePos{};
       std::deque< Pool > fires;
     } m_westwind;
+    void updateUltima( uint64_t now );
+    struct Ultima
+    {
+      uint32_t bossId{ 0 };
+      bool started{ false }, done{ false };
+      uint64_t moveAt{ 0 };
+      std::array< Entity::BNpcPtr, 4 > orbs;
+      std::array< Common::Vector3, 4 > from{}, pos{};
+      std::array< bool, 2 > consumed{ false, false };
+    } m_ultima;
     struct HowlingEye {
       enum class Phase { Ground, Depart, Return, Casting, Recover };
       enum class Jump { North, South, Plumes, Blast, Song, Shriek };
@@ -181,6 +195,7 @@ namespace Sapphire::World
     struct VigilAmbushes {
       std::set< uint32_t > triggered;
       std::map< uint32_t, uint64_t > departures;
+      std::map< std::string, uint64_t > blizzards;
     } m_vigil;
     struct Swinge {
       enum class Phase { Ground, Run, Cast, Recover };
@@ -262,6 +277,18 @@ namespace Sapphire::World
     uint32_t m_busoId{ 0 };
     void openGate( const std::string& name );
     void updateDoom( uint64_t now );
+    void updateYggr( uint64_t now );
+    void resetYggr();
+    struct Yggr
+    {
+      std::weak_ptr< Entity::Chara > caster;
+      std::weak_ptr< Entity::Chara > target;
+      uint64_t nextPulse{ 0 };
+      unsigned hits{ 0 };
+      std::array< unsigned, 4 > durability{ 4, 4, 4, 4 };
+      bool active{ false };
+      bool prepared{ false };
+    } m_yggr;
     void unlockTreasure();
     void fadeTreasure( uint32_t treasureId );
     void finishLoot( uint32_t treasureId, uint8_t slot, uint32_t winnerId, uint8_t roll = 0 );
@@ -276,7 +303,7 @@ namespace Sapphire::World
     std::vector< Step > m_steps;
     std::vector< Treasure > m_treasure;
     std::set< std::string > m_used;
-    std::map< std::string, uint64_t > m_terminalSince;
+    std::map< std::string, uint64_t > m_terminalDeadlines;
     void updateTerminals( uint64_t now );
     std::set< std::string > m_optional;
     std::set< std::string > m_completed;

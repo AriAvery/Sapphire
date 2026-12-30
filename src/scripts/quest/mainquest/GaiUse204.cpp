@@ -10,7 +10,7 @@ public:
   {
     step( 0, Trigger::Talk, 1008616, { prompt( 0 ), dialogue( 1 ) } );
     step( 1, Trigger::Talk, 1008700, { dialogue( 7 ) } );
-    step( 2, Trigger::Talk, 1008623, { dialogue( 11 ) } );
+    step( 2, Trigger::Talk, 1008623, { dialogue( 13, HIDE_HOTBAR | CONDITION_CUTSCENE ) } );
     step( 3, Trigger::Talk, 1003889, { dialogue( 14 ) } );
     step( 4, Trigger::Talk, 1008624, { dialogue( 16 ) } );
     step( 5, Trigger::Emote, 1008624, { dialogue( 19 ) } ).when( 23 );

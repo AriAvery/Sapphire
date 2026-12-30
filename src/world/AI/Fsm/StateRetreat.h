@@ -2,6 +2,7 @@
 #include "ForwardsZone.h"
 #include "Actor/BNpc.h"
 #include "State.h"
+#include "ReturnProgress.h"
 
 #pragma once
 
@@ -18,5 +19,6 @@ namespace Sapphire::World::AI::Fsm
 
   private:
     uint64_t m_lastHeal{ 0 };
+    ReturnProgress m_returnProgress;
   };
 }

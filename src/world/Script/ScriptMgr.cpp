@@ -43,6 +43,14 @@ using namespace Sapphire::World::Manager;
 
 namespace fs = std::filesystem;
 
+// Script ownership follows the instance created by the server. Palace can
+// present a different ten-floor duty to the client while reusing f1c1.
+static uint32_t instanceScriptId( const Sapphire::InstanceContent& instance )
+{
+  return ( static_cast< uint32_t >( Sapphire::Event::Director::InstanceContent ) << 16 ) |
+         instance.getInstanceContentId();
+}
+
 Sapphire::Scripting::ScriptMgr::ScriptMgr() :
   ScriptMgr( createNativeScriptMgr( Common::Service< World::WorldServer >::ref().getConfig().scripts.cachePath ) )
 {
@@ -244,9 +252,15 @@ bool Sapphire::Scripting::ScriptMgr::onTalk( Entity::Player& player, uint64_t ac
       std::string reason;
       auto& maps = Common::Service< World::Manager::MapMgr >::ref();
       const auto offer = maps.questOfferState( player, eventId, actor, row, &reason );
-      if( ( World::QuestRequirements::isTribalQuest( eventId, row.BeastTribe ) || World::Relic::isQuest( eventId ) ) &&
-          offer == Event::EventHandler::QuestAvailability::Invisible )
-        return false;
+      if( offer == Event::EventHandler::QuestAvailability::Invisible )
+      {
+        // A stale marker must not bypass a branch prerequisite or reopen
+        // a completed post-ARR quest. Both 3.3 replacement hunts use GaiUsx.
+        const std::string name = pQuest->getString( row.Script );
+        if( name.rfind( "GaiUse", 0 ) == 0 || name.rfind( "GaiUsx", 0 ) == 0 || eventId == 67116 ||
+            World::QuestRequirements::isTribalQuest( eventId, row.BeastTribe ) || World::Relic::isQuest( eventId ) )
+          return false;
+      }
       if( offer == Event::EventHandler::QuestAvailability::Locked )
       {
         PlayerMgr::sendServerNotice( player, "{}: {}", pQuest->getString( row.Text.Name ),
@@ -288,7 +302,7 @@ bool Sapphire::Scripting::ScriptMgr::onTalk( Entity::Player& player, uint64_t ac
     if( auto instance = zone->getAsInstanceContent() )
     {
       auto instanceScript = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >(
-        instance->getDirectorId() );
+        instanceScriptId( *instance ) );
       if( instanceScript )
       {
         instanceScript->onTalk( *instance, player, *eobj, eventId );
@@ -317,7 +331,7 @@ bool Sapphire::Scripting::ScriptMgr::onTalk( Entity::Player& player, uint64_t ac
   // todo: this zone check might fumbling it. need testing
   if( auto instance = zone ? zone->getAsInstanceContent() : nullptr )
   {
-    auto instanceScript = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( instance->getDirectorId() );
+    auto instanceScript = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( instanceScriptId( *instance ) );
     if( instanceScript )
     {
       instanceScript->onTalk( *instance, player, eventId, actorId );
@@ -930,8 +944,7 @@ bool Sapphire::Scripting::ScriptMgr::onZoneInit( const Territory& zone )
 
 bool Sapphire::Scripting::ScriptMgr::onInstanceInit( InstanceContent& instance )
 {
-  auto instId = instance.getDirectorId();
-  auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( instance.getDirectorId() );
+  auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( instanceScriptId( instance ) );
 
   if( script )
   {
@@ -945,14 +958,14 @@ bool Sapphire::Scripting::ScriptMgr::onInstanceInit( InstanceContent& instance )
 
 void Sapphire::Scripting::ScriptMgr::onInstanceReset( const World::Notifications::InstanceReset& event )
 {
-  auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( event.instance.getDirectorId() );
+  auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( instanceScriptId( event.instance ) );
   if( script )
     script->onReset( event.instance );
 }
 
 bool Sapphire::Scripting::ScriptMgr::onInstanceUpdate( InstanceContent& instance, uint64_t tickCount )
 {
-  auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( instance.getDirectorId() );
+  auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( instanceScriptId( instance ) );
 
   if( script )
   {
@@ -967,7 +980,7 @@ bool Sapphire::Scripting::ScriptMgr::onInstanceUpdate( InstanceContent& instance
 
 void Sapphire::Scripting::ScriptMgr::onInstanceStateChange( const World::Notifications::InstanceStateChanged& event )
 {
-  auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( event.instance.getDirectorId() );
+  auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( instanceScriptId( event.instance ) );
   if( script )
     script->onStateChange( event.instance, event.previousState, event.state );
 }
@@ -976,7 +989,7 @@ void Sapphire::Scripting::ScriptMgr::onInstanceStateChange( const World::Notific
 bool Sapphire::Scripting::ScriptMgr::onInstanceEnterTerritory( InstanceContent& instance, Entity::Player& player,
                                                                uint32_t eventId, uint16_t param1, uint16_t param2 )
 {
-  auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( instance.getDirectorId() );
+  auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( instanceScriptId( instance ) );
   if( script )
   {
     script->onEnterTerritory( instance, player, eventId, param1, param2 );
@@ -988,42 +1001,42 @@ bool Sapphire::Scripting::ScriptMgr::onInstanceEnterTerritory( InstanceContent& 
 
 void Sapphire::Scripting::ScriptMgr::onInstancePlayerRemoved( const World::Notifications::InstancePlayerRemoved& event )
 {
-  auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( event.instance.getDirectorId() );
+  auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( instanceScriptId( event.instance ) );
   if( script )
     script->onLeaveTerritory( event.instance, event.player );
 }
 
 void Sapphire::Scripting::ScriptMgr::onInstanceDirectorSequenceUpdated( const World::Notifications::InstanceDirectorSequenceUpdated& event )
 {
-  auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( event.instance.getDirectorId() );
+  auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( instanceScriptId( event.instance ) );
   if( script )
     script->onDirectorSeqChange( event.instance, event.sequence );
 }
 
 void Sapphire::Scripting::ScriptMgr::onInstanceDirectorFlagsUpdated( const World::Notifications::InstanceDirectorFlagsUpdated& event )
 {
-  auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( event.instance.getDirectorId() );
+  auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( instanceScriptId( event.instance ) );
   if( script )
     script->onDirectorFlagChange( event.instance, event.flags );
 }
 
 void Sapphire::Scripting::ScriptMgr::onInstanceDirectorVarUpdated( const World::Notifications::InstanceDirectorVarUpdated& event )
 {
-  auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( event.instance.getDirectorId() );
+  auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( instanceScriptId( event.instance ) );
   if( script )
     script->onDirectorVarChange( event.instance, event.index, event.value );
 }
 
 void Sapphire::Scripting::ScriptMgr::onInstanceCustomVarUpdated( const World::Notifications::InstanceCustomVarUpdated& event )
 {
-  auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( event.instance.getDirectorId() );
+  auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( instanceScriptId( event.instance ) );
   if( script )
     script->onCustomVarChange( event.instance, event.index, event.value );
 }
 
 void Sapphire::Scripting::ScriptMgr::onInstanceActorDeath( const World::Notifications::InstanceActorDied& event )
 {
-  auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( event.instance.getDirectorId() );
+  auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( instanceScriptId( event.instance ) );
   if( script )
     script->onActorDeath( event.instance, event.actor );
 }
@@ -1164,7 +1177,7 @@ bool Sapphire::Scripting::ScriptMgr::onEnterMapRange( Territory& teri, Entity::P
 {
   if( auto pInstance = teri.getAsInstanceContent() )
   {
-    auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( pInstance->getDirectorId() );
+    auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( instanceScriptId( *pInstance ) );
     if( script )
     {
       script->onEnterMapRange( *pInstance, player, mapRange );
@@ -1196,7 +1209,7 @@ bool Sapphire::Scripting::ScriptMgr::onExitMapRange( Territory& teri, Entity::Pl
 {
   if( auto pInstance = teri.getAsInstanceContent() )
   {
-    auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( pInstance->getDirectorId() );
+    auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( instanceScriptId( *pInstance ) );
     if( script )
     {
       script->onExitMapRange( *pInstance, player, mapRange );
@@ -1228,7 +1241,7 @@ bool Sapphire::Scripting::ScriptMgr::onEnterEventRange( Territory& teri, Entity:
 {
   if( auto pInstance = teri.getAsInstanceContent() )
   {
-    auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( pInstance->getDirectorId() );
+    auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( instanceScriptId( *pInstance ) );
     if( script )
     {
       script->onEnterEventRange( *pInstance, player, gimmickRect );
@@ -1260,7 +1273,7 @@ bool Sapphire::Scripting::ScriptMgr::onExitEventRange( Territory& teri, Entity::
 {
   if( auto pInstance = teri.getAsInstanceContent() )
   {
-    auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( pInstance->getDirectorId() );
+    auto script = m_nativeScriptMgr->getScript< Sapphire::ScriptAPI::InstanceContentScript >( instanceScriptId( *pInstance ) );
     if( script )
     {
       script->onExitEventRange( *pInstance, player, gimmickRect );

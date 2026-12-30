@@ -19,7 +19,7 @@ public:
     step( 2, Trigger::Talk, 1009147, { prompt( 22 ), dialogue( 23 ) } ).count( Counter::AL, 8, 7 );
     step( 2, Trigger::Talk, 1009148, { prompt( 25 ), dialogue( 26 ) } ).count( Counter::AL, 8, 8 );
     step( 3, Trigger::Talk, 1009021, { dialogue( 29 ), dialogue( 30, HIDE_HOTBAR | CONDITION_CUTSCENE ) } ).restoreView();
-    step( SeqFinish, Trigger::Talk, 1008969, { dialogue( 39, HIDE_HOTBAR | CONDITION_CUTSCENE ), rewards( 40 ) } );
+    step( SeqFinish, Trigger::Talk, 1008969, { dialogue( 39, HIDE_HOTBAR | CONDITION_CUTSCENE ), rewards( 40 ), dialogue( 41, HIDE_HOTBAR | CONDITION_CUTSCENE ) } );
   }
 };
 

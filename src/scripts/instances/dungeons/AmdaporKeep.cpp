@@ -3,6 +3,7 @@
 #include <Territory/Dungeon.h>
 #include <Actor/EventObject.h>
 #include <Actor/BNpc.h>
+#include <Encounter/Encounter.h>
 #include <Manager/ActionMgr.h>
 #include <Util/UtilMath.h>
 
@@ -251,12 +252,13 @@ public:
     pEObj = instance.addEObj( "Exit_1", 2000139, 0, 5665465, 4, { -7.766907f, -0.015320f, 0.015198f }, 0.991760f, 0.000048f, 0 ); 
 
 
+    instance.registerEncounterDefinition( World::Encounter::EncounterDefinition::load( "dungeons/amdaporKeep/KeepPacks" ),
+                                          instance.getAsInstanceContent() )->init();
     // Three dormant staff users belong to the three active packs. Leave the
     // fourth, entirely inactive pack alone. Preserve the layout's link group.
     for( auto layout : CasterLayouts )
     {
-      if( auto caster = instance.createBNpcFromLayoutId( layout, 0, Common::BNpcType::Enemy ) )
-        caster->setCombatProfile( 0, 20.f );
+      instance.createBNpcFromLayoutId( layout, 0, Common::BNpcType::Enemy );
     }
     instance.getDungeon().load( "amdaporKeep" );
   }
@@ -268,6 +270,7 @@ public:
     if( instance.getState() != InstanceContentState::DutyInProgress )
       return;
 
+    instance.getEncounter( "KeepPacks" )->update( tickCount );
     auto& actions = Common::Service< World::Manager::ActionMgr >::ref();
     for( auto layout : CasterLayouts )
     {
@@ -291,10 +294,16 @@ public:
 
       // One attempt per pull. Interrupting the seven-second cast prevents the add.
       const bool summon = !due;
+      const auto burstKey = 0x80000000u | layout;
+      const bool burst = !summon && tickCount >= instance.getCustomVar( burstKey );
       caster->face( target->getPos() );
-      if( actions.handleTargetedAction( *caster, summon ? 1082 : 968,
+      if( actions.handleTargetedAction( *caster, summon ? 1082 : burst ? 1085 : 968,
                                         summon ? caster->getId() : target->getId(), 0, summon ? 0 : 125 ) )
-        instance.setCustomVar( layout, tickCount + ( summon ? 9000 : 4000 ) );
+      {
+        if( summon || burst )
+          instance.setCustomVar( burstKey, tickCount + ( summon ? 22300 : 25000 ) );
+        instance.setCustomVar( layout, tickCount + ( summon ? 9700 : 3400 ) );
+      }
     }
   }
 

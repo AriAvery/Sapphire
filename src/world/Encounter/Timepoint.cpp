@@ -935,7 +935,7 @@ namespace Sapphire::World::Encounter
         if( pBNpc )
         {
           Network::Util::Packet::sendActorControl( pBNpc->getInRangePlayerIds(), pBNpc->getId(),
-                                                   Network::ActorControl::PlayActionTimeline, action );
+                                                   Network::ActorControl::PlayCharacterActionTimeline, action );
         }
       }
       break;
@@ -1525,12 +1525,11 @@ namespace Sapphire::World::Encounter
             if( !pPath || pPath->points.empty() )
               return false;
 
-            // StateFollowPath joins the route at its nearest waypoint. Chaining
-            // a second state from a pathTo callback checked its completion
-            // before onEnter had populated the waypoints.
-            if( auto pController = pActor->getController() )
-              pController->followServerPath( pPathData->m_serverPathId, static_cast< AI::Controller::Controller::PathFlags >( flags ) );
-            return true;
+            auto controller = pActor->getController();
+            if( !controller )
+              return false;
+            controller->followServerPath( pPathData->m_serverPathId, static_cast< AI::Controller::Controller::PathFlags >( flags ) );
+            return controller->getPath().m_serverPathId == pPathData->m_serverPathId && controller->getPath().m_active;
           }
           default:
             break;

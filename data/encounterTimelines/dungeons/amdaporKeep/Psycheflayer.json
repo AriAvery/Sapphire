@@ -37,9 +37,13 @@
         "activation": "initial"
       },
       "layoutId": 3995259,
-      "hp": 15000,
+      "hp": 55004,
       "flags": [
-        "NoRoam"
+        "NoRoam",
+        "Untargetable",
+        "Invisible",
+        "Immobile",
+        "AutoAttackDisabled"
       ],
       "completionRole": "required",
       "triggers": [],
@@ -55,15 +59,75 @@
         "activation": "initial"
       },
       "layoutId": 4270171,
-      "hp": 2100,
+      "hp": 26668,
       "flags": [
-        "NoRoam"
+        "NoRoam",
+        "AutoAttackDisabled"
       ],
       "completionRole": "required",
       "triggers": [],
       "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 3,
+      "name": "Psycheflayer3",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4270134,
+      "hp": 1389000,
+      "flags": [
+        "NoRoam",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
       "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "Psycheflayer4",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4270132,
+      "hp": 5167,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
     }
   ],
-  "actions": []
+  "actions": [
+    {"nameId": 1690, "baseId": 1489, "actionId": 1082, "initialDelayMs": 0, "cooldownMs": 60000, "range": 40, "once": true, "hpMax": 50, "targetSelf": true},
+    {"nameId": 1690, "baseId": 1489, "actionId": 1083, "initialDelayMs": 9600, "cooldownMs": 25000, "range": 25, "fallbackPotency": 100, "target": "randomPlayer"},
+    {"nameId": 1690, "baseId": 1489, "actionId": 1084, "initialDelayMs": 22000, "cooldownMs": 18000, "range": 25, "fallbackPotency": 90, "target": "randomPlayer"},
+    {"nameId": 1690, "baseId": 1489, "actionId": 968, "initialDelayMs": 900, "cooldownMs": 3200, "range": 25, "fallbackPotency": 55},
+    {"nameId": 1689, "baseId": 1488, "actionId": 1080, "initialDelayMs": 0, "cooldownMs": 60000, "range": 40, "once": true, "hpMax": 53, "targetSelf": true},
+    {"nameId": 1689, "baseId": 1488, "actionId": 1080, "initialDelayMs": 0, "cooldownMs": 60000, "range": 40, "once": true, "hpMax": 33, "targetSelf": true},
+    {"nameId": 1689, "baseId": 1488, "actionId": 1078, "initialDelayMs": 16600, "cooldownMs": 32000, "range": 50, "fallbackPotency": 100, "targetSelf": true},
+    {"nameId": 1689, "baseId": 1488, "actionId": 1079, "initialDelayMs": 26700, "cooldownMs": 29500, "range": 25, "target": "randomPlayer"},
+    {"nameId": 1689, "baseId": 1488, "actionId": 1085, "initialDelayMs": 10400, "cooldownMs": 24500, "range": 25, "fallbackPotency": 150},
+    {"nameId": 1689, "baseId": 1488, "actionId": 971, "initialDelayMs": 1200, "cooldownMs": 3100, "range": 25, "fallbackPotency": 50},
+    {"nameId": 1693, "baseId": 1492, "actionId": 1087, "initialDelayMs": 14000, "cooldownMs": 24000, "range": 50, "fallbackPotency": 155, "targetSelf": true},
+    {"nameId": 1691, "baseId": 1490, "actionId": 1086, "initialDelayMs": 17400, "cooldownMs": 16000, "range": 12, "fallbackPotency": 95, "targetSelf": true}
+  ],
+  "useEnemySkills": false,
+  "combatProfiles": [
+    {"nameId": 1689, "baseId": 1488, "autoAttackId": null, "intervalMs": 3000, "range": 3},
+    {"nameId": 1690, "baseId": 1489, "autoAttackId": null, "intervalMs": 3000, "range": 3},
+    {"nameId": 1693, "baseId": 1492, "autoAttackId": null, "intervalMs": 3000, "range": 3},
+    {"nameId": 1691, "baseId": 1490, "autoAttackId": 872, "intervalMs": 3000, "range": 3}
+  ]
 }

@@ -3,9 +3,10 @@
   "key": "ConsignedSealedandUndelivered334",
   "name": "Consigned, Sealed, and Undelivered",
   "arena": {"type": "cylinder", "center": [437.095, 16.224, 389.105], "radius": 50.479, "height": 20.3914},
-  "completion": {"type": "defeatCount", "count": 4, "escortDestination": [446.095, 16.224, 368.105]},
+  "completion": {"type": "defeatCount", "count": 4, "escortPathId": 4165302},
   "fate": {
-    "start": "proximity",
+    "start": "interaction",
+    "introDialogue": 73,
     "id": 334,
     "level": 33,
     "syncLevel": 38,
@@ -89,5 +90,8 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 115, "baseId": 133, "actionId": 969, "initialDelayMs": 1500, "cooldownMs": 7000, "range": 25}
+  ]
 }

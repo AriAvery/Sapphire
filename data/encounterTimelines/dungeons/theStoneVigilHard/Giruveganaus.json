@@ -5,17 +5,17 @@
   "arena": {
     "type": "cylinder",
     "center": [
-      -48,
-      -4,
-      51
+      -122,
+      -8,
+      -56
     ],
-    "radius": 37,
+    "radius": 20,
     "height": 23
   },
   "completion": {
     "type": "allRequiredDefeated"
   },
-  "linkParticipants": true,
+  "linkParticipants": false,
   "lockout": {
     "enabled": false,
     "delayMs": 15000,
@@ -28,24 +28,9 @@
   "selectors": [],
   "mechanics": {},
   "actors": [
-    {
-      "id": 1,
-      "name": "Giruveganaus1",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 9250001,
-      "hp": 15000,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    }
+    {"id": 1, "name": "Giruveganaus", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 9250001, "hp": 80673, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 2, "name": "GiruveganausTwin", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 9250004, "hp": 47670, "flags": ["NoRoam", "Immobile", "NoDeaggro", "AutoAttackDisabled"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []}
   ],
-  "actions": []
+  "actions": [],
+  "combatProfiles": []
 }

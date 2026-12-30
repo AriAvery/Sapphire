@@ -25,7 +25,10 @@ int main( int32_t argc, char* argv[] )
 
   pServer->init( argc, argv );
   if( !pServer->isRunning() )
+  {
+    pServer->shutdown();
     return 1;
+  }
 
   OfflineSession session;
   session.start();

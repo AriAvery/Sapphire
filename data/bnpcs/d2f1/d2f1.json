@@ -1,4 +1,119 @@
 {
+  "Quest_HeaVnb105": {
+    "bnpcs": {
+      "6082114": {
+        "Behaviour": {"dropItem":0,"moveAI":1,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":0,"wanderingRange":6},
+        "SenseInfo": {"Sense":[2,0],"SenseRange":[10,10],"senseRangeRate":0.0,"territoryRange":0},
+        "baseInfo": {"activeType":0,"baseId":4364,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":6082114,"level":60,"nameId":3574,"position":[180.987,-108.324,602.59399],"rotation":-2.00714},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":0,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      },
+      "6082115": {
+        "Behaviour": {"dropItem":0,"moveAI":1,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":0,"wanderingRange":6},
+        "SenseInfo": {"Sense":[2,0],"SenseRange":[10,10],"senseRangeRate":0.0,"territoryRange":0},
+        "baseInfo": {"activeType":0,"baseId":4365,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":6082115,"level":60,"nameId":3573,"position":[181.299,-108.42,599.59302],"rotation":-1.64487},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":0,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      }
+    }
+  },
+  "Quest_JobWar540": {
+    "bnpcs": {
+      "5871856": {
+        "Behaviour": {"dropItem":0,"moveAI":1,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":0,"wanderingRange":6},
+        "SenseInfo": {"Sense":[2,0],"SenseRange":[10,10],"senseRangeRate":0.0,"territoryRange":0},
+        "baseInfo": {"activeType":0,"baseId":4373,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":5871856,"level":54,"nameId":4100,"position":[436.78101,-21.3388,-547.11499],"rotation":1.09081},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":0,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      }
+    }
+  },
+  "Quest_JobNin580": {
+    "bnpcs": {
+      "5895665": {
+        "Behaviour": {"dropItem":0,"moveAI":1,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":0,"wanderingRange":6},
+        "SenseInfo": {"Sense":[2,0],"SenseRange":[10,10],"senseRangeRate":0.0,"territoryRange":0},
+        "baseInfo": {"activeType":0,"baseId":5042,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":5895665,"level":58,"nameId":3021,"position":[165.04601,-63.8996,-101.531],"rotation":-2.5684},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":0,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      },
+      "5895666": {
+        "Behaviour": {"dropItem":0,"moveAI":1,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":0,"wanderingRange":6},
+        "SenseInfo": {"Sense":[2,0],"SenseRange":[10,10],"senseRangeRate":0.0,"territoryRange":0},
+        "baseInfo": {"activeType":0,"baseId":4619,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":5895666,"level":58,"nameId":4422,"position":[162.209,-64.1981,-100.32],"rotation":2.54478},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":0,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      },
+      "5895667": {
+        "Behaviour": {"dropItem":0,"moveAI":1,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":0,"wanderingRange":6},
+        "SenseInfo": {"Sense":[2,0],"SenseRange":[10,10],"senseRangeRate":0.0,"territoryRange":0},
+        "baseInfo": {"activeType":0,"baseId":5042,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":5895667,"level":58,"nameId":3021,"position":[159.93201,-64.671,-102.234],"rotation":1.86416},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":0,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      }
+    }
+  },
+  "Quest_JobDrg580": {
+    "bnpcs": {
+      "5883365": {
+        "Behaviour": {"dropItem":0,"moveAI":1,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":0,"wanderingRange":6},
+        "SenseInfo": {"Sense":[2,0],"SenseRange":[10,10],"senseRangeRate":0.0,"territoryRange":0},
+        "baseInfo": {"activeType":0,"baseId":4471,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":5883365,"level":58,"nameId":4085,"position":[396.362,-50.9103,73.0701],"rotation":1.05742},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":0,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      }
+    }
+  },
+  "Quest_JobMch560": {
+    "bnpcs": {
+      "5921157": {
+        "Behaviour": {"dropItem":0,"moveAI":1,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":0,"wanderingRange":6},
+        "SenseInfo": {"Sense":[2,0],"SenseRange":[10,10],"senseRangeRate":0.0,"territoryRange":0},
+        "baseInfo": {"activeType":0,"baseId":5042,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":5921157,"level":56,"nameId":3021,"position":[576.47101,-37.6744,-134.76199],"rotation":-2.41508},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":0,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      },
+      "5921158": {
+        "Behaviour": {"dropItem":0,"moveAI":1,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":0,"wanderingRange":6},
+        "SenseInfo": {"Sense":[2,0],"SenseRange":[10,10],"senseRangeRate":0.0,"territoryRange":0},
+        "baseInfo": {"activeType":0,"baseId":5042,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":5921158,"level":56,"nameId":3021,"position":[578.66803,-37.8369,-134.539],"rotation":-2.39519},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":0,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      },
+      "5921159": {
+        "Behaviour": {"dropItem":0,"moveAI":1,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":0,"wanderingRange":6},
+        "SenseInfo": {"Sense":[2,0],"SenseRange":[10,10],"senseRangeRate":0.0,"territoryRange":0},
+        "baseInfo": {"activeType":0,"baseId":5045,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":5921159,"level":56,"nameId":4125,"position":[576.50098,-37.7385,-132.55499],"rotation":-2.43552},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":0,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      }
+    }
+  },
+  "Quest_JobDrk560": {
+    "bnpcs": {
+      "5931063": {
+        "Behaviour": {"dropItem":0,"moveAI":1,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":0,"wanderingRange":6},
+        "SenseInfo": {"Sense":[2,0],"SenseRange":[10,10],"senseRangeRate":0.0,"territoryRange":0},
+        "baseInfo": {"activeType":0,"baseId":4685,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":5931063,"level":56,"nameId":4311,"position":[-554.922,-91.6857,593.698],"rotation":-0.575415},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":0,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      },
+      "5931064": {
+        "Behaviour": {"dropItem":0,"moveAI":1,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":0,"wanderingRange":6},
+        "SenseInfo": {"Sense":[2,0],"SenseRange":[10,10],"senseRangeRate":0.0,"territoryRange":0},
+        "baseInfo": {"activeType":0,"baseId":4685,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":5931064,"level":56,"nameId":4311,"position":[-557.88098,-92.5324,590.09003],"rotation":-1.16517},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":0,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      },
+      "5931065": {
+        "Behaviour": {"dropItem":0,"moveAI":1,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":0,"wanderingRange":6},
+        "SenseInfo": {"Sense":[2,0],"SenseRange":[10,10],"senseRangeRate":0.0,"territoryRange":0},
+        "baseInfo": {"activeType":0,"baseId":4685,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":5931065,"level":56,"nameId":4311,"position":[-555.15002,-91.3757,598.328],"rotation":-1.52135},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":0,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      }
+    }
+  },
   "Quest_JobWhm580": {
     "bnpcs": {
       "5890201": {

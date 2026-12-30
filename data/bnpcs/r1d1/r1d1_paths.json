@@ -584,5 +584,330 @@
       -0.05002975091338158,
       7.55010986328125
     ]
+  },
+  "85011001": {
+    "controlPoints": [
+      {
+        "pointId": 1,
+        "position": [
+          0,
+          0.0,
+          0
+        ]
+      },
+      {
+        "pointId": 2,
+        "position": [
+          30,
+          0.0,
+          0
+        ]
+      }
+    ],
+    "position": [
+      -15,
+      0.01,
+      112
+    ]
+  },
+  "85011010": {
+    "controlPoints": [
+      {
+        "pointId": 1,
+        "position": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "pointId": 2,
+        "position": [
+          0,
+          0,
+          48
+        ]
+      }
+    ],
+    "position": [
+      -16,
+      0,
+      -272
+    ]
+  },
+  "85011011": {
+    "controlPoints": [
+      {
+        "pointId": 1,
+        "position": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "pointId": 2,
+        "position": [
+          0,
+          0,
+          48
+        ]
+      }
+    ],
+    "position": [
+      0,
+      0,
+      -272
+    ]
+  },
+  "85011012": {
+    "controlPoints": [
+      {
+        "pointId": 1,
+        "position": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "pointId": 2,
+        "position": [
+          0,
+          0,
+          48
+        ]
+      }
+    ],
+    "position": [
+      16,
+      0,
+      -272
+    ]
+  },
+  "85011013": {
+    "controlPoints": [
+      {
+        "pointId": 1,
+        "position": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "pointId": 2,
+        "position": [
+          -48,
+          0,
+          0
+        ]
+      }
+    ],
+    "position": [
+      24,
+      0,
+      -264
+    ]
+  },
+  "85011014": {
+    "controlPoints": [
+      {
+        "pointId": 1,
+        "position": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "pointId": 2,
+        "position": [
+          -48,
+          0,
+          0
+        ]
+      }
+    ],
+    "position": [
+      24,
+      0,
+      -248
+    ]
+  },
+  "85011015": {
+    "controlPoints": [
+      {
+        "pointId": 1,
+        "position": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "pointId": 2,
+        "position": [
+          -48,
+          0,
+          0
+        ]
+      }
+    ],
+    "position": [
+      24,
+      0,
+      -232
+    ]
+  },
+  "85011016": {
+    "controlPoints": [
+      {
+        "pointId": 1,
+        "position": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "pointId": 2,
+        "position": [
+          0,
+          0,
+          -48
+        ]
+      }
+    ],
+    "position": [
+      16,
+      0,
+      -224
+    ]
+  },
+  "85011017": {
+    "controlPoints": [
+      {
+        "pointId": 1,
+        "position": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "pointId": 2,
+        "position": [
+          0,
+          0,
+          -48
+        ]
+      }
+    ],
+    "position": [
+      0,
+      0,
+      -224
+    ]
+  },
+  "85011018": {
+    "controlPoints": [
+      {
+        "pointId": 1,
+        "position": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "pointId": 2,
+        "position": [
+          0,
+          0,
+          -48
+        ]
+      }
+    ],
+    "position": [
+      -16,
+      0,
+      -224
+    ]
+  },
+  "85011019": {
+    "controlPoints": [
+      {
+        "pointId": 1,
+        "position": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "pointId": 2,
+        "position": [
+          48,
+          0,
+          0
+        ]
+      }
+    ],
+    "position": [
+      -24,
+      0,
+      -232
+    ]
+  },
+  "85011020": {
+    "controlPoints": [
+      {
+        "pointId": 1,
+        "position": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "pointId": 2,
+        "position": [
+          48,
+          0,
+          0
+        ]
+      }
+    ],
+    "position": [
+      -24,
+      0,
+      -248
+    ]
+  },
+  "85011021": {
+    "controlPoints": [
+      {
+        "pointId": 1,
+        "position": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "pointId": 2,
+        "position": [
+          48,
+          0,
+          0
+        ]
+      }
+    ],
+    "position": [
+      -24,
+      0,
+      -264
+    ]
   }
 }

@@ -49,7 +49,6 @@ namespace Sapphire
     Common::LandIdent m_landIdent;
     uint32_t m_houseId;// TODO: should this be uint64_t?
 
-    uint64_t m_buildTime{};
     bool m_hasAetheryte{};
 
     ExteriorModelsArray m_exteriorModelCache;

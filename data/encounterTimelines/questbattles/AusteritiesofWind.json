@@ -14,7 +14,7 @@
       "type": "bnpc",
       "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
       "layoutId": 4302425,
-      "hp": 0,
+      "hp": 3168,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -25,9 +25,9 @@
       "id": 2,
       "name": "Enemy1BossGarudaEgiChildA",
       "type": "bnpc",
-      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
       "layoutId": 4321859,
-      "hp": 0,
+      "hp": 1124,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -37,9 +37,9 @@
       "id": 3,
       "name": "Enemy1BossGarudaEgiChildB",
       "type": "bnpc",
-      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
       "layoutId": 4321860,
-      "hp": 0,
+      "hp": 1124,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -51,8 +51,8 @@
       "type": "bnpc",
       "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
       "layoutId": 4302452,
-      "hp": 0,
-      "flags": ["NoRoam", "NoDeaggro"],
+      "hp": 80,
+      "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled"],
       "completionRole": "supporting",
       "phases": [],
       "subactors": []
@@ -63,8 +63,8 @@
       "type": "bnpc",
       "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
       "layoutId": 4302454,
-      "hp": 0,
-      "flags": ["NoRoam", "NoDeaggro"],
+      "hp": 80,
+      "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled"],
       "completionRole": "supporting",
       "phases": [],
       "subactors": []
@@ -75,8 +75,8 @@
       "type": "bnpc",
       "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
       "layoutId": 4302455,
-      "hp": 0,
-      "flags": ["NoRoam", "NoDeaggro"],
+      "hp": 80,
+      "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled"],
       "completionRole": "supporting",
       "phases": [],
       "subactors": []
@@ -85,9 +85,9 @@
       "id": 7,
       "name": "Enemy1BossGarudaEgi01",
       "type": "bnpc",
-      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
       "layoutId": 4302448,
-      "hp": 0,
+      "hp": 20056,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -110,25 +110,38 @@
             "data": {
               "instance": "duty",
               "function": "wave",
-              "args": {
-                "event": "Wave1",
-                "engage": {
-                  "Enemy1BossGarudaEgiChildA": ["AllyMitra01", "player"],
-                  "Enemy1BossGarudaEgiChildB": ["player"],
-                  "AllyMitra01": ["Enemy1BossGarudaEgiChildA", "Enemy1BossGarudaEgiChildB"]
-                }
-              }
+              "args": {"event": "Wave1", "engage": {"Enemy1BossGarudaEgi01": ["player"], "AllyMitra01": ["Enemy1BossGarudaEgi01"]}}
             }
           }
         ],
         "onExit": [],
-        "schedules": [],
+        "schedules": [
+          {
+            "id": 1,
+            "name": "Y'mhitra healing",
+            "description": "Y'mhitra healing",
+            "loopType": "infinite",
+            "loopCount": 0,
+            "loopIntervalMs": 6700,
+            "timepoints": [
+              {
+                "type": "mechanic",
+                "startTime": 1500,
+                "data": {
+                  "instance": "duty",
+                  "function": "heal",
+                  "args": {"caster": "AllyMitra01", "targets": ["player", "AllyMitra01"], "belowPercent": 75, "actionId": 120}
+                }
+              }
+            ]
+          }
+        ],
         "triggers": [
           {
             "id": 1,
             "enabled": true,
-            "condition": "allDefeated",
-            "paramData": {"actors": ["Enemy1BossGarudaEgiChildA", "Enemy1BossGarudaEgiChildB"]},
+            "condition": "hpPctLessThan",
+            "paramData": {"sourceActor": "Enemy1BossGarudaEgi01", "hp": 65},
             "action": {
               "type": "fireTimepoint",
               "timepoint": {
@@ -140,10 +153,10 @@
                   "args": {
                     "event": "Wave2",
                     "engage": {
-                      "Enemy2GarudaFzrPop02": ["AllyMitra01", "player"],
+                      "Enemy2GarudaFzrPop02": ["player"],
                       "Enemy2GarudaFzrPop03": ["player"],
                       "Enemy2GarudaFzrPop04": ["player"],
-                      "AllyMitra01": ["Enemy2GarudaFzrPop02", "Enemy2GarudaFzrPop03", "Enemy2GarudaFzrPop04"]
+                      "AllyMitra01": ["Enemy2GarudaFzrPop02", "Enemy2GarudaFzrPop03", "Enemy2GarudaFzrPop04", "Enemy1BossGarudaEgi01"]
                     }
                   }
                 }
@@ -153,8 +166,8 @@
           {
             "id": 2,
             "enabled": true,
-            "condition": "allDefeated",
-            "paramData": {"actors": ["Enemy2GarudaFzrPop02", "Enemy2GarudaFzrPop03", "Enemy2GarudaFzrPop04"]},
+            "condition": "hpPctLessThan",
+            "paramData": {"sourceActor": "Enemy1BossGarudaEgi01", "hp": 50},
             "action": {
               "type": "fireTimepoint",
               "timepoint": {
@@ -165,7 +178,11 @@
                   "function": "wave",
                   "args": {
                     "event": "Wave3",
-                    "engage": {"Enemy1BossGarudaEgi01": ["AllyMitra01", "player"], "AllyMitra01": ["Enemy1BossGarudaEgi01"]}
+                    "engage": {
+                      "Enemy1BossGarudaEgiChildA": ["player"],
+                      "Enemy1BossGarudaEgiChildB": ["player"],
+                      "AllyMitra01": ["Enemy1BossGarudaEgiChildA", "Enemy1BossGarudaEgiChildB", "Enemy1BossGarudaEgi01"]
+                    }
                   }
                 }
               }
@@ -175,7 +192,16 @@
             "id": 3,
             "enabled": true,
             "condition": "allDefeated",
-            "paramData": {"actors": ["Enemy1BossGarudaEgi01"]},
+            "paramData": {
+              "actors": [
+                "Enemy1BossGarudaEgi01",
+                "Enemy2GarudaFzrPop02",
+                "Enemy2GarudaFzrPop03",
+                "Enemy2GarudaFzrPop04",
+                "Enemy1BossGarudaEgiChildA",
+                "Enemy1BossGarudaEgiChildB"
+              ]
+            },
             "action": {
               "type": "fireTimepoint",
               "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"scene": 0}}}
@@ -184,5 +210,37 @@
         ]
       }
     ]
-  }
+  },
+  "ambientActions": [
+    {
+      "nameId": 1640,
+      "baseId": 2211,
+      "rotation": [119, 127, 121, 132],
+      "initialDelayMs": 5000,
+      "cooldownMs": 9700,
+      "range": 25,
+      "fallbackPotency": 65
+    },
+    {"nameId": 1404, "baseId": 2209, "actionId": 792, "initialDelayMs": 2000, "cooldownMs": 5300, "range": 25, "fallbackPotency": 55},
+    {"nameId": 1404, "baseId": 2209, "actionId": 1334, "initialDelayMs": 4500, "cooldownMs": 14100, "range": 6, "fallbackPotency": 75},
+    {"nameId": 1972, "baseId": 2212, "actionId": 792, "initialDelayMs": 2000, "cooldownMs": 5300, "range": 25, "fallbackPotency": 55},
+    {"nameId": 1972, "baseId": 2212, "actionId": 1334, "initialDelayMs": 4500, "cooldownMs": 14100, "range": 6, "fallbackPotency": 75},
+    {"nameId": 1973, "baseId": 2213, "actionId": 792, "initialDelayMs": 2000, "cooldownMs": 5300, "range": 25, "fallbackPotency": 55},
+    {"nameId": 1973, "baseId": 2213, "actionId": 1334, "initialDelayMs": 4500, "cooldownMs": 14100, "range": 6, "fallbackPotency": 75},
+    {"nameId": 1404, "baseId": 2209, "actionId": 794, "initialDelayMs": 42000, "cooldownMs": 46500, "range": 25, "fallbackPotency": 100},
+    {
+      "nameId": 2203,
+      "baseId": 2210,
+      "actionId": 665,
+      "initialDelayMs": 6100,
+      "cooldownMs": 30000,
+      "range": 30,
+      "fallbackPotency": 65,
+      "targetSelf": true,
+      "once": true,
+      "selfDestruct": true
+    },
+    {"nameId": 1640, "baseId": 2211, "actionId": 129, "initialDelayMs": 3000, "cooldownMs": 26000, "range": 30, "npcSkill": true, "support": {"bases": [2211], "player": true, "skipStatus": 151}}
+  ],
+  "instanceOwned": true
 }

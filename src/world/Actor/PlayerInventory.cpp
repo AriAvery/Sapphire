@@ -34,6 +34,7 @@
 #include "Manager/InventoryMgr.h"
 #include "Manager/RegistrationGil.h"
 #include "Manager/ItemMgr.h"
+#include "PlayerChange.h"
 #include "Manager/PlayerMgr.h"
 #include "Manager/MgrUtil.h"
 
@@ -384,23 +385,18 @@ namespace Sapphire::World::JumboCactpot
   {
     auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
 
-    auto stmt = db.getPreparedStatement( Db::JUMBO_SEL );
-    stmt->setUInt( 1, countDraw );
-    stmt->setUInt( 2, countDraw );
-    stmt->setUInt64( 3, player.getCharacterId() );
-
-    auto res = db.query( stmt );
-    if( !res || !res->next() )
+    auto res = db.queryOne( Db::JUMBO_SEL, countDraw, countDraw, player.getCharacterId() );
+    if( !res )
       return false;
 
-    ticket.draw = res->getUInt( 1 );
-    ticket.number = res->getUInt( 2 );
-    ticket.winning = res->getUInt( 3 );
-    ticket.previousDraw = res->getUInt( 4 );
-    ticket.previousNumber = res->getUInt( 5 );
-    ticket.previousWinning = res->getUInt( 6 );
-    ticket.claimedDraw = res->getUInt( 7 );
-    ticket.sold = res->getUInt( 8 );
+    ticket.draw = res->get< uint32_t >( 1 );
+    ticket.number = res->get< uint32_t >( 2 );
+    ticket.winning = res->get< uint32_t >( 3 );
+    ticket.previousDraw = res->get< uint32_t >( 4 );
+    ticket.previousNumber = res->get< uint32_t >( 5 );
+    ticket.previousWinning = res->get< uint32_t >( 6 );
+    ticket.claimedDraw = res->get< uint32_t >( 7 );
+    ticket.sold = res->get< uint32_t >( 8 );
     return ticket.valid();
   }
 
@@ -409,20 +405,23 @@ namespace Sapphire::World::JumboCactpot
     auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
 
     // single synchronous prepared statement: ticket + MGP (container_9) update is atomic
-    auto stmt = db.getPreparedStatement( Db::JUMBO_UP );
-    stmt->setUInt( 1, ticket.draw );
-    stmt->setUInt( 2, ticket.number );
-    stmt->setUInt( 3, ticket.winning );
-    stmt->setUInt( 4, ticket.previousDraw );
-    stmt->setUInt( 5, ticket.previousNumber );
-    stmt->setUInt( 6, ticket.previousWinning );
-    stmt->setUInt( 7, ticket.claimedDraw );
-    stmt->setUInt( 8, newBalance );
-    stmt->setUInt64( 9, player.getCharacterId() );
-
     auto mgpItem = player.getItemAt( Common::InventoryType::Currency, 9 );
-    if( !mgpItem || !db.directExecuteTransaction( { stmt } ) )
+    if( !mgpItem )
       return false;
+
+    try
+    {
+      db.transaction( [ & ]( Db::Transaction& tx )
+      {
+        tx.execute( Db::JUMBO_UP, ticket.draw, ticket.number, ticket.winning, ticket.previousDraw,
+                    ticket.previousNumber, ticket.previousWinning, ticket.claimedDraw, newBalance,
+                    player.getCharacterId() );
+      } );
+    }
+    catch( const Mysql::Error& )
+    {
+      return false;
+    }
 
     if( mgpItem->getStackSize() == newBalance )
       return true;
@@ -440,16 +439,9 @@ namespace Sapphire::World::JumboCactpot
 
     auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
 
-    auto stmt = db.getPreparedStatement( Db::JUMBO_HISTORY );
-    stmt->setUInt( 1, elapsed );
-
-    auto res = db.query( stmt );
-    if( !res )
-      return winners;
-
-    while( res->next() )
+    for( auto res : db.query( Db::JUMBO_HISTORY, elapsed ) )
     {
-      Winner winner{ res->getUInt( 1 ), res->getUInt( 2 ), res->getString( 3 ) };
+      Winner winner{ res.get< uint32_t >( 1 ), res.get< uint32_t >( 2 ), res.get< std::string >( 3 ) };
       if( winner.draw && winner.draw <= elapsed && winner.winning <= 9999 && !winner.name.empty() )
         winners.push_back( std::move( winner ) );
     }
@@ -466,28 +458,27 @@ namespace Sapphire::World::JumboCactpot
     const uint32_t winning = dist( rng );
 
     // create the row if it does not exist yet; first caller for this draw decides the winner
-    auto insStmt = db.getPreparedStatement( Db::JUMBO_CREATE );
-    insStmt->setUInt( 1, draw );
-    insStmt->setUInt( 2, winning );
-
     // Resolve outstanding ticket weeks skipped while the offline world slept.
-    auto catchStmt = db.getPreparedStatement( Db::JUMBO_CATCHUP );
-    catchStmt->setUInt( 1, draw );
-    auto archStmt = db.getPreparedStatement( Db::JUMBO_ARCHIVE );
-    archStmt->setUInt( 1, draw );
-
-    if( !db.directExecuteTransaction( { insStmt, catchStmt, archStmt } ) )
+    try
+    {
+      db.transaction( [ & ]( Db::Transaction& tx )
+      {
+        tx.execute( Db::JUMBO_CREATE, draw, winning );
+        tx.execute( Db::JUMBO_CATCHUP, draw );
+        tx.execute( Db::JUMBO_ARCHIVE, draw );
+      } );
+    }
+    catch( const Mysql::Error& )
+    {
       return false;
+    }
 
     // fetch the authoritative winning number (may be from a previous insert)
-    auto selStmt = db.getPreparedStatement( Db::JUMBO_RESULT );
-    selStmt->setUInt( 1, draw );
-
-    auto res = db.query( selStmt );
-    if( !res || !res->next() )
+    auto res = db.queryOne( Db::JUMBO_RESULT, draw );
+    if( !res )
       return false;
 
-    out = res->getUInt( 1 );
+    out = res->get< uint32_t >( 1 );
     return out <= 9999;
   }
 }
@@ -498,17 +489,14 @@ namespace Sapphire::World::Cactpot
   {
     auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
 
-    auto stmt = db.getPreparedStatement( Db::CACTPOT_SEL );
-    stmt->setUInt64( 1, player.getCharacterId() );
-
-    auto res = db.query( stmt );
-    if( !res || !res->next() )
+    auto res = db.queryOne( Db::CACTPOT_SEL, player.getCharacterId() );
+    if( !res )
       return false;
 
-    ticket.day = res->getUInt( 1 );
-    ticket.used = res->getUInt( 2 );
-    ticket.board = res->getUInt( 3 );
-    ticket.mask = res->getUInt( 4 );
+    ticket.day = res->get< uint32_t >( 1 );
+    ticket.used = res->get< uint32_t >( 2 );
+    ticket.board = res->get< uint32_t >( 3 );
+    ticket.mask = res->get< uint32_t >( 4 );
     return ticket.valid();
   }
 
@@ -517,17 +505,22 @@ namespace Sapphire::World::Cactpot
     auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
 
     // single synchronous prepared statement: ticket + MGP (container_9) update is atomic
-    auto stmt = db.getPreparedStatement( Db::CACTPOT_UP );
-    stmt->setUInt( 1, ticket.day );
-    stmt->setUInt( 2, ticket.used );
-    stmt->setUInt( 3, ticket.board );
-    stmt->setUInt( 4, ticket.mask );
-    stmt->setUInt( 5, newBalance );
-    stmt->setUInt64( 6, player.getCharacterId() );
-
     auto mgpItem = player.getItemAt( Common::InventoryType::Currency, 9 );
-    if( !mgpItem || !db.directExecuteTransaction( { stmt } ) )
+    if( !mgpItem )
       return false;
+
+    try
+    {
+      db.transaction( [ & ]( Db::Transaction& tx )
+      {
+        tx.execute( Db::CACTPOT_UP, ticket.day, ticket.used, ticket.board, ticket.mask, newBalance,
+                    player.getCharacterId() );
+      } );
+    }
+    catch( const Mysql::Error& )
+    {
+      return false;
+    }
 
     if( mgpItem->getStackSize() == newBalance )
       return true;
@@ -627,30 +620,29 @@ uint32_t Player::addEarnedCurrency( Common::CurrencyType type, uint32_t amount, 
 
 void Player::addCurrency( CurrencyType type, uint32_t amount )
 {
-  auto slot = static_cast< uint8_t >( static_cast< uint8_t >( type ) - 1 );
-  auto currItem = m_storageMap[ Currency ]->getItem( slot );
+  const auto slot = static_cast< uint16_t >( type ) - 1;
+  const auto catalog = currencyTypeToItem( type );
+  if( !amount || !catalog || slot >= m_storageMap[ Currency ]->getMaxSize() )
+    return;
 
-  if( !currItem )
+  commitChange( [&]( Db::Transaction& )
   {
-    currItem = createItem( currencyTypeToItem( type ), amount );
-    if( !currItem )
-      return;
-    m_storageMap[ Currency ]->setItem( slot, currItem );
-  }
-  else
-  {
-    const auto current = currItem->getStackSize();
-    const auto maximum = currItem->getMaxStackSize();
-    if( current >= maximum )
-      return;
-    currItem->setStackSize( current + std::min( amount, maximum - current ) );
-  }
-
-  writeCurrencyItem( type );
-
-  updateContainer( Currency, slot, currItem );
-
-  sendItemChange( *this, Currency, slot, *currItem );
+    auto item = getItemAt( Currency, slot );
+    if( !item )
+    {
+      item = make_Item( 0, catalog );
+      item->setStackSize( 0 );
+      changeSlot( m_storageMap[ Currency ], slot, item );
+    }
+    const auto balance = item->getStackSize();
+    const auto credit = std::min( amount, item->getMaxStackSize() - balance );
+    if( !credit )
+      return false;
+    changeStack( item, balance + credit );
+    writeCurrencyItem( type );
+    sendItemChange( *this, Currency, slot, *item );
+    return true;
+  } );
 }
 
 void Player::removeCurrency( Common::CurrencyType type, uint32_t amount )
@@ -662,14 +654,14 @@ void Player::removeCurrency( Common::CurrencyType type, uint32_t amount )
   if( !currItem )
     return;
 
-  uint32_t currentAmount = currItem->getStackSize();
-  if( amount > currentAmount )
-    currItem->setStackSize( 0 );
-  else
-    currItem->setStackSize( currentAmount - amount );
-  writeCurrencyItem( type );
-
-  sendItemChange( *this, Currency, slot, *currItem );
+  commitChange( [&]( Db::Transaction& )
+  {
+    const auto balance = currItem->getStackSize();
+    changeStack( currItem, balance - std::min( balance, amount ) );
+    writeCurrencyItem( type );
+    sendItemChange( *this, Currency, slot, *currItem );
+    return true;
+  } );
 }
 
 
@@ -699,9 +691,13 @@ void Player::removeCrystal( Common::CrystalType type, uint32_t amount )
     return;
 
   const auto count = pItem->getStackSize();
-  pItem->setStackSize( count - std::min( count, amount ) );
-  writeItem( pItem );
-  sendCrystalUpdate( *this, *pItem );
+  commitChange( [&]( Db::Transaction& )
+  {
+    changeStack( pItem, count - std::min( count, amount ) );
+    writeItem( pItem );
+    sendCrystalUpdate( *this, *pItem );
+    return true;
+  } );
 }
 
 void Player::sendInventory()
@@ -822,7 +818,14 @@ uint32_t Player::getCrystal( CrystalType type )
 
 void Player::writeInventory( InventoryType type )
 {
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
+  if( m_change )
+    m_change->bags.insert( type );
+  else
+    flushInventory( type );
+}
+
+void Player::flushInventory( InventoryType type )
+{
 
   auto storage = m_storageMap[ type ];
 
@@ -846,50 +849,30 @@ void Player::writeInventory( InventoryType type )
   if( storage->isMultiStorage() )
     query += " AND storageId = " + std::to_string( static_cast< uint16_t >( type ) );
 
-  // Keep successive snapshots of the same bag in order when multiple rewards arrive.
-  db.directExecute( query );
+  writePlayer( m_change, query );
 }
 
 void Player::writeItem( ItemPtr pItem ) const
 {
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto stmt = db.getPreparedStatement( Db::CHARA_ITEMGLOBAL_UP );
-
-  // todo: add more fields
-  stmt->setInt( 1, pItem->getStackSize() );
-  stmt->setInt( 2, pItem->getDurability() );
-  stmt->setInt( 3, pItem->getStain() );
-  stmt->setInt( 4, pItem->getPattern() );
-  stmt->setInt( 5, pItem->getSpiritbond() );
-
-  for( size_t i = 0; i < pItem->materia.size(); ++i )
-    stmt->setUInt( 6 + i, pItem->materia[ i ].packed() );
-  stmt->setInt64( 11, pItem->getUId() );
-
-  db.directExecute( stmt );
+  const auto& materia = pItem->materia;
+  writePlayer( m_change, Db::CHARA_ITEMGLOBAL_UP, pItem->getStackSize(), pItem->getDurability(),
+              pItem->getStain(), pItem->getPattern(), pItem->getSpiritbond(),
+              materia[ 0 ].packed(), materia[ 1 ].packed(), materia[ 2 ].packed(),
+              materia[ 3 ].packed(), materia[ 4 ].packed(), pItem->getUId() );
 }
 
 void Player::writeCurrencyItem( CurrencyType type )
 {
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-
-  auto money = m_storageMap[ Currency ]->getItem( static_cast< uint16_t >( type ) - 1 )->getStackSize();
-
-  std::string query = fmt::format(
-    "UPDATE charaitemcurrency SET container_{0} = {1} WHERE CharacterId = {2};",
-    std::to_string( static_cast< int16_t >( type ) - 1 ), std::to_string( money ), std::to_string( getCharacterId() ) );
-
-  db.execute( query );
+  const auto slot = static_cast< uint16_t >( type ) - 1;
+  const auto balance = m_storageMap[ Currency ]->getItem( slot )->getStackSize();
+  writePlayer( m_change, fmt::format( "UPDATE charaitemcurrency SET container_{} = {} "
+                                      "WHERE CharacterId = {} AND storageId = {}", slot, balance,
+                                      getCharacterId(), static_cast< uint16_t >( Currency ) ) );
 }
 
 void Player::deleteItemDb( ItemPtr item ) const
 {
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto stmt = db.getPreparedStatement( Db::CHARA_ITEMGLOBAL_DELETE );
-
-  stmt->setInt64( 1, item->getUId() );
-
-  db.directExecute( stmt );
+  writePlayer( m_change, Db::CHARA_ITEMGLOBAL_DELETE, item->getUId() );
 }
 
 
@@ -960,6 +943,17 @@ bool Player::canReceiveItems( const std::map< uint32_t, uint32_t >& items )
 
 ItemPtr Player::addItem( uint32_t catalogId, uint32_t quantity, bool isHq, bool silent, bool canMerge, const Item* soldEquipment )
 {
+  ItemPtr granted;
+  commitChange( [&]( Db::Transaction& )
+  {
+    granted = grantItem( catalogId, quantity, isHq, silent, canMerge, soldEquipment );
+    return granted != nullptr;
+  } );
+  return granted;
+}
+
+ItemPtr Player::grantItem( uint32_t catalogId, uint32_t quantity, bool isHq, bool silent, bool canMerge, const Item* soldEquipment )
+{
   auto& exdData = Common::Service< Data::ExdData >::ref();
   auto itemInfo = exdData.getRow< Excel::Item >( catalogId );
 
@@ -979,7 +973,7 @@ ItemPtr Player::addItem( uint32_t catalogId, uint32_t quantity, bool isHq, bool 
       if( pItem->getId() != catalogId || pItem->getStackSize() > capacity - quantity )
         return nullptr;
 
-      pItem->setStackSize( pItem->getStackSize() + quantity );
+      changeStack( pItem, pItem->getStackSize() + quantity );
       writeItem( pItem );
     }
     else
@@ -1053,7 +1047,7 @@ ItemPtr Player::addItem( uint32_t catalogId, uint32_t quantity, bool isHq, bool 
         else
           quantity = 0;
 
-        item->setStackSize( newStackSize );
+        changeStack( item, newStackSize );
         writeItem( item );
 
         if( !silent )
@@ -1096,7 +1090,7 @@ ItemPtr Player::addItem( uint32_t catalogId, uint32_t quantity, bool isHq, bool 
   }
 
   auto storage = m_storageMap[ freeBagSlot.first ];
-  storage->setItem( freeBagSlot.second, item );
+  changeSlot( storage, freeBagSlot.second, item );
 
   writeInventory( static_cast< InventoryType >( freeBagSlot.first ) );
 
@@ -1110,6 +1104,11 @@ ItemPtr Player::addItem( uint32_t catalogId, uint32_t quantity, bool isHq, bool 
 }
 
 bool Player::removeItem( uint32_t catalogId, uint32_t quantity, bool isHq )
+{
+  return commitChange( [&]( Db::Transaction& ) { return takeItem( catalogId, quantity, isHq ); } );
+}
+
+bool Player::takeItem( uint32_t catalogId, uint32_t quantity, bool isHq )
 {
   if( Inventory::isCrystal( catalogId ) )
   {
@@ -1154,7 +1153,7 @@ bool Player::removeItem( uint32_t catalogId, uint32_t quantity, bool isHq )
         else
         {
           quantity = 0;
-          item->setStackSize( newStackSize );
+          changeStack( item, newStackSize );
           
           insertInventoryItem( static_cast< Sapphire::Common::InventoryType >( bag ), slot, item );
 
@@ -1312,16 +1311,17 @@ bool Player::applyGearSet( uint32_t contextId, const uint16_t ( &storage )[ Soul
   }
 
   GearSetChanges previous;
-  std::set< InventoryType > modified;
-  for( const auto& [ location, item ] : changes )
+  commitChange( [&]( Db::Transaction& )
   {
-    const auto [ tab, index ] = location;
-    previous[ location ] = getItemAt( tab, index );
-    m_storageMap.at( tab )->setItem( index, item );
-    modified.insert( static_cast< InventoryType >( tab ) );
-  }
-  for( auto tab : modified )
-    writeInventory( tab );
+    for( const auto& [ location, item ] : changes )
+    {
+      const auto [ tab, index ] = location;
+      previous[ location ] = getItemAt( tab, index );
+      changeSlot( m_storageMap.at( tab ), index, item );
+      writeInventory( static_cast< InventoryType >( tab ) );
+    }
+    return true;
+  } );
 
   // The client includes retained pieces in the operation batch, even when
   // reapplying the same set. They do not require a database write.
@@ -1366,13 +1366,14 @@ Player::moveItem( uint16_t fromInventoryId, uint16_t fromSlotId, uint16_t toInve
   if( m_storageMap[ toInventoryId ]->getItem( toSlot ) )
     return;
 
-  m_storageMap[ fromInventoryId ]->setItem( fromSlotId, nullptr );
-  m_storageMap[ toInventoryId ]->setItem( toSlot, tmpItem );
-
-  writeInventory( static_cast< InventoryType >( toInventoryId ) );
-
-  if( fromInventoryId != toInventoryId )
+  commitChange( [&]( Db::Transaction& )
+  {
+    changeSlot( m_storageMap[ fromInventoryId ], fromSlotId, nullptr );
+    changeSlot( m_storageMap[ toInventoryId ], toSlot, tmpItem );
+    writeInventory( static_cast< InventoryType >( toInventoryId ) );
     writeInventory( static_cast< InventoryType >( fromInventoryId ) );
+    return true;
+  } );
 
   if( static_cast< InventoryType >( toInventoryId ) == GearSet0 )
     equipItem( static_cast< GearSetSlot >( toSlot ), *tmpItem, true );
@@ -1390,7 +1391,7 @@ bool Player::updateContainer( uint16_t storageId, uint16_t slotId, ItemPtr pItem
   auto containerType = Manager::ItemMgr::getContainerType( storageId );
 
   auto pOldItem = getItemAt( storageId, slotId );
-  m_storageMap[ storageId ]->setItem( slotId, pItem );
+  changeSlot( m_storageMap[ storageId ], slotId, pItem );
 
   switch( containerType )
   {
@@ -1404,16 +1405,15 @@ bool Player::updateContainer( uint16_t storageId, uint16_t slotId, ItemPtr pItem
 
     case GearSet:
     {
-      if( pItem )
-      {
-        if( pOldItem )
-          unequipItem( static_cast< GearSetSlot >( slotId ), *pOldItem, false );
-        equipItem( static_cast< GearSetSlot >( slotId ), *pItem, true );
-      }
-      else if( pOldItem )
-        unequipItem( static_cast< GearSetSlot >( slotId ), *pOldItem, true );
-
       writeInventory( static_cast< InventoryType >( storageId ) );
+      afterCommit( [this, pItem, pOldItem, slotId]
+      {
+        const auto slot = static_cast< GearSetSlot >( slotId );
+        if( pOldItem )
+          unequipItem( slot, *pOldItem, !pItem );
+        if( pItem )
+          equipItem( slot, *pItem, true );
+      } );
       break;
     }
     default:
@@ -1425,70 +1425,56 @@ bool Player::updateContainer( uint16_t storageId, uint16_t slotId, ItemPtr pItem
 
 void Player::splitItem( uint16_t fromInventoryId, uint16_t fromSlotId, uint16_t toInventoryId, uint16_t toSlot, uint16_t itemCount )
 {
-  if( itemCount == 0 )
+  if( !itemCount || !isValidInventoryContainer( fromInventoryId ) || !isValidInventoryContainer( toInventoryId ) ||
+      fromInventoryId == Currency || toInventoryId == Currency || toInventoryId == Crystal ||
+      toInventoryId == GearSet0 || toInventoryId == GearSet1 || ItemMgr::isArmory( toInventoryId ) ||
+      fromSlotId >= m_storageMap[ fromInventoryId ]->getMaxSize() || toSlot >= m_storageMap[ toInventoryId ]->getMaxSize() ||
+      m_storageMap[ toInventoryId ]->getItem( toSlot ) )
     return;
 
-  auto fromItem = m_storageMap[ fromInventoryId ]->getItem( fromSlotId );
-  if( !fromItem )
+  auto fromItem = getItemAt( fromInventoryId, fromSlotId );
+  if( !fromItem || fromItem->getStackSize() <= itemCount || Inventory::isCrystal( fromItem->getId() ) )
     return;
 
-  // check we have enough items in the origin slot
-  // nb: don't let the client 'split' a whole stack into another slot
-  if( fromItem->getStackSize() < itemCount )
-    // todo: correct the invalid item split? does retail do this or does it just ignore it?
-    return;
-
-  // make sure toInventoryId & toSlot are actually free so we don't orphan an item
-  if( m_storageMap[ toInventoryId ]->getItem( toSlot ) )
-    // todo: correct invalid move? again, not sure what retail does here
-    return;
-
-  auto newItem = addItem( fromItem->getId(), itemCount, fromItem->isHq(), true, false );
-  if( !newItem )
-    return;
-
-  fromItem->setStackSize( fromItem->getStackSize() - itemCount );
-
-  updateContainer( fromInventoryId, fromSlotId, fromItem );
-  updateContainer( toInventoryId, toSlot, newItem );
-
-  writeItem( fromItem );
+  commitChange( [&]( Db::Transaction& )
+  {
+    auto newItem = createItem( fromItem->getId(), itemCount, fromItem->isHq() );
+    if( !newItem )
+      return false;
+    changeStack( fromItem, fromItem->getStackSize() - itemCount );
+    writeItem( fromItem );
+    updateContainer( toInventoryId, toSlot, newItem );
+    return true;
+  } );
 }
 
 void Player::mergeItem( uint16_t fromInventoryId, uint16_t fromSlotId, uint16_t toInventoryId, uint16_t toSlot )
 {
-  auto fromItem = m_storageMap[ fromInventoryId ]->getItem( fromSlotId );
-  auto toItem = m_storageMap[ toInventoryId ]->getItem( toSlot );
-
-  if( !fromItem || !toItem )
+  auto fromItem = getItemAt( fromInventoryId, fromSlotId );
+  auto toItem = getItemAt( toInventoryId, toSlot );
+  if( !fromItem || !toItem || fromItem == toItem || fromItem->getId() != toItem->getId() ||
+      fromItem->isHq() != toItem->isHq() )
     return;
 
-  if( fromItem->getId() != toItem->getId() ||
-    fromItem->isHq() != toItem->isHq() )
-  return;
-
-  uint32_t stackSize = fromItem->getStackSize() + toItem->getStackSize();
-  uint32_t maxStack = fromItem->getMaxStackSize();
-  uint32_t stackOverflow = stackSize > maxStack ? ( stackSize - maxStack ) : 0;
-
-  // we can destroy the original stack if there's no overflow
-  if( stackOverflow == 0 )
+  const auto transfer = std::min( fromItem->getStackSize(), toItem->getMaxStackSize() - toItem->getStackSize() );
+  if( !transfer )
+    return;
+  commitChange( [&]( Db::Transaction& )
   {
-    m_storageMap[ fromInventoryId ]->removeItem( fromSlotId );
-    deleteItemDb( fromItem );
-    updateContainer( fromInventoryId, fromSlotId, nullptr );
-  }
-  else
-  {
-    fromItem->setStackSize( stackOverflow );
-    writeItem( fromItem );
-    updateContainer( fromInventoryId, fromSlotId, fromItem );
-  }
-
-  toItem->setStackSize( std::min( stackSize, maxStack ) );
-  writeItem( toItem );
-
-  updateContainer( toInventoryId, toSlot, toItem );
+    if( transfer == fromItem->getStackSize() )
+    {
+      deleteItemDb( fromItem );
+      updateContainer( fromInventoryId, fromSlotId, nullptr );
+    }
+    else
+    {
+      changeStack( fromItem, fromItem->getStackSize() - transfer );
+      writeItem( fromItem );
+    }
+    changeStack( toItem, toItem->getStackSize() + transfer );
+    writeItem( toItem );
+    return true;
+  } );
 }
 
 Player::InvSlotPair Player::swapItem( uint16_t fromInventoryId, uint16_t fromSlotId, uint16_t toInventoryId, uint16_t toSlot )
@@ -1501,24 +1487,27 @@ Player::InvSlotPair Player::swapItem( uint16_t fromInventoryId, uint16_t fromSlo
       ( fromInventoryId == GearSet0 && !canEquip( *this, *toItem, fromSlotId, getClass() ) ) )
     return { 0, -1 };
 
-  // If the armoury section is full, return the unequipped item to the vacated bag slot.
-  if( ItemMgr::isEquipment( toInventoryId ) && fromInventoryId <= Bag3 )
+  commitChange( [&]( Db::Transaction& )
   {
-    const auto armory = ItemMgr::getCharaEquipSlotCategoryToArmoryId( toItem->getSlot() );
-    if( armory )
+    // When the armoury is full, reuse the bag slot vacated by the equipped item.
+    if( ItemMgr::isEquipment( toInventoryId ) && fromInventoryId <= Bag3 )
     {
-      const auto slot = getFreeContainerSlot( armory );
-      if( slot.second >= 0 )
+      const auto armory = ItemMgr::getCharaEquipSlotCategoryToArmoryId( toItem->getSlot() );
+      if( armory )
       {
-        updateContainer( fromInventoryId, fromSlotId, nullptr );
-        fromInventoryId = armory;
-        fromSlotId = slot.second;
+        const auto slot = getFreeContainerSlot( armory );
+        if( slot.second >= 0 )
+        {
+          updateContainer( fromInventoryId, fromSlotId, nullptr );
+          fromInventoryId = armory;
+          fromSlotId = slot.second;
+        }
       }
     }
-  }
-
-  updateContainer( toInventoryId, toSlot, fromItem );
-  updateContainer( fromInventoryId, fromSlotId, toItem );
+    updateContainer( toInventoryId, toSlot, fromItem );
+    updateContainer( fromInventoryId, fromSlotId, toItem );
+    return true;
+  } );
 
   if( static_cast< InventoryType >( toInventoryId ) == GearSet0 ||
     static_cast< InventoryType >( fromInventoryId ) == GearSet0 )
@@ -1535,10 +1524,11 @@ void Player::discardItem( uint16_t fromInventoryId, uint16_t fromSlotId )
   if( !fromItem )
     return;
 
-  deleteItemDb( fromItem );
-
-  m_storageMap[ fromInventoryId ]->removeItem( fromSlotId, false );
-  updateContainer( fromInventoryId, fromSlotId, nullptr );
+  commitChange( [&]( Db::Transaction& )
+  {
+    deleteItemDb( fromItem );
+    return updateContainer( fromInventoryId, fromSlotId, nullptr );
+  } );
 
   auto invTransPacket = makeZonePacket< FFXIVIpcItemOperation >( getId() );
   invTransPacket->data().contextId = sequence;
@@ -1673,12 +1663,9 @@ bool Player::collectHandInItems( std::vector< uint32_t > itemIds )
   if( foundItems.size() != itemIds.size() )
     return false;
 
-  // HandIn is temporary, so removing its slot alone leaves the traded item live in the database.
+  // Retire each traded item in the database and notify the client of the cleared slot.
   for( auto slot : foundItems )
-  {
-    deleteItemDb( container->getItem( slot ) );
-    container->removeItem( slot, false );
-  }
+    discardItem( HandIn, slot );
 
   return true;
 }
@@ -1696,8 +1683,7 @@ ItemPtr Player::dropInventoryItem( Sapphire::Common::InventoryType storageId, ui
   if( !item )
     return nullptr;
 
-  // unlink item
-  container->removeItem( slotId, false );
+  // Unlink only. Estate transfers keep the same global item.
   updateContainer( storageId, slotId, nullptr );
 
   auto seq = getNextInventorySequence();

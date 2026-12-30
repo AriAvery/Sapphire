@@ -1,0 +1,202 @@
+{
+  "version": 31,
+  "key": "Boogyman",
+  "name": "Boogyman",
+  "arena": {
+    "type": "cylinder",
+    "center": [
+      200,
+      44,
+      -150
+    ],
+    "radius": 30,
+    "height": 14
+  },
+  "completion": {
+    "type": "allRequiredDefeated"
+  },
+  "linkParticipants": true,
+  "lockout": {
+    "enabled": false,
+    "delayMs": 15000,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "Boogyman1",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial"
+      },
+      "layoutId": 70002917,
+      "hp": 41600,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "Boogyman2",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70002918,
+      "hp": 2200,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 3,
+      "name": "Boogyman3",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70002919,
+      "hp": 2400,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 4,
+      "name": "Boogyman4",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70002920,
+      "hp": 2600,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 5,
+      "name": "Boogyman5",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70002921,
+      "hp": 9800,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    }
+  ],
+  "actions": [
+    {
+      "nameId": 3274,
+      "actionId": 3173,
+      "cooldownMs": 16000,
+      "range": 40,
+      "fallbackPotency": 160,
+      "initialDelayMs": 5000
+    },
+    {
+      "nameId": 3274,
+      "actionId": 3171,
+      "cooldownMs": 36000,
+      "range": 40,
+      "fallbackPotency": 1,
+      "initialDelayMs": 4000,
+      "targetSelf": true,
+      "hpMax": 78,
+      "once": true
+    },
+    {
+      "nameId": 3274,
+      "actionId": 3174,
+      "cooldownMs": 40000,
+      "range": 40,
+      "fallbackPotency": 1,
+      "initialDelayMs": 2000,
+      "targetSelf": true,
+      "hpMax": 45,
+      "once": true
+    },
+    {
+      "nameId": 3275,
+      "actionId": 3173,
+      "cooldownMs": 15000,
+      "range": 40,
+      "fallbackPotency": 145,
+      "initialDelayMs": 4000
+    },
+    {
+      "nameId": 3277,
+      "actionId": 3178,
+      "cooldownMs": 12000,
+      "range": 40,
+      "fallbackPotency": 120,
+      "initialDelayMs": 4000
+    }
+  ],
+  "waves": [
+    {
+      "hpMax": 78,
+      "actors": [
+        70002918
+      ],
+      "source": 70002917,
+      "protectors": [
+        70002918
+      ],
+      "holdSource": true
+    },
+    {
+      "hpMax": 65,
+      "actors": [
+        70002919,
+        70002920
+      ],
+      "source": 70002917
+    },
+    {
+      "hpMax": 45,
+      "actors": [
+        70002921
+      ],
+      "source": 70002917
+    }
+  ]
+}

@@ -37,15 +37,156 @@
         "activation": "initial"
       },
       "layoutId": 4505862,
-      "hp": 17500,
+      "hp": 66672,
       "flags": [
         "NoRoam"
       ],
       "completionRole": "required",
       "triggers": [],
       "phases": [],
-      "subactors": []
+      "subactors": [
+        {
+          "name": "Lance0"
+        },
+        {
+          "name": "Lance1"
+        },
+        {
+          "name": "Lance2"
+        },
+        {
+          "name": "Lance3"
+        },
+        {
+          "name": "Lance4"
+        },
+        {
+          "name": "Lance5"
+        },
+        {
+          "name": "Lance6"
+        },
+        {
+          "name": "Scythe"
+        },
+        {
+          "name": "Blade0"
+        },
+        {
+          "name": "Blade1"
+        },
+        {
+          "name": "Blade2"
+        },
+        {
+          "name": "Blade3"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "TaurusMinion",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4505866,
+      "hp": 4305,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 3,
+      "name": "PlanarFissure",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4505872,
+      "hp": 8611,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
     }
   ],
-  "actions": []
+  "actions": [
+    {
+      "nameId": 2341,
+      "initialDelayMs": 11000,
+      "cooldownMs": 14500,
+      "range": 45,
+      "actionId": 1705,
+      "targetSelf": true
+    },
+    {
+      "nameId": 2341,
+      "initialDelayMs": 17000,
+      "cooldownMs": 33000,
+      "range": 25,
+      "actionId": 1704,
+      "fallbackPotency": 120,
+      "target": "randomPlayer"
+    },
+    {
+      "nameId": 2341,
+      "initialDelayMs": 44000,
+      "cooldownMs": 45000,
+      "range": 45,
+      "actionId": 1703,
+      "targetSelf": true
+    },
+    {
+      "nameId": 2341,
+      "initialDelayMs": 2500,
+      "cooldownMs": 10500,
+      "range": 9,
+      "actionId": 1701,
+      "fallbackPotency": 150,
+      "targetSelf": true
+    },
+    {
+      "nameId": 2347,
+      "initialDelayMs": 1000,
+      "cooldownMs": 3100,
+      "range": 50,
+      "actionId": 1709,
+      "fallbackPotency": 100,
+      "target": "randomPlayer"
+    }
+  ],
+  "combatProfiles": [
+    {
+      "nameId": 2341,
+      "baseId": 2415,
+      "autoAttackId": 1700,
+      "intervalMs": 4000
+    },
+    {
+      "nameId": 2342,
+      "baseId": 2416,
+      "autoAttackId": 870,
+      "intervalMs": 3000
+    },
+    {
+      "nameId": 2347,
+      "baseId": 2423,
+      "autoAttackId": null,
+      "intervalMs": 3000
+    }
+  ]
 }

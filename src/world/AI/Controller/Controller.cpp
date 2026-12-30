@@ -81,12 +81,7 @@ namespace Sapphire::World::AI::Controller
       return;
     }
 
-    if( !( flags & PathFlags::IgnoreNavmesh ) )
-    {
-      //Logger::debug( "Pre-adjustment TargetPos: {} {} {}", m_path.m_targetPos.x, m_path.m_targetPos.y, m_path.m_targetPos.z );
-      m_path.m_targetPos = pNavi->findNearestPosition( pos.x, pos.y, pos.z );
-      //Logger::debug( "TargetPos: {} {} {}", m_path.m_targetPos.x, m_path.m_targetPos.y, m_path.m_targetPos.z );
-    }
+    const auto target = flags & PathFlags::IgnoreNavmesh ? pos : pNavi->findNearestPosition( pos.x, pos.y, pos.z );
 
     auto pCurrState = m_stateMachine.getCurrentState();
     auto pPathState = std::make_shared< Fsm::StateFollowPath >( onReachPoint, onReachDestination );
@@ -109,7 +104,7 @@ namespace Sapphire::World::AI::Controller
     m_path.reset();
 
     m_path.m_type = PathType::FixedPos;
-    m_path.m_targetPos = pos;
+    m_path.m_targetPos = target;
     m_path.m_flags = flags;
     m_path.m_targetReachedDist = targetReachedDist;
     m_path.m_active = true;
@@ -148,6 +143,8 @@ namespace Sapphire::World::AI::Controller
       pPathState->addTransition( std::make_shared< Fsm::Transition >( pCurrState, std::make_shared< Fsm::HateListHasEntriesCondition >() ) );
     }
 
+    if( ( flags & PathFlags::PreserveCombat ) && isCurrentState< Fsm::StateCombat >() )
+      pCurrState->setInitialised( false );
     m_stateMachine.setCurrentState( pPathState );
 
     m_path.reset();
@@ -200,38 +197,37 @@ namespace Sapphire::World::AI::Controller
 
   void Controller::followServerPath( uint32_t serverPathId, PathFlags flags, const std::function< void( Common::Vector3 ) >& onReachPoint, const std::function< void() >& onReachDestination )
   {
-    // todo: make this make sense
-    if( auto pBNpc = m_owner.getAsBNpc() )
-    {
-      auto& teriMgr = Common::Service< Manager::TerritoryMgr >::ref();
+    if( !m_owner.getAsBNpc() )
+      return;
 
-      auto pTeri = teriMgr.getTerritoryByGuId( pBNpc->getTerritoryId() );
-      if( !pTeri )
-        return;
+    auto& territories = Common::Service< Manager::TerritoryMgr >::ref();
+    auto zone = territories.getTerritoryByGuId( m_owner.getTerritoryId() );
+    if( !zone )
+      return;
 
-      {
-        auto pOwner = m_owner.shared_from_this();
-        auto pCurrState = m_stateMachine.getCurrentState();
+    // Never interrupt the current movement for a missing route.
+    auto points = zone->getServerPathPoints( serverPathId );
+    if( points.empty() )
+      return;
 
-        {
-          auto pFollowPathState = std::make_shared< Fsm::StateFollowPath >( onReachPoint, onReachDestination );
+    auto previous = m_stateMachine.getCurrentState();
+    auto follow = std::make_shared< Fsm::StateFollowPath >( onReachPoint, onReachDestination );
+    follow->addTransition( Fsm::make_Transition( previous, std::make_shared< Fsm::PathDestinationReachedCondition >() ) );
+    if( flags & PathFlags::Interruptible )
+      follow->addTransition( Fsm::make_Transition( previous, std::make_shared< Fsm::HateListHasEntriesCondition >() ) );
 
-          auto pTransition = Fsm::make_Transition( pCurrState, std::make_shared< Fsm::PathDestinationReachedCondition >() );
-          pFollowPathState->addTransition( pTransition );
+    if( ( flags & PathFlags::PreserveCombat ) && isCurrentState< Fsm::StateCombat >() )
+      previous->setInitialised( false );
+    m_stateMachine.setCurrentState( follow );
 
-          if( flags & PathFlags::Interruptible )
-            pFollowPathState->addTransition( Fsm::make_Transition( pCurrState, std::make_shared< Fsm::HateListHasEntriesCondition >() ) );
-
-          m_stateMachine.setCurrentState( pFollowPathState );
-        }
-      }
-
-      m_path.reset();
-      m_path.m_type = PathType::ServerPath;
-      m_path.m_active = true;
-      m_path.m_serverPathId = serverPathId;
-      m_path.m_flags = flags;
-    }
+    m_path.reset();
+    m_path.m_type = PathType::ServerPath;
+    m_path.m_active = true;
+    m_path.m_serverPathId = serverPathId;
+    m_path.m_flags = flags;
+    m_path.m_points = std::move( points );
+    m_path.m_currPointIndex = 0;
+    m_path.m_targetPos = m_path.m_points.front();
   }
 
   void Controller::updateFollowTarget( uint64_t )

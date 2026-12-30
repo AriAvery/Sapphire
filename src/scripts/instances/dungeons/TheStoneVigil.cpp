@@ -7,6 +7,7 @@
 #include <Action/Action.h>
 #include <Action/ActionResultBuilder.h>
 #include <Encounter/Encounter.h>
+#include <Manager/EventMgr.h>
 #include <Util/UtilMath.h>
 
 using namespace Sapphire;
@@ -77,6 +78,24 @@ public:
     pEObj = instance.addEObj( "Strongroomgate", 2001880, 4172415, 4240048, 4, { -0.022534f, 4.052033f, -215.388901f }, 1.000000f, 0.000000f, 0 );
     pEObj->setHideMask( 7 );
     pEObj->addCollisionBox( { -0.022534, 9.761241, -215.207779 }, -0.000000, 3.686100, 6.280203, 0.195270 );
+    pEObj = instance.addEObj( "Blizzard1", 2001881, 4240140, 4240146, 2, { 24.440000f, 0.000000f, -16.330000f }, 1.000000f, 0.000000f, 0 );
+    // States -> snow_of (id: 2) snow_on (id: 3)
+    pEObj->setHideMask( 7 );
+    pEObj->setAnimation( 2 );
+    pEObj->toggleNameHidden( true );
+    pEObj->setHidden( true );
+    pEObj = instance.addEObj( "Blizzard2", 2001882, 4240143, 4240147, 2, { 24.210000f, -0.390000f, -119.590000f }, 1.000000f, 0.000000f, 0 );
+    // States -> snow_of (id: 2) snow_on (id: 3)
+    pEObj->setHideMask( 7 );
+    pEObj->setAnimation( 2 );
+    pEObj->toggleNameHidden( true );
+    pEObj->setHidden( true );
+    pEObj = instance.addEObj( "Blizzard3", 2001883, 4240145, 4240148, 2, { 24.280000f, -0.020000f, -168.050000f }, 1.000000f, 0.000000f, 0 );
+    // States -> snow_of (id: 2) snow_on (id: 3)
+    pEObj->setHideMask( 7 );
+    pEObj->setAnimation( 2 );
+    pEObj->toggleNameHidden( true );
+    pEObj->setHidden( true );
     pEObj = instance.addEObj( "Bertha", 2001884, 0, 4240186, 4, { 56.748291f, 4.989685f, -86.472900f }, 0.991760f, 1.040362f, 0 );
     pEObj = instance.addEObj( "Bertha_1", 2001885, 0, 4240187, 4, { 58.899940f, 4.989685f, -79.857857f }, 0.991760f, 1.535637f, 0 );
     pEObj = instance.addEObj( "Bertha_2", 2001886, 0, 4240188, 4, { 56.935600f, 5.003687f, -73.150261f }, 0.991760f, 1.076136f, 0 );
@@ -105,27 +124,50 @@ public:
       auto fight = instance.getEncounter( "Koshchei" );
       if( !fight || fight->getStatus() != World::Encounter::EncounterStatus::ACTIVE ||
           !instance.isPlayerBound( player.getId() ) || player.getTerritoryId() != instance.getGuId() ||
-          eobj.getPermissionInvisibility() || !player.isAlive() ||
+          eobj.getPermissionInvisibility() || !player.isAlive() || player.hasAction() ||
           Common::Util::distance( player.getPos(), eobj.getPos() ) > 7.f )
         return;
       auto cannon = instance.getActiveBNpcByLayoutId( lane.cannon );
       auto dragon = fight->getBNpc( lane.dragon );
       if( !cannon || !cannon->isAlive() || !dragon || !dragon->isAlive() || dragon->hasFlag( Entity::PassiveObject ) )
         return;
-      if( auto current = dragon->getCurrentAction(); current && current->getId() == 1028 )
-      {
-        current->interrupt();
-        dragon->setCurrentAction( nullptr );
-      }
-      // Isgebind flies away. A combat death would leave a corpse, award kill
-      // credit and interrupt the retreat timeline with the death animation.
-      dragon->hateListClear();
-      dragon->setFlag( Entity::PassiveObject );
-      // Action 1344 uses the m0167 shot (1711) and needs the actual target
-      // for its impact effect. No damage roll or kill reward is involved.
-      World::Action::ActionResultBuilder shot( cannon, 1344, 1.f, instance.getNextActionResultId(), 0 );
-      shot.setMainTarget( dragon->getId() );
-      shot.sendActionResults( { dragon } );
+      const auto dragonId = dragon->getId();
+      const auto cannonId = cannon->getId();
+      eventMgr().eventActionStart( player, eventId, 24,
+        [ area = instance.getAsInstanceContent(), eobjName = std::string( eobj.getName() ), lane = lane,
+          dragonId, cannonId ]( Entity::Player& user, uint32_t, uint64_t )
+        {
+          if( user.getTerritoryId() != area->getGuId() || !area->isPlayerBound( user.getId() ) ||
+              !user.isAlive() )
+            return;
+          auto object = area->getEObjByName( eobjName );
+          if( !object || object->getPermissionInvisibility() ||
+              Common::Util::distance( user.getPos(), object->getPos() ) > 7.f )
+            return;
+          auto fight = area->getEncounter( "Koshchei" );
+          if( !fight || fight->getStatus() != World::Encounter::EncounterStatus::ACTIVE )
+            return;
+          auto cannon = area->getActiveBNpcByLayoutId( lane.cannon );
+          auto dragon = fight->getBNpc( lane.dragon );
+          if( !cannon || cannon->getId() != cannonId || !cannon->isAlive() ||
+              !dragon || dragon->getId() != dragonId || !dragon->isAlive() ||
+              dragon->hasFlag( Entity::PassiveObject ) )
+            return;
+          if( auto current = dragon->getCurrentAction(); current && current->getId() == 1028 )
+          {
+            current->interrupt();
+            dragon->setCurrentAction( nullptr );
+          }
+          // Isgebind flies away. A combat death would leave a corpse, award kill
+          // credit and interrupt the retreat timeline with the death animation.
+          dragon->hateListClear();
+          dragon->setFlag( Entity::PassiveObject );
+          // Action 1344 uses the m0167 shot (1711) and needs the actual target
+          // for its impact effect. No damage roll or kill reward is involved.
+          World::Action::ActionResultBuilder shot( cannon, 1344, 1.f, area->getNextActionResultId(), 0 );
+          shot.setMainTarget( dragon->getId() );
+          shot.sendActionResults( { dragon } );
+        }, nullptr, 0 );
       return;
     }
     instance.getDungeon().interact( player, eobj );

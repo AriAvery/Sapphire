@@ -5,7 +5,9 @@
   "arena": {"type": "cylinder", "center": [-64.5071, 45.2546, 394.832], "radius": 50.0, "height": 25.0},
   "completion": {"type": "defeatCount", "count": 9},
   "fate": {
-    "start": "immediate",
+    "start": "interaction",
+    "introDialogue": 154,
+    "startLayout": 4317462,
     "id": 271,
     "level": 33,
     "syncLevel": 38,
@@ -89,5 +91,12 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 411, "baseId": 2, "actionId": 317, "initialDelayMs": 6000, "cooldownMs": 10900, "range": 6, "targetSelf": true},
+    {"nameId": 411, "baseId": 2, "actionId": 318, "initialDelayMs": 11000, "cooldownMs": 17000, "range": 6, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 411, "baseId": 2, "autoAttackId": 870, "range": 3, "intervalMs": 3000}
+  ]
 }

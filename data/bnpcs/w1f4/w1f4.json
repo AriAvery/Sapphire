@@ -1,4 +1,15 @@
 {
+  "Quest_JobDrk350": {
+    "bnpcs": {
+      "5923008": {
+        "Behaviour": {"dropItem":0,"moveAI":1,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":0,"wanderingRange":6},
+        "SenseInfo": {"Sense":[2,0],"SenseRange":[10,10],"senseRangeRate":0.0,"territoryRange":0},
+        "baseInfo": {"activeType":0,"baseId":4693,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":5923008,"level":35,"nameId":4119,"position":[-382.86301,3.72495,-58.2362],"rotation":-1.12421},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":0,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      }
+    }
+  },
   "FATE_001": {
     "bnpcs": {
       "4165254": {
@@ -15037,7 +15048,7 @@
           "moveAI": 6,
           "normalAI": 0,
           "routeId": 0,
-          "serverPathId": 4329909,
+          "serverPathId": 84333133,
           "territoryRange": 0,
           "wanderingRange": 6
         },

@@ -9,7 +9,7 @@ public:
   GaiUse501() : QuestRoute( 65899 )
   {
     step( 0, Trigger::Talk, 1008969, { prompt( 0 ), dialogue( 1, HIDE_HOTBAR | CONDITION_CUTSCENE ) } );
-    step( 1, Trigger::Talk, 1010844, { dialogue( 2 ) } );
+    step( 1, Trigger::Talk, 1010844, { dialogue( 3, HIDE_HOTBAR | CONDITION_CUTSCENE ) } );
     step( SeqFinish, Trigger::Talk, 1010845, { rewards( 6 ) } );
   }
 };

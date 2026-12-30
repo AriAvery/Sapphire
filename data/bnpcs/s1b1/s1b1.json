@@ -202,7 +202,7 @@
           "moveAI": 1,
           "normalAI": 0,
           "routeId": 0,
-          "serverPathId": 4330157,
+          "serverPathId": 4331661,
           "territoryRange": 2000,
           "wanderingRange": 6
         },
@@ -332,7 +332,7 @@
           "moveAI": 1,
           "normalAI": 0,
           "routeId": 0,
-          "serverPathId": 4330166,
+          "serverPathId": 4373923,
           "territoryRange": 2000,
           "wanderingRange": 6
         },
@@ -989,7 +989,7 @@
           "moveAI": 1,
           "normalAI": 0,
           "routeId": 0,
-          "serverPathId": 4330157,
+          "serverPathId": 4373936,
           "territoryRange": 2000,
           "wanderingRange": 6
         },
@@ -1249,7 +1249,7 @@
           "moveAI": 1,
           "normalAI": 0,
           "routeId": 0,
-          "serverPathId": 4330157,
+          "serverPathId": 4373936,
           "territoryRange": 2000,
           "wanderingRange": 6
         },

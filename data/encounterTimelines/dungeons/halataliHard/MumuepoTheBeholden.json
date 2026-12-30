@@ -5,11 +5,11 @@
   "arena": {
     "type": "cylinder",
     "center": [
-      -296.96,
-      17.4,
-      17.56
+      -257.5,
+      19.075,
+      18.3
     ],
-    "radius": 37,
+    "radius": 31,
     "height": 23
   },
   "completion": {
@@ -30,14 +30,14 @@
   "actors": [
     {
       "id": 1,
-      "name": "MumuepoTheBeholden1",
+      "name": "Franz",
       "type": "bnpc",
       "binding": {
         "source": "definition",
         "activation": "initial"
       },
-      "layoutId": 4600224,
-      "hp": 20000,
+      "layoutId": 4620363,
+      "hp": 7778,
       "flags": [
         "NoRoam"
       ],
@@ -48,14 +48,101 @@
     },
     {
       "id": 2,
-      "name": "MumuepoTheBeholden2",
+      "name": "Langloisiert",
       "type": "bnpc",
       "binding": {
         "source": "definition",
         "activation": "initial"
       },
+      "layoutId": 4620364,
+      "hp": 6111,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": [
+        {
+          "name": "Cross0"
+        },
+        {
+          "name": "Cross1"
+        },
+        {
+          "name": "Cross2"
+        },
+        {
+          "name": "Cross3"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Ulinbho",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial"
+      },
+      "layoutId": 4620365,
+      "hp": 5556,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "SilentMoss",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial"
+      },
+      "layoutId": 4620366,
+      "hp": 5556,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 5,
+      "name": "Mumuepo",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4600224,
+      "hp": 29169,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 6,
+      "name": "Narasimha",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
       "layoutId": 4620368,
-      "hp": 4200,
+      "hp": 34030,
       "flags": [
         "NoRoam"
       ],
@@ -65,5 +152,32 @@
       "subactors": []
     }
   ],
-  "actions": []
+  "actions": [
+    {"nameId": 2604, "baseId": 2721, "actionId": 1098, "initialDelayMs": 6100, "cooldownMs": 10500, "range": 6, "fallbackPotency": 130},
+    {"nameId": 2604, "baseId": 2721, "actionId": 1056, "initialDelayMs": 15100, "cooldownMs": 12000, "range": 10, "fallbackPotency": 150, "targetSelf": true},
+    {"nameId": 2605, "baseId": 2722, "actionId": 2125, "initialDelayMs": 6800, "cooldownMs": 13000, "range": 100, "targetSelf": true},
+    {"nameId": 2606, "baseId": 2723, "actionId": 100, "initialDelayMs": 14300, "cooldownMs": 9300, "range": 25, "fallbackPotency": 80},
+    {"nameId": 2607, "baseId": 2725, "actionId": 2123, "initialDelayMs": 10900, "cooldownMs": 14000, "range": 35, "targetSelf": true},
+    {"nameId": 2607, "baseId": 2725, "actionId": 2124, "initialDelayMs": 16000, "cooldownMs": 17000, "range": 35, "targetSelf": true},
+    {"nameId": 2607, "baseId": 2725, "actionId": 970, "initialDelayMs": 800, "cooldownMs": 3100, "range": 25, "fallbackPotency": 75},
+    {"nameId": 2602, "baseId": 2724, "actionId": 2127, "initialDelayMs": 9800, "cooldownMs": 22400, "range": 100, "targetSelf": true},
+    {"nameId": 2602, "baseId": 2724, "actionId": 2128, "initialDelayMs": 16900, "cooldownMs": 22400, "range": 100, "fallbackPotency": 360, "target": "randomPlayer"},
+    {"nameId": 2602, "baseId": 2724, "actionId": 966, "initialDelayMs": 800, "cooldownMs": 3200, "range": 30, "fallbackPotency": 90},
+    {"nameId": 2603, "baseId": 2764, "actionId": 2132, "initialDelayMs": 1200, "cooldownMs": 21500, "range": 50, "fallbackPotency": 180, "targetSelf": true},
+    {"nameId": 2603, "baseId": 2764, "actionId": 2133, "initialDelayMs": 5300, "cooldownMs": 11100, "range": 6, "fallbackPotency": 140},
+    {"nameId": 2603, "baseId": 2764, "actionId": 2130, "initialDelayMs": 9700, "cooldownMs": 22000, "range": 100, "fallbackPotency": 185, "target": "randomPlayer"},
+    {"nameId": 2603, "baseId": 2764, "actionId": 2131, "initialDelayMs": 31500, "cooldownMs": 30000, "range": 60, "fallbackPotency": 150},
+    {"nameId": 2603, "baseId": 2764, "actionId": 2134, "initialDelayMs": 48000, "cooldownMs": 30000, "range": 100, "fallbackPotency": 180, "target": "randomPlayer"}
+  ],
+  "combatProfiles": [
+    {"nameId": 2604, "baseId": 2721, "autoAttackId": 870, "intervalMs": 3000, "range": 3},
+    {"nameId": 2605, "baseId": 2722, "autoAttackId": 871, "intervalMs": 3000, "range": 3},
+    {"nameId": 2606, "baseId": 2723, "autoAttackId": 873, "intervalMs": 3000, "range": 20},
+    {"nameId": 2607, "baseId": 2725, "autoAttackId": null, "intervalMs": 3000, "range": 20},
+    {"nameId": 2602, "baseId": 2724, "autoAttackId": null, "intervalMs": 3000, "range": 20},
+    {"nameId": 2603, "baseId": 2764, "autoAttackId": 870, "intervalMs": 3000, "range": 3}
+  ],
+  "waves": [
+    {"actors": [4600224, 4620368]}
+  ]
 }

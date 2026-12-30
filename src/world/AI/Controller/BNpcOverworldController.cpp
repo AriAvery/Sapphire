@@ -41,7 +41,12 @@ namespace Sapphire::World::AI::Controller
 
     auto& teriMgr = Common::Service< World::Manager::TerritoryMgr >::ref();
     auto pZone = teriMgr.getTerritoryByGuId( pBNpc->getTerritoryId() );
-    if( pBNpcInfo->ServerPathId != 0 && pZone && pZone->getServerPath( pBNpcInfo->ServerPathId ) )
+
+    std::vector< Common::Vector3 > serverPathPoints;
+    if( pBNpcInfo->ServerPathId != 0 && pZone )
+      serverPathPoints = pZone->getServerPathPoints( pBNpcInfo->ServerPathId );
+
+    if( !serverPathPoints.empty() )
     {
       auto statePath = make_StateFollowPath();
       auto stateResumePath = make_StateResumePath();
@@ -56,27 +61,23 @@ namespace Sapphire::World::AI::Controller
 
       m_stateMachine.setCurrentState( statePath );
 
-      auto pServerPath = pZone->getServerPath( pBNpcInfo->ServerPathId );
-      if( pServerPath )
-      {
-        std::vector< Common::Vector3 > points;
-        for( const auto& p : pServerPath->points )
-          points.push_back( { pServerPath->position.x + p.Translation.x,
-                              pServerPath->position.y + p.Translation.y,
-                              pServerPath->position.z + p.Translation.z } );
+      m_path.reset();
 
-        m_path.reset();
+      m_path.m_type = PathType::ServerPath;
+      m_path.m_flags = PathFlags::CanReversePath;
+      m_path.m_active = true;
+      m_path.m_points = std::move( serverPathPoints );
+      m_path.m_serverPathId = pBNpcInfo->ServerPathId;
 
-        m_path.m_type = PathType::ServerPath;
-        m_path.m_flags = PathFlags::CanReversePath;
-        m_path.m_active = true;
-        m_path.m_points = points;
-        m_path.m_serverPathId = pBNpcInfo->ServerPathId;
+      // start on the point closest to the owner and walk the path forwards from there
+      m_path.m_currPointIndex = m_path.nearestPoint( bnpc.getPos() );
+      m_path.m_prevPointIndex = Path::InvalidPointIndex;
+      m_path.m_isReversePath = false;
+      m_path.m_targetPos = m_path.m_points[ m_path.m_currPointIndex ];
 
-        m_path.m_defaultServerPathId = m_path.m_serverPathId;
-        m_path.m_defaultType = m_path.m_type;
-        m_path.m_defaultFlags = m_path.m_flags;
-      }
+      m_path.m_defaultServerPathId = m_path.m_serverPathId;
+      m_path.m_defaultType = m_path.m_type;
+      m_path.m_defaultFlags = m_path.m_flags;
 
       Logger::info( "Setting server path {} for BNpc {} Teri {} Pos {} {} {}", pBNpcInfo->ServerPathId, bnpc.getId(), bnpc.getTerritoryId(), bnpc.getPos().x, bnpc.getPos().y, bnpc.getPos().z );
     }

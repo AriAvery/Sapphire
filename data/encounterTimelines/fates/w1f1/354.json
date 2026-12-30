@@ -3,9 +3,10 @@
   "key": "TrippedupbytheFruitofAnother354",
   "name": "Tripped up by the Fruit of Another",
   "arena": {"type": "cylinder", "center": [-353.825, 15.7003, -626.398], "radius": 50.0, "height": 20.0},
-  "completion": {"type": "defeatCount", "count": 4, "escortDestination": [-374.884, 15.701, -618.459]},
+  "completion": {"type": "defeatCount", "count": 4, "escortPathId": 4176117},
   "fate": {
-    "start": "proximity",
+    "start": "interaction",
+    "introDialogue": 111,
     "id": 354,
     "level": 22,
     "syncLevel": 27,
@@ -89,5 +90,13 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 399, "baseId": 138, "actionId": 511, "initialDelayMs": 9000, "cooldownMs": 22000, "range": 3, "targetSelf": true, "hpMax": 60},
+    {"nameId": 399, "baseId": 138, "actionId": 975, "initialDelayMs": 6000, "cooldownMs": 19000, "range": 3, "targetSelf": true},
+    {"nameId": 399, "baseId": 138, "actionId": 510, "initialDelayMs": 3000, "cooldownMs": 12000, "range": 3}
+  ],
+  "combatProfiles": [
+    {"nameId": 399, "baseId": 138, "autoAttackId": 870, "range": 3, "intervalMs": 3000}
+  ]
 }

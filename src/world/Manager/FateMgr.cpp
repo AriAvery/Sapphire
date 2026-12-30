@@ -4,7 +4,10 @@
 #include <atomic>
 #include <filesystem>
 #include <fstream>
+#include <tuple>
 
+#include <AI/Controller/Controller.h>
+#include <Action/Action.h>
 #include <Actor/Player.h>
 #include <Event/EventDefs.h>
 #include <Exd/ExdData.h>
@@ -26,6 +29,29 @@ namespace Sapphire::World::Manager
   {
     constexpr uint64_t UpdateIntervalMs = 250;
     constexpr uint64_t ResultDelayMs = 1000;
+    struct FollowUp
+    {
+      uint16_t first;
+      uint16_t second;
+      uint32_t delayMs;
+      bool onFailure{ false };
+    };
+
+    // Distinct opener IDs can share an arena, but select different second stages.
+    constexpr FollowUp chains[] = {
+      { 505, 506, 42000 }, // Behemoth retreats to the Dominion.
+      { 501, 502, 10000 }, { 502, 503, 10000 }, { 502, 504, 10000, true },
+      { 191, 192, 10000 }, { 192, 193, 10000 }, { 193, 194, 10000 },
+      { 192, 195, 10000, true }, { 193, 195, 10000, true }, { 194, 195, 10000, true },
+      { 643, 644, 10000 }, { 644, 645, 10000 }, { 645, 646, 10000 },
+      { 655, 657, 10000 }, { 656, 658, 10000 }, // Anubys Assault
+      { 660, 661, 10000 }, { 666, 667, 10000 }, { 668, 669, 10000 }, // Brick by Brick
+      { 670, 671, 10000 }, { 672, 673, 10000 }, { 674, 675, 10000 }, { 676, 677, 10000 },
+      { 679, 680, 10000 }, { 681, 682, 10000 }, { 683, 684, 10000 }, // Embiggened Spriggans
+      { 685, 686, 10000 }, { 687, 688, 10000 }, { 689, 690, 10000 },
+      { 568, 569, 10000 }, { 570, 571, 10000 }, // Tidegates
+      { 159, 160, 10000 }, { 160, 161, 10000 }, { 161, 162, 10000 }, { 162, 161, 10000 } // Hive
+    };
 
     // The twelve Steel Reign locations are alternate sites for one world boss.
     std::atomic< uint64_t > nextSteelReign{ 0 };
@@ -73,9 +99,33 @@ namespace Sapphire::World::Manager
       {
         Fate fate{};
         fate.definition = Encounter::EncounterDefinition::load( folder + file.path().stem().string() );
+        // 3.3 FateEvent widget 6 prompts for confirmation, 5 opens the item request.
+        auto& sheets = Common::Service< Data::ExdData >::ref();
+        auto checkDialogue = [ & ]( uint32_t id, uint8_t expected ) {
+          auto row = sheets.getRow< Excel::FateEvent >( id );
+          if( row )
+          {
+            uint8_t widget = 0;
+            for( const auto& param : row->data().Param )
+              if( param.WidgetType == 5 || param.WidgetType == 6 )
+                widget = param.WidgetType;
+            if( widget == expected )
+              return;
+          }
+          throw std::invalid_argument( "Missing or incompatible FateEvent row " + std::to_string( id ) );
+        };
+        if( const auto intro = fate.config().introDialogue )
+          checkDialogue( intro, 6 );
+        if( const auto active = fate.config().activeDialogue )
+          checkDialogue( active, 0 );
         if( const auto& collection = fate.config().collection )
         {
-          auto pItem = Common::Service< Data::ExdData >::ref().getRow< Excel::EventItem >( collection->item );
+          checkDialogue( collection->intro, collection->intro == collection->empty ? 0 : 6 );
+          checkDialogue( collection->request, 5 );
+          checkDialogue( collection->extra, 5 );
+          checkDialogue( collection->empty, 0 );
+          checkDialogue( collection->complete, 0 );
+          auto pItem = sheets.getRow< Excel::EventItem >( collection->item );
           if( !pItem || !pItem->data().StackMax )
             throw std::invalid_argument( "Invalid FATE collection item" );
           fate.stackMax = pItem->data().StackMax;
@@ -103,6 +153,43 @@ namespace Sapphire::World::Manager
   {
     if( !fate.config().enabled || fate.pEncounter || time < fate.nextStart )
       return false;
+    const auto fateId = fate.config().id;
+    bool isSequel = false;
+    for( const auto& chain : chains )
+    {
+      if( chain.second != fateId )
+        continue;
+      isSequel = true;
+      const auto due = m_followUps.find( fateId );
+      if( due == m_followUps.end() || time < due->second )
+        return false;
+    }
+    // A head waits for any queued, active or cooling descendant, including
+    // alternate outcomes, but a queued continuation is not held by siblings.
+    if( !isSequel )
+    {
+      std::vector< uint16_t > descendants;
+      for( const auto& chain : chains )
+        if( chain.first == fateId )
+          descendants.push_back( chain.second );
+      for( size_t i = 0; i < descendants.size(); ++i )
+      {
+        const auto descendantId = descendants[ i ];
+        if( m_followUps.count( descendantId ) )
+          return false;
+        if( auto descendant = m_fates.find( descendantId ); descendant != m_fates.end() &&
+            ( descendant->second.pEncounter || time < descendant->second.nextStart ) )
+          return false;
+        for( const auto& chain : chains )
+          if( chain.first == descendantId &&
+              std::find( descendants.begin(), descendants.end(), chain.second ) == descendants.end() )
+            descendants.push_back( chain.second );
+      }
+    }
+    // Keep an unrelated rotation draw from occupying a pending handoff site.
+    for( const auto& [ id, due ] : m_followUps )
+      if( id != fate.config().id && !m_followUps.count( fate.config().id ) && fate.overlaps( m_fates.at( id ) ) )
+        return false;
     if( isSteelReign( fate.config().id ) && time < nextSteelReign.load() )
       return false;
     return std::none_of( m_fates.begin(), m_fates.end(), [ & ]( const auto& entry ) {
@@ -110,38 +197,88 @@ namespace Sapphire::World::Manager
     } );
   }
 
+  bool FateMgr::tryStartSequel( uint64_t time, size_t active )
+  {
+    if( m_retainedEncounter )
+    {
+      if( time >= m_retainedUntil )
+        expireRetained();
+      else if( auto boss = m_retainedEncounter->getBNpc( m_fates.at( 505 ).config().trackHpLayout ) )
+      {
+        // Territory::updateBNpcs skips cells between the two groups of players.
+        const auto cell = boss->getCellId();
+        if( !m_territory.isCellActive( cell.x, cell.y ) )
+          boss->update( time );
+      }
+    }
+    if( active >= m_rotation.maxActive )
+      return false;
+    for( auto it = m_followUps.begin(); it != m_followUps.end(); ++it )
+    {
+      auto& fate = m_fates.at( it->first );
+      if( !eligible( fate, time ) )
+        continue;
+      activate( fate, time );
+      m_followUps.erase( it );
+      return fate.pEncounter != nullptr;
+    }
+    return false;
+  }
+
   void FateMgr::roll( uint64_t time, size_t active )
   {
+    if( tryStartSequel( time, active ) )
+      ++active;
     if( time < m_nextRoll || active >= m_rotation.maxActive )
       return;
 
     m_nextRoll = time + m_rotation.intervalMs;
     const auto& players = m_territory.getPlayers();
     std::vector< Fate* > candidates;
-    bool preferNearby = false;
+    // A waiting NPC occupies a slot for up to fifteen minutes. If none of
+    // the occupied slots has started, keep the last slot for a running FATE.
+    const bool needImmediate = active && active + 1 == m_rotation.maxActive &&
+        std::none_of( m_fates.begin(), m_fates.end(), []( const auto& entry ) {
+          return entry.second.status == Common::FateStatus::Active;
+        } );
     for( auto& [ id, fate ] : m_fates )
     {
-      if( !eligible( fate, time ) )
+      if( m_followUps.count( id ) || !eligible( fate, time ) )
         continue;
-
-      const bool nearby = !active && std::any_of( players.begin(), players.end(), [ & ]( const auto& entry ) {
-        const auto level = entry.second->getLevel();
-        return fate.config().level <= level + m_rotation.levelAllowance && level <= fate.config().syncLevel;
-      } );
-      if( nearby && !preferNearby )
-      {
-        candidates.clear();
-        preferNearby = true;
-      }
-      if( nearby || !preferNearby )
-        candidates.push_back( &fate );
+      if( needImmediate && fate.config().start != Encounter::FateStart::Immediate )
+        continue;
+      candidates.push_back( &fate );
     }
     if( candidates.empty() )
       return;
 
+    // Keep the original level preference and lottery for Steel Reign.
+    // Rank ordinary roots by last appearance (retained on zone exit),
+    // breaking ties by level on an empty map, then randomly.
+    auto matchesLevel = [ & ]( const Fate* candidate ) {
+      return !active && std::any_of( players.begin(), players.end(), [ & ]( const auto& entry ) {
+        const auto level = entry.second->getLevel();
+        return candidate->config().level <= level + m_rotation.levelAllowance && level <= candidate->config().syncLevel;
+      } );
+    };
     auto& rng = Common::Service< Common::Random::RNGMgr >::ref();
-    const auto index = rng.getRandGenerator< size_t >( 0, candidates.size() - 1 ).next();
-    auto& chosen = *candidates[ index ];
+    auto draw = [ & ]( size_t count ) { return candidates[ rng.getRandGenerator< size_t >( 0, count - 1 ).next() ]; };
+    auto split = std::partition( candidates.begin(), candidates.end(), matchesLevel );
+    auto pick = draw( split == candidates.begin() ? candidates.size() : split - candidates.begin() );
+    if( !isSteelReign( pick->config().id ) )
+    {
+      auto rank = [ & ]( const Fate* candidate ) {
+        return std::make_tuple( isSteelReign( candidate->config().id ), candidate->started, !matchesLevel( candidate ) );
+      };
+      auto best = rank( *std::min_element( candidates.begin(), candidates.end(), [ & ]( auto a, auto b ) {
+        return rank( a ) < rank( b );
+      } ) );
+      auto end = std::partition( candidates.begin(), candidates.end(), [ & ]( auto candidate ) {
+        return rank( candidate ) == best;
+      } );
+      pick = draw( end - candidates.begin() );
+    }
+    auto& chosen = *pick;
     if( isSteelReign( chosen.config().id ) )
     {
       // Territory updates can race after the eligibility check.
@@ -222,12 +359,13 @@ namespace Sapphire::World::Manager
     } catch( const std::exception& e )
     {
       Logger::error( "Cannot start FATE {}: {}", fate.definition.key, e.what() );
-      finish( fate, time, false );
+      finish( fate, time, false, false );
       remove( fate );
       return;
     }
 
     Logger::info( "FATE {} ({}) started for {} seconds", fate.config().id, fate.definition.name, fate.config().duration );
+    const bool introOnly = !fate.config().collection && fate.config().introDialogue && !fate.config().activeDialogue;
     for( const auto& [ id, pPlayer ] : m_territory.getPlayers() )
     {
       if( !fate.participants.count( id ) )
@@ -237,6 +375,11 @@ namespace Sapphire::World::Manager
       sendFateTransition( *pPlayer, fate );
       if( fate.isInitialized( id ) )
       {
+        if( introOnly )
+        {
+          if( auto pNpc = fate.pEncounter->getBNpc( fate.config().startLayout ) )
+            sendActorControlSelf( *pPlayer, id, UnregisterFateActor, pNpc->getId() );
+        }
         sendFateProgress( *pPlayer, fate.config().id, fate.progress );
       }
     }
@@ -304,8 +447,10 @@ namespace Sapphire::World::Manager
       if( it == m_fates.end() )
         return;
       auto& fate = it->second;
-      if( fate.config().collection && fate.isOpen( now ) && fate.isInitialized( player.getId() ) &&
-          fate.pEncounter->getBNpc( fate.config().startLayout ) == pNpc )
+      const auto& config = fate.config();
+      if( ( config.collection || config.introDialogue ) && fate.isOpen( now ) && fate.isInitialized( player.getId() ) &&
+          fate.pEncounter->getBNpc( config.startLayout ) == pNpc &&
+          ( config.collection || config.activeDialogue || fate.status == Common::FateStatus::Preparing ) )
         sendFateActor( player, fate, id );
       return;
     }
@@ -354,11 +499,10 @@ namespace Sapphire::World::Manager
       sendActorControlSelf( player, player.getId(), DirectorInit, Common::FATE_DIRECTOR_ID, UINT16_MAX );
     if( fate.participants.try_emplace( player.getId() ).second )
     {
-      if( fate.status == Common::FateStatus::Starting )
-      {
-        sendFateTransition( player, fate );
-      }
+      // State and timer controls look up an already registered FATE.
       sendActorControlSelf( player, player.getId(), CreateFate, id );
+      if( fate.status == Common::FateStatus::Starting )
+        sendFateTransition( player, fate );
     }
     if( !fate.isInitialized( player.getId() ) )
       return;
@@ -370,6 +514,24 @@ namespace Sapphire::World::Manager
     }
     else if( !player.getFateId() && player.getLevel() <= fate.config().syncLevel && fate.inRange( player ) )
       setParticipation( player, id, 0 );
+
+    // The 3.3 FATE talk check skips battle NPCs. Handle a nearby player
+    // targeting the actual starter even if no EventHandlerTalk arrives.
+    // Never auto-accept the prompt, or reopen it every tick on refusal.
+    if( !fate.config().startLayout || !fate.pEncounter )
+      return;
+    auto& participant = fate.participants.at( player.getId() );
+    const auto starter = fate.getStarter( player );
+    if( !starter || player.getTargetId() != starter->getId() )
+    {
+      participant.prompted = false;
+      return;
+    }
+    const bool waiting = fate.status == Common::FateStatus::Preparing;
+    const bool delivery = fate.config().collection && participant.itemCount && fate.status == Common::FateStatus::Active;
+    if( !participant.prompted && ( waiting || delivery ) && !player.getEventCount() &&
+        fate.canInteract( player, Common::Util::getTimeMs() ) )
+      fate.openDialogue( player, starter->getId() );
   }
 
   void FateMgr::setParticipation( Entity::Player& player, uint16_t id, uint8_t syncLevel )
@@ -426,20 +588,21 @@ namespace Sapphire::World::Manager
   {
     if( !player.isAlive() || player.getEventCount() )
       return;
-    auto& eventMgr = Common::Service< EventMgr >::ref();
+    const auto now = Common::Util::getTimeMs();
     for( auto& [ id, fate ] : m_fates )
     {
-      if( !fate.config().collection || !fate.canInteract( player, Common::Util::getTimeMs() ) )
+      const auto& config = fate.config();
+      if( ( !config.collection && !config.introDialogue ) || !fate.canInteract( player, now ) )
         continue;
       auto pNpc = fate.getStarter( player );
-      if( !pNpc )
+      const bool dialogueScene = fate.status == Common::FateStatus::Preparing ||
+                                 ( fate.status == Common::FateStatus::Active && config.activeDialogue );
+      if( !pNpc || ( !config.collection && !dialogueScene ) )
         continue;
-      eventMgr.eventStart( player, pNpc->getId(), Common::FATE_DIRECTOR_ID, Event::EventHandler::Talk, 0, 0 );
-      fate.onTalk( player, pNpc->getId() );
-      eventMgr.checkEvent( player, Common::FATE_DIRECTOR_ID );
+      fate.openDialogue( player, pNpc->getId() );
       return;
     }
-    sendChat( player, Common::ChatType::SystemMessage, "Move closer to the FATE collector." );
+    sendChat( player, Common::ChatType::SystemMessage, "Move closer to the FATE NPC." );
   }
 
   void FateMgr::onTalk( Entity::Player& player, uint32_t actorId )
@@ -496,7 +659,7 @@ namespace Sapphire::World::Manager
       it->second.onDeath( npc, Common::Util::getTimeMs() );
   }
 
-  void FateMgr::finish( Fate& fate, uint64_t time, bool success )
+  void FateMgr::finish( Fate& fate, uint64_t time, bool success, bool allowFollowUps )
   {
     if( !fate.pEncounter || fate.finished )
       return;
@@ -504,6 +667,27 @@ namespace Sapphire::World::Manager
     fate.nextStart = time + fate.config().cooldown * 1000ULL;
     const bool started = fate.status == Common::FateStatus::Active;
     const bool inGracePeriod = fate.deliveryDeadline != 0;
+    bool retainEncounter = false;
+    uint64_t retainedUntil = 0;
+    if( started && allowFollowUps )
+    {
+      for( const auto& chain : chains )
+      {
+        if( chain.first != fate.config().id || chain.onFailure == success )
+          continue;
+        auto sequel = m_fates.find( chain.second );
+        if( sequel != m_fates.end() && sequel->second.config().enabled && !sequel->second.pEncounter )
+        {
+          const auto due = time + chain.delayMs;
+          m_followUps[ chain.second ] = due;
+          if( !chain.onFailure && chain.first == 505 && chain.second == 506 )
+          {
+            retainEncounter = true;
+            retainedUntil = due;
+          }
+        }
+      }
+    }
     if( started )
     {
       fate.status = success ? Common::FateStatus::Completed : Common::FateStatus::Failed;
@@ -515,8 +699,9 @@ namespace Sapphire::World::Manager
       if( fate.isInitialized( id ) )
       {
         if( fate.config().collection )
-        {
           sendFateInventory( *pPlayer, fate.config().id, 0 );
+        if( fate.config().collection || fate.config().introDialogue )
+        {
           if( auto pNpc = fate.pEncounter->getBNpc( fate.config().startLayout ) )
             sendActorControlSelf( *pPlayer, id, UnregisterFateActor, pNpc->getId() );
         }
@@ -532,7 +717,47 @@ namespace Sapphire::World::Manager
         fate.reward( *pPlayer, fate.participants.at( id ).credit );
       setParticipation( *pPlayer, 0, 0 );
     }
-    fate.pEncounter->removeBNpcs( true );
+    if( !retainEncounter )
+    {
+      fate.pEncounter->removeBNpcs( true );
+      return;
+    }
+
+    // Send results on the normal schedule. Keep the existing actor in the world
+    // without advancing its combat timeline until the Dominion opens.
+    expireRetained();
+    m_retainedEncounter = fate.pEncounter;
+    m_retainedUntil = retainedUntil;
+    auto pBoss = fate.pEncounter->getBNpc( fate.config().trackHpLayout );
+    if( !pBoss )
+      return;
+    pBoss->setStance( Common::Stance::Passive );
+    pBoss->resetFlags( Entity::Untargetable | Entity::Invincible | Entity::AutoAttackDisabled );
+    pBoss->hateListClear();
+    pBoss->setTargetId( Common::INVALID_GAME_OBJECT_ID );
+    if( auto action = pBoss->getCurrentAction() )
+    {
+      action->interrupt();
+      pBoss->setCurrentAction( nullptr );
+    }
+    pBoss->cancelSubActors();
+    pBoss->setState( Entity::BNpcState::Retreat );
+    auto pController = pBoss->getController();
+    if( !pController )
+      return;
+    auto nav = fate.pEncounter->getTeriPtr()->getNaviProvider();
+    using Controller = AI::Controller::Controller;
+    pController->pathTo( m_fates.at( 506 ).definition.position, 1.f,
+                         nav ? Controller::IgnoreActorCollision : Controller::IgnoreNavmesh );
+  }
+
+  void FateMgr::expireRetained()
+  {
+    if( !m_retainedEncounter )
+      return;
+    m_retainedEncounter->removeBNpcs( true );
+    m_retainedEncounter.reset();
+    m_retainedUntil = 0;
   }
 
   void FateMgr::removeContext( Fate& fate, Entity::Player& player )
@@ -594,6 +819,8 @@ namespace Sapphire::World::Manager
     for( auto& [ id, fate ] : m_fates )
       if( fate.pEncounter )
         remove( fate );
+    expireRetained();
+    m_followUps.clear();
     m_nextRoll = 0;
   }
 }// namespace Sapphire::World::Manager

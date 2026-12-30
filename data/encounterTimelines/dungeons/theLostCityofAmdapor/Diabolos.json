@@ -5,11 +5,11 @@
   "arena": {
     "type": "cylinder",
     "center": [
-      -3.74,
-      -279.6,
-      -9.0
+      0,
+      -279.98,
+      0
     ],
-    "radius": 37,
+    "radius": 25,
     "height": 23
   },
   "completion": {
@@ -30,14 +30,14 @@
   "actors": [
     {
       "id": 1,
-      "name": "Diabolos1",
+      "name": "Diabolos",
       "type": "bnpc",
       "binding": {
         "source": "definition",
         "activation": "initial"
       },
       "layoutId": 4579347,
-      "hp": 20000,
+      "hp": 106980,
       "flags": [
         "NoRoam"
       ],
@@ -45,7 +45,40 @@
       "triggers": [],
       "phases": [],
       "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "GravityOrb",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4617314,
+      "hp": 277800,
+      "flags": [
+        "Immobile",
+        "NoRoam",
+        "AutoAttackDisabled",
+        "Untargetable",
+        "Invincible"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
     }
   ],
-  "actions": []
+  "actions": [
+    {"nameId": 2564, "baseId": 2684, "actionId": 1892, "initialDelayMs": 28500, "cooldownMs": 80000, "range": 50, "targetSelf": true},
+    {"nameId": 2564, "baseId": 2684, "actionId": 1893, "initialDelayMs": 34000, "cooldownMs": 80000, "range": 50, "fallbackPotency": 520, "targetSelf": true},
+    {"nameId": 2564, "baseId": 2684, "actionId": 1890, "initialDelayMs": 15600, "cooldownMs": 42000, "range": 40, "fallbackPotency": 105, "target": "randomPlayer"},
+    {"nameId": 2564, "baseId": 2684, "actionId": 1894, "initialDelayMs": 20500, "cooldownMs": 44000, "range": 40, "fallbackPotency": 175, "targetSelf": true},
+    {"nameId": 2564, "baseId": 2684, "actionId": 1884, "initialDelayMs": 61500, "cooldownMs": 39500, "range": 50, "targetSelf": true},
+    {"nameId": 2564, "baseId": 2684, "actionId": 1895, "initialDelayMs": 92000, "cooldownMs": 80000, "range": 40, "fallbackPotency": 190, "target": "randomPlayer"},
+    {"nameId": 2564, "baseId": 2684, "actionId": 1883, "initialDelayMs": 12500, "cooldownMs": 17300, "range": 6, "fallbackPotency": 150}
+  ],
+  "combatProfiles": [
+    {"nameId": 2564, "baseId": 2684, "autoAttackId": 1882, "intervalMs": 3000, "range": 3}
+  ]
 }

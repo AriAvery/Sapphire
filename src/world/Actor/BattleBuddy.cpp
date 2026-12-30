@@ -361,8 +361,8 @@ void BattleBuddy::handleCommand( Player& player, uint32_t command )
   }
   m_stance = static_cast< Command >( command );
   m_nextUpdate = 0;
-  sendCommand( player, 1, m_stance, m_actorId );
-  Common::Service< PartyMgr >::ref().refreshBuddy( player );
+  const auto slot = Common::Service< PartyMgr >::ref().refreshBuddy( player );
+  sendCommand( player, slot, m_stance, m_actorId );
 }
 
 bool BattleBuddy::trySkill( Player& player, BNpc& bird, const BNpcPtr& target, uint64_t now )

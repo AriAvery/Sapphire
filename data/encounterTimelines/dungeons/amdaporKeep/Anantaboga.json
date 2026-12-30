@@ -37,7 +37,7 @@
         "activation": "initial"
       },
       "layoutId": 3995394,
-      "hp": 20000,
+      "hp": 81395,
       "flags": [
         "NoRoam"
       ],
@@ -52,18 +52,30 @@
       "type": "bnpc",
       "binding": {
         "source": "definition",
-        "activation": "initial"
+        "activation": "timeline"
       },
       "layoutId": 4248828,
-      "hp": 2100,
+      "hp": 4132,
       "flags": [
         "NoRoam"
       ],
-      "completionRole": "required",
+      "completionRole": "supporting",
       "triggers": [],
       "phases": [],
-      "subactors": []
+      "subactors": [],
+      "priorityTarget": true
     }
   ],
-  "actions": []
+  "actions": [
+    {"nameId": 1696, "baseId": 1484, "actionId": 1074, "initialDelayMs": 40200, "cooldownMs": 62000, "range": 50, "fallbackPotency": 185, "targetSelf": true, "party": {"response": "cover"}},
+    {"nameId": 1696, "baseId": 1484, "actionId": 1073, "initialDelayMs": 3200, "cooldownMs": 23600, "range": 30, "targetSelf": true},
+    {"nameId": 1696, "baseId": 1484, "actionId": 584, "initialDelayMs": 21500, "cooldownMs": 31600, "range": 6, "targetSelf": true},
+    {"nameId": 1696, "baseId": 1484, "actionId": 1072, "initialDelayMs": 8900, "cooldownMs": 13800, "range": 6, "fallbackPotency": 100, "targetSelf": true},
+    {"nameId": 1697, "baseId": 1485, "actionId": 1077, "initialDelayMs": 12000, "cooldownMs": 13200, "range": 25, "fallbackPotency": 105, "target": "randomPlayer"}
+  ],
+  "useEnemySkills": false,
+  "combatProfiles": [
+    {"nameId": 1696, "baseId": 1484, "autoAttackId": 870, "intervalMs": 3000, "range": 3},
+    {"nameId": 1697, "baseId": 1485, "autoAttackId": 870, "intervalMs": 3000, "range": 3}
+  ]
 }

@@ -13,7 +13,8 @@
     "height": 25
   },
   "completion": {
-    "type": "allRequiredDefeated"
+    "type": "allRequiredDefeated",
+    "preserveDefeated": true
   },
   "linkParticipants": false,
   "useEnemySkills": true,

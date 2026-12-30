@@ -18,6 +18,7 @@
 #include <Script/NativeScriptMgr.h>
 #include <Script/ScriptMgr.h>
 #include <Service.h>
+#include <Navi/NaviProvider.h>
 #include <StatusEffect/StatusEffect.h>
 #include <WorldServer.h>
 #include <Territory/InstanceObjectCache.h>
@@ -1288,6 +1289,25 @@ bool Tests::testRegionalQuests()
       if( !mob || mob->getQuestTriggerId() != site.range || !pPlayer->getEvent( id ) ||
           !pPlayer->getEvent( id )->acceptsReturn( site.scene ) )
         return failed( id, __LINE__ );
+      if( site.layout == 3949791 )
+      {
+        auto navi = area->getNaviProvider();
+        if( !navi || !navi->isAgentNavigable( mob->getAgentId() ) )
+          return failed( id, __LINE__ );
+        const Common::Vector3 center{ -118.355f, 56.3261f, 411.165f };
+        const Common::Vector3 approach{ -119.f, 55.0456f, 409.f };
+        auto withinCenter = [ & ]( const Common::Vector3& pos ) {
+          const float dx = pos.x - center.x;
+          const float dz = pos.z - center.z;
+          return dx * dx + dz * dz <= 3.21f * 3.21f;
+        };
+        const auto agent = navi->getAgentPos( mob->getAgentId() );
+        const auto home = mob->getSpawnPos();
+        if( !withinCenter( agent ) || !withinCenter( home ) ||
+            !navi->visible( approach, agent ) || !navi->visible( approach, home ) ||
+            !navi->isPointReachable( approach, agent ) || !navi->isPointReachable( approach, home ) )
+          return failed( id, __LINE__ );
+      }
       events.handleReturnEventScene( *pPlayer, id, site.scene, 0, 0, {} );
       if( pPlayer->getEvent( id ) || pPlayer->isOccupiedByEvent() )
         return failed( id, __LINE__ );
@@ -1322,6 +1342,98 @@ bool Tests::testRegionalQuests()
     }
     if( quest.getSeq() != 255 || quest.getUI8BH() != 3 )
       return failed( id, __LINE__ );
+  }
+
+  // Search and Seizure guards all four sites. Clicking first recovers a missing guard.
+  {
+    constexpr uint32_t id = 65766;
+    auto area = territories.getTerritoryByTypeId( 140 );
+    if( !area )
+      area = territories.createTerritoryInstance( 140 );
+    auto route = scripts.getScript< ScriptAPI::QuestScript >( id );
+    if( !area || !route )
+      return failed( id, __LINE__ );
+    pPlayer->setTerritoryTypeId( 140 );
+    pPlayer->setTerritoryId( area->getGuId() );
+    pPlayer->setHp( 100 );
+    quest = Quest( static_cast< uint16_t >( id ), 1, 0 );
+    struct Site
+    {
+      uint32_t range, object, layout;
+      uint16_t pop, locked;
+      uint8_t bit;
+      uint8_t ( World::Quest::*defeated )();
+    };
+    const Site sites[] = {
+      { 4187344, 2001458, 4086833, 9, 10, 3, &World::Quest::getUI8BL },
+      { 4187339, 2001456, 4086831, 3, 4, 1, &World::Quest::getUI8AL },
+      { 4187347, 2001459, 4086834, 12, 13, 4, &World::Quest::getUI8CH },
+      { 4187340, 2001457, 4086832, 6, 7, 2, &World::Quest::getUI8BH },
+    };
+    uint8_t count = 0;
+    for( const auto& site : sites )
+    {
+      if( !count )
+      {
+        events.eventStart( *pPlayer, site.object, id, Event::EventHandler::Talk, 0, 0 );
+        route->onTalk( quest, *pPlayer, site.object );
+        auto mob = area->getActiveBNpcByLayoutIdAndTriggerOwner( site.layout, pPlayer->getId() );
+        if( !mob || mob->getQuestTriggerId() != site.object || !pPlayer->getEvent( id ) ||
+            !pPlayer->getEvent( id )->acceptsReturn( site.locked ) )
+          return failed( id, __LINE__ );
+        events.handleReturnEventScene( *pPlayer, id, site.locked, 0, 0, {} );
+        mob->hateListClear();
+        area->removeActor( mob );
+        if( pPlayer->getEvent( id ) || pPlayer->isOccupiedByEvent() )
+          return failed( id, __LINE__ );
+      }
+      events.eventStart( *pPlayer, pPlayer->getId(), id, Event::EventHandler::WithinRange, 0, site.range );
+      route->onWithinRange( quest, *pPlayer, id, site.range, 0, 0, 0 );
+      auto mob = area->getActiveBNpcByLayoutIdAndTriggerOwner( site.layout, pPlayer->getId() );
+      if( !mob || mob->getQuestTriggerId() != site.range || !pPlayer->getEvent( id ) ||
+          !pPlayer->getEvent( id )->acceptsReturn( site.pop ) )
+        return failed( id, __LINE__ );
+      events.handleReturnEventScene( *pPlayer, id, site.pop, 0, 0, {} );
+      if( pPlayer->getEvent( id ) || pPlayer->isOccupiedByEvent() )
+        return failed( id, __LINE__ );
+
+      mob->setTriggerOwnerId( pPlayer->getId() + 1 );
+      route->onBNpcKill( quest, *mob, *pPlayer );
+      mob->setTriggerOwnerId( pPlayer->getId() );
+      if( ( quest.*site.defeated )() || quest.getUI8AH() != count || quest.getUI8CL() != count ||
+          !speak( id, site.object, site.locked, 0 ) || pPlayer->getEvent( id ) || pPlayer->isOccupiedByEvent() )
+        return failed( id, __LINE__ );
+      if( area->getActiveBNpcByLayoutIdAndTriggerOwner( site.layout, pPlayer->getId() ) != mob )
+        return failed( id, __LINE__ );
+      route->onBNpcKill( quest, *mob, *pPlayer );
+      mob->hateListClear();
+      area->removeActor( mob );
+      if( !( quest.*site.defeated )() || quest.getBitFlag8( site.bit ) ||
+          quest.getUI8AH() != count || quest.getUI8CL() != count )
+        return failed( id, __LINE__ );
+
+      events.eventStart( *pPlayer, site.object, id, Event::EventHandler::Talk, 0, 0 );
+      route->onTalk( quest, *pPlayer, site.object );
+      auto action = pPlayer->getCurrentAction();
+      if( !action )
+        return failed( id, __LINE__ );
+      action->execute();
+      pPlayer->setCurrentAction( nullptr );
+      ++count;
+      if( pPlayer->getEvent( id ) || pPlayer->getCurrentAction() ||
+          pPlayer->isOccupiedByEvent() ||
+          ( count < 4 && ( quest.getSeq() != 1 || quest.getUI8AH() != count ||
+                           quest.getUI8CL() != count || !quest.getBitFlag8( site.bit ) ) ) )
+        return failed( id, __LINE__ );
+      route->onWithinRange( quest, *pPlayer, id, site.range, 0, 0, 0 );
+      route->onTalk( quest, *pPlayer, site.object );
+      if( pPlayer->getEvent( id ) || pPlayer->getCurrentAction() ||
+          area->getActiveBNpcByLayoutIdAndTriggerOwner( site.layout, pPlayer->getId() ) )
+        return failed( id, __LINE__ );
+    }
+    if( quest.getSeq() != 2 || quest.getUI8AH() || quest.getUI8CL() || quest.getUI8BH() != 4 )
+      return failed( id, __LINE__ );
+    Logger::info( "Search and Seizure guard ownership, four searches and event cleanup passed" );
   }
 
   auto ambushItem = [ & ]( uint32_t id, uint16_t territory, uint8_t sequence, uint32_t object,

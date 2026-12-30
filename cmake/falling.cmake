@@ -13,6 +13,9 @@ function(crowd_replace before after)
 endfunction()
 crowd_replace("#include \"DetourAlloc.h\"" "#include \"DetourAlloc.h\"\n#include \"FallMotion.h\"")
 crowd_replace("ag->active = true;" "m_agentAnims[idx].active = false;\n\tag->active = true;")
+# Skip quadratic avoidance sampling for stationary agents (Recast fe78fe18).
+crowd_replace("if (ag->params.updateFlags & DT_CROWD_OBSTACLE_AVOIDANCE)"
+              "if ((ag->params.updateFlags & DT_CROWD_OBSTACLE_AVOIDANCE) && ag->desiredSpeed > 0.0001f)")
 crowd_replace("const float triggerRadius = ag->params.radius*2.25f;"
               "const float triggerRadius = dtMin(0.45f, ag->params.radius*2.25f);")
 crowd_replace("anim->tmax = (dtVdist2D(anim->startPos, anim->endPos) / ag->params.maxSpeed) * 0.5f;"

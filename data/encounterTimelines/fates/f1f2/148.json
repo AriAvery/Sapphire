@@ -5,7 +5,10 @@
   "arena": {"type": "cylinder", "center": [-484.911, 8.67672, 135.905], "radius": 51.5982, "height": 9.6174},
   "completion": {"type": "defeatCount", "count": 12},
   "fate": {
-    "start": "immediate",
+    "start": "interaction",
+    "introDialogue": 20,
+    "activeDialogue": 21,
+    "startLayout": 3895967,
     "id": 148,
     "level": 10,
     "syncLevel": 15,
@@ -20,6 +23,19 @@
   "bgm": {},
   "lifecycle": {},
   "actors": [
+    {
+      "id": 2,
+      "name": "Starter",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 3895967,
+      "hp": 1,
+      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Invincible"],
+      "completionRole": "supporting",
+      "friendly": true,
+      "phases": [],
+      "subactors": []
+    },
     {
       "id": 1,
       "name": "TreeSlug",
@@ -79,5 +95,11 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 39, "baseId": 39, "actionId": 381, "initialDelayMs": 5000, "cooldownMs": 10100, "range": 3, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 39, "baseId": 39, "autoAttackId": 872, "range": 3, "intervalMs": 3000}
+  ]
 }
