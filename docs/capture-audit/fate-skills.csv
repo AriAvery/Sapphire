@@ -437,7 +437,7 @@ fate,title,zone,territory,name_id,base_id,npc,auto_attack,new_skills,existing_sk
 912,Recurring Bugs,w1f2,141,4495,3564,bug,,,,,,,,,,,,,,,,,,
 913,The Sarong Song,s1f3,137,1052,345,Mamool Ja menace,,717,,,,,,,,717,,717,,,,,,
 914,The Belle of the Beach,s1f3,137,4498,348,crazed corsair,870,,,,,,,,,,,,,,,,,
-915,Sparking Up the Wrong Beach,s1f3,137,421,348,grounded pirate,,10 20 717 718,,,,,,,10 20 717 718,,,10 20 717 718,,,,,,
+915,Sparking Up the Wrong Beach,s1f3,137,4505,348,cocksure corsair,870,,,,,,,,,,,,,,,,,
 916,It Came from Beneath the Deep,s1f3,137,4502,26,trained Thing from the Deep,,347 976 1006,,,,,,,,,,347 976 1006,,,,shared base 26,,
 917,Life's a Beach,s1f3,137,4505,348,cocksure corsair,870,10 20 717 718,,,,,,,,,,10 20 717 718 870,,,,shared base 348,,
 918,Feeling Groggy,s1f3,137,4498,348,crazed corsair,870,10 20 717 718,,,,,,,,,,10 20 717 718 870,,,,shared base 348,,

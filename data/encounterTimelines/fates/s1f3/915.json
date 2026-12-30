@@ -40,7 +40,7 @@
     },
     {
       "id": 1,
-      "name": "GroundedPirate",
+      "name": "CocksureCorsair",
       "type": "bnpc",
       "binding": {"source": "definition", "activation": "timeline"},
       "layoutId": 3966100,
@@ -53,7 +53,7 @@
       "subactors": [],
       "level": 30,
       "baseId": 348,
-      "nameId": 421
+      "nameId": 4505
     }
   ],
   "director": {
@@ -78,7 +78,7 @@
                 "type": "bNpcSpawner",
                 "startTime": 0,
                 "data": {
-                  "spawnActor": "GroundedPirate",
+                  "spawnActor": "CocksureCorsair",
                   "count": 3,
                   "maxCount": 3,
                   "positions": [[534.19, 9.034, 311.052], [525.19, 9.034, 316.052], [525.19, 9.034, 306.052]]
@@ -94,10 +94,7 @@
   "eobjs": [],
   "selectors": [],
   "mechanics": {},
-  "ambientActions": [
-    {"nameId": 421, "baseId": 348, "actionId": 717, "initialDelayMs": 3500, "cooldownMs": 9500, "range": 3},
-    {"nameId": 421, "baseId": 348, "actionId": 718, "initialDelayMs": 8000, "cooldownMs": 16000, "range": 3},
-    {"nameId": 421, "baseId": 348, "actionId": 10, "initialDelayMs": 11500, "cooldownMs": 90000, "range": 25, "targetSelf": true, "hpMax": 65},
-    {"nameId": 421, "baseId": 348, "actionId": 20, "initialDelayMs": 15000, "cooldownMs": 90000, "range": 25, "targetSelf": true}
+  "combatProfiles": [
+    {"nameId": 4505, "baseId": 348, "autoAttackId": 870, "range": 3, "intervalMs": 3000}
   ]
 }
