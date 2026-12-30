@@ -130,6 +130,15 @@ namespace Sapphire::Event
      * @return custom var
      */
     uint64_t getCustomVar( uint32_t index );
+  protected:
+    // Choose the client entry before DirectorInit. The ID used for
+    // acknowledgments, event orders, variables and teardown must agree.
+    void setDirectorContent( uint16_t contentId )
+    {
+      m_contextId = contentId;
+      m_directorId = ( static_cast< uint32_t >( m_type ) << 16 ) | contentId;
+    }
+
   private:
     /*! Id of the content of the director */
     uint16_t m_contextId;

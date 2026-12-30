@@ -296,7 +296,15 @@ namespace
         if( !pActor->isAlive() )
           continue;
         if( auto pCast = pActor->getCurrentAction() )
+        {
+          if( scenario.battle == 95 && pActor->getLayoutId() == 5072088 && pCast->getId() == 120 )
+          {
+            auto ally = pCast->getTargetChara();
+            if( !ally || !pActor->isFriendly( *ally ) || ally == pPlayer )
+              return false;
+          }
           result.casts[ pActor->getLayoutId() ].insert( pCast->getId() );
+        }
         if( pActor->isFriendly( *pPlayer ) )
         {
           if( !opening && !result.supportArrival )
@@ -426,7 +434,11 @@ namespace
     if( scenario.goal == Goal::DefeatBeforeTransition &&
         ( pPlayer->isAlive() || pBattle->getState() != Event::Director::DutyFailed || result.intermission ||
           !pBattle->getBNpcs().empty() || quest.getSeq() != scenario.sequence || !result.damage ) )
+    {
+      Logger::error( "{} expected an opening defeat after {} ms, HP {}, damage {}, transition at {} ms",
+                     scenario.timeline, result.elapsed, pPlayer->getHp(), result.damage, result.intermission );
       return false;
+    }
     result.cleared = pBattle->getState() == Event::Director::DutyFinished;
     if( result.cleared )
     {
@@ -529,6 +541,11 @@ bool Tests::simulateQuestBattles()
         Logger::error( "{} seed {} failed after {} ms, minimum HP {}, transition at {} ms",
                        scenario.timeline, seed, result.elapsed, result.minimumHp, result.intermission );
         passed = false;
+      }
+      if( scenario.battle == 95 && !result.casts[ 5072088 ].count( 120 ) )
+      {
+        Logger::error( "Bloody Executioner healer never cast Cure in seed {}", seed );
+        return false;
       }
       if( scenario.battle == 12 && !opening.empty() && scenario.job == Common::ClassJob::Lancer &&
           ( result.protectedAt < 3000 || result.protectedAt >= scenario.openingDelayMs ||

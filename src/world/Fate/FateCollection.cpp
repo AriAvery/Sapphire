@@ -58,6 +58,10 @@ namespace Sapphire::World
       return false;
 
     amount = std::min< uint32_t >( amount, stackMax - count );
+    // A previous introduction or empty-inventory conversation must not
+    // suppress the first hand-in if the collector is still selected.
+    if( !count )
+      participants.at( player.getId() ).prompted = false;
     count += static_cast< uint8_t >( amount );
     sendFateInventory( player, config().id, count );
     sendActorControlSelf( player, player.getId(), ObtainFateItem, config().collection->item, amount );
@@ -95,28 +99,69 @@ namespace Sapphire::World
     Manager::server().queueForPlayer( player.getCharacterId(), pPacket );
   }
 
+  void Fate::openDialogue( Entity::Player& player, uint32_t actorId )
+  {
+    auto& events = Common::Service< Manager::EventMgr >::ref();
+    events.eventStart( player, actorId, Common::FATE_DIRECTOR_ID, Event::EventHandler::Talk, 0, 0 );
+    onTalk( player, actorId );
+    events.checkEvent( player, Common::FATE_DIRECTOR_ID );
+  }
+
   void Fate::onTalk( Entity::Player& player, uint32_t actorId )
   {
-    if( !config().collection || !canInteract( player, Common::Util::getTimeMs() ) )
+    const auto& fateConfig = config();
+    const bool collection = fateConfig.collection.has_value();
+    if( ( !collection && !fateConfig.introDialogue ) || !canInteract( player, Common::Util::getTimeMs() ) )
       return;
 
     auto& eventMgr = Common::Service< Manager::EventMgr >::ref();
-    const auto id = config().id;
-    const auto& collection = *config().collection;
+    const auto id = fateConfig.id;
     if( auto pNpc = getStarter( player ); pNpc && pNpc->getId() == actorId )
     {
+      participants.at( player.getId() ).prompted = true;
+      if( !collection )
+      {
+        if( status == Common::FateStatus::Preparing )
+          eventMgr.playScene( player, Common::FATE_DIRECTOR_ID, Introduction, HIDE_HOTBAR, { id, fateConfig.introDialogue } );
+        else if( status == Common::FateStatus::Active && fateConfig.activeDialogue )
+          eventMgr.playScene( player, Common::FATE_DIRECTOR_ID, Dialogue, HIDE_HOTBAR, { id, fateConfig.activeDialogue } );
+        return;
+      }
+
+      const auto& items = *fateConfig.collection;
       if( status == Common::FateStatus::Preparing )
       {
-        eventMgr.playScene( player, Common::FATE_DIRECTOR_ID, Introduction, HIDE_HOTBAR, { id, collection.intro } );
+        if( items.intro != items.empty )
+        {
+          eventMgr.playScene( player, Common::FATE_DIRECTOR_ID, Introduction, HIDE_HOTBAR, { id, items.intro } );
+          return;
+        }
+
+        // A plain dialogue has no confirmation widget. Recheck the starter on a normal return.
+        std::weak_ptr< Encounter::Encounter > encounter = pEncounter;
+        eventMgr.playScene( player, Common::FATE_DIRECTOR_ID, Introduction, HIDE_HOTBAR, { id, items.intro },
+                            [ encounter, id, actorId ]( Entity::Player& actor, const Event::SceneResult& result ) {
+                              if( result.sceneId != Introduction || result.errorCode || result.numOfResults || result.actorId != actorId )
+                                return;
+                              auto pRun = encounter.lock();
+                              if( !pRun )
+                                return;
+                              auto pZone = pRun->getTeriPtr();
+                              if( pZone->getGuId() == actor.getTerritoryId() && pZone->getFateMgr() )
+                                pZone->getFateMgr()->handleCommand( actor, PacketCommand::FATE_START, id, actorId );
+                            } );
         return;
       }
 
       const bool hasItems = participants.at( player.getId() ).itemCount != 0;
-      const auto request = deliveryDeadline ? collection.extra : collection.request;
-      const auto empty = deliveryDeadline ? collection.complete : collection.empty;
+      const auto request = deliveryDeadline ? items.extra : items.request;
+      const auto empty = deliveryDeadline ? items.complete : items.empty;
       eventMgr.playScene( player, Common::FATE_DIRECTOR_ID, hasItems ? Request : Dialogue, HIDE_HOTBAR, { id, hasItems ? request : empty } );
       return;
     }
+
+    if( !collection )
+      return;
 
     auto node = objects.find( actorId );
     if( node == objects.end() || deliveryDeadline || Common::Util::distance( player.getPos(), node->second->getPos() ) > InteractionRange )

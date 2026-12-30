@@ -5,17 +5,17 @@
   "arena": {
     "type": "cylinder",
     "center": [
-      88.21,
+      87.8,
       22.1,
-      -57.07
+      -41.5
     ],
-    "radius": 37,
+    "radius": 27,
     "height": 23
   },
   "completion": {
     "type": "allRequiredDefeated"
   },
-  "linkParticipants": true,
+  "linkParticipants": false,
   "lockout": {
     "enabled": false,
     "delayMs": 15000,
@@ -28,24 +28,22 @@
   "selectors": [],
   "mechanics": {},
   "actors": [
-    {
-      "id": 1,
-      "name": "SpareBody1",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 4752990,
-      "hp": 17500,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    }
+    {"id": 1, "name": "SpareBody", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 4752990, "hp": 71727, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 2, "name": "PaiyoReiyo", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 4752989, "hp": 5556, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "friendly": true},
+    {"id": 3, "name": "Spirit1", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4753174, "hp": 2778, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 4, "name": "Spirit2", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4753175, "hp": 2778, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 5, "name": "Spirit3", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4753176, "hp": 2778, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 6, "name": "Spirit4", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4753177, "hp": 2778, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 7, "name": "Spirit5", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4894702, "hp": 2778, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 8, "name": "Spirit6", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4894703, "hp": 2778, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 9, "name": "Soul1", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4753178, "hp": 2778, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 10, "name": "Soul2", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4753179, "hp": 2778, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []}
   ],
-  "actions": []
+  "actions": [
+    {"nameId": 2855, "baseId": 3053, "actionId": 2396, "initialDelayMs": 4700, "cooldownMs": 10300, "range": 9, "fallbackPotency": 145, "targetSelf": true},
+    {"nameId": 2855, "baseId": 3053, "actionId": 2397, "initialDelayMs": 18600, "cooldownMs": 22200, "range": 50, "fallbackPotency": 145}
+  ],
+  "combatProfiles": [
+    {"nameId": 2855, "baseId": 3053, "autoAttackId": 1461, "intervalMs": 3000, "range": 3}
+  ]
 }

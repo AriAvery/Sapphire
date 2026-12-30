@@ -5,7 +5,9 @@
   "arena": {"type": "cylinder", "center": [-590.359, 232.493, -77.7218], "radius": 50.0, "height": 20.0},
   "completion": {"type": "defeatCount", "count": 12},
   "fate": {
-    "start": "immediate",
+    "start": "interaction",
+    "introDialogue": 130,
+    "startLayout": 4279914,
     "id": 482,
     "level": 40,
     "syncLevel": 45,
@@ -20,6 +22,19 @@
   "bgm": {},
   "lifecycle": {},
   "actors": [
+    {
+      "id": 2,
+      "name": "Starter",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 4279914,
+      "hp": 1,
+      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Invincible"],
+      "completionRole": "supporting",
+      "friendly": true,
+      "phases": [],
+      "subactors": []
+    },
     {
       "id": 1,
       "name": "GiantReader",
@@ -79,5 +94,13 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 787, "baseId": 723, "actionId": 596, "initialDelayMs": 3500, "cooldownMs": 13000, "range": 3, "targetSelf": true},
+    {"nameId": 787, "baseId": 723, "actionId": 966, "initialDelayMs": 8000, "cooldownMs": 16000, "range": 25},
+    {"nameId": 787, "baseId": 723, "actionId": 308, "initialDelayMs": 10500, "cooldownMs": 30000, "range": 25}
+  ],
+  "combatProfiles": [
+    {"nameId": 787, "baseId": 723, "autoAttackId": 872, "range": 3, "intervalMs": 3000}
+  ]
 }

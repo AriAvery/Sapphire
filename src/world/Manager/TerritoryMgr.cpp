@@ -132,7 +132,10 @@ bool TerritoryMgr::isPrivateTerritory( uint32_t territoryTypeId ) const
   if( !pTeri )
     return false;
 
-  return pTeri->data().IntendedUse == TerritoryIntendedUse::OpeningArea ||
+  // The 3.3 client marks the landing between the Facility and Thordan
+  // as intended use 12. It must also be available on first entry and relog.
+  return territoryTypeId == 507 ||
+         pTeri->data().IntendedUse == TerritoryIntendedUse::OpeningArea ||
          pTeri->data().IntendedUse == TerritoryIntendedUse::Inn ||
          pTeri->data().IntendedUse == TerritoryIntendedUse::JailArea ||
          pTeri->data().IntendedUse == TerritoryIntendedUse::MSQPrivateArea;

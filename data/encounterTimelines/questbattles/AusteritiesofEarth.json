@@ -14,7 +14,7 @@
       "type": "bnpc",
       "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
       "layoutId": 4301637,
-      "hp": 0,
+      "hp": 4270,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -25,9 +25,9 @@
       "id": 2,
       "name": "Enemy1EarthElePop01",
       "type": "bnpc",
-      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
       "layoutId": 4301671,
-      "hp": 0,
+      "hp": 386,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -37,9 +37,9 @@
       "id": 3,
       "name": "Enemy1EarthElePop02",
       "type": "bnpc",
-      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
       "layoutId": 4301672,
-      "hp": 0,
+      "hp": 386,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -49,9 +49,9 @@
       "id": 4,
       "name": "Enemy1EarthElePop03",
       "type": "bnpc",
-      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
       "layoutId": 4301673,
-      "hp": 0,
+      "hp": 386,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -61,9 +61,9 @@
       "id": 5,
       "name": "Enemy2EarthGolemPop01",
       "type": "bnpc",
-      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
       "layoutId": 4301681,
-      "hp": 0,
+      "hp": 579,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -73,9 +73,9 @@
       "id": 6,
       "name": "Enemy2EarthGolemPop02",
       "type": "bnpc",
-      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
       "layoutId": 4301682,
-      "hp": 0,
+      "hp": 579,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -85,9 +85,9 @@
       "id": 7,
       "name": "Enemy1BossTitanEgi01",
       "type": "bnpc",
-      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
       "layoutId": 4301700,
-      "hp": 0,
+      "hp": 7183,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -99,7 +99,7 @@
       "type": "bnpc",
       "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
       "layoutId": 4301698,
-      "hp": 0,
+      "hp": 5224,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -111,7 +111,7 @@
       "type": "bnpc",
       "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
       "layoutId": 4301699,
-      "hp": 0,
+      "hp": 8540,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -134,26 +134,38 @@
             "data": {
               "instance": "duty",
               "function": "wave",
-              "args": {
-                "event": "Wave1",
-                "engage": {
-                  "Enemy1EarthElePop01": ["AllyMitra01", "player"],
-                  "Enemy1EarthElePop02": ["player"],
-                  "Enemy1EarthElePop03": ["player"],
-                  "AllyMitra01": ["Enemy1EarthElePop01", "Enemy1EarthElePop02", "Enemy1EarthElePop03"]
-                }
-              }
+              "args": {"event": "Wave1", "engage": {"Enemy1BossTitanEgi01": ["player"], "AllyMitra01": ["Enemy1BossTitanEgi01"]}}
             }
           }
         ],
         "onExit": [],
-        "schedules": [],
+        "schedules": [
+          {
+            "id": 1,
+            "name": "Y'mhitra healing",
+            "description": "Y'mhitra healing",
+            "loopType": "infinite",
+            "loopCount": 0,
+            "loopIntervalMs": 6700,
+            "timepoints": [
+              {
+                "type": "mechanic",
+                "startTime": 1500,
+                "data": {
+                  "instance": "duty",
+                  "function": "heal",
+                  "args": {"caster": "AllyMitra01", "targets": ["player", "AllyMitra01"], "belowPercent": 75, "actionId": 120}
+                }
+              }
+            ]
+          }
+        ],
         "triggers": [
           {
             "id": 1,
             "enabled": true,
-            "condition": "allDefeated",
-            "paramData": {"actors": ["Enemy1EarthElePop01", "Enemy1EarthElePop02", "Enemy1EarthElePop03"]},
+            "condition": "hpPctLessThan",
+            "paramData": {"sourceActor": "Enemy1BossTitanEgi01", "hp": 80},
             "action": {
               "type": "fireTimepoint",
               "timepoint": {
@@ -165,9 +177,10 @@
                   "args": {
                     "event": "Wave2",
                     "engage": {
-                      "Enemy2EarthGolemPop01": ["AllyMitra01", "player"],
-                      "Enemy2EarthGolemPop02": ["player"],
-                      "AllyMitra01": ["Enemy2EarthGolemPop01", "Enemy2EarthGolemPop02"]
+                      "Enemy1EarthElePop01": ["player"],
+                      "Enemy1EarthElePop02": ["player"],
+                      "Enemy1EarthElePop03": ["player"],
+                      "AllyMitra01": ["Enemy1EarthElePop01", "Enemy1EarthElePop02", "Enemy1EarthElePop03", "Enemy1BossTitanEgi01"]
                     }
                   }
                 }
@@ -177,8 +190,8 @@
           {
             "id": 2,
             "enabled": true,
-            "condition": "allDefeated",
-            "paramData": {"actors": ["Enemy2EarthGolemPop01", "Enemy2EarthGolemPop02"]},
+            "condition": "hpPctLessThan",
+            "paramData": {"sourceActor": "Enemy1BossTitanEgi01", "hp": 40},
             "action": {
               "type": "fireTimepoint",
               "timepoint": {
@@ -187,7 +200,14 @@
                 "data": {
                   "instance": "duty",
                   "function": "wave",
-                  "args": {"event": "Wave3", "engage": {"Enemy1BossTitanEgi01": ["AllyMitra01", "player"], "AllyMitra01": ["Enemy1BossTitanEgi01"]}}
+                  "args": {
+                    "event": "Wave3",
+                    "engage": {
+                      "Enemy2EarthGolemPop01": ["player"],
+                      "Enemy2EarthGolemPop02": ["player"],
+                      "AllyMitra01": ["Enemy2EarthGolemPop01", "Enemy2EarthGolemPop02", "Enemy1BossTitanEgi01"]
+                    }
+                  }
                 }
               }
             }
@@ -196,7 +216,16 @@
             "id": 3,
             "enabled": true,
             "condition": "allDefeated",
-            "paramData": {"actors": ["Enemy1BossTitanEgi01"]},
+            "paramData": {
+              "actors": [
+                "Enemy1BossTitanEgi01",
+                "Enemy1EarthElePop01",
+                "Enemy1EarthElePop02",
+                "Enemy1EarthElePop03",
+                "Enemy2EarthGolemPop01",
+                "Enemy2EarthGolemPop02"
+              ]
+            },
             "action": {
               "type": "fireTimepoint",
               "timepoint": {
@@ -207,11 +236,7 @@
                   "function": "wave",
                   "args": {
                     "event": "Wave4",
-                    "engage": {
-                      "Enemy3Tristan01": ["AllyMitra01", "player"],
-                      "Enemy3BossIfritEgi01": ["player"],
-                      "AllyMitra01": ["Enemy3Tristan01", "Enemy3BossIfritEgi01"]
-                    }
+                    "engage": {"Enemy3Tristan01": ["player"], "Enemy3BossIfritEgi01": ["player"], "AllyMitra01": ["Enemy3Tristan01", "Enemy3BossIfritEgi01"]}
                   }
                 }
               }
@@ -230,5 +255,35 @@
         ]
       }
     ]
-  }
+  },
+  "ambientActions": [
+    {
+      "nameId": 1640,
+      "baseId": 2208,
+      "rotation": [119, 127, 121, 132],
+      "initialDelayMs": 5000,
+      "cooldownMs": 9700,
+      "range": 25,
+      "fallbackPotency": 65
+    },
+    {"nameId": 1403, "baseId": 2203, "actionId": 787, "initialDelayMs": 5800, "cooldownMs": 6900, "range": 5, "fallbackPotency": 85},
+    {"nameId": 1403, "baseId": 2203, "actionId": 1332, "initialDelayMs": 36500, "cooldownMs": 38000, "range": 25, "fallbackPotency": 135},
+    {"nameId": 1882, "baseId": 2204, "actionId": 127, "initialDelayMs": 1700, "cooldownMs": 5300, "range": 25, "fallbackPotency": 45},
+    {"nameId": 1971, "baseId": 2205, "actionId": 1333, "initialDelayMs": 1200, "cooldownMs": 11500, "range": 7, "fallbackPotency": 70},
+    {"nameId": 2211, "baseId": 2206, "actionId": 169, "initialDelayMs": 1600, "cooldownMs": 20400, "range": 25, "fallbackPotency": 60},
+    {"nameId": 2211, "baseId": 2206, "actionId": 1290, "initialDelayMs": 18400, "cooldownMs": 21700, "range": 20, "fallbackPotency": 80},
+    {"nameId": 2211, "baseId": 2206, "actionId": 1289, "initialDelayMs": 21700, "cooldownMs": 21700, "range": 25, "fallbackPotency": 85},
+    {"nameId": 1881, "baseId": 2207, "actionId": 798, "initialDelayMs": 4300, "cooldownMs": 6100, "range": 5, "fallbackPotency": 85},
+    {"nameId": 2211, "baseId": 2206, "actionId": 1159, "initialDelayMs": 3000, "cooldownMs": 26000, "range": 25, "npcSkill": true, "support": {"bases": [2207], "skipStatus": 185}},
+    {"nameId": 2211, "baseId": 2206, "actionId": 1160, "initialDelayMs": 4000, "cooldownMs": 26000, "range": 25, "npcSkill": true, "support": {"bases": [2207], "skipStatus": 187}},
+    {"nameId": 1640, "baseId": 2208, "actionId": 129, "initialDelayMs": 3000, "cooldownMs": 26000, "range": 30, "npcSkill": true, "support": {"bases": [2208], "player": true, "skipStatus": 151}},
+    {"nameId": 1403, "baseId": 2203, "actionId": 789, "initialDelayMs": 18000, "cooldownMs": 40000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1882, "baseId": 2204, "actionId": 119, "initialDelayMs": 8500, "cooldownMs": 10000, "range": 25, "npcSkill": true},
+    {"nameId": 1882, "baseId": 2204, "actionId": 1119, "initialDelayMs": 12500, "cooldownMs": 16000, "range": 25, "npcSkill": true},
+    {"nameId": 1971, "baseId": 2205, "actionId": 482, "initialDelayMs": 12500, "cooldownMs": 20000, "range": 6, "npcSkill": true, "targetSelf": true},
+    {"nameId": 2211, "baseId": 2206, "actionId": 164, "initialDelayMs": 12500, "cooldownMs": 36500, "range": 25, "npcSkill": true},
+    {"nameId": 2211, "baseId": 2206, "actionId": 168, "initialDelayMs": 13500, "cooldownMs": 42500, "range": 25, "npcSkill": true},
+    {"nameId": 2211, "baseId": 2206, "actionId": 1287, "initialDelayMs": 5000, "cooldownMs": 14000, "range": 30, "npcSkill": true, "targetSelf": true}
+  ],
+  "instanceOwned": true
 }

@@ -353,7 +353,7 @@ bool WarpMgr::tryTeleport( Entity::Player& player, uint16_t aetheryteId, uint8_t
     if( !player.getGmInvis() )
     {
       constexpr uint32_t warpStart = 140; // ActionTimeline warp/warp_start
-      Network::Util::Packet::sendActorControl( player.getInRangePlayerIds(), player.getId(), PlayActionTimeline, warpStart );
+      Network::Util::Packet::sendActorControl( player.getInRangePlayerIds(), player.getId(), PlayCharacterActionTimeline, warpStart );
     }
   }
 

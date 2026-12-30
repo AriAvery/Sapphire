@@ -1,0 +1,811 @@
+{
+  "version": 31,
+  "key": "AsGoesLightSoGoesDarkness",
+  "name": "As Goes Light, So Goes Darkness",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "P_BNPC_AYMERIC",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 6149367,
+      "hp": 199445,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 2,
+      "name": "P_BNPC_ARTOIREL",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 6149368,
+      "hp": 43054,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 3,
+      "name": "P_BNPC_THANCRED_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 6149369,
+      "hp": 43054,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 4,
+      "name": "P_BNPC_ALPHINAUD",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 6149370,
+      "hp": 32318,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 5,
+      "name": "P_BNPC_YASHTOLA",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 6149371,
+      "hp": 32318,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 6,
+      "name": "SORD_ELE_FEM_P1_A01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 6149344,
+      "hp": 12838,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 7,
+      "name": "PUGILIST_ELE_MALE_A02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 6153943,
+      "hp": 6419,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 8,
+      "name": "ARCHER_ELE_FEM_A03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 6153944,
+      "hp": 6419,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 9,
+      "name": "PUGILIST_HUM_MALE_A04",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 6160873,
+      "hp": 6419,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 10,
+      "name": "ARCHER_ELE_FEM_A05",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 6160890,
+      "hp": 6419,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 11,
+      "name": "PUGILIST_ELE_MALE_B02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 6160879,
+      "hp": 6419,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 12,
+      "name": "PUGILIST_HUM_MALE_B03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 6160880,
+      "hp": 6419,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 13,
+      "name": "ARCHER_ELE_FEM_B01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 6160891,
+      "hp": 6419,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 14,
+      "name": "SORD_ELE_MALE_P2_C01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 6149347,
+      "hp": 12838,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 15,
+      "name": "ARCHER_ELE_FEM_C04",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 6153938,
+      "hp": 6419,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 16,
+      "name": "PUGILIST_ELE_MALE_C05",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 6153939,
+      "hp": 6419,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 17,
+      "name": "PUGILIST_ELE_MALE_C02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 6160888,
+      "hp": 6419,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 18,
+      "name": "THAUMATURGE_ELE_FEM_C03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 6160889,
+      "hp": 6419,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 19,
+      "name": "PUGILIST_HUM_MALE_ADD03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 6153934,
+      "hp": 6419,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 20,
+      "name": "THAUMATURGE_ELE_FEM_ADD04",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 6153935,
+      "hp": 6419,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 21,
+      "name": "ARCHER_ELE_FEM_ADD02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 6160942,
+      "hp": 6419,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 22,
+      "name": "PUGILIST_ELE_MALE_ADD01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 6160943,
+      "hp": 6419,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 23,
+      "name": "THAUMATURGE_ELE_FEM_D01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave6"},
+      "layoutId": 6153951,
+      "hp": 6419,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 24,
+      "name": "PUGILIST_HUM_MALE_D03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave6"},
+      "layoutId": 6160894,
+      "hp": 6419,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 25,
+      "name": "SORD_ELE_FEM_P3_E01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave7"},
+      "layoutId": 6149349,
+      "hp": 12838,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 26,
+      "name": "ARCHER_ELE_FEM_E02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave7"},
+      "layoutId": 6160908,
+      "hp": 6419,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 27,
+      "name": "ARCHER_ELE_FEM_E03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave7"},
+      "layoutId": 6160909,
+      "hp": 6419,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 28,
+      "name": "HORSE_DOLL_WHITE",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave9"},
+      "layoutId": 6153807,
+      "hp": 12838,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 29,
+      "name": "HORSE_DOLL_BLACK",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave9"},
+      "layoutId": 6153826,
+      "hp": 12838,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 30,
+      "name": "PUGILIST_HUM_MALE_F01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave10"},
+      "layoutId": 6160944,
+      "hp": 6419,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 31,
+      "name": "THAUMATURGE_ELE_MALE_F02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave10"},
+      "layoutId": 6160945,
+      "hp": 6419,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 32,
+      "name": "THAUMATURGE_ELE_MALE_G01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave10"},
+      "layoutId": 6160949,
+      "hp": 6419,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 33,
+      "name": "SORD_ELE_MALE_LEADER",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave11"},
+      "layoutId": 6149353,
+      "hp": 43054,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 34,
+      "name": "ARCHER_ELE_FEM_H01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave11"},
+      "layoutId": 6163963,
+      "hp": 6419,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 35,
+      "name": "THAUMATURGE_ELE_MALE_H02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave11"},
+      "layoutId": 6163964,
+      "hp": 6419,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 36,
+      "name": "PUGILIST_HUM_MALE_H03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave11"},
+      "layoutId": 6163965,
+      "hp": 8522,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 37,
+      "name": "ARCHER_ELE_FEM_H04",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave11"},
+      "layoutId": 6163967,
+      "hp": 6419,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {"duty": "QuestBattleObjectives"},
+  "instanceOwned": true,
+  "ambientActions": [
+    {"nameId": 4595, "baseId": 5271, "actionId": 23, "initialDelayMs": 2600, "cooldownMs": 47400, "range": 5, "fallbackPotency": 65, "targetSelf": true},
+    {"nameId": 4595, "baseId": 5271, "actionId": 9, "initialDelayMs": 4500, "cooldownMs": 27700, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4595, "baseId": 5271, "actionId": 11, "initialDelayMs": 19900, "cooldownMs": 41500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4595, "baseId": 5271, "actionId": 21, "initialDelayMs": 45000, "cooldownMs": 49799, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4596, "baseId": 5272, "actionId": 9, "initialDelayMs": 1500, "cooldownMs": 16300, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4596, "baseId": 5272, "actionId": 11, "initialDelayMs": 6900, "cooldownMs": 21300, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4596, "baseId": 5272, "actionId": 21, "initialDelayMs": 17900, "cooldownMs": 25349, "range": 4, "fallbackPotency": 65},
+    {"nameId": 713, "baseId": 5270, "actionId": 2248, "initialDelayMs": 1500, "cooldownMs": 9000, "range": 4, "fallbackPotency": 65},
+    {"nameId": 713, "baseId": 5270, "actionId": 2256, "initialDelayMs": 1500, "cooldownMs": 72700, "range": 4, "fallbackPotency": 65},
+    {"nameId": 713, "baseId": 5270, "actionId": 2246, "initialDelayMs": 9200, "cooldownMs": 61199, "range": 4, "fallbackPotency": 65},
+    {"nameId": 713, "baseId": 5270, "actionId": 2240, "initialDelayMs": 13200, "cooldownMs": 19800, "range": 4, "fallbackPotency": 65},
+    {"nameId": 713, "baseId": 5270, "actionId": 2242, "initialDelayMs": 15800, "cooldownMs": 19800, "range": 4, "fallbackPotency": 65},
+    {"nameId": 713, "baseId": 5270, "actionId": 2255, "initialDelayMs": 20800, "cooldownMs": 25450, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4130, "baseId": 5268, "actionId": 163, "initialDelayMs": 1500, "cooldownMs": 5500, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4130, "baseId": 5268, "actionId": 172, "initialDelayMs": 13900, "cooldownMs": 74100, "range": 25, "fallbackPotency": 65},
+    {"nameId": 4130, "baseId": 5268, "actionId": 163, "initialDelayMs": 45000, "cooldownMs": 17800, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4130, "baseId": 5268, "actionId": 168, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 25, "fallbackPotency": 95},
+    {"nameId": 729, "baseId": 5269, "actionId": 121, "initialDelayMs": 1500, "cooldownMs": 5500, "range": 25, "fallbackPotency": 65},
+    {"nameId": 729, "baseId": 5269, "actionId": 119, "initialDelayMs": 1500, "cooldownMs": 9500, "range": 25, "fallbackPotency": 95},
+    {"nameId": 729, "baseId": 5269, "actionId": 127, "initialDelayMs": 2500, "cooldownMs": 9000, "range": 25, "fallbackPotency": 95},
+    {"nameId": 729, "baseId": 5269, "actionId": 132, "initialDelayMs": 10500, "cooldownMs": 13000, "range": 25, "fallbackPotency": 95},
+    {"nameId": 3841, "baseId": 5258, "actionId": 9, "initialDelayMs": 2300, "cooldownMs": 8599, "range": 4, "fallbackPotency": 65},
+    {"nameId": 3842, "baseId": 5262, "actionId": 475, "initialDelayMs": 1500, "cooldownMs": 6500, "range": 3, "fallbackPotency": 65},
+    {"nameId": 4401, "baseId": 5261, "actionId": 97, "initialDelayMs": 4800, "cooldownMs": 6649, "range": 25, "fallbackPotency": 65},
+    {"nameId": 3842, "baseId": 5263, "actionId": 475, "initialDelayMs": 1900, "cooldownMs": 6099, "range": 3, "fallbackPotency": 65},
+    {"nameId": 3841, "baseId": 5257, "actionId": 9, "initialDelayMs": 3900, "cooldownMs": 8599, "range": 4, "fallbackPotency": 65},
+    {"nameId": 3843, "baseId": 5265, "actionId": 966, "initialDelayMs": 1500, "cooldownMs": 5500, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4598, "baseId": 5266, "actionId": 4474, "initialDelayMs": 3800, "cooldownMs": 8100, "range": 3, "fallbackPotency": 65},
+    {"nameId": 4598, "baseId": 5266, "actionId": 4475, "initialDelayMs": 18200, "cooldownMs": 20700, "range": 40, "fallbackPotency": 95},
+    {"nameId": 4599, "baseId": 5267, "actionId": 4474, "initialDelayMs": 1500, "cooldownMs": 8100, "range": 3, "fallbackPotency": 65},
+    {"nameId": 4599, "baseId": 5267, "actionId": 4476, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 40, "fallbackPotency": 95},
+    {"nameId": 3843, "baseId": 5264, "actionId": 966, "initialDelayMs": 1500, "cooldownMs": 5500, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4597, "baseId": 5256, "actionId": 9, "initialDelayMs": 1500, "cooldownMs": 8600, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4597, "baseId": 5256, "actionId": 1099, "initialDelayMs": 45000, "cooldownMs": 17849, "range": 5, "fallbackPotency": 95, "targetSelf": true},
+    {"nameId": 4597, "baseId": 5256, "actionId": 1098, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 3, "fallbackPotency": 95},
+    {"nameId": 4401, "baseId": 5259, "actionId": 97, "initialDelayMs": 2900, "cooldownMs": 8599, "range": 25, "fallbackPotency": 65},
+    {"nameId": 3843, "baseId": 5260, "actionId": 966, "initialDelayMs": 1500, "cooldownMs": 5500, "range": 25, "fallbackPotency": 95},
+    {"nameId": 3842, "baseId": 5319, "actionId": 475, "initialDelayMs": 1600, "cooldownMs": 8100, "range": 3, "fallbackPotency": 65},
+    {"nameId": 3843, "baseId": 5265, "actionId": 2175, "initialDelayMs": 12500, "cooldownMs": 16000, "range": 30, "npcSkill": true},
+    {"nameId": 4130, "baseId": 5268, "actionId": 164, "initialDelayMs": 12500, "cooldownMs": 36500, "range": 25, "npcSkill": true},
+    {"nameId": 713, "baseId": 5270, "actionId": 2252, "initialDelayMs": 3000, "cooldownMs": 40000, "range": 30, "npcSkill": true, "targetSelf": true, "once": true},
+    {"nameId": 4595, "baseId": 5271, "actionId": 14, "initialDelayMs": 6000, "cooldownMs": 12500, "range": 5, "npcSkill": true, "targetSelf": true}
+  ],
+  "dutySupport": {"damage": {"statusId": 1041, "damageTaken": -25, "missingHpRegen": 8}},
+  "director": {
+    "name": "Duty",
+    "phases": [
+      {
+        "id": 1,
+        "name": "As Goes Light, So Goes Darkness",
+        "onEnter": [
+          {
+            "type": "mechanic",
+            "startTime": 0,
+            "data": {
+              "instance": "duty",
+              "function": "formation",
+              "args": {
+                "event": "Wave1",
+                "enemies": ["SORD_ELE_FEM_P1_A01", "PUGILIST_ELE_MALE_A02", "ARCHER_ELE_FEM_A03", "PUGILIST_HUM_MALE_A04", "ARCHER_ELE_FEM_A05"],
+                "allies": ["P_BNPC_AYMERIC", "P_BNPC_ARTOIREL", "P_BNPC_THANCRED_01", "P_BNPC_ALPHINAUD", "P_BNPC_YASHTOLA"],
+                "protect": ["P_BNPC_AYMERIC"]
+              }
+            }
+          }
+        ],
+        "onExit": [],
+        "schedules": [
+          {
+            "id": 1,
+            "name": "P_BNPC_ARTOIREL healing",
+            "description": "P_BNPC_ARTOIREL healing",
+            "loopType": "infinite",
+            "loopCount": 0,
+            "loopIntervalMs": 6800,
+            "timepoints": [
+              {
+                "type": "mechanic",
+                "startTime": 1500,
+                "data": {
+                  "instance": "duty",
+                  "function": "heal",
+                  "args": {"caster": "P_BNPC_ARTOIREL", "targets": ["player", "P_BNPC_AYMERIC"], "belowPercent": 75, "actionId": 120}
+                }
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "name": "P_BNPC_ALPHINAUD healing",
+            "description": "P_BNPC_ALPHINAUD healing",
+            "loopType": "infinite",
+            "loopCount": 0,
+            "loopIntervalMs": 6800,
+            "timepoints": [
+              {
+                "type": "mechanic",
+                "startTime": 1500,
+                "data": {
+                  "instance": "duty",
+                  "function": "heal",
+                  "args": {
+                    "caster": "P_BNPC_ALPHINAUD",
+                    "targets": ["player", "P_BNPC_AYMERIC", "P_BNPC_ARTOIREL", "P_BNPC_THANCRED_01"],
+                    "belowPercent": 75,
+                    "actionId": 190
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["P_BNPC_AYMERIC"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"failed": true}}}
+            }
+          },
+          {
+            "id": 2,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["SORD_ELE_FEM_P1_A01", "PUGILIST_ELE_MALE_A02", "ARCHER_ELE_FEM_A03", "PUGILIST_HUM_MALE_A04", "ARCHER_ELE_FEM_A05"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave2",
+                    "enemies": ["PUGILIST_ELE_MALE_B02", "PUGILIST_HUM_MALE_B03", "ARCHER_ELE_FEM_B01"],
+                    "allies": ["P_BNPC_AYMERIC", "P_BNPC_ARTOIREL", "P_BNPC_THANCRED_01", "P_BNPC_ALPHINAUD", "P_BNPC_YASHTOLA"],
+                    "protect": ["P_BNPC_AYMERIC"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 3,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["PUGILIST_ELE_MALE_B02", "PUGILIST_HUM_MALE_B03", "ARCHER_ELE_FEM_B01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "revealObjective", "args": {"index": 1}}}
+            }
+          },
+          {
+            "id": 4,
+            "enabled": true,
+            "condition": "directorSeqEquals",
+            "paramData": {"seq": 3},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave4",
+                    "enemies": ["SORD_ELE_MALE_P2_C01", "ARCHER_ELE_FEM_C04", "PUGILIST_ELE_MALE_C05", "PUGILIST_ELE_MALE_C02", "THAUMATURGE_ELE_FEM_C03"],
+                    "allies": ["P_BNPC_AYMERIC", "P_BNPC_ARTOIREL", "P_BNPC_THANCRED_01", "P_BNPC_ALPHINAUD", "P_BNPC_YASHTOLA"],
+                    "protect": ["P_BNPC_AYMERIC"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 5,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["SORD_ELE_MALE_P2_C01", "ARCHER_ELE_FEM_C04", "PUGILIST_ELE_MALE_C05", "PUGILIST_ELE_MALE_C02", "THAUMATURGE_ELE_FEM_C03"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave5",
+                    "enemies": ["PUGILIST_HUM_MALE_ADD03", "THAUMATURGE_ELE_FEM_ADD04", "ARCHER_ELE_FEM_ADD02", "PUGILIST_ELE_MALE_ADD01"],
+                    "allies": ["P_BNPC_AYMERIC", "P_BNPC_ARTOIREL", "P_BNPC_THANCRED_01", "P_BNPC_ALPHINAUD", "P_BNPC_YASHTOLA"],
+                    "protect": ["P_BNPC_AYMERIC"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 6,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["PUGILIST_HUM_MALE_ADD03", "THAUMATURGE_ELE_FEM_ADD04", "ARCHER_ELE_FEM_ADD02", "PUGILIST_ELE_MALE_ADD01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave6",
+                    "enemies": ["THAUMATURGE_ELE_FEM_D01", "PUGILIST_HUM_MALE_D03"],
+                    "allies": ["P_BNPC_AYMERIC", "P_BNPC_ARTOIREL", "P_BNPC_THANCRED_01", "P_BNPC_ALPHINAUD", "P_BNPC_YASHTOLA"],
+                    "protect": ["P_BNPC_AYMERIC"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 7,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["THAUMATURGE_ELE_FEM_D01", "PUGILIST_HUM_MALE_D03"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave7",
+                    "enemies": ["SORD_ELE_FEM_P3_E01", "ARCHER_ELE_FEM_E02", "ARCHER_ELE_FEM_E03"],
+                    "allies": ["P_BNPC_AYMERIC", "P_BNPC_ARTOIREL", "P_BNPC_THANCRED_01", "P_BNPC_ALPHINAUD", "P_BNPC_YASHTOLA"],
+                    "protect": ["P_BNPC_AYMERIC"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 8,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["SORD_ELE_FEM_P3_E01", "ARCHER_ELE_FEM_E02", "ARCHER_ELE_FEM_E03"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "revealObjective", "args": {"index": 2}}}
+            }
+          },
+          {
+            "id": 9,
+            "enabled": true,
+            "condition": "directorSeqEquals",
+            "paramData": {"seq": 4},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave9",
+                    "enemies": ["HORSE_DOLL_WHITE", "HORSE_DOLL_BLACK"],
+                    "allies": ["P_BNPC_AYMERIC", "P_BNPC_ARTOIREL", "P_BNPC_THANCRED_01", "P_BNPC_ALPHINAUD", "P_BNPC_YASHTOLA"],
+                    "protect": ["P_BNPC_AYMERIC"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 10,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["HORSE_DOLL_WHITE", "HORSE_DOLL_BLACK"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave10",
+                    "enemies": ["PUGILIST_HUM_MALE_F01", "THAUMATURGE_ELE_MALE_F02", "THAUMATURGE_ELE_MALE_G01"],
+                    "allies": ["P_BNPC_AYMERIC", "P_BNPC_ARTOIREL", "P_BNPC_THANCRED_01", "P_BNPC_ALPHINAUD", "P_BNPC_YASHTOLA"],
+                    "protect": ["P_BNPC_AYMERIC"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 11,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["PUGILIST_HUM_MALE_F01", "THAUMATURGE_ELE_MALE_F02", "THAUMATURGE_ELE_MALE_G01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave11",
+                    "enemies": ["SORD_ELE_MALE_LEADER", "ARCHER_ELE_FEM_H01", "THAUMATURGE_ELE_MALE_H02", "PUGILIST_HUM_MALE_H03", "ARCHER_ELE_FEM_H04"],
+                    "allies": ["P_BNPC_AYMERIC", "P_BNPC_ARTOIREL", "P_BNPC_THANCRED_01", "P_BNPC_ALPHINAUD", "P_BNPC_YASHTOLA"],
+                    "protect": ["P_BNPC_AYMERIC"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 12,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["SORD_ELE_MALE_LEADER", "ARCHER_ELE_FEM_H01", "THAUMATURGE_ELE_MALE_H02", "PUGILIST_HUM_MALE_H03", "ARCHER_ELE_FEM_H04"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {"instance": "duty", "function": "finish", "args": {"scene": 0, "protect": ["P_BNPC_AYMERIC"]}}
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

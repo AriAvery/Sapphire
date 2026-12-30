@@ -1,0 +1,229 @@
+{
+  "version": 31,
+  "key": "Odin",
+  "name": "Odin",
+  "arena": {
+    "type": "cylinder",
+    "center": [
+      623,
+      24,
+      76
+    ],
+    "radius": 30,
+    "height": 14
+  },
+  "completion": {
+    "type": "allRequiredDefeated"
+  },
+  "linkParticipants": true,
+  "lockout": {
+    "enabled": false,
+    "delayMs": 15000,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "Odin1",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial"
+      },
+      "layoutId": 72002701,
+      "hp": 158000,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "Odin2",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 72002702,
+      "hp": 3100,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 3,
+      "name": "Odin3",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 72002703,
+      "hp": 3100,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 4,
+      "name": "Odin4",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 72002704,
+      "hp": 3100,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    }
+  ],
+  "actions": [
+    {
+      "nameId": 887,
+      "actionId": 3141,
+      "cooldownMs": 18000,
+      "range": 40,
+      "fallbackPotency": 280,
+      "initialDelayMs": 6000,
+      "hpMin": 16
+    },
+    {
+      "nameId": 887,
+      "actionId": 3144,
+      "cooldownMs": 21000,
+      "range": 40,
+      "fallbackPotency": 140,
+      "initialDelayMs": 12000,
+      "targetSelf": true,
+      "hpMin": 16
+    },
+    {
+      "nameId": 887,
+      "actionId": 3145,
+      "cooldownMs": 13000,
+      "range": 40,
+      "fallbackPotency": 170,
+      "initialDelayMs": 4000,
+      "targetSelf": true,
+      "hpMin": 16
+    },
+    {
+      "nameId": 887,
+      "actionId": 3147,
+      "cooldownMs": 26000,
+      "range": 40,
+      "fallbackPotency": 130,
+      "initialDelayMs": 9000,
+      "target": "randomPlayer",
+      "party": {
+        "response": "spread",
+        "radius": 6
+      },
+      "hpMin": 16
+    },
+    {
+      "nameId": 887,
+      "actionId": 3149,
+      "cooldownMs": 26000,
+      "range": 40,
+      "fallbackPotency": 145,
+      "initialDelayMs": 16000,
+      "target": "randomPlayer",
+      "party": {
+        "response": "spread",
+        "radius": 6
+      },
+      "hpMin": 16
+    },
+    {
+      "nameId": 887,
+      "actionId": 3152,
+      "cooldownMs": 18000,
+      "range": 40,
+      "fallbackPotency": 180,
+      "initialDelayMs": 20000,
+      "target": "randomPlayer",
+      "hpMin": 16
+    },
+    {
+      "nameId": 887,
+      "actionId": 3151,
+      "cooldownMs": 25000,
+      "range": 40,
+      "fallbackPotency": 155,
+      "initialDelayMs": 0,
+      "target": "randomPlayer",
+      "party": {
+        "response": "spread",
+        "radius": 6
+      },
+      "hpMax": 65,
+      "once": true,
+      "hpMin": 16
+    },
+    {
+      "nameId": 887,
+      "actionId": 3155,
+      "cooldownMs": 60000,
+      "range": 40,
+      "fallbackPotency": 9999,
+      "initialDelayMs": 1000,
+      "targetSelf": true,
+      "hpMax": 15,
+      "once": true
+    },
+    {
+      "nameId": 1858,
+      "actionId": 3153,
+      "cooldownMs": 6000,
+      "range": 40,
+      "fallbackPotency": 95,
+      "initialDelayMs": 3000,
+      "targetSelf": true
+    }
+  ],
+  "waves": [
+    {
+      "hpMax": 65,
+      "actors": [
+        72002702,
+        72002703,
+        72002704
+      ],
+      "source": 72002701
+    }
+  ]
+}

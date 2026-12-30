@@ -1,0 +1,68 @@
+{
+  "version": 31,
+  "key": "LostCityPacks",
+  "name": "Lost City of Amdapor corridor packs",
+  "arena": {
+    "type": "territory"
+  },
+  "completion": {
+    "type": "ambient"
+  },
+  "lockout": {
+    "enabled": false,
+    "delayMs": 0,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "combatProfiles": [
+    {"nameId": 2572, "baseId": 2705, "autoAttackId": 870, "intervalMs": 3000, "range": 3, "roamingHp": 10936},
+    {"nameId": 2573, "baseId": 2706, "autoAttackId": 870, "intervalMs": 3000, "range": 3, "roamingHp": 10936},
+    {"nameId": 2574, "baseId": 2707, "autoAttackId": 872, "intervalMs": 3000, "range": 3, "roamingHp": 5425},
+    {"nameId": 2575, "baseId": 2708, "autoAttackId": 872, "intervalMs": 3000, "range": 3, "roamingHp": 10936},
+    {"nameId": 2576, "baseId": 2709, "autoAttackId": 872, "intervalMs": 3000, "range": 3, "roamingHp": 10936},
+    {"nameId": 2577, "baseId": 2710, "autoAttackId": 870, "intervalMs": 3000, "range": 3, "roamingHp": 10936},
+    {"nameId": 2578, "baseId": 2711, "autoAttackId": 872, "intervalMs": 3000, "range": 3, "roamingHp": 10936},
+    {"nameId": 2579, "baseId": 2712, "autoAttackId": 872, "intervalMs": 3000, "range": 3, "roamingHp": 10936},
+    {"nameId": 2580, "baseId": 2713, "autoAttackId": 872, "intervalMs": 3000, "range": 3, "roamingHp": 10936},
+    {"nameId": 2581, "baseId": 2714, "autoAttackId": 1461, "intervalMs": 3000, "range": 3, "roamingHp": 10936},
+    {"nameId": 2582, "baseId": 2715, "autoAttackId": null, "intervalMs": 3000, "range": 20, "roamingHp": 10936},
+    {"nameId": 2583, "baseId": 2716, "autoAttackId": null, "intervalMs": 3000, "range": 20, "roamingHp": 5425},
+    {"nameId": 2566, "baseId": 2717, "autoAttackId": 1461, "intervalMs": 3000, "range": 3, "roamingHp": 5425},
+    {"nameId": 2570, "baseId": 2926, "autoAttackId": null, "intervalMs": 3000, "range": 3, "roamingHp": 4167},
+    {"nameId": 2569, "baseId": 2927, "autoAttackId": null, "intervalMs": 3000, "range": 3, "roamingHp": 7195},
+    {"nameId": 2571, "baseId": 2928, "autoAttackId": null, "intervalMs": 3000, "range": 3, "roamingHp": 2778}
+  ],
+  "ambientActions": [
+    {"nameId": 2572, "baseId": 2705, "actionId": 1908, "initialDelayMs": 3000, "cooldownMs": 6000, "range": 6, "fallbackPotency": 100},
+    {"nameId": 2572, "baseId": 2705, "actionId": 1909, "initialDelayMs": 6200, "cooldownMs": 16000, "range": 50, "target": "randomPlayer"},
+    {"nameId": 2572, "baseId": 2705, "actionId": 1910, "initialDelayMs": 12000, "cooldownMs": 14000, "range": 4, "fallbackPotency": 125, "targetSelf": true},
+    {"nameId": 2573, "baseId": 2706, "actionId": 1875, "initialDelayMs": 4000, "cooldownMs": 10000, "range": 7, "fallbackPotency": 130, "targetSelf": true},
+    {"nameId": 2573, "baseId": 2706, "actionId": 1289, "initialDelayMs": 8000, "cooldownMs": 18000, "range": 25, "fallbackPotency": 130, "target": "randomPlayer"},
+    {"nameId": 2573, "baseId": 2706, "actionId": 1915, "initialDelayMs": 13000, "cooldownMs": 16000, "range": 40, "target": "randomPlayer"},
+    {"nameId": 2573, "baseId": 2706, "actionId": 1916, "initialDelayMs": 16000, "cooldownMs": 30000, "range": 30, "fallbackPotency": 100, "target": "randomPlayer"},
+    {"nameId": 2574, "baseId": 2707, "actionId": 1913, "initialDelayMs": 2000, "cooldownMs": 6000, "range": 6, "fallbackPotency": 85},
+    {"nameId": 2574, "baseId": 2707, "actionId": 1914, "initialDelayMs": 8000, "cooldownMs": 13000, "range": 4, "fallbackPotency": 105, "targetSelf": true},
+    {"nameId": 2575, "baseId": 2708, "actionId": 381, "initialDelayMs": 6000, "cooldownMs": 12000, "range": 4, "fallbackPotency": 115, "targetSelf": true},
+    {"nameId": 2576, "baseId": 2709, "actionId": 396, "initialDelayMs": 6000, "cooldownMs": 12000, "range": 4, "fallbackPotency": 120, "targetSelf": true},
+    {"nameId": 2577, "baseId": 2710, "actionId": 1907, "initialDelayMs": 5000, "cooldownMs": 9000, "range": 4, "fallbackPotency": 140},
+    {"nameId": 2577, "baseId": 2710, "actionId": 701, "initialDelayMs": 10000, "cooldownMs": 30000, "range": 15, "fallbackPotency": 100, "targetSelf": true},
+    {"nameId": 2578, "baseId": 2711, "actionId": 1911, "initialDelayMs": 4000, "cooldownMs": 30000, "range": 10, "fallbackPotency": 100},
+    {"nameId": 2578, "baseId": 2711, "actionId": 1912, "initialDelayMs": 7000, "cooldownMs": 10000, "range": 30, "fallbackPotency": 110, "target": "randomPlayer"},
+    {"nameId": 2579, "baseId": 2712, "actionId": 1898, "initialDelayMs": 6000, "cooldownMs": 30000, "range": 10, "fallbackPotency": 110, "targetSelf": true},
+    {"nameId": 2579, "baseId": 2712, "actionId": 1897, "initialDelayMs": 11000, "cooldownMs": 15000, "range": 6, "targetSelf": true},
+    {"nameId": 2580, "baseId": 2713, "actionId": 1906, "initialDelayMs": 4000, "cooldownMs": 10000, "range": 30, "fallbackPotency": 110, "target": "randomPlayer"},
+    {"nameId": 2581, "baseId": 2714, "actionId": 932, "initialDelayMs": 6000, "cooldownMs": 11000, "range": 4, "fallbackPotency": 135, "targetSelf": true},
+    {"nameId": 2582, "baseId": 2715, "actionId": 967, "initialDelayMs": 1000, "cooldownMs": 3200, "range": 25, "fallbackPotency": 80},
+    {"nameId": 2582, "baseId": 2715, "actionId": 1304, "initialDelayMs": 9000, "cooldownMs": 14000, "range": 25, "fallbackPotency": 115, "target": "randomPlayer"},
+    {"nameId": 2583, "baseId": 2716, "actionId": 968, "initialDelayMs": 1000, "cooldownMs": 3200, "range": 25, "fallbackPotency": 80},
+    {"nameId": 2566, "baseId": 2717, "actionId": 1885, "initialDelayMs": 3000, "cooldownMs": 7000, "range": 6, "fallbackPotency": 95},
+    {"nameId": 2566, "baseId": 2717, "actionId": 1886, "initialDelayMs": 8000, "cooldownMs": 30000, "range": 4, "fallbackPotency": 140, "targetSelf": true},
+    {"nameId": 2570, "baseId": 2926, "actionId": 2155, "initialDelayMs": 5000, "cooldownMs": 30000, "range": 6, "fallbackPotency": 110, "targetSelf": true}
+  ],
+  "actors": [],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {}
+}

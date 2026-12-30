@@ -285,39 +285,23 @@ bool Lobby::RestConnector::deleteCharacter( char* sId, std::string name )
   }
 }
 
-int Lobby::RestConnector::createCharacter( char* sId, std::string name, std::string infoJson )
+std::optional< Lobby::RestConnector::CharacterIds > Lobby::RestConnector::createCharacter(
+    char* sId, const std::string& name, const std::string& infoJson )
 {
-  std::string json_string =
-    "{\"sId\": \"" + std::string( sId ) + "\",\"secret\": \"" + serverSecret + "\",\"name\": \"" + name +
-    "\",\"infoJson\": \"" + Common::Util::base64Encode( ( uint8_t* ) infoJson.c_str(), infoJson.length() ) + "\"}";
-
-  HttpResponse r = requestApi( "createCharacter", json_string );
-
-  if( r == nullptr )
-    return -1;
-
-  std::string content = std::string( std::istreambuf_iterator< char >( r->content ), {} );
-  //Logger::debug( content );
-  if( r->status_code.find( "200" ) != std::string::npos )
+  nlohmann::json body = { { "sId", sId }, { "secret", serverSecret }, { "name", name },
+                          { "infoJson", Common::Util::base64Encode( ( uint8_t* ) infoJson.c_str(), infoJson.length() ) } };
+  auto response = requestApi( "createCharacter", body.dump() );
+  if( !response || response->status_code.find( "200" ) == std::string::npos )
+    return std::nullopt;
+  try
   {
-    auto json = nlohmann::json();
-
-    try
-    {
-      json = json.parse( content );
-    }
-    catch( std::exception& e )
-    {
-      Logger::debug( "Could not parse Api response: {0}", e.what() );
-      return -1;
-    }
-
-    if( content.find( "invalid" ) == std::string::npos )
-      return std::stoi( json["result"].get< std::string >() );
-    return -1;
+    const auto reply = nlohmann::json::parse( response->content );
+    return CharacterIds{ static_cast< uint32_t >( std::stoul( reply.at( "entityId" ).get< std::string >() ) ),
+                         std::stoull( reply.at( "contentId" ).get< std::string >() ) };
   }
-  else
+  catch( const std::exception& e )
   {
-    return -1;
+    Logger::error( "Invalid creation response: {}", e.what() );
+    return std::nullopt;
   }
 }

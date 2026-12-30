@@ -365,25 +365,11 @@ bool Lobby::GameConnection::charaMake( FFXIVARR_PACKET_RAW& packet, uint32_t tmp
     std::string charDetails( charaMakePacket.data().charaMakeData );
     Logger::info( "[accountId#{0}] Character Operation CHARAOPE_MAKECHARA: {1}", m_pSession->getAccountID(), charDetails );
 
-    if( g_restConnector.createCharacter( m_pSession->getSessionId(), m_pSession->newCharName, charDetails ) !=
-        -1 )
+    if( auto created = g_restConnector.createCharacter( m_pSession->getSessionId(), m_pSession->newCharName, charDetails ) )
     {
       LobbyPacketContainer pRP( m_encKey );
-
-      // Return the same saved IDs as character selection. The name check
-      // only previewed the content ID before the character was created.
-      const auto characters = g_restConnector.getCharList( m_pSession->getSessionId() );
-      const auto created = std::find_if( characters.begin(), characters.end(), [ this ]( const auto& entry ) {
-        return std::get< 0 >( entry ) == m_pSession->newCharName;
-      } );
-      if( created == characters.end() )
-      {
-        sendError( requestNumber, clientTimeValue, 5006, 13001, tmpId );
-        return true;
-      }
-
-      const auto newId = std::get< 1 >( *created );
-      const auto characterId = std::get< 2 >( *created );
+      const auto newId = created->entity;
+      const auto characterId = created->content;
       uint8_t newCharaIndex = m_pSession->getCharaIndex() + 1;
       m_pSession->setCharaIndex( newCharaIndex );
 

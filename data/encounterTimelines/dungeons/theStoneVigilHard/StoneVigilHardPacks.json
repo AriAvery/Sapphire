@@ -1,0 +1,49 @@
+{
+  "version": 31,
+  "key": "StoneVigilHardPacks",
+  "name": "Stone Vigil Hard corridor packs",
+  "arena": {
+    "type": "territory"
+  },
+  "completion": {
+    "type": "ambient"
+  },
+  "lockout": {
+    "enabled": false,
+    "delayMs": 0,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "combatProfiles": [
+    {"nameId": 2790, "baseId": 2974, "autoAttackId": 872, "intervalMs": 3000, "range": 3, "roamingHp": 11625},
+    {"nameId": 2788, "baseId": 2975, "autoAttackId": 870, "intervalMs": 3000, "range": 3, "roamingHp": 11625},
+    {"nameId": 793, "baseId": 2976, "autoAttackId": 870, "intervalMs": 3000, "range": 3, "roamingHp": 11625},
+    {"nameId": 2787, "baseId": 2977, "autoAttackId": 870, "intervalMs": 3000, "range": 3, "roamingHp": 1977},
+    {"nameId": 2786, "baseId": 2978, "autoAttackId": 870, "intervalMs": 3000, "range": 3, "roamingHp": 11625},
+    {"nameId": 2786, "baseId": 2979, "autoAttackId": 870, "intervalMs": 3000, "range": 3, "roamingHp": 11625},
+    {"nameId": 2782, "baseId": 2980, "autoAttackId": 870, "intervalMs": 3000, "range": 3, "roamingHp": 11625},
+    {"nameId": 2783, "baseId": 2981, "autoAttackId": null, "intervalMs": 3000, "range": 25, "roamingHp": 11625},
+    {"nameId": 2784, "baseId": 2982, "autoAttackId": 871, "intervalMs": 3000, "range": 3, "roamingHp": 11625},
+    {"nameId": 2785, "baseId": 2983, "autoAttackId": null, "intervalMs": 3000, "range": 25, "roamingHp": 5855},
+    {"nameId": 2781, "baseId": 2984, "autoAttackId": 870, "intervalMs": 3000, "range": 3, "roamingHp": 16275},
+    {"nameId": 2780, "baseId": 2985, "autoAttackId": null, "intervalMs": 3000, "range": 25, "roamingHp": 8611}
+  ],
+  "ambientActions": [
+    {"nameId": 2786, "baseId": 2978, "actionId": 737, "initialDelayMs": 4000, "cooldownMs": 10000, "range": 8, "fallbackPotency": 110},
+    {"nameId": 2786, "baseId": 2979, "actionId": 737, "initialDelayMs": 4000, "cooldownMs": 10000, "range": 8, "fallbackPotency": 110},
+    {"nameId": 2786, "baseId": 2979, "actionId": 2225, "initialDelayMs": 9000, "cooldownMs": 20000, "range": 30, "fallbackPotency": 100, "targetSelf": true},
+    {"nameId": 2782, "baseId": 2980, "actionId": 9, "initialDelayMs": 4400, "cooldownMs": 8000, "range": 4, "fallbackPotency": 100},
+    {"nameId": 2783, "baseId": 2981, "actionId": 970, "initialDelayMs": 300, "cooldownMs": 3200, "range": 25, "fallbackPotency": 90},
+    {"nameId": 2784, "baseId": 2982, "actionId": 75, "initialDelayMs": 4300, "cooldownMs": 8000, "range": 4, "fallbackPotency": 105},
+    {"nameId": 2785, "baseId": 2983, "actionId": 2224, "initialDelayMs": 8000, "cooldownMs": 10000, "range": 30, "targetSelf": true},
+    {"nameId": 2781, "baseId": 2984, "actionId": 2221, "initialDelayMs": 14000, "cooldownMs": 21000, "range": 15, "fallbackPotency": 125, "targetSelf": true},
+    {"nameId": 2781, "baseId": 2984, "actionId": 2222, "initialDelayMs": 6000, "cooldownMs": 20000, "range": 25, "fallbackPotency": 110, "target": "randomPlayer"},
+    {"nameId": 2780, "baseId": 2985, "actionId": 2223, "initialDelayMs": 3000, "cooldownMs": 23000, "range": 50, "fallbackPotency": 115, "target": "randomPlayer"}
+  ],
+  "actors": [],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {}
+}

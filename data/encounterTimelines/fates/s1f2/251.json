@@ -5,7 +5,10 @@
   "arena": {"type": "cylinder", "center": [680.228, 66.3165, -284.056], "radius": 50.0, "height": 20.0},
   "completion": {"type": "defeatCount", "count": 12},
   "fate": {
-    "start": "immediate",
+    "start": "interaction",
+    "introDialogue": 41,
+    "activeDialogue": 61,
+    "startLayout": 4103242,
     "id": 251,
     "level": 8,
     "syncLevel": 13,
@@ -20,6 +23,19 @@
   "bgm": {},
   "lifecycle": {},
   "actors": [
+    {
+      "id": 2,
+      "name": "Starter",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 4103242,
+      "hp": 1,
+      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Invincible"],
+      "completionRole": "supporting",
+      "friendly": true,
+      "phases": [],
+      "subactors": []
+    },
     {
       "id": 1,
       "name": "Galago",
@@ -79,5 +95,11 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 408, "baseId": 5, "actionId": 322, "initialDelayMs": 2000, "cooldownMs": 3900, "range": 25}
+  ],
+  "combatProfiles": [
+    {"nameId": 408, "baseId": 5, "autoAttackId": 872, "range": 3, "intervalMs": 3000}
+  ]
 }
