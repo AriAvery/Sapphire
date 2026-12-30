@@ -682,6 +682,8 @@ namespace Sapphire::World::Manager
           m_followUps[ chain.second ] = due;
           if( !chain.onFailure && chain.first == 505 && chain.second == 506 )
           {
+            // Both phases share the same Behemoth. Carry the current tier across the retreat.
+            sequel->second.previousContributors = fate.previousContributors;
             retainEncounter = true;
             retainedUntil = due;
           }

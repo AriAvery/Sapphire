@@ -89,7 +89,8 @@ namespace Sapphire::World
       }
 
       // Round down to whole percent before applying it to the base HP.
-      const auto hp = std::clamp< uint64_t >( static_cast< uint64_t >( actor.hp ) * percent / 100, 1, UINT32_MAX );
+      const uint64_t baseHp = actor.scalingBaseHp ? actor.scalingBaseHp : actor.hp;
+      const auto hp = std::clamp< uint64_t >( baseHp * percent / 100, 1, UINT32_MAX );
       if( actor.initialHp )
       {
         actor.initialHp = static_cast< uint32_t >( std::max< uint64_t >( 1, hp * actor.initialHp / actor.hp ) );

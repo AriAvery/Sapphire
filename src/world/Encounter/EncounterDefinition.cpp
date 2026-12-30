@@ -451,17 +451,24 @@ namespace Sapphire::World::Encounter
       {
         require( def.fate.id && npc.type == Common::BNpcType::Enemy, "HP scaling requires a FATE enemy" );
         const auto& scaling = actor.at( "hpScaling" );
-        if( scaling == "group" )
+        if( scaling.is_object() )
+        {
+          require( scaling.size() == 2 && scaling.contains( "curve" ) && scaling.contains( "baseHp" ),
+                   "Expected a FATE HP curve and base HP" );
+          npc.scalingBaseHp = positive( scaling.at( "baseHp" ) );
+        }
+        const auto& curve = scaling.is_object() ? scaling.at( "curve" ) : scaling;
+        if( curve == "group" )
         {
           npc.hpScaling = FateHpScaling::Group;
         }
-        else if( scaling == "boss" )
+        else if( curve == "boss" )
         {
           npc.hpScaling = FateHpScaling::Boss;
         }
         else
         {
-          require( scaling == "bossAdd", "Invalid FATE HP scaling" );
+          require( curve == "bossAdd", "Invalid FATE HP scaling" );
           npc.hpScaling = FateHpScaling::BossAdd;
         }
       }

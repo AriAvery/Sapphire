@@ -138,11 +138,11 @@ Ordinary draws prefer eligible events that have been absent longest, including a
 
 ## Enemy HP
 
-Set `hpScaling` on a FATE enemy to select its curve. The enemy's `hp` is its maximum at four contributors. A specified `initialHp` keeps the same fraction of that maximum. Omit `hpScaling` for fixed HP, including friendly actors. The defeat action and `completion.trackHpLayout` do not affect the curve.
+Set `hpScaling` on a FATE enemy to select its curve. By default, `hp` is its maximum at four contributors. To preserve an existing encounter's HP thresholds, supply a separate four-player value, as in Behemoth's `"hpScaling": {"curve": "boss", "baseHp": 211128}`. Each phase starts at the same fraction of maximum HP as its original `initialHp` and `hp` specify. Omit `hpScaling` for fixed HP, including friendly actors. The defeat action and `completion.trackHpLayout` do not affect the curve.
 
-Where observations leave several possible base values, the timelines use estimates from comparable enemies and levels.
+Where observations leave several possible base values, the timelines use estimates from comparable enemies and levels. Some targets retain fixed HP based on repeated encounters, including the gates in [Breaching the Hive](../data/encounterTimelines/fates/f1f3/159.json).
 
-When a FATE succeeds, the server counts players who still have positive credit in the territory. Each player counts once. Every wave of the next run of that FATE uses the same count. The server uses the solo tier on the first run, after a failure or after a clear with no credited players.
+When a FATE succeeds, the server counts players who still have positive credit in the territory. Each player counts once. Every wave of the next run of that FATE uses the same count. Behemoth keeps the opening tier when he retreats, so the second phase starts at half of the same maximum HP. The server uses the solo tier on the first run, after a failure or after a clear with no credited players.
 
 - `group` keeps base HP through four contributors. The percentage then grows with the square root of the count up to 16 contributors. From 16 to 40 it grows linearly, reaching 500% at 40.
 - `boss` uses 28%, 52%, 76% and 100% for one to four contributors. Each additional contributor adds 12.5 percentage points. The cap at 80 contributors is an estimate.

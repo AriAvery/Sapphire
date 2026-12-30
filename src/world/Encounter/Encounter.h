@@ -227,6 +227,7 @@ namespace Sapphire::World::Encounter
     bool priorityTarget{ false };
     uint32_t initialHp{ 0 };
     FateHpScaling hpScaling{ FateHpScaling::Fixed };
+    uint32_t scalingBaseHp{ 0 };
   };
 
   struct EncounterWave {

@@ -27,7 +27,7 @@
       "binding": {"source": "definition", "activation": "timeline"},
       "layoutId": 4308041,
       "onDefeat": [{"type": "advanceFate", "data": {"amount": 1}}],
-      "hp": 20280,
+      "hp": 295380,
       "flags": ["NoRoam"],
       "completionRole": "supporting",
       "phases": [],

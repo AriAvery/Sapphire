@@ -28,6 +28,7 @@
       "layoutId": 4297322,
       "onDefeat": [{"type": "advanceFate", "data": {"amount": 1}}],
       "hp": 63000,
+      "hpScaling": {"curve": "boss", "baseHp": 211128},
       "flags": ["NoRoam", "StayAlive"],
       "completionRole": "supporting",
       "phases": [],
