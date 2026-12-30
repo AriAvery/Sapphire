@@ -124,30 +124,38 @@ ItemPtr ItemMgr::loadItem( uint64_t uId )
   //  1 catalogId, 2 stack, 3 reservedFlag, 4 signatureId, 5 flags, 6 durability, 7 refine, 8 materia_0, 9 materia_1,
   //  10 materia_2, 11 materia_3, 12 materia_4, 13 stain, 14 pattern, 15 buffer_0, 16 buffer_1, 17 buffer_2,
   //  18 buffer_3, 19 buffer_4
-  auto query = db.getPreparedStatement( Db::CHARA_ITEMGLOBAL_SELECT );
-  query->setUInt64( 1, uId );
-
-  auto itemRes = db.query( query );
-  if( !itemRes || !itemRes->next() )
+  auto itemRes = db.queryOne( Db::CHARA_ITEMGLOBAL_SELECT, uId );
+  if( !itemRes )
     return nullptr;
+
+  // SQL errors propagate, only item construction failures yield no item
+  auto catalogId = itemRes->get< uint32_t >( 1 );
+  auto stackSize = itemRes->get< uint32_t >( 2 );
+  bool isHq = itemRes->get< uint32_t >( 5 ) != 0;
+  auto durability = itemRes->get< int16_t >( 6 );
+  const auto spiritbond = itemRes->get< uint16_t >( 7 );
+  std::array< uint32_t, 5 > materia{};
+  for( size_t i = 0; i < materia.size(); ++i )
+    materia[ i ] = itemRes->get< uint32_t >( 8 + i );
+  auto stain = itemRes->get< uint16_t >( 13 );
+  auto pattern = itemRes->get< uint32_t >( 14 );
 
   try
   {
-    auto itemInfo = exdData.getRow< Excel::Item >( itemRes->getUInt( 1 ) );
-    bool isHq = itemRes->getUInt( 5 ) != 0;
+    auto itemInfo = exdData.getRow< Excel::Item >( catalogId );
 
     ItemPtr pItem = make_Item( uId,
-                               itemRes->getUInt( 1 ),
+                               catalogId,
                                isHq );
 
-    pItem->setStackSize( itemRes->getUInt( 2 ) );
-    pItem->setStain( itemRes->getUInt16( 13 ) );
-    pItem->setPattern( itemRes->getUInt( 14 ) );
-    pItem->setDurability( itemRes->getInt16( 6 ) );
-    pItem->setSpiritbond( itemRes->getUInt16( 7 ) );
+    pItem->setStackSize( stackSize );
+    pItem->setStain( stain );
+    pItem->setPattern( pattern );
+    pItem->setDurability( durability );
+    pItem->setSpiritbond( spiritbond );
     for( size_t i = 0; i < pItem->materia.size(); ++i )
     {
-      const auto packed = itemRes->getUInt( 8 + i );
+      const auto packed = materia[ i ];
       pItem->materia[ i ] = { static_cast< uint16_t >( packed ), static_cast< uint8_t >( packed >> 16 ) };
     }
     pItem->setGlamModelIds();
@@ -191,12 +199,12 @@ uint64_t ItemMgr::getNextUId()
   uint64_t charId;
 
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto pQR = db.query( "SELECT MAX(ItemId) FROM charaglobalitem" );
+  auto pQR = db.queryOne( "SELECT MAX(ItemId) FROM charaglobalitem" );
 
-  if( !pQR || !pQR->next() )
+  if( !pQR )
     return 0x00500001;
 
-  charId = pQR->getUInt64( 1 ) + 1;
+  charId = pQR->get< uint64_t >( 1 ) + 1;
   if( charId < 0x00500001 )
     return 0x00500001;
 

@@ -113,8 +113,8 @@ namespace Sapphire::World::Manager
     const auto cleanupPrizeStacks = []( const std::vector< ItemPtr >& prizeStacks ) {
       auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
       for( const auto& stack : prizeStacks )
-        db.directExecute( "DELETE FROM charaglobalitem WHERE CharacterId = 0 AND catalogId = " +
-                          std::to_string( stack->getId() ) + " AND itemId = " + std::to_string( stack->getUId() ) );
+        db.execute( "DELETE FROM charaglobalitem WHERE CharacterId = 0 AND catalogId = " +
+                    std::to_string( stack->getId() ) + " AND itemId = " + std::to_string( stack->getUId() ) );
     };
     auto pPlayer = std::make_shared< TestPlayer >();
     pPlayer->setId( 0x10000123 );

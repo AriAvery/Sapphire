@@ -6167,8 +6167,8 @@ namespace Sapphire::World::Tests
       if( !item || item->getId() != 4551 || item->getStackSize() != 1 || !pPlayer->removeItem( 4551 ) )
         return failed( __LINE__ );
       auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-      db.directExecute( "DELETE FROM charaglobalitem WHERE CharacterId = 0 AND deleted = 1 AND ItemId = " +
-                        std::to_string( item->getUId() ) );
+      db.execute( "DELETE FROM charaglobalitem WHERE CharacterId = 0 AND deleted = 1 AND ItemId = " +
+                  std::to_string( item->getUId() ) );
       route.at( "treasure" ).erase( coffers.size() - 1 );
     }
     if( !openRouteTreasure( dungeon, *pPlayer, route, firstOpened ) )
@@ -6272,8 +6272,8 @@ namespace Sapphire::World::Tests
 
       // Normal discard keeps a tombstone. Release just this fixture's row before the inventory suite.
       auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-      db.directExecute( "DELETE FROM charaglobalitem WHERE CharacterId = 0 AND deleted = 1 AND ItemId = " +
-                        std::to_string( pAward->getUId() ) );
+      db.execute( "DELETE FROM charaglobalitem WHERE CharacterId = 0 AND deleted = 1 AND ItemId = " +
+                  std::to_string( pAward->getUId() ) );
     }
     for( size_t i = name == "sohmAl" ? 3 : 2; i < rights.size(); ++i )
       if( dungeon.vote( *pPlayer, "pass" ).find( "Passed on " ) != 0 )
@@ -6297,10 +6297,9 @@ namespace Sapphire::World::Tests
       auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
       const auto index = exd.getRow< Excel::ClassJob >( static_cast< uint8_t >( pPlayer->getClass() ) )->data().WorkIndex;
       const auto where = " WHERE CharacterId = 0 AND ClassIdx = " + std::to_string( index );
-      auto rows = db.query( "SELECT COUNT(*) FROM characlass" + where );
-      if( pPlayer->getCharacterId() || !rows || !rows->next() || rows->getUInt( 1 ) )
+      auto row = db.queryOne( "SELECT COUNT(*) FROM characlass" + where );
+      if( pPlayer->getCharacterId() || !row || row->get< uint32_t >( 1 ) )
         return failed( __LINE__ );
-      rows.reset();
       pPlayer->insertDbClass( index, 25 );
       // Avoid creating a persistent gil item in the shared character-zero fixture.
       auto wallet = make_Item( 1, 1 );
@@ -6320,7 +6319,7 @@ namespace Sapphire::World::Tests
       auto relog = Entity::make_Player();
       relog->setClassJob( Common::ClassJob::Dragoon );
       const bool duplicate = claimGuildhestBonus( *relog, contentId );
-      db.directExecute( "DELETE FROM characlass" + where );
+      db.execute( "DELETE FROM characlass" + where );
       if( !instance.isPlayerBound( pPlayer->getId() ) || instance.getState() != InstanceContentState::DutyFinished ||
           duplicate || !progress.isCleared( contentId ) || !progress.isUnlocked( contentId + 1 ) ||
           !reward.Exp[ 0 ] || !reward.Gil[ 0 ] || !reward.Exp[ 1 ] || !reward.Gil[ 1 ] ||

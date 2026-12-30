@@ -81,11 +81,12 @@ namespace
   }
 }
 
-WorldServer::WorldServer( const std::string& configName ) : m_configName( configName ),
-                                                            m_bRunning( false ),
-                                                            m_lastDBPingTime( 0 ),
-                                                            m_worldId( 67 ),
-                                                            m_port( 0 )
+WorldServer::WorldServer( const std::string& configName ) :
+  m_configName( configName ),
+  m_bRunning( false ),
+  m_lastDBPingTime( 0 ),
+  m_worldId( 67 ),
+  m_port( 0 )
 {
   subscribeEvent( m_sessionEvents.loggedIn, &PlayerMgr::onLogin );
   subscribeEvent( m_sessionEvents.loggedIn, &FreeCompanyMgr::onFcLogin );
@@ -273,7 +274,7 @@ bool WorldServer::loadSettings( int32_t argc, char *argv[ ] )
 }
 
 
-void WorldServer::init( int32_t argc, char *argv[ ] )
+void WorldServer::init( int32_t argc, char *argv[ ] ) try
 {
   using namespace Sapphire;
 
@@ -331,9 +332,7 @@ void WorldServer::init( int32_t argc, char *argv[ ] )
   logInitStep( "ExdData init + set" );
 
   auto pDb = std::make_shared< Db::DbWorkerPool< Db::ZoneDbConnection > >();
-  Sapphire::Db::DbLoader loader;
-  loader.addDb( *pDb, m_config.global.database );
-  if( !loader.initDbs() )
+  if( !pDb->open( m_config.global.database ) )
   {
     Logger::fatal( "Database not initialized properly!" );
     return;
@@ -544,6 +543,10 @@ void WorldServer::init( int32_t argc, char *argv[ ] )
   m_bRunning = true;
   Logger::info( "World server ready on {0}:{1}", m_ip, m_port );
 }
+catch( const Mysql::Error& error )
+{
+  Logger::fatal( "World database initialization failed: {}", error.what() );
+}
 
 uint16_t WorldServer::getWorldId() const
 {
@@ -565,7 +568,7 @@ void WorldServer::printBanner() const
   Logger::info( "===========================================================" );
 }
 
-void WorldServer::update( uint64_t tickCount )
+void WorldServer::update( uint64_t tickCount ) try
 {
   auto& terriMgr = Common::Service< TerritoryMgr >::ref();
   auto& scriptMgr = Common::Service< Scripting::ScriptMgr >::ref();
@@ -601,6 +604,10 @@ void WorldServer::update( uint64_t tickCount )
     nextWarning = end + std::chrono::seconds( 5 );
   }
 }
+catch( const Mysql::Error& error )
+{
+  Logger::error( "World database operation failed: {}", error.what() );
+}
 
 void WorldServer::shutdown()
 {
@@ -612,6 +619,14 @@ void WorldServer::shutdown()
   {
     m_hive->stop();
   }
+
+  // Stop accepting session work before submitting the last player saves.
+  for( auto& thread : m_threadList )
+  {
+    if( thread.joinable() )
+      thread.join();
+  }
+  m_threadList.clear();
 
   // Close all sessions gracefully
   {
@@ -627,19 +642,14 @@ void WorldServer::shutdown()
     m_sessionMapById.clear();
   }
 
-  // Join any background threads (e.g., network hive thread)
-  for( auto& thread_entry : m_threadList )
+  // The service registry can outlive the world, so explicitly drain the queue.
+  using Database = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >;
+  if( auto db = Database::get().lock() )
   {
-    if( thread_entry.joinable() )
-      thread_entry.join();
+    db->close();
+    Database::reset();
   }
 
-  m_threadList.clear();
-
-  // Session saves can enqueue operations whose virtual methods and
-  // destructors live in the quest DLL. Drain them before unloading it.
-  if( auto db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::get().lock() )
-    db->waitForWrites();
   if( auto scripts = Common::Service< Scripting::ScriptMgr >::get().lock() )
     scripts->shutdown();
 }
@@ -709,9 +719,17 @@ bool WorldServer::createSession( uint32_t sessionId )
   Logger::info( "[{0}] Creating new session", sessionIdStr );
 
   auto newSession = std::make_shared< Session >( sessionId, m_sessionEvents );
-  if( !newSession->loadPlayer() )
+  try
   {
-    Logger::error( "[{0}] Error loading player {0}", sessionIdStr );
+    if( !newSession->loadPlayer() )
+    {
+      Logger::error( "[{0}] Error loading player {0}", sessionIdStr );
+      return false;
+    }
+  }
+  catch( const Mysql::Error& e )
+  {
+    Logger::error( "[{0}] Error loading player: {1}", sessionIdStr, e.what() );
     return false;
   }
 

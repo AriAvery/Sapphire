@@ -384,23 +384,18 @@ namespace Sapphire::World::JumboCactpot
   {
     auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
 
-    auto stmt = db.getPreparedStatement( Db::JUMBO_SEL );
-    stmt->setUInt( 1, countDraw );
-    stmt->setUInt( 2, countDraw );
-    stmt->setUInt64( 3, player.getCharacterId() );
-
-    auto res = db.query( stmt );
-    if( !res || !res->next() )
+    auto res = db.queryOne( Db::JUMBO_SEL, countDraw, countDraw, player.getCharacterId() );
+    if( !res )
       return false;
 
-    ticket.draw = res->getUInt( 1 );
-    ticket.number = res->getUInt( 2 );
-    ticket.winning = res->getUInt( 3 );
-    ticket.previousDraw = res->getUInt( 4 );
-    ticket.previousNumber = res->getUInt( 5 );
-    ticket.previousWinning = res->getUInt( 6 );
-    ticket.claimedDraw = res->getUInt( 7 );
-    ticket.sold = res->getUInt( 8 );
+    ticket.draw = res->get< uint32_t >( 1 );
+    ticket.number = res->get< uint32_t >( 2 );
+    ticket.winning = res->get< uint32_t >( 3 );
+    ticket.previousDraw = res->get< uint32_t >( 4 );
+    ticket.previousNumber = res->get< uint32_t >( 5 );
+    ticket.previousWinning = res->get< uint32_t >( 6 );
+    ticket.claimedDraw = res->get< uint32_t >( 7 );
+    ticket.sold = res->get< uint32_t >( 8 );
     return ticket.valid();
   }
 
@@ -409,20 +404,23 @@ namespace Sapphire::World::JumboCactpot
     auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
 
     // single synchronous prepared statement: ticket + MGP (container_9) update is atomic
-    auto stmt = db.getPreparedStatement( Db::JUMBO_UP );
-    stmt->setUInt( 1, ticket.draw );
-    stmt->setUInt( 2, ticket.number );
-    stmt->setUInt( 3, ticket.winning );
-    stmt->setUInt( 4, ticket.previousDraw );
-    stmt->setUInt( 5, ticket.previousNumber );
-    stmt->setUInt( 6, ticket.previousWinning );
-    stmt->setUInt( 7, ticket.claimedDraw );
-    stmt->setUInt( 8, newBalance );
-    stmt->setUInt64( 9, player.getCharacterId() );
-
     auto mgpItem = player.getItemAt( Common::InventoryType::Currency, 9 );
-    if( !mgpItem || !db.directExecuteTransaction( { stmt } ) )
+    if( !mgpItem )
       return false;
+
+    try
+    {
+      db.transaction( [ & ]( Db::Transaction& tx )
+      {
+        tx.execute( Db::JUMBO_UP, ticket.draw, ticket.number, ticket.winning, ticket.previousDraw,
+                    ticket.previousNumber, ticket.previousWinning, ticket.claimedDraw, newBalance,
+                    player.getCharacterId() );
+      } );
+    }
+    catch( const Mysql::Error& )
+    {
+      return false;
+    }
 
     if( mgpItem->getStackSize() == newBalance )
       return true;
@@ -440,16 +438,9 @@ namespace Sapphire::World::JumboCactpot
 
     auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
 
-    auto stmt = db.getPreparedStatement( Db::JUMBO_HISTORY );
-    stmt->setUInt( 1, elapsed );
-
-    auto res = db.query( stmt );
-    if( !res )
-      return winners;
-
-    while( res->next() )
+    for( auto res : db.query( Db::JUMBO_HISTORY, elapsed ) )
     {
-      Winner winner{ res->getUInt( 1 ), res->getUInt( 2 ), res->getString( 3 ) };
+      Winner winner{ res.get< uint32_t >( 1 ), res.get< uint32_t >( 2 ), res.get< std::string >( 3 ) };
       if( winner.draw && winner.draw <= elapsed && winner.winning <= 9999 && !winner.name.empty() )
         winners.push_back( std::move( winner ) );
     }
@@ -466,28 +457,27 @@ namespace Sapphire::World::JumboCactpot
     const uint32_t winning = dist( rng );
 
     // create the row if it does not exist yet; first caller for this draw decides the winner
-    auto insStmt = db.getPreparedStatement( Db::JUMBO_CREATE );
-    insStmt->setUInt( 1, draw );
-    insStmt->setUInt( 2, winning );
-
     // Resolve outstanding ticket weeks skipped while the offline world slept.
-    auto catchStmt = db.getPreparedStatement( Db::JUMBO_CATCHUP );
-    catchStmt->setUInt( 1, draw );
-    auto archStmt = db.getPreparedStatement( Db::JUMBO_ARCHIVE );
-    archStmt->setUInt( 1, draw );
-
-    if( !db.directExecuteTransaction( { insStmt, catchStmt, archStmt } ) )
+    try
+    {
+      db.transaction( [ & ]( Db::Transaction& tx )
+      {
+        tx.execute( Db::JUMBO_CREATE, draw, winning );
+        tx.execute( Db::JUMBO_CATCHUP, draw );
+        tx.execute( Db::JUMBO_ARCHIVE, draw );
+      } );
+    }
+    catch( const Mysql::Error& )
+    {
       return false;
+    }
 
     // fetch the authoritative winning number (may be from a previous insert)
-    auto selStmt = db.getPreparedStatement( Db::JUMBO_RESULT );
-    selStmt->setUInt( 1, draw );
-
-    auto res = db.query( selStmt );
-    if( !res || !res->next() )
+    auto res = db.queryOne( Db::JUMBO_RESULT, draw );
+    if( !res )
       return false;
 
-    out = res->getUInt( 1 );
+    out = res->get< uint32_t >( 1 );
     return out <= 9999;
   }
 }
@@ -498,17 +488,14 @@ namespace Sapphire::World::Cactpot
   {
     auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
 
-    auto stmt = db.getPreparedStatement( Db::CACTPOT_SEL );
-    stmt->setUInt64( 1, player.getCharacterId() );
-
-    auto res = db.query( stmt );
-    if( !res || !res->next() )
+    auto res = db.queryOne( Db::CACTPOT_SEL, player.getCharacterId() );
+    if( !res )
       return false;
 
-    ticket.day = res->getUInt( 1 );
-    ticket.used = res->getUInt( 2 );
-    ticket.board = res->getUInt( 3 );
-    ticket.mask = res->getUInt( 4 );
+    ticket.day = res->get< uint32_t >( 1 );
+    ticket.used = res->get< uint32_t >( 2 );
+    ticket.board = res->get< uint32_t >( 3 );
+    ticket.mask = res->get< uint32_t >( 4 );
     return ticket.valid();
   }
 
@@ -517,17 +504,22 @@ namespace Sapphire::World::Cactpot
     auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
 
     // single synchronous prepared statement: ticket + MGP (container_9) update is atomic
-    auto stmt = db.getPreparedStatement( Db::CACTPOT_UP );
-    stmt->setUInt( 1, ticket.day );
-    stmt->setUInt( 2, ticket.used );
-    stmt->setUInt( 3, ticket.board );
-    stmt->setUInt( 4, ticket.mask );
-    stmt->setUInt( 5, newBalance );
-    stmt->setUInt64( 6, player.getCharacterId() );
-
     auto mgpItem = player.getItemAt( Common::InventoryType::Currency, 9 );
-    if( !mgpItem || !db.directExecuteTransaction( { stmt } ) )
+    if( !mgpItem )
       return false;
+
+    try
+    {
+      db.transaction( [ & ]( Db::Transaction& tx )
+      {
+        tx.execute( Db::CACTPOT_UP, ticket.day, ticket.used, ticket.board, ticket.mask, newBalance,
+                    player.getCharacterId() );
+      } );
+    }
+    catch( const Mysql::Error& )
+    {
+      return false;
+    }
 
     if( mgpItem->getStackSize() == newBalance )
       return true;
@@ -843,26 +835,21 @@ void Player::writeInventory( InventoryType type )
     query += " AND storageId = " + std::to_string( static_cast< uint16_t >( type ) );
 
   // Keep successive snapshots of the same bag in order when multiple rewards arrive.
-  db.directExecute( query );
+  db.execute( query );
 }
 
 void Player::writeItem( ItemPtr pItem ) const
 {
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto stmt = db.getPreparedStatement( Db::CHARA_ITEMGLOBAL_UP );
 
   // todo: add more fields
-  stmt->setInt( 1, pItem->getStackSize() );
-  stmt->setInt( 2, pItem->getDurability() );
-  stmt->setInt( 3, pItem->getStain() );
-  stmt->setInt( 4, pItem->getPattern() );
-  stmt->setInt( 5, pItem->getSpiritbond() );
+  uint32_t materia[ 5 ] = {};
+  for( size_t i = 0; i < pItem->materia.size() && i < 5; ++i )
+    materia[ i ] = pItem->materia[ i ].packed();
 
-  for( size_t i = 0; i < pItem->materia.size(); ++i )
-    stmt->setUInt( 6 + i, pItem->materia[ i ].packed() );
-  stmt->setInt64( 11, pItem->getUId() );
-
-  db.directExecute( stmt );
+  db.execute( Db::CHARA_ITEMGLOBAL_UP, pItem->getStackSize(), pItem->getDurability(), pItem->getStain(),
+              pItem->getPattern(), pItem->getSpiritbond(), materia[ 0 ], materia[ 1 ], materia[ 2 ],
+              materia[ 3 ], materia[ 4 ], pItem->getUId() );
 }
 
 void Player::writeCurrencyItem( CurrencyType type )
@@ -875,17 +862,14 @@ void Player::writeCurrencyItem( CurrencyType type )
     "UPDATE charaitemcurrency SET container_{0} = {1} WHERE CharacterId = {2};",
     std::to_string( static_cast< int16_t >( type ) - 1 ), std::to_string( money ), std::to_string( getCharacterId() ) );
 
-  db.execute( query );
+  db.asyncExecute( query );
 }
 
 void Player::deleteItemDb( ItemPtr item ) const
 {
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto stmt = db.getPreparedStatement( Db::CHARA_ITEMGLOBAL_DELETE );
 
-  stmt->setInt64( 1, item->getUId() );
-
-  db.directExecute( stmt );
+  db.execute( Db::CHARA_ITEMGLOBAL_DELETE, item->getUId() );
 }
 
 

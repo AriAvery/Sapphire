@@ -405,11 +405,10 @@ namespace Sapphire::World::Tests
       const auto index = Service< Data::ExdData >::ref().getRow< Excel::ClassJob >(
         static_cast< uint8_t >( player.getClass() ) )->data().WorkIndex;
       const auto where = " WHERE CharacterId = 0 AND ClassIdx = " + std::to_string( index );
-      auto rows = db.query( "SELECT COUNT(*) FROM characlass" + where );
-      if( player.getCharacterId() || !rows || !rows->next() || rows->getUInt( 1 ) )
+      auto row = db.queryOne( "SELECT COUNT(*) FROM characlass" + where );
+      if( player.getCharacterId() || !row || row->get< uint64_t >( 1 ) )
         return false;
 
-      rows.reset();
       player.insertDbClass( index, player.getLevel() );
       const auto saved = player.getBorrowAction();
       player.initInventory();
@@ -435,7 +434,7 @@ namespace Sapphire::World::Tests
         Logger::info( "Class reload wait {} ms",
           std::chrono::duration_cast< std::chrono::milliseconds >( waited ).count() );
       const bool restored = player.loadClassData();
-      db.directExecute( "DELETE FROM characlass" + where );
+      db.execute( "DELETE FROM characlass" + where );
       const bool borrowRestored = player.getBorrowAction() == saved;
       const bool updated = update( player, 0, 9, 0 );
       const bool canUseBorrow = canUse( player, 59 );
@@ -848,14 +847,14 @@ namespace Sapphire::World::Tests
       if( !extra )
         return false;
       auto& db = Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-      db.directExecute( fmt::format( "UPDATE charaiteminventory SET container_1 = {}, container_2 = {} "
-                                     "WHERE CharacterId = 0 AND storageId = 3207", gorget->getUId(), extra->getUId() ) );
-      db.directExecute( fmt::format( "UPDATE charaiteminventory SET container_1 = {} "
-                                     "WHERE CharacterId = 0 AND storageId = 3208", earrings->getUId() ) );
-      db.directExecute( fmt::format( "UPDATE charaiteminventory SET container_1 = {} "
-                                     "WHERE CharacterId = 0 AND storageId = 3209", ring->getUId() ) );
-      db.directExecute( fmt::format( "UPDATE charaiteminventory SET container_1 = {} "
-                                     "WHERE CharacterId = 0 AND storageId = 3300", wristlets->getUId() ) );
+      db.execute( fmt::format( "UPDATE charaiteminventory SET container_1 = {}, container_2 = {} "
+                              "WHERE CharacterId = 0 AND storageId = 3207", gorget->getUId(), extra->getUId() ) );
+      db.execute( fmt::format( "UPDATE charaiteminventory SET container_1 = {} "
+                              "WHERE CharacterId = 0 AND storageId = 3208", earrings->getUId() ) );
+      db.execute( fmt::format( "UPDATE charaiteminventory SET container_1 = {} "
+                              "WHERE CharacterId = 0 AND storageId = 3209", ring->getUId() ) );
+      db.execute( fmt::format( "UPDATE charaiteminventory SET container_1 = {} "
+                              "WHERE CharacterId = 0 AND storageId = 3300", wristlets->getUId() ) );
       for( int login = 0; login < 2; ++login )
       {
         auto loaded = Entity::make_Player();
@@ -1129,13 +1128,13 @@ namespace Sapphire::World::Tests
 
       // Two icons for one Fire Crystal stack, a separate Ice Crystal stack,
       // and a different Fire Shard stack whose destination is already occupied.
-      db.directExecute( fmt::format( "UPDATE charaglobalitem SET stack = IF(itemId = {}, 126, 165) "
-                                     "WHERE CharacterId = 0 AND itemId IN ({}, {})", fire, fire, ice ) );
-      db.directExecute( "UPDATE charaiteminventory SET container_6 = 0, container_7 = 0 "
-                        "WHERE CharacterId = 0 AND storageId = 2001" );
-      db.directExecute( fmt::format( "UPDATE charaiteminventory SET container_3 = {}, container_4 = {}, "
-                                     "container_5 = {}, container_6 = {} WHERE CharacterId = 0 AND storageId = 0",
-                                     fire, fire, ice, pOther->getUId() ) );
+      db.execute( fmt::format( "UPDATE charaglobalitem SET stack = IF(itemId = {}, 126, 165) "
+                              "WHERE CharacterId = 0 AND itemId IN ({}, {})", fire, fire, ice ) );
+      db.execute( "UPDATE charaiteminventory SET container_6 = 0, container_7 = 0 "
+                  "WHERE CharacterId = 0 AND storageId = 2001" );
+      db.execute( fmt::format( "UPDATE charaiteminventory SET container_3 = {}, container_4 = {}, "
+                              "container_5 = {}, container_6 = {} WHERE CharacterId = 0 AND storageId = 0",
+                              fire, fire, ice, pOther->getUId() ) );
       for( int login = 0; login < 2; ++login )
       {
         auto pLoaded = Entity::make_Player();
@@ -1149,9 +1148,9 @@ namespace Sapphire::World::Tests
           return false;
       }
 
-      auto rows = db.query( "SELECT container_3, container_4, container_5 FROM charaiteminventory "
-                            "WHERE CharacterId = 0 AND storageId = 0" );
-      return rows && rows->next() && !rows->getUInt64( 1 ) && !rows->getUInt64( 2 ) && !rows->getUInt64( 3 );
+      auto row = db.queryOne( "SELECT container_3, container_4, container_5 FROM charaiteminventory "
+                              "WHERE CharacterId = 0 AND storageId = 0" );
+      return row && !row->get< uint64_t >( 1 ) && !row->get< uint64_t >( 2 ) && !row->get< uint64_t >( 3 );
     }
   }// namespace
 
@@ -1172,16 +1171,14 @@ namespace Sapphire::World::Tests
 
     // Reserve the unassigned character ID for this fixture only when it is unused.
     auto& db = Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-    auto pRows = db.query( "SELECT (SELECT COUNT(*) FROM charaglobalitem WHERE CharacterId = 0) + "
-                           "(SELECT COUNT(*) FROM charaitemgearset WHERE CharacterId = 0) + "
-                         "(SELECT COUNT(*) FROM charaiteminventory WHERE CharacterId = 0)" );
-    if( pPlayer->getCharacterId() || !pRows || !pRows->next() || pRows->getUInt( 1 ) )
+    auto row = db.queryOne( "SELECT (SELECT COUNT(*) FROM charaglobalitem WHERE CharacterId = 0) + "
+                            "(SELECT COUNT(*) FROM charaitemgearset WHERE CharacterId = 0) + "
+                          "(SELECT COUNT(*) FROM charaiteminventory WHERE CharacterId = 0)" );
+    if( pPlayer->getCharacterId() || !row || row->get< uint64_t >( 1 ) )
       return false;
 
-    pRows.reset();
-
-    db.directExecute( "INSERT INTO charaiteminventory (CharacterId, storageId) "
-                      "VALUES (0, 0), (0, 2001), (0, 3207), (0, 3208), (0, 3209), (0, 3300), (0, 3500)" );
+    db.execute( "INSERT INTO charaiteminventory (CharacterId, storageId) "
+                "VALUES (0, 0), (0, 2001), (0, 3207), (0, 3208), (0, 3209), (0, 3300), (0, 3500)" );
     pPlayer->initInventory();
     bool passed = checkAwards( *pPlayer );
     if( passed && !checkAccessoryTabs( *pPlayer ) )
@@ -1254,15 +1251,15 @@ namespace Sapphire::World::Tests
     }
     if( passed )
     {
-      db.directExecute( "INSERT INTO charaitemgearset (CharacterId, storageId) VALUES (0, 1000)" );
-      db.directExecute( "INSERT INTO charaiteminventory (CharacterId, storageId) VALUES (0, 3200), (0, 3400)" );
+      db.execute( "INSERT INTO charaitemgearset (CharacterId, storageId) VALUES (0, 1000)" );
+      db.execute( "INSERT INTO charaiteminventory (CharacterId, storageId) VALUES (0, 3200), (0, 3400)" );
       passed = checkGearSets();
       if( !passed )
         Logger::error( "Gearset switch, empty slots, paired weapon models or equipment reload failed" );
-      db.directExecute( "DELETE FROM charaitemgearset WHERE CharacterId = 0 AND storageId = 1000" );
+      db.execute( "DELETE FROM charaitemgearset WHERE CharacterId = 0 AND storageId = 1000" );
     }
-    db.directExecute( "DELETE FROM charaiteminventory WHERE CharacterId = 0 AND storageId IN (0, 2001, 3200, 3207, 3208, 3209, 3300, 3400, 3500)" );
-    db.directExecute( "DELETE FROM charaglobalitem WHERE CharacterId = 0" );
+    db.execute( "DELETE FROM charaiteminventory WHERE CharacterId = 0 AND storageId IN (0, 2001, 3200, 3207, 3208, 3209, 3300, 3400, 3500)" );
+    db.execute( "DELETE FROM charaglobalitem WHERE CharacterId = 0" );
     if( passed )
       Logger::info( "Crystal stacks, legacy bag recovery, armoury categories, opt-out, overflow and inventory reload passed" );
     return passed;

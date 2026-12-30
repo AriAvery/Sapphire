@@ -2299,8 +2299,8 @@ namespace Sapphire::World::Tests
     // Unlocking jobs on fresh in-memory players must not create any more.
     auto transientClassCount = []() -> int {
       auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-      auto rows = db.query( "SELECT COUNT(*) FROM characlass WHERE CharacterId = 0" );
-      return rows && rows->next() ? static_cast< int >( rows->getUInt( 1 ) ) : -1;
+      auto row = db.queryOne( "SELECT COUNT(*) FROM characlass WHERE CharacterId = 0" );
+      return row ? static_cast< int >( row->get< uint32_t >( 1 ) ) : -1;
     };
     const auto initialClasses = transientClassCount();
     if( initialClasses < 0 )
@@ -4022,8 +4022,8 @@ namespace Sapphire::World::Tests
         return false;
       auto saved = items.loadItem( item->getUId() );
       stored &= saved && saved->getId() == item->getId();
-      db.directExecute( "DELETE FROM charaglobalitem WHERE CharacterId = 0 AND catalogId = " +
-                        std::to_string( item->getId() ) + " AND itemId = " + std::to_string( item->getUId() ) );
+      db.execute( "DELETE FROM charaglobalitem WHERE CharacterId = 0 AND catalogId = " +
+                  std::to_string( item->getId() ) + " AND itemId = " + std::to_string( item->getUId() ) );
     }
     return passed && stored;
   }
@@ -4107,20 +4107,19 @@ namespace Sapphire::World::Tests
     events.handleReturnEventScene( *player, id, 3, 0, 2, { 1, 5824 } );
     auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
     // Sapphire retires consumed items with a soft delete.
-    auto traded = db.query( "SELECT deleted FROM charaglobalitem WHERE CharacterId = 0 AND catalogId = 4552 AND itemId = " +
-                            std::to_string( handUid ) );
+    auto traded = db.queryOne( "SELECT deleted FROM charaglobalitem WHERE CharacterId = 0 AND catalogId = 4552 AND itemId = " +
+                                std::to_string( handUid ) );
     const bool passed = consumed && player->isQuestCompleted( id ) && !player->hasQuest( id ) &&
         !player->getEventCount() && !player->getItemAt( Common::HandIn, 0 ) && bagStacks() == 1 &&
         bagAfter->getUId() == bagUid && bagAfter->getStackSize() == 1 &&
         player->getCurrentExp() == xpAfter && xpAfter == xp + OfflineRules::scale( 892, OfflineRules::get().questExp ) &&
         player->getCurrency( Common::CurrencyType::Gil ) == gil && reward &&
         shards && shards->getId() == 2 && shards->getStackSize() == 19 &&
-        traded && traded->next() && traded->getUInt( 1 ) == 1;
-    traded.reset();
+        traded && traded->get< uint32_t >( 1 ) == 1;
     for( auto item : { bagAfter, handItem, shards, reward } )
       if( item )
-        db.directExecute( "DELETE FROM charaglobalitem WHERE CharacterId = 0 AND catalogId = " +
-                          std::to_string( item->getId() ) + " AND itemId = " + std::to_string( item->getUId() ) );
+        db.execute( "DELETE FROM charaglobalitem WHERE CharacterId = 0 AND catalogId = " +
+                    std::to_string( item->getId() ) + " AND itemId = " + std::to_string( item->getUId() ) );
     return passed;
   }
 
@@ -4519,8 +4518,8 @@ namespace Sapphire::World::Tests
     {
       // deleteItemDb only marks a row deleted. Shop tests require zero rows.
       auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-      db.directExecute( "DELETE FROM charaglobalitem WHERE CharacterId = 0 AND catalogId = 1 AND itemId = " +
-                        std::to_string( gil->getUId() ) );
+      db.execute( "DELETE FROM charaglobalitem WHERE CharacterId = 0 AND catalogId = 1 AND itemId = " +
+                  std::to_string( gil->getUId() ) );
     }
     if( !passed )
       return false;
@@ -4572,8 +4571,8 @@ namespace Sapphire::World::Tests
     if( !ring || ring->getId() != 4423 )
       return false;
     auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-    db.directExecute( "DELETE FROM charaglobalitem WHERE CharacterId = 0 AND catalogId = 4423 AND itemId = " +
-                      std::to_string( ring->getUId() ) );
+    db.execute( "DELETE FROM charaglobalitem WHERE CharacterId = 0 AND catalogId = 4423 AND itemId = " +
+                std::to_string( ring->getUId() ) );
     if( !answer( opening, 1, false ) ||
         actor->isOccupiedByEvent() || actor->getOpeningSequence() != 1 ||
         !enter() || !answer( opening, 40, false ) || actor->getEventCount() )

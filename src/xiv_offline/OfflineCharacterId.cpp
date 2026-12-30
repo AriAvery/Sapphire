@@ -16,12 +16,12 @@ uint64_t Sapphire::Api::getOfflineCharacterId( bool allocate )
   static uint64_t lastAllocated = first - 1;
   std::scoped_lock lock( mutex );
 
-  auto pResult = g_charaDb.query( "SELECT COALESCE(MAX(CharacterId), 0) FROM charainfo WHERE CharacterId BETWEEN " +
-                                  std::to_string( first ) + " AND " + std::to_string( last ) );
-  if( !pResult || !pResult->next() )
+  auto row = g_charaDb.queryOne( "SELECT COALESCE(MAX(CharacterId), 0) AS MaxCharacterId FROM charainfo WHERE CharacterId BETWEEN " +
+                                 std::to_string( first ) + " AND " + std::to_string( last ) );
+  if( !row )
     throw std::runtime_error( "Unable to check offline character IDs" );
 
-  lastAllocated = std::max( lastAllocated, pResult->getUInt64( 1 ) );
+  lastAllocated = std::max( lastAllocated, row->get< uint64_t >( Mysql::Column( "MaxCharacterId" ) ) );
   if( const auto* profile = std::getenv( "XIV_OFFLINE_LAST_PROFILE" ) )
   {
     const uint64_t id = std::stoull( profile );

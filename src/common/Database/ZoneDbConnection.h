@@ -4,8 +4,6 @@
 
 namespace Sapphire::Db
 {
-  class DbConnectionInfo;
-
   enum ZoneDbStatements : uint32_t
   {
     CHARA_SEL,
@@ -148,6 +146,7 @@ namespace Sapphire::Db
     CHARA_SEL_BY_ACCOUNT_ID,
     CHARA_SEL_BY_NAME,
 
+    CHARA_STARTING_GEAR_INS,
     MAX_STATEMENTS
   };
 
@@ -156,14 +155,10 @@ namespace Sapphire::Db
   public:
     using Statements = ZoneDbStatements;
 
-    ZoneDbConnection( ConnectionInfo& connInfo );
+    using DbConnection::DbConnection;
 
-    ZoneDbConnection( Common::Util::LockedWaitQueue< std::shared_ptr< Operation > >* q, ConnectionInfo& connInfo );
-
-    ~ZoneDbConnection();
-
-    void doPrepareStatements() override;
-
+  private:
+    void prepareStatements( Session& session ) override;
   };
 
 }
