@@ -66,6 +66,7 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
       m_data.BuddySkillPoint = progress.points();
       m_data.BuddyCommand = player.battleBuddy().active() ? player.battleBuddy().stance() : Entity::BattleBuddy::Free;
       std::copy( progress.skills.begin(), progress.skills.end(), m_data.BuddySkillLine );
+      std::copy( progress.barding.begin(), progress.barding.end(), m_data.BuddyPossession );
       const auto length = buddyName.copy( m_data.BuddyName, sizeof( m_data.BuddyName ) - 1 );
       m_data.BuddyName[ length ] = '\0';
 

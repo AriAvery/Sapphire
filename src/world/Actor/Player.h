@@ -823,7 +823,12 @@ namespace Sapphire::Entity
     void moveItem( uint16_t fromInventoryId, uint16_t fromSlotId, uint16_t toInventoryId, uint16_t toSlot );
     // Returns the displaced item's actual destination, or slot -1 on failure.
     InvSlotPair swapItem( uint16_t fromInventoryId, uint16_t fromSlotId, uint16_t toInventoryId, uint16_t toSlot );
-    void discardItem( uint16_t fromInventoryId, uint16_t fromSlotId );
+    enum class ItemRemoval : uint8_t
+    {
+      Discard,
+      Consume
+    };
+    bool discardItem( uint16_t fromInventoryId, uint16_t fromSlotId, ItemRemoval reason = ItemRemoval::Discard );
     void splitItem( uint16_t fromInventoryId, uint16_t fromSlotId, uint16_t toInventoryId, uint16_t toSlot, uint16_t splitCount );
     void mergeItem( uint16_t fromInventoryId, uint16_t fromSlotId, uint16_t toInventoryId, uint16_t toSlot );
     ItemPtr getItemAt( uint16_t containerId, uint16_t slotId );

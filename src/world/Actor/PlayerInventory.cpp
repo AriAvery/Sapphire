@@ -1555,20 +1555,30 @@ Player::InvSlotPair Player::swapItem( uint16_t fromInventoryId, uint16_t fromSlo
   return { fromInventoryId, static_cast< int8_t >( fromSlotId ) };
 }
 
-void Player::discardItem( uint16_t fromInventoryId, uint16_t fromSlotId )
+bool Player::discardItem( uint16_t fromInventoryId, uint16_t fromSlotId, ItemRemoval reason )
 {
-  // i am not entirely sure how this should be generated or if it even is important for us...
-  uint32_t sequence = getNextInventorySequence();
-
-  auto fromItem = m_storageMap[ fromInventoryId ]->getItem( fromSlotId );
+  const auto fromItem = getItemAt( fromInventoryId, fromSlotId );
   if( !fromItem )
-    return;
+  {
+    return false;
+  }
 
-  commitChange( [&]( Db::Transaction& )
+  const auto removed = commitChange( [&]( Db::Transaction& )
   {
     deleteItemDb( fromItem );
     return updateContainer( fromInventoryId, fromSlotId, nullptr );
   } );
+  if( !removed )
+  {
+    return false;
+  }
+
+  const auto sequence = getNextInventorySequence();
+  const bool consumed = reason == ItemRemoval::Consume;
+  if( consumed )
+  {
+    server().queueForPlayer( getCharacterId(), makeSlotUpdate( *this, fromInventoryId, fromSlotId, sequence ) );
+  }
 
   auto invTransPacket = makeZonePacket< FFXIVIpcItemOperation >( getId() );
   invTransPacket->data().contextId = sequence;
@@ -1578,13 +1588,21 @@ void Player::discardItem( uint16_t fromInventoryId, uint16_t fromSlotId )
   invTransPacket->data().srcStack = fromItem->getStackSize();
   invTransPacket->data().srcContainerIndex = fromSlotId;
   invTransPacket->data().operationType = Common::ITEM_OPERATION_TYPE::ITEM_OPERATION_TYPE_DELETEITEM;
+  if( consumed )
+  {
+    invTransPacket->data().dstEntity = Common::INVALID_GAME_OBJECT_ID;
+    invTransPacket->data().dstStorageId = UINT32_MAX;
+    invTransPacket->data().dstContainerIndex = -1;
+  }
   server().queueForPlayer( getCharacterId(), invTransPacket );
 
   auto invTransFinPacket = makeZonePacket< FFXIVIpcItemOperationBatch >( getId() );
   invTransFinPacket->data().contextId = sequence;
   invTransFinPacket->data().operationId = sequence;
-  invTransFinPacket->data().operationType = Common::ITEM_OPERATION_TYPE::ITEM_OPERATION_TYPE_DELETEITEM;
+  invTransFinPacket->data().operationType = consumed ? Common::ITEM_OPERATION_TYPE_UPDATEITEM : Common::ITEM_OPERATION_TYPE_DELETEITEM;
+  invTransFinPacket->data().packetNum = consumed ? 2 : 0;
   server().queueForPlayer( getCharacterId(), invTransFinPacket );
+  return true;
 }
 
 uint16_t Player::calculateItemLevel()

@@ -121,8 +121,10 @@ bool Player::loadFromDb( uint64_t characterId, bool forLogin )
 
   m_buddyName = res->get< std::string >( "BuddyName" );
   const auto buddyByte = [&]( std::string_view field ) { return res->get< uint8_t >( field ); };
-  m_battleBuddy.restore( { res->get< uint32_t >( "BuddyExp" ), buddyByte( "BuddyRank" ), buddyByte( "BuddyCap" ),
-                            { buddyByte( "BuddyDefender" ), buddyByte( "BuddyAttacker" ), buddyByte( "BuddyHealer" ) } } );
+  BattleBuddy::Progress buddy{ res->get< uint32_t >( "BuddyExp" ), buddyByte( "BuddyRank" ), buddyByte( "BuddyCap" ),
+                               { buddyByte( "BuddyDefender" ), buddyByte( "BuddyAttacker" ), buddyByte( "BuddyHealer" ) } };
+  res->readBlob( "BuddyPossession", buddy.barding );
+  m_battleBuddy.restore( buddy );
   const auto stands = res->blob( "ChocoboTaxiStands" );
   if( stands.size() == m_chocoboTaxiStands.size() )
     std::copy( stands.begin(), stands.end(), m_chocoboTaxiStands.begin() );

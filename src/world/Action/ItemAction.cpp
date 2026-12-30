@@ -186,10 +186,11 @@ void ItemAction::start()
     return;
 
   m_resultId = pZone->getNextActionResultId();
-  if( m_itemAction->data().Action == Common::ItemActionTripleTriadCard && pItem->data().CastTime )
+  const auto action = m_itemAction->data().Action;
+  if( ( action == Common::ItemActionTripleTriadCard || action == Common::ItemActionBarding ) && pItem->data().CastTime )
   {
     m_actionData = pAction;
-    m_id = m_itemAction->data().Action;
+    m_id = action;
     m_category = Common::ActionCategory::Item;
     m_castType = Common::CastType::SingleTarget;
     setTargetId( pPlayer->getId() );
@@ -255,8 +256,9 @@ void ItemAction::execute()
       handleCompanionItem();
       break;
 
+    case Common::ItemActionBarding:
     case Common::ItemActionTripleTriadCard:
-      handleCard( *pPlayer );
+      handleCollectible( *pPlayer );
       return;
 
     case Common::ItemActionSong:
@@ -285,39 +287,58 @@ void ItemAction::onStart()
   m_sourceUid = m_pSource->getAsPlayer()->getItemAt( m_itemSourceContainer, m_itemSourceSlot )->getUId();
 }
 
-void ItemAction::handleCard( Entity::Player& player )
+void ItemAction::handleCollectible( Entity::Player& player )
 {
   const auto item = player.getItemAt( m_itemSourceContainer, m_itemSourceSlot );
-  if( !player.isAlive() || !item || item->getUId() != m_sourceUid || !item->getStackSize() )
+  const bool barding = m_itemAction->data().Action == Common::ItemActionBarding;
+  if( !player.isAlive() || !item || item->getUId() != m_sourceUid || !item->getStackSize() ||
+      ( barding && item->getStackSize() != 1 ) )
   {
     interrupt();
     return;
   }
 
-  const auto cardId = m_itemAction->data().Calcu0Arg[ 0 ];
-  const auto claimed = player.commitChange( [&]( Db::Transaction& tx )
-  {
-    if( !player.claimTripleTriadCard( tx, cardId ) )
-    {
-      return false;
-    }
-    consumeItem( player );
-    return true;
-  } );
-  if( !claimed )
-  {
-    interrupt();
-    return;
-  }
-
-  player.setLastActionTick( 0 );
-  player.removeCondition( Common::PlayerCondition::Casting );
+  const auto key = m_itemAction->data().Calcu0Arg[ 0 ];
   auto result = makeEffectPacket1( player.getId(), player.getId(), m_id );
   result->setItemKey( m_itemKey );
   result->setRequestId( m_requestId );
   result->setResultId( m_resultId );
   result->setRotation( player.getRotUInt16() );
-  server().queueForPlayers( player.getInRangePlayerIds( true ), result );
+  const auto finish = [&player, result]
+  {
+    player.setLastActionTick( 0 );
+    player.removeCondition( Common::PlayerCondition::Casting );
+    server().queueForPlayers( player.getInRangePlayerIds( true ), result );
+  };
+
+  const auto claimed = player.commitChange( [&]( Db::Transaction& tx )
+  {
+    if( barding )
+    {
+      result->setDisplayType( Common::HideActionName );
+      result->data().LockTime = 0.1f;
+      result->addTargetEffect( { Common::TypeActionSpecific, 0, 0, 0, static_cast< int16_t >( key ) } );
+      // The public effect precedes the private unlock and inventory changes.
+      player.afterCommit( finish );
+      if( !player.battleBuddy().learnBarding( player, tx, key ) )
+      {
+        return false;
+      }
+      return player.discardItem( m_itemSourceContainer, m_itemSourceSlot, Entity::Player::ItemRemoval::Consume );
+    }
+
+    if( !player.claimTripleTriadCard( tx, key ) )
+    {
+      return false;
+    }
+    consumeItem( player );
+    player.afterCommit( finish );
+    return true;
+  } );
+  if( !claimed )
+  {
+    interrupt();
+  }
 }
 
 void ItemAction::handleRecovery( Entity::Player& player )

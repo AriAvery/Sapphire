@@ -10,6 +10,7 @@
 #include "Manager/TerritoryMgr.h"
 #include "Network/Util/PacketUtil.h"
 #include "Territory/Territory.h"
+#include <Database/DatabaseDef.h>
 #include <Exd/ExdData.h>
 #include <Navi/NaviProvider.h>
 #include <Network/CommonActorControl.h>
@@ -17,6 +18,7 @@
 #include <Util/Util.h>
 #include <Util/UtilMath.h>
 #include <cmath>
+#include <vector>
 
 using namespace Sapphire;
 using namespace Sapphire::Entity;
@@ -138,6 +140,36 @@ void BattleBuddy::restore( Progress saved )
   if( spentPoints( saved ) > earnedPoints( saved.rank ) )
     saved.skills = {};
   m_progress = saved;
+}
+
+bool BattleBuddy::learnBarding( Player& player, Db::Transaction& tx, uint16_t key )
+{
+  const auto& owned = m_progress.barding;
+  if( !key || key >= owned.size() * 8 )
+  {
+    return false;
+  }
+
+  const auto mask = static_cast< uint8_t >( 1u << ( key % 8 ) );
+  if( owned[ key / 8 ] & mask )
+  {
+    return false;
+  }
+
+  auto next = owned;
+  next[ key / 8 ] |= mask;
+  if( tx.execute( Db::CHARA_UP_BUDDY_POSSESSION, std::vector< uint8_t >( next.begin(), next.end() ),
+                  player.getCharacterId(), std::vector< uint8_t >( owned.begin(), owned.end() ) ) != 1 )
+  {
+    return false;
+  }
+
+  player.afterCommit( [this, &player, next, key]
+  {
+    m_progress.barding = next;
+    Network::Util::Packet::sendActorControlSelf( player, player.getId(), SetBuddyPossession, key );
+  } );
+  return true;
 }
 
 void BattleBuddy::sendStatus( Player& player, bool refreshTimer ) const

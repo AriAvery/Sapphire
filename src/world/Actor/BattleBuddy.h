@@ -4,6 +4,8 @@
 #include <Common.h>
 #include <array>
 
+namespace Sapphire::Db { class Transaction; }
+
 namespace Sapphire::Entity
 {
   // The battle chocobo is separate from the cosmetic Companion (minion).
@@ -18,6 +20,7 @@ namespace Sapphire::Entity
       uint8_t rank{ 0 };
       uint8_t cap{ 10 };
       std::array< uint8_t, 3 > skills{};
+      std::array< uint8_t, 8 > barding{};
       uint8_t points() const;
       uint32_t nextRankExp() const;
       bool gain( uint32_t amount );
@@ -27,6 +30,7 @@ namespace Sapphire::Entity
 
     const Progress& progress() const { return m_progress; }
     void restore( Progress saved );
+    bool learnBarding( Player& player, Db::Transaction& tx, uint16_t key );
     void onKill( Player& player, const BNpc& enemy, uint32_t baseExp, uint32_t chainBonus = 0 );
     bool train( Player& player, uint32_t line );
     bool feed( Player& player, uint32_t item );

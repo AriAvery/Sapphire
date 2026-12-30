@@ -1102,6 +1102,7 @@ namespace Sapphire::Common
     TypeClearPvpPoint = 0x35,
     TypeCheckBarrier = 0x36,
     TypeReflect = 0x37,
+    TypeActionSpecific = 0x3A,
   };
 
   enum class ActionResultFlag : uint8_t
@@ -1124,6 +1125,7 @@ namespace Sapphire::Common
     ItemActionVFX = 852,
     ItemActionCompanion = 853,
     ItemActionVFX2 = 944,
+    ItemActionBarding = 1013,
     ItemActionResetAttributes = 1054,
     ItemActionMount = 1322,
     ItemActionTripleTriadCard = 3357,

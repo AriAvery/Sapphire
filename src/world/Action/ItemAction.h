@@ -43,7 +43,7 @@ namespace Sapphire::World::Action
     void handleRecovery( Entity::Player& player );
     bool handleBonus( Entity::Player& player );
     void handleVFXItem();
-    void handleCard( Entity::Player& player );
+    void handleCollectible( Entity::Player& player );
 
     void handleCompanionItem();
 
