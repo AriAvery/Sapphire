@@ -94,7 +94,7 @@ fate,title,zone,territory,name_id,base_id,npc,auto_attack,new_skills,existing_sk
 239,Taking It to the Streams,s1f1,134,640,383,pugil,870,909,,2019-12-08,jrvNMLcfRXY31bGx#fight=132,2020-07-30,QfkL8p2FAYV7gHG9#fight=113,870 @ 2026-12-25 yMtGjQBCcnFVKALD#fight=10 | 909 @ 2026-12-09 t8X3hNvJCqajFA9L#fight=151,909,909,,,,,,,,
 240,Crying over Spilled Salt,s1f1,134,563,324,aurelia,,588 589,,,9CNLJMYqm4vr8XFj#fight=113,,,,589,588,,588 589,,,,,,
 245,One Prince,s1f2,135,1357,1404,mandragora prince,872,,,2020-09-13,DC2Vn4cQajGLTXY7#fight=114,2020-09-13,DC2Vn4cQajGLTXY7#fight=114,872 @ 2026-12-29 fANKBgzTPyvYrpkm#fight=28,,,,,,,,,,
-246,Fight the Flower,s1f2,135,400,22,roseling,,344,,,9CNLJMYqm4vr8XFj#fight=116,,,,344,,,344,,,,,,
+246,Fight the Flower,s1f2,135,1085,22,ocean roseling,872,344 346,,,,,,,,,,,,,,,,
 249,You Call That a Toad,s1f2,135,349,313,rivertoad,872,976 1006,,2020-07-30,QfkL8p2FAYV7gHG9#fight=128,,,872 @ 2026-12-14 LqvjB8VXr1ntaHw4#fight=45,976 1006,,,976 1006,,,,,,
 250,Caving In,s1f2,135,364,38,cave bat,872,378,,2026-12-09,t8X3hNvJCqajFA9L#fight=80,,,378 @ 2026-12-09 t8X3hNvJCqajFA9L#fight=80 | 872 @ 2026-12-21 RJHjCVA9BbakhY8F#fight=12,378,378,,,,,,,,
 251,Man of the Flour,s1f2,135,408,5,galago,872,322,,2020-07-07,6gTz4x8bJfaNt9WY#fight=13,,,322 @ 2026-12-16 4zYaGxFH3NZWmkjg#fight=79 | 872 @ 2026-12-09 t8X3hNvJCqajFA9L#fight=81,322,322,,,,,,,,
