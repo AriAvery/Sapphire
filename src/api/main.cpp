@@ -185,6 +185,8 @@ std::string buildHttpResponse( uint16_t rCode, const std::string& content = "", 
     case 401:
     case 402:
     case 403:
+    case 404:
+    case 409:
       result += httpHead + std::to_string( rCode ) + "\r\n";
       if( content.size() > 0 )
       {
@@ -310,9 +312,12 @@ void deleteCharacter( shared_ptr< HttpServer::Response > response, shared_ptr< H
       std::string json_string = "{\"result\":\"invalid_secret\"}";
       *response << buildHttpResponse( 403, json_string, JSON );
     }
+    else if( accountId == -1 || !g_sapphireAPI.deleteCharacter( name, accountId ) )
+    {
+      *response << buildHttpResponse( 404, "{\"result\":\"invalid\"}", JSON );
+    }
     else
     {
-      g_sapphireAPI.deleteCharacter( name, accountId );
       std::string json_string = "{\"result\":\"success\"}";
       *response << buildHttpResponse( 200, json_string, JSON );
     }
@@ -352,11 +357,11 @@ void createCharacter( shared_ptr< HttpServer::Response > response, shared_ptr< H
       }
       else
       {
-        int32_t charId = g_sapphireAPI.createCharacter( result, name, finalJson,
-                                                        m_config.global.general.defaultGMRank );
-
-        std::string json_string = "{\"result\":\"" + std::to_string( charId ) + "\"}";
-        *response << buildHttpResponse( 200, json_string, JSON );
+        const auto ids = g_sapphireAPI.createCharacter( result, name, finalJson, m_config.global.general.defaultGMRank );
+        // Existing launcher clients use result as the account ID.
+        nlohmann::json reply = { { "result", std::to_string( result ) }, { "entityId", std::to_string( ids.entity ) },
+                                 { "contentId", std::to_string( ids.content ) } };
+        *response << buildHttpResponse( 200, reply.dump(), JSON );
       }
     }
     else
@@ -365,12 +370,25 @@ void createCharacter( shared_ptr< HttpServer::Response > response, shared_ptr< H
       *response << buildHttpResponse( 200, json_string, JSON );
     }
   }
-  catch( exception& e )
+  catch( const Mysql::Error& error )
+  {
+    if( error.code() == 1062 )
+      *response << buildHttpResponse( 409, "{\"result\":\"invalid_name\"}", JSON );
+    else
+    {
+      *response << buildHttpResponse( 500 );
+      Logger::error( error.what() );
+    }
+  }
+  catch( const std::invalid_argument& )
+  {
+    *response << buildHttpResponse( 400 );
+  }
+  catch( const std::exception& e )
   {
     *response << buildHttpResponse( 500 );
     Logger::error( e.what() );
   }
-
 }
 
 void insertSession( shared_ptr< HttpServer::Response > response, shared_ptr< HttpServer::Request > request )

@@ -235,7 +235,7 @@ bool PlayerMgr::loadPlayers()
   {
     uint64_t characterId = row.get< uint64_t >( 1 );
     if( !addPlayer( characterId ) )
-      return false;
+      Logger::error( "Skipping incomplete character {} during startup", characterId );
   }
 
   return true;
@@ -243,43 +243,23 @@ bool PlayerMgr::loadPlayers()
 
 Sapphire::Entity::PlayerPtr PlayerMgr::syncPlayer( uint64_t characterId )
 {
-  auto pPlayer = getPlayer( characterId );
-  if( !pPlayer )
+  // Reload into a candidate: incomplete records must not damage the last good cache entry.
+  auto player = Entity::make_Player();
+  if( !player->loadFromDb( characterId, true ) )
     return nullptr;
 
-  // get our cached last db write
-  auto lastCacheSync = pPlayer->getLastDBWrite();
+  player->restedExp().restore( player->getRestPoint(), player->getLastDBWrite(),
+                               Common::Util::getTimeSeconds(), inSanctuary( *player ) );
 
-  // update this player's last db write
-  if( !pPlayer->syncLastDBWrite() )
-    return nullptr;
-
-  // get db last write
-  auto dbSync = pPlayer->getLastDBWrite();
-
-
-  // db was updated and we lost track of it  - update
-  // @todo for now, always reload the player on login.
-  //if( dbSync != lastCacheSync )
+  if( auto previous = findPlayer( characterId ) )
   {
-    // clear current maps
-    m_playerMapById[ pPlayer->getId() ] = nullptr;
-    m_playerMapByName[ pPlayer->getName() ] = nullptr;
-    m_playerMapByCharacterId[ pPlayer->getCharacterId() ] = nullptr;
-
-    if( !pPlayer->loadFromDb( characterId, true ) )
-      return nullptr;
-
-    // Use the saved location before login recovery can move the character.
-    pPlayer->restedExp().restore( pPlayer->getRestPoint(), pPlayer->getLastDBWrite(),
-                                 Common::Util::getTimeSeconds(), inSanctuary( *pPlayer ) );
-
-    m_playerMapById[ pPlayer->getId() ] = pPlayer;
-    m_playerMapByCharacterId[ pPlayer->getCharacterId() ] = pPlayer;
-    m_playerMapByName[ pPlayer->getName() ] = pPlayer;
+    m_playerMapById.erase( previous->getId() );
+    m_playerMapByName.erase( previous->getName() );
   }
-
-  return pPlayer;
+  m_playerMapById[ player->getId() ] = player;
+  m_playerMapByCharacterId[ characterId ] = player;
+  m_playerMapByName[ player->getName() ] = player;
+  return player;
 }
 
 void PlayerMgr::onSkillProc( Entity::Player& player, uint8_t index )

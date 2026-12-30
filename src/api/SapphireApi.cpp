@@ -1,5 +1,6 @@
 #include "SapphireApi.h"
 #include <Crypt/base64.h>
+#include <Crypt/Random.h>
 #include "Session.h"
 #include "PlayerMinimal.h"
 #include <time.h>
@@ -18,8 +19,13 @@ using namespace Sapphire::Api;
 
 namespace
 {
-  constexpr uint32_t FirstEntityId = 0x00200001;
-  constexpr uint64_t FirstCharacterId = 0x0040000001000001;
+  uint64_t nextCharacterId( uint64_t last )
+  {
+    if( last == UINT64_MAX )
+      throw std::overflow_error( "Character ID space exhausted" );
+    // The local client's profile range must never be used by normal worlds.
+    return last + 1 == FirstOfflineId ? LastOfflineId + 1 : last + 1;
+  }
 }
 
 bool SapphireApi::login( const std::string& username, const std::string& pass, std::string& sId )
@@ -33,33 +39,14 @@ bool SapphireApi::login( const std::string& username, const std::string& pass, s
   // user found, proceed
   uint32_t accountId = account->get< uint32_t >( 1 );
 
-  // session id string generation
-  srand( ( uint32_t ) time( NULL ) + 42 );
-
-  std::string sessionId;
-  for( int32_t i = 0; i < 64 / 4; ++i )
+  // Preserve the lobby's 62 hexadecimal characters without reseeding the global RNG.
+  do
   {
-    short number = 0x1111 + rand() % 0xFFFF;
-    char part[ 5 ];
-    sprintf( part, "%04hx", number );
-
-    if( i == 15 )
-    {
-      part[ 2 ] = 0;
-      part[ 3 ] = 0;
-    }
-    sessionId += std::string( part );
+    sId = Common::Util::randomHexToken( 31 );
   }
+  while( m_sessionMap.find( sId ) != m_sessionMap.end() );
 
-  // create session for the new sessionid and store to sessionlist
-  auto pSession = std::make_shared< Session >();
-  pSession->setAccountId( accountId );
-  pSession->setSessionId( sessionId.c_str() );
-
-  m_sessionMap[ sessionId ] = pSession;
-  sId = sessionId;
-
-  return true;
+  return insertSession( accountId, sId );
 }
 
 
@@ -77,32 +64,24 @@ bool SapphireApi::insertSession( const uint32_t accountId, std::string& sId )
 
 bool SapphireApi::createAccount( const std::string& username, const std::string& pass, std::string& sId )
 {
-  // get account from login name
-  if( g_charaDb.queryOne( Db::ZoneDbStatements::ACCOUNT_SEL_BY_NAME, username ) )
-    return false;
-
-  // we are clear and can create a new account
-  // get the next free account id
-  auto maxId = g_charaDb.queryOne( Db::ZoneDbStatements::ACCOUNT_SEL_MAX_ID );
-  if( !maxId )
-    return false;
-  uint32_t accountId = maxId->get< uint32_t >( 1 ) + 1;
-
-  // store the account to the db
-  g_charaDb.execute( Db::ZoneDbStatements::ACCOUNT_INS, accountId, username, pass,
-                           static_cast< uint32_t >( time( nullptr ) ) );
-
-
-  if( !login( username, pass, sId ) )
-    return false;
-
-  return true;
+  try
+  {
+    g_charaDb.execute( Db::ACCOUNT_INS, username, pass, static_cast< uint32_t >( time( nullptr ) ) );
+  }
+  catch( const Mysql::Error& error )
+  {
+    if( error.code() == 1062 )
+      return false;
+    throw;
+  }
+  return login( username, pass, sId );
 }
 
-int SapphireApi::createCharacter( const uint32_t accountId, const std::string& name,
-                                  const std::string& infoJson,
-                                  const uint32_t gmRank )
+SapphireApi::CharacterIds SapphireApi::createCharacter( const uint32_t accountId, const std::string& name,
+                                                        const std::string& infoJson, const uint32_t gmRank )
 {
+  if( name.empty() || name.size() > 32 || name.find( '\0' ) != std::string::npos )
+    throw std::invalid_argument( "Invalid character name" );
   Api::PlayerMinimal newPlayer;
 
   newPlayer.setAccountId( accountId );
@@ -165,57 +144,53 @@ int SapphireApi::createCharacter( const uint32_t accountId, const std::string& n
   newPlayer.setTribe( tmpVector2.at( 5 ) );
   newPlayer.setGmRank( Sapphire::Common::isOfflineSession() ? 0 : gmRank );
 
-  // Reserve the offline profile before leasing a transaction connection.
-  const auto offlineId = Common::isOfflineSession() ? getOfflineCharacterId( true ) : 0;
   g_charaDb.transaction( [&]( Db::Transaction& tx )
   {
-    // Lock the high end of the character primary key before choosing the next IDs.
-    auto last = tx.queryOne( "SELECT CharacterId FROM charainfo ORDER BY CharacterId DESC LIMIT 1 FOR UPDATE" );
-    newPlayer.setCharacterId( offlineId ? offlineId :
-                              last ? std::max( FirstCharacterId, last->get< uint64_t >( 1 ) + 1 ) : FirstCharacterId );
+    auto ids = tx.queryOne( "SELECT LastEntity, LastCharacter, LastOffline FROM charactersequence WHERE Id = 1 FOR UPDATE" );
+    if( !ids || ids->get< uint32_t >( 1 ) == UINT32_MAX )
+      throw std::runtime_error( "Unable to allocate character IDs" );
 
-    auto entity = tx.queryOne( "SELECT COALESCE(MAX(EntityId), 0) FROM charainfo" );
-    if( !entity )
-      throw std::runtime_error( "Failed to allocate character entity ID" );
-    newPlayer.setId( std::max( FirstEntityId, entity->get< uint32_t >( 1 ) + 1 ) );
-
+    const bool offline = Common::isOfflineSession();
+    newPlayer.setId( ids->get< uint32_t >( 1 ) + 1 );
+    newPlayer.setCharacterId( offline ? getOfflineCharacterId( ids->get< uint64_t >( 3 ) )
+                                      : nextCharacterId( ids->get< uint64_t >( 2 ) ) );
+    tx.execute( "UPDATE charactersequence SET LastEntity = " + std::to_string( newPlayer.getId() ) +
+                ( offline ? ", LastOffline = " : ", LastCharacter = " ) +
+                std::to_string( newPlayer.getCharacterId() ) + " WHERE Id = 1" );
     newPlayer.saveAsNew( tx );
   } );
 
-  return newPlayer.getAccountId();
+  return { newPlayer.getId(), newPlayer.getCharacterId() };
 }
 
-void SapphireApi::deleteCharacter( std::string name, const uint32_t accountId )
+bool SapphireApi::deleteCharacter( const std::string& name, uint32_t accountId )
 {
-  PlayerMinimal deletePlayer;
-  auto charList = getCharList( accountId );
-  for( uint32_t i = 0; i < charList.size(); i++ )
+  bool deleted = false;
+  g_charaDb.transaction( [&]( Db::Transaction& tx )
   {
-    PlayerMinimal tmpPlayer = charList.at( i );
+    auto matches = tx.query( Db::CHARA_LOCK_FOR_DELETE, accountId, name );
+    if( matches.size() != 1 )
+      return;
 
-    if( tmpPlayer.getName() == name )
-    {
-      deletePlayer = tmpPlayer;
-      break;
-    }
-  }
+    const auto id = ( *matches.begin() ).get< uint64_t >( 1 );
+    if( !id )
+      return;
 
-  auto id = deletePlayer.getCharacterId();
+    // Do not orphan an estate, company, stored furnishing or linkshell. Their
+    // owners must transfer them or leave before deleting this character.
+    auto allowed = tx.queryOne( Db::CHARA_CAN_DELETE, id, id, id, id, id, id, id );
+    if( !allowed || !allowed->get< bool >( 1 ) )
+      return;
 
-  g_charaDb.asyncExecute( "DELETE FROM charainfo WHERE CharacterId = " + std::to_string( id ) + ";" );
-  g_charaDb.asyncExecute( "DELETE FROM characlass WHERE CharacterId = " + std::to_string( id ) + ";" );
-  g_charaDb.asyncExecute( "DELETE FROM charaglobalitem WHERE CharacterId = " + std::to_string( id ) + ";" );
-  g_charaDb.asyncExecute( "DELETE FROM charainfoblacklist WHERE CharacterId = " + std::to_string( id ) + ";" );
-  g_charaDb.asyncExecute( "DELETE FROM charainfofriendlist WHERE CharacterId = " + std::to_string( id ) + ";" );
-  g_charaDb.asyncExecute( "DELETE FROM charainfolinkshell WHERE CharacterId = " + std::to_string( id ) + ";" );
-  g_charaDb.asyncExecute( "DELETE FROM charainfosearch WHERE CharacterId = " + std::to_string( id ) + ";" );
-  g_charaDb.asyncExecute( "DELETE FROM charaitemcrystal WHERE CharacterId = " + std::to_string( id ) + ";" );
-  g_charaDb.asyncExecute( "DELETE FROM charaiteminventory WHERE CharacterId = " + std::to_string( id ) + ";" );
-  g_charaDb.asyncExecute( "DELETE FROM charaitemgearset WHERE CharacterId = " + std::to_string( id ) + ";" );
-  g_charaDb.asyncExecute( "DELETE FROM charaquest WHERE CharacterId = " + std::to_string( id ) + ";" );
-  g_charaDb.asyncExecute( "DELETE FROM charainfoachievement WHERE CharacterId = " + std::to_string( id ) + ";" );
-  g_charaDb.asyncExecute( "DELETE FROM charaitemcurrency WHERE CharacterId = " + std::to_string( id ) + ";" );
-  g_charaDb.asyncExecute( "DELETE FROM charamonsternote WHERE CharacterId = " + std::to_string( id ) + ";" );
+    const auto where = " WHERE CharacterId = " + std::to_string( id );
+    for( const char* table : { "characlass", "charaglobalitem", "charainfoblacklist", "charainfofriendlist",
+                               "charainfolinkshell", "charainfosearch", "charaitemcrystal", "charaiteminventory",
+                               "charaitemgearset", "charaquest", "charainfoachievement", "charaitemcurrency",
+                               "charamonsternote", "charastatus", "charatribaljournal", "charainfo" } )
+      tx.execute( "DELETE FROM " + std::string( table ) + where );
+    deleted = true;
+  } );
+  return deleted;
 }
 
 std::vector< PlayerMinimal > SapphireApi::getCharList( uint32_t accountId )
@@ -241,17 +216,19 @@ bool SapphireApi::checkNameTaken( std::string_view name )
 
 uint32_t SapphireApi::getNextEntityId()
 {
-  auto result = g_charaDb.queryOne( "SELECT MAX(EntityId) FROM charainfo" );
-  return result ? std::max( FirstEntityId, result->get< uint32_t >( 1 ) + 1 ) : FirstEntityId;
+  auto ids = g_charaDb.queryOne( "SELECT LastEntity FROM charactersequence WHERE Id = 1" );
+  if( !ids || ids->get< uint32_t >( 1 ) == UINT32_MAX )
+    throw std::runtime_error( "Unable to preview entity ID" );
+  return ids->get< uint32_t >( 1 ) + 1;
 }
 
-uint64_t SapphireApi::getNextCharaId( bool allocate )
+uint64_t SapphireApi::getNextCharaId()
 {
-  if( Common::isOfflineSession() )
-    return getOfflineCharacterId( allocate );
-
-  auto result = g_charaDb.queryOne( "SELECT MAX(CharacterId) FROM charainfo" );
-  return result ? std::max( FirstCharacterId, result->get< uint64_t >( 1 ) + 1 ) : FirstCharacterId;
+  auto ids = g_charaDb.queryOne( "SELECT LastCharacter, LastOffline FROM charactersequence WHERE Id = 1" );
+  if( !ids )
+    throw std::runtime_error( "Missing character sequence" );
+  return Common::isOfflineSession() ? getOfflineCharacterId( ids->get< uint64_t >( 2 ) )
+                                     : nextCharacterId( ids->get< uint64_t >( 1 ) );
 }
 
 int SapphireApi::checkSession( const std::string& sId )

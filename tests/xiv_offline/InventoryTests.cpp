@@ -1,8 +1,6 @@
 #include "TestSuites.h"
 
 #include <Actor/Player.h>
-#include <thread>
-#include <chrono>
 #include <Action/AdditionalActions.h>
 #include <Action/ActionResultBuilder.h>
 #include <Action/ItemAction.h>
@@ -417,22 +415,9 @@ namespace Sapphire::World::Tests
       const bool allocated = player.allocateAttribute( static_cast< uint32_t >( ClassJob::Lancer ), 0, 7 );
       player.updateDbClass();
       player.getBorrowAction().fill( 0 );
-      // Class updates use the async pool. Load a fresh actor once the write is visible.
       auto fresh = Entity::make_Player();
       fresh->setClassJob( ClassJob::Dragoon );
-      const auto waitStart = std::chrono::steady_clock::now();
-      const auto deadline = waitStart + std::chrono::seconds( 15 );
-      bool loaded = false;
-      while( !loaded && std::chrono::steady_clock::now() < deadline )
-      {
-        loaded = fresh->loadClassData() && fresh->getPhysicalBonus()[ 0 ] == 7;
-        if( !loaded )
-          std::this_thread::sleep_for( std::chrono::milliseconds( 10 ) );
-      }
-      const auto waited = std::chrono::steady_clock::now() - waitStart;
-      if( waited > std::chrono::seconds( 1 ) )
-        Logger::info( "Class reload wait {} ms",
-          std::chrono::duration_cast< std::chrono::milliseconds >( waited ).count() );
+      const bool loaded = fresh->loadClassData() && fresh->getPhysicalBonus()[ 0 ] == 7;
       const bool restored = player.loadClassData();
       db.execute( "DELETE FROM characlass" + where );
       const bool borrowRestored = player.getBorrowAction() == saved;
