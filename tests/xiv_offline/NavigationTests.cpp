@@ -13,6 +13,7 @@
 #include <Util/UtilMath.h>
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
 #include <set>
 
 using namespace Sapphire;
@@ -441,7 +442,21 @@ namespace
     if( !zone )
       zone = mgr.createTerritoryInstance( 140 );
     auto nav = zone ? zone->getNaviProvider() : nullptr;
-    if( !nav || nav->addAgent( { 5000.f, 80.f, 5000.f }, 0.5f ) != -1 )
+    if( !nav )
+    {
+      Logger::error( "Missing Western Thanalan navigation. Run Options > Build navigation." );
+      return false;
+    }
+
+    // Legacy navigation receipts can be valid without the wall triangles this test exercises.
+    const auto& map = nav->getInternalName();
+    const auto sight = std::filesystem::path( nav->getNaviPath() ) / map / ( map + ".visibility" );
+    if( !std::filesystem::is_regular_file( sight ) || !std::filesystem::file_size( sight ) )
+    {
+      Logger::error( "Missing {}. Run Options > Build navigation to upgrade the sight data.", sight.string() );
+      return false;
+    }
+    if( nav->addAgent( { 5000.f, 80.f, 5000.f }, 0.5f ) != -1 )
       return false;
 
     // Even with the original layout, the fallback must find the side
