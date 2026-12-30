@@ -679,30 +679,18 @@ void Player::insertDbQuest( const World::Quest& quest, uint8_t index ) const
 
 ItemPtr Player::createItem( uint32_t catalogId, uint32_t quantity, bool isHq )
 {
-  auto& exdData = Common::Service< Data::ExdData >::ref();
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto& itemMgr = Common::Service< World::Manager::ItemMgr >::ref();
-
-  auto itemInfo = exdData.getRow< Excel::Item >( catalogId );
-
-  if( !itemInfo )
+  if( !Common::Service< Data::ExdData >::ref().getRow< Excel::Item >( catalogId ) )
     return nullptr;
 
-  uint8_t flags = isHq ? 1 : 0;
-
-  ItemPtr pItem = make_Item( itemMgr.getNextUId(), catalogId, isHq );
-
-  pItem->setStackSize( quantity );
-
-  // The next award may immediately query MAX(ItemId) or merge into this stack.
-  db.execute( "INSERT INTO charaglobalitem ( CharacterId, itemId, catalogId, stack, flags ) VALUES ( " +
-                     std::to_string( m_characterId ) + ", " +
-                     std::to_string( pItem->getUId() ) + ", " +
-                     std::to_string( pItem->getId() ) + ", " +
-                     std::to_string( quantity ) + ", " +
-                     std::to_string( flags ) + ");" );
-
-  return pItem;
+  ItemPtr item;
+  commitChange( [&]( Db::Transaction& tx )
+  {
+    tx.execute( Db::CHARA_ITEMGLOBAL_INS, m_characterId, catalogId, quantity, isHq );
+    item = make_Item( tx.lastInsertId(), catalogId, isHq );
+    item->setStackSize( quantity );
+    return true;
+  } );
+  return item;
 }
 
 namespace
@@ -903,7 +891,8 @@ bool Player::loadInventory()
 
       if( !currItem )
       {
-        currItem = createItem( currencyTypeToItem( static_cast< Common::CurrencyType >( i ) ) );
+        // Currency slots are balances, not rows in charaglobalitem.
+        currItem = make_Item( 0, currencyTypeToItem( static_cast< Common::CurrencyType >( i ) ) );
         m_storageMap[ Currency ]->setItem( slot, currItem );
       }
 

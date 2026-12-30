@@ -188,7 +188,7 @@ void Sapphire::Db::ZoneDbConnection::prepareStatements( Session& session )
 
   /// ITEM GLOBAL
   prepareStatement( CHARA_ITEMGLOBAL_INS,
-                    "INSERT INTO charaglobalitem ( CharacterId, ItemId, catalogId, stack, UPDATE_DATE ) VALUES ( ?, ?, ?, ?, NOW() );",
+                    "INSERT INTO charaglobalitem ( CharacterId, catalogId, stack, flags, UPDATE_DATE ) VALUES ( ?, ?, ?, ?, NOW() );",
                     CONNECTION_SYNC );
 
   prepareStatement( CHARA_ITEMGLOBAL_SELECT,

@@ -23,15 +23,6 @@ namespace Sapphire::World::Manager
     void sendInventoryContainer( Sapphire::Entity::Player& player, Sapphire::ItemContainerPtr container );
 
     /*!
-     * @brief Creates an item, saves it to the global item table and returns a ptr to the created item
-     * @param player The player that will 'own' the item
-     * @param catalogId The ID for the item, see item.exd
-     * @param quantity how much item to make
-     * @return An ItemPtr to the newly created item
-     */
-    Sapphire::ItemPtr createItem( Entity::Player& player, uint32_t catalogId, uint32_t quantity = 1 );
-
-    /*!
      * @brief Commits a housing containers contents to the db
      * @param ident The identity of the owner of the container
      * @param container The container to save to the db
@@ -63,13 +54,6 @@ namespace Sapphire::World::Manager
      * @param item The item to remove the position from.
      */
     void removeHousingItemPosition( Sapphire::Inventory::HousingItem& item );
-
-    /*!
-     * @brief Saves an item to the global item table
-     * @param player The player which owns the item
-     * @param item The item to save
-     */
-    void saveItem( Entity::Player& player, ItemPtr item );
 
   private:
     /*!

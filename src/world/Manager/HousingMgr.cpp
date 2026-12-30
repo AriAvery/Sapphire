@@ -643,7 +643,9 @@ bool HousingMgr::initHouseModels( Entity::Player& player, LandPtr land, uint32_t
       if( itemIt.second == 0 )
         continue;
 
-      auto pItem = invMgr.createItem( player, static_cast< uint32_t >( itemIt.second ) );
+      auto pItem = player.createItem( static_cast< uint32_t >( itemIt.second ) );
+      if( !pItem )
+        return false;
 
       container->setItem( static_cast< uint8_t >( itemIt.first ), pItem );
     }
@@ -1143,10 +1145,6 @@ bool HousingMgr::placeExternalItem( Entity::Player& player, Inventory::HousingIt
 
   // add item to inv
   container->setItem( static_cast< uint8_t >( freeSlot ), item );
-
-  // we need to save the item again as removing it from the container on the player will remove it from charaglobalitem
-  // todo: this needs to be handled a bit better as it might be possible to overwrite another item that is created in the meantime
-  invMgr.saveItem( player, item );
 
   invMgr.sendInventoryContainer( player, container );
   invMgr.saveHousingContainer( ident, container );

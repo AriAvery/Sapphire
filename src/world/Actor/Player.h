@@ -943,6 +943,8 @@ namespace Sapphire::Entity
 
     PlayerChange* m_change = nullptr;
     void flushInventory( Common::InventoryType type );
+    ItemPtr grantItem( uint32_t catalogId, uint32_t quantity, bool isHq, bool silent, bool canMerge, const Item* soldEquipment );
+    bool takeItem( uint32_t catalogId, uint32_t quantity, bool isHq );
     InventoryMap m_storageMap;
 
     Common::Vector3 m_prevPos{};

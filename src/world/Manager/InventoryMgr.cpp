@@ -83,24 +83,6 @@ void InventoryMgr::sendInventoryContainer( Entity::Player& player, ItemContainer
   server.queueForPlayer( player.getCharacterId(), itemSizePacket );
 }
 
-ItemPtr InventoryMgr::createItem( Entity::Player& player, uint32_t catalogId, uint32_t quantity )
-{
-  auto& pExdData = Common::Service< Data::ExdData >::ref();
-  auto& itemMgr = Common::Service< ItemMgr >::ref();
-  auto itemInfo = pExdData.getRow< Excel::Item >( catalogId );
-
-  if( !itemInfo )
-    return nullptr;
-
-  auto item = make_Item( itemMgr.getNextUId(), catalogId );
-
-  item->setStackSize( std::max< uint32_t >( 1, quantity ) );
-
-  saveItem( player, item );
-
-  return item;
-}
-
 void InventoryMgr::saveHousingContainer( Common::LandIdent ident, ItemContainerPtr container )
 {
   auto u64ident = *reinterpret_cast< uint64_t* >( &ident );
@@ -152,10 +134,4 @@ void InventoryMgr::removeHousingItemPosition( Inventory::HousingItem& item )
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
 
   db.execute( Db::LAND_INV_DEL_ITEMPOS, item.getUId() );
-}
-
-void InventoryMgr::saveItem( Entity::Player& player, ItemPtr item )
-{
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  db.execute( Db::CHARA_ITEMGLOBAL_INS, player.getId(), item->getUId(), item->getId(), item->getStackSize() );
 }
