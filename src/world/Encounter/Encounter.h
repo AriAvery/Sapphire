@@ -197,6 +197,14 @@ namespace Sapphire::World::Encounter
     uint32_t amount{ 0 };
   };
 
+  enum class FateHpScaling : uint8_t
+  {
+    Fixed,
+    Group,
+    Boss,
+    BossAdd
+  };
+
   struct EncounterBNpc
   {
     uint32_t layoutId;
@@ -218,7 +226,7 @@ namespace Sapphire::World::Encounter
     bool combatAlly{ false };
     bool priorityTarget{ false };
     uint32_t initialHp{ 0 };
-    bool scaleHp{ false };
+    FateHpScaling hpScaling{ FateHpScaling::Fixed };
   };
 
   struct EncounterWave {

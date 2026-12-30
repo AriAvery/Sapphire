@@ -447,6 +447,24 @@ namespace Sapphire::World::Encounter
         npc.initialHp = positive( actor.at( "initialHp" ) );
         require( npc.initialHp <= npc.hp, "Initial HP exceeds actor maximum" );
       }
+      if( actor.contains( "hpScaling" ) )
+      {
+        require( def.fate.id && npc.type == Common::BNpcType::Enemy, "HP scaling requires a FATE enemy" );
+        const auto& scaling = actor.at( "hpScaling" );
+        if( scaling == "group" )
+        {
+          npc.hpScaling = FateHpScaling::Group;
+        }
+        else if( scaling == "boss" )
+        {
+          npc.hpScaling = FateHpScaling::Boss;
+        }
+        else
+        {
+          require( scaling == "bossAdd", "Invalid FATE HP scaling" );
+          npc.hpScaling = FateHpScaling::BossAdd;
+        }
+      }
       npc.spawnEvent = binding.value( "spawnEvent", std::string{} );
       npc.despawnEvent = binding.value( "despawnEvent", std::string{} );
       npc.targetInstigator = binding.value( "targetInstigator", false );
@@ -537,10 +555,6 @@ namespace Sapphire::World::Encounter
           }
         }
       }
-      npc.scaleHp = actor.value( "scaleHp", false );
-      require( !npc.scaleHp || ( def.fate.id && npc.type == Common::BNpcType::Enemy && !npc.initialHp &&
-                                 npc.onDefeat.type == FateDefeat::Type::Advance ),
-               "HP scaling requires a full-health FATE enemy that advances the objective" );
       def.participants.emplace_back( npc );
     }
     require( required != ( def.ambient || def.fate.id ), "Only boss encounters must have a required participant" );

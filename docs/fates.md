@@ -138,12 +138,15 @@ Ordinary draws prefer eligible events that have been absent longest, including a
 
 ## Enemy HP
 
-Set `scaleHp` to `true` on a full-health enemy with an `advanceFate` defeat action. Its `hp` is the maximum at four contributors. Leave the flag out for fixed HP, including friendly actors.
+Set `hpScaling` on a FATE enemy to select its curve. The enemy's `hp` is its maximum at four contributors. A specified `initialHp` keeps the same fraction of that maximum. Omit `hpScaling` for fixed HP, including friendly actors. The defeat action and `completion.trackHpLayout` do not affect the curve.
 
-When a FATE succeeds, the server counts players who still have positive credit in the territory. Each player counts once. Every wave of the next run of that FATE uses the same count. The server uses the solo tier on the first run, after a failure or after a clear with no credited players.
+Where observations leave several possible base values, the timelines use estimates from comparable enemies and levels. Some targets retain fixed HP based on repeated encounters, including the gates in [Breaching the Hive](../data/encounterTimelines/fates/f1f3/159.json).
 
-- Group enemies keep their base HP through four contributors. The percentage then grows with the square root of the count up to 16 contributors. From 16 to 40 it grows linearly, reaching 500% at 40.
-- The enemy named by `completion.trackHpLayout` uses the boss curve, starting at 28% solo. The model stops at the highest observed tier of 80 contributors. The exact upper limit is uncertain.
+When a FATE succeeds, the server counts players who still have positive credit in the territory. Each player counts once. Every wave of the next run of that FATE uses the same count. Behemoth keeps the opening tier when he retreats, so the second phase starts at half of the same maximum HP. The server uses the solo tier on the first run, after a failure or after a clear with no credited players.
+
+- `group` keeps base HP through four contributors. The percentage then grows with the square root of the count up to 16 contributors. From 16 to 40 it grows linearly, reaching 500% at 40.
+- `boss` uses 28%, 52%, 76% and 100% for one to four contributors. Each additional contributor adds 12.5 percentage points. The cap at 80 contributors is an estimate.
+- `bossAdd` starts at 62%, reaches 100% at four contributors and gains 25 percentage points per contributor up to 40. In [There's Something about Lou](../data/encounterTimelines/fates/f1f1/142.json), the large and medium enemies use `boss` and the small ones use `bossAdd`.
 
 [The server](../src/world/Fate/Fate.cpp) rounds down to a whole percentage first, then to whole HP. With seven contributors, a [Desert Peiste](../data/encounterTimelines/fates/w1f1/349.json) gets 132% of 143 HP, or 188 HP.
 

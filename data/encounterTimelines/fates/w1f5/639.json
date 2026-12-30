@@ -28,7 +28,7 @@
       "layoutId": 4143601,
       "onDefeat": [{"type": "advanceFate", "data": {"amount": 1}}],
       "hp": 2360,
-      "scaleHp": true,
+      "hpScaling": "group",
       "flags": ["NoRoam"],
       "completionRole": "supporting",
       "phases": [],

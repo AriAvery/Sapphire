@@ -17,7 +17,7 @@
       "layoutId": 4142079,
       "onDefeat": [{"type": "advanceFate", "data": {"amount": 1}}],
       "hp": 36108,
-      "scaleHp": true,
+      "hpScaling": "boss",
       "flags": ["NoRoam"],
       "completionRole": "supporting",
       "phases": [],

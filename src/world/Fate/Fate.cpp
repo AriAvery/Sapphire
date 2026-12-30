@@ -57,24 +57,44 @@ namespace Sapphire::World
       const auto count = std::clamp< size_t >( contributors, 1, 80 );
       return count <= 4 ? 4 + 24 * count : 100 + 25 * ( count - 4 ) / 2;
     }
+
+    uint32_t bossAddHpPercent( size_t contributors )
+    {
+      const auto count = std::clamp< size_t >( contributors, 1, 40 );
+      return count <= 4 ? ( 100 + 25 * count ) / 2 : 25 * count;
+    }
   }// namespace
 
   Encounter::EncounterDefinition Fate::definitionForRun() const
   {
-    // All waves use the same HP. Keep the original template for the next run.
+    // Set HP once per template so reinforcements keep the same values throughout the run.
     auto run = definition;
     for( auto& actor : run.participants )
     {
-      if( !actor.scaleHp )
+      using Encounter::FateHpScaling;
+      uint32_t percent = 100;
+      switch( actor.hpScaling )
       {
-        continue;
+        case FateHpScaling::Fixed:
+          continue;
+        case FateHpScaling::Group:
+          percent = groupHpPercent( previousContributors );
+          break;
+        case FateHpScaling::Boss:
+          percent = bossHpPercent( previousContributors );
+          break;
+        case FateHpScaling::BossAdd:
+          percent = bossAddHpPercent( previousContributors );
+          break;
       }
 
-      const auto percent = actor.layoutId == config().trackHpLayout ? bossHpPercent( previousContributors )
-                                                                    : groupHpPercent( previousContributors );
       // Round down to whole percent before applying it to the base HP.
-      const auto hp = static_cast< uint64_t >( actor.hp ) * percent / 100;
-      actor.hp = static_cast< uint32_t >( std::clamp< uint64_t >( hp, 1, UINT32_MAX ) );
+      const auto hp = std::clamp< uint64_t >( static_cast< uint64_t >( actor.hp ) * percent / 100, 1, UINT32_MAX );
+      if( actor.initialHp )
+      {
+        actor.initialHp = static_cast< uint32_t >( std::max< uint64_t >( 1, hp * actor.initialHp / actor.hp ) );
+      }
+      actor.hp = static_cast< uint32_t >( hp );
     }
     return run;
   }
