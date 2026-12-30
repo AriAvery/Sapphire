@@ -24,14 +24,7 @@ void Sapphire::House::updateHouseDb()
 {
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
 
-  // BuildTime = 1, Aetheryte = 2, Comment = 3, HouseName = 4, Endorsements = 5, HouseId = 6
-  db.asyncExecute( Db::HOUSING_HOUSE_UP,
-              static_cast< int64_t >( m_buildTime ), // BuildTime
-              m_hasAetheryte, // Aetheryte
-              m_estateComment, // Comment
-              m_estateName, // HouseName
-              uint64_t{ 0 }, // Endorsements
-              m_houseId ); // HouseId
+  db.execute( Db::HOUSING_HOUSE_UP, m_estateComment, m_estateName, m_houseId );
 }
 
 uint32_t Sapphire::House::getLandSetId() const

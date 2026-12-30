@@ -309,19 +309,24 @@ void Sapphire::Db::ZoneDbConnection::prepareStatements( Session& session )
 
   /// HOUSING
   prepareStatement( HOUSING_HOUSE_INS,
-                    "INSERT INTO house ( LandSetId, HouseId, HouseName ) VALUES ( ?, ?, ? );",
-                    CONNECTION_BOTH );
+                    "INSERT INTO house ( LandSetId, HouseName, BuildTime ) VALUES ( ?, ?, UNIX_TIMESTAMP() );",
+                    CONNECTION_SYNC );
+
+  prepareStatement( HOUSING_LINK,
+                    "UPDATE land SET HouseId = ?, Status = ?, Type = ? "
+                    "WHERE LandSetId = ? AND LandId = ? AND OwnerId = ? AND COALESCE(HouseId, 0) = ?",
+                    CONNECTION_SYNC );
 
   prepareStatement( HOUSING_HOUSE_UP,
-                    "UPDATE house SET BuildTime = ?, Aetheryte = ?, Comment = ?, HouseName = ?, Endorsements = ? WHERE HouseId = ?;",
-                    CONNECTION_BOTH );
+                    "UPDATE house SET Comment = ?, HouseName = ? WHERE HouseId = ?;",
+                    CONNECTION_SYNC );
 
   prepareStatement( HOUSING_HOUSE_DEL,
                     "DELETE from house WHERE HouseId = ?;",
                     CONNECTION_BOTH );
 
   prepareStatement( LAND_INV_SEL_ALL,
-                    "SELECT houseiteminventory.*, charaglobalitem.catalogId, charaglobalitem.stain, charaglobalitem.CharacterId, "
+                    "SELECT houseiteminventory.*, charaglobalitem.catalogId, charaglobalitem.stain, charaglobalitem.stack, charaglobalitem.flags, "
                     "landplaceditems.PosX, landplaceditems.PosY, landplaceditems.PosZ, landplaceditems.Rotation "
                     "FROM houseiteminventory "
                     "LEFT JOIN charaglobalitem "
@@ -347,20 +352,22 @@ void Sapphire::Db::ZoneDbConnection::prepareStatements( Session& session )
 
   prepareStatement( LAND_INV_UP,
                     "INSERT INTO houseiteminventory ( LandIdent, ContainerId, SlotId, ItemId ) "
-                    "VALUES ( ?, ?, ?, ? ) "
-                    "ON DUPLICATE KEY UPDATE ItemId = ?;",
-                    CONNECTION_BOTH );
+                    "VALUES ( ?, ?, ?, ? );", CONNECTION_SYNC );
 
   prepareStatement( LAND_INV_DEL,
                     "DELETE FROM houseiteminventory "
-                    "WHERE LandIdent = ? AND ContainerId = ? AND SlotId = ?;",
-                    CONNECTION_BOTH );
+                    "WHERE LandIdent = ? AND ContainerId = ? AND SlotId = ? AND ItemId = ?;",
+                    CONNECTION_SYNC );
+
+  prepareStatement( LAND_INV_OWNER, "UPDATE charaglobalitem SET CharacterId = ? WHERE ItemId = ?", CONNECTION_SYNC );
 
   prepareStatement( LAND_INV_UP_ITEMPOS,
                     "INSERT INTO landplaceditems ( ItemId, PosX, PosY, PosZ, Rotation ) "
-                    "VALUES ( ?, ?, ?, ?, ? ) "
-                    "ON DUPLICATE KEY UPDATE PosX = ?, PosY = ?, PosZ = ?, Rotation = ?;",
-                    CONNECTION_BOTH );
+                    "VALUES ( ?, ?, ?, ?, ? );", CONNECTION_SYNC );
+
+  prepareStatement( LAND_INV_MOVE,
+                    "UPDATE landplaceditems SET PosX = ?, PosY = ?, PosZ = ?, Rotation = ? WHERE ItemId = ?",
+                    CONNECTION_SYNC );
 
   prepareStatement( LAND_INV_DEL_ITEMPOS,
                     "DELETE FROM landplaceditems "

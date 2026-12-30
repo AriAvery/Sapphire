@@ -101,6 +101,7 @@ namespace Sapphire::Db
     LAND_UP,
     LANDSET_SEL,
     HOUSING_HOUSE_INS,
+    HOUSING_LINK,
     HOUSING_HOUSE_UP,
     HOUSING_HOUSE_DEL,
 
@@ -109,6 +110,8 @@ namespace Sapphire::Db
     LAND_INV_DEL,
     LAND_INV_UP,
     LAND_INV_UP_ITEMPOS,
+    LAND_INV_MOVE,
+    LAND_INV_OWNER,
     LAND_INV_DEL_ITEMPOS,
 
     LINKSHELL_SEL_ALL,
