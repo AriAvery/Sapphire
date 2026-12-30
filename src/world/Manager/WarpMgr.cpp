@@ -34,6 +34,20 @@ using namespace Sapphire::Network::ActorControl;
 using namespace Sapphire::Network::Packets;
 using namespace Sapphire::Network::Packets::WorldPackets::Server;
 
+namespace
+{
+  void sendAethernetDeparture( Entity::Player& player )
+  {
+    Common::Service< WorldServer >::ref().queueForPlayer( player.getCharacterId(),
+      makeAethernetDeparture( player.getId() ) );
+    if( !player.getGmInvis() )
+    {
+      constexpr uint32_t warpStart = 140; // ActionTimeline warp/warp_start
+      Network::Util::Packet::sendActorControl( player.getInRangePlayerIds(), player.getId(), PlayCharacterActionTimeline, warpStart );
+    }
+  }
+}
+
 void WarpMgr::requestMoveTerritory( Entity::Player& player, Common::WarpType warpType,
                                     uint32_t targetTerritoryId, Common::Vector3 targetPos, float targetRot )
 {
@@ -116,6 +130,17 @@ void WarpMgr::requestWarp( Entity::Player& player, Common::WarpType warpType, Co
 
   auto& taskMgr = Common::Service< TaskMgr >::ref();
   taskMgr.queueTask( task );
+}
+
+void WarpMgr::requestLocalAethernet( Entity::Player& player, Common::Vector3 pos, float rot )
+{
+  sendAethernetDeparture( player );
+  discardPending( player.getId() );
+  // Give the departure effect one second before WarpStart, just like a cross-zone transfer.
+  player.clearTeleportQuery();
+  auto task = makeWarpTask( player, WarpType::WARP_TYPE_TOWN_TRANSLATE, pos, rot, 1000, true );
+  m_pending[ player.getId() ] = { player.getAsPlayer(), task, WarpType::WARP_TYPE_TOWN_TRANSLATE, player.getTerritoryId(), 0 };
+  Common::Service< TaskMgr >::ref().queueTask( task );
 }
 
 void WarpMgr::cancelWarp( Entity::Player& player )
@@ -346,29 +371,15 @@ bool WarpMgr::tryTeleport( Entity::Player& player, uint16_t aetheryteId, uint8_t
     player.removeCurrency( CurrencyType::Gil, gil );
   }
 
-  if( teleportType == 2 )
-  {
-    Common::Service< WorldServer >::ref().queueForPlayer( player.getCharacterId(),
-      makeAethernetDeparture( player.getId() ) );
-    if( !player.getGmInvis() )
-    {
-      constexpr uint32_t warpStart = 140; // ActionTimeline warp/warp_start
-      Network::Util::Packet::sendActorControl( player.getInRangePlayerIds(), player.getId(), PlayCharacterActionTimeline, warpStart );
-    }
-  }
-
   if( sameTerritory && teleportType == 2 )
-  {
-    discardPending( player.getId() );
-    // Cross-zone transfers already wait one second before WarpStart.
-    player.clearTeleportQuery();
-    auto task = makeWarpTask( player, warpType, pos, rot, 1000, true );
-    m_pending[ player.getId() ] = { player.getAsPlayer(), task, warpType, player.getTerritoryId(), 0 };
-    Common::Service< TaskMgr >::ref().queueTask( task );
-  }
+    requestLocalAethernet( player, pos, rot );
   else if( sameTerritory )
     requestWarp( player, warpType, pos, rot );
   else
+  {
+    if( teleportType == 2 )
+      sendAethernetDeparture( player );
     requestMoveTerritory( player, warpType, destination->getGuId(), pos, rot );
+  }
   return true;
 }

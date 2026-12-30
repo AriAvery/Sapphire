@@ -6,7 +6,7 @@
     "type": "cylinder",
     "center": [
       165.35,
-      14.0,
+      14,
       -83.2
     ],
     "radius": 37,
@@ -28,24 +28,13 @@
   "selectors": [],
   "mechanics": {},
   "actors": [
-    {
-      "id": 1,
-      "name": "Karlabos1",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 4887906,
-      "hp": 15000,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    }
+    {"id": 1, "name": "Enemy1", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 4887906, "hp": 123287, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 2, "name": "Enemy2", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002801, "hp": 2778, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Invisible", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 3, "name": "Enemy3", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002802, "hp": 2778, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Invisible", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 4, "name": "Enemy4", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002803, "hp": 2778, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Invisible", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []}
   ],
-  "actions": []
+  "actions": [],
+  "combatProfiles": [
+    {"nameId": 3014, "baseId": 3258, "autoAttackId": 872, "intervalMs": 3000, "range": 3}
+  ]
 }

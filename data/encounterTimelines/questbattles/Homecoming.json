@@ -113,7 +113,7 @@
                 "data": {
                   "instance": "duty",
                   "function": "finish",
-                  "args": {"scene": 0}
+                  "args": {"scene": 8}
                 }
               }
             }

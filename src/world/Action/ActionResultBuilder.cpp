@@ -273,6 +273,10 @@ void ActionResultBuilder::damage( Entity::CharaPtr& effectTarget, Entity::CharaP
     if( auto foe = recipient->getStatusEffectById( 140 ) )
       amount = amount * ( 100 + foe->getParam() ) / 100;
 
+  if( m_actionId == 3217 && m_sourceChara->isBattleNpc() )
+    if( auto fire = recipient->getStatusEffectById( 621 ); fire && fire->getSrcActorId() == m_sourceChara->getId() )
+      amount = amount * ( 100 + 20 * fire->getParam() ) / 100;
+
   // Repeat only the primary damage result. The script, TP cost and
   // secondary effects are evaluated once, including for Iron Jaws.
   unsigned strikes = 1;

@@ -1,48 +1,58 @@
 #include <ScriptObject.h>
 #include <Actor/Player.h>
-
 #include <Exd/ExdData.h>
-#include <Territory/HousingZone.h>
-#include <Manager/PlayerMgr.h>
-#include <Service.h>
+#include <Manager/WarpMgr.h>
+#include <Territory/InstanceObjectCache.h>
+#include <Territory/Territory.h>
 
 using namespace Sapphire;
 
-class HousingAethernet :
-  public Sapphire::ScriptAPI::EventScript
+namespace Excel
+{
+  // ExdData infers the client sheet name from the type name.
+  struct Aethernet : AethernetStruct {};
+}
+
+class HousingAethernet : public ScriptAPI::EventScript
 {
 public:
-  HousingAethernet() :
-    Sapphire::ScriptAPI::EventScript( 0x001E0000 )
-  {
-  }
+  HousingAethernet() : EventScript( 0x001E0000 ) {}
 
   void onTalk( uint32_t eventId, Entity::Player& player, uint64_t actorId ) override
   {
-    eventMgr().playScene( player, eventId, 0, HIDE_HOTBAR | NO_DEFAULT_CAMERA, [this, eventId]( Entity::Player& player, const Event::SceneResult& result )
-    {
-      auto& exdData = Common::Service< Sapphire::Data::ExdData >::ref();
-
-      auto housingZoneId = player.getTerritoryTypeId();
-      auto activeLand = player.getActiveLand();
-
+    const auto ward = player.getTerritoryId();
+    const auto district = player.getTerritoryTypeId();
+    if( !teriMgr().isHousingTerritory( district ) )
       return;
-      // param2 is the index starting from 0 inside housingaethernet.exd, but the ID column starts at 0x001E0000........ wtf
-      /*auto pHousingAethernet = exdData.getRow< Excel::HousingAethernet >( getId() + result.param2 );
-      if( !pHousingAethernet )
-        return;
 
-      // check we're teleporting to the same territorytype
-      if( player.getTerritoryTypeId() != pHousingAethernet->territoryType )
-        return;
+    eventMgr().playScene( player, eventId, 0, HIDE_HOTBAR | NO_DEFAULT_CAMERA,
+      [ this, eventId, ward, district ]( Entity::Player& player, const Event::SceneResult& result ) {
+        if( result.errorCode || player.getTerritoryId() != ward || player.getTerritoryTypeId() != district ||
+            result.numOfResults > result.results.size() || player.hasCondition( Common::PlayerCondition::BetweenAreas ) )
+          return;
 
-      // todo: this needs to be done properly and used queued zoning + aethernet animation
-      // moving a player inside an event will crash the game so we end it here
-      player.eventFinish( eventId, 1 );
+        // The housing selection is an Aethernet row index, not an Aetheryte ID.
+        uint32_t index = 0;
+        if( result.numOfResults == 1 )
+          index = result.getResult( 0 );
+        else if( result.numOfResults == 2 && ( result.getResult( 0 ) == 1 || result.getResult( 0 ) == 4 ) )
+          index = result.getResult( 1 );
+        if( !index || index > UINT16_MAX )
+          return;
 
-      auto& playerMgr = Common::Service< Sapphire::World::Manager::PlayerMgr >::ref();
-      playerMgr.movePlayerToLandDestination( player, pHousingAethernet->level, housingZone->getWardNum() );*/
-    } );
+        auto zone = teriMgr().getTerritoryByGuId( ward );
+        if( !zone || zone->getTerritoryTypeId() != district )
+          return;
+        auto destination = exdData().getRow< Excel::Aethernet >( getId() + index );
+        if( !destination )
+          return;
+        auto landing = instanceObjectCache().getPopRangeInfo( destination->data().PopRange );
+        if( !landing || landing->m_territoryTypeId != district )
+          return;
+
+        eventMgr().eventFinish( player, eventId, 1 );
+        warpMgr().requestLocalAethernet( player, landing->m_pos, landing->m_rotation );
+      } );
   }
 };
 

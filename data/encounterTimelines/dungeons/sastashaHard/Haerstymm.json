@@ -1,0 +1,49 @@
+{
+  "version": 31,
+  "key": "Haerstymm",
+  "name": "Haerstymm",
+  "arena": {
+    "type": "cylinder",
+    "center": [
+      -298,
+      6,
+      269
+    ],
+    "radius": 34,
+    "height": 23
+  },
+  "completion": {
+    "type": "allRequiredDefeated"
+  },
+  "linkParticipants": true,
+  "lockout": {
+    "enabled": false,
+    "delayMs": 15000,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {"id": 1, "name": "Enemy1", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002881, "hp": 24111, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 2, "name": "Enemy2", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002885, "hp": 3444, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true},
+    {"id": 3, "name": "Enemy3", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002886, "hp": 3444, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true},
+    {"id": 4, "name": "Enemy4", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002887, "hp": 3444, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true},
+    {"id": 5, "name": "Enemy5", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002888, "hp": 3444, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true},
+    {"id": 6, "name": "Enemy6", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002889, "hp": 3444, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true}
+  ],
+  "actions": [
+    {"nameId": 3013, "baseId": 3283, "actionId": 43, "initialDelayMs": 6900, "cooldownMs": 31000, "range": 6, "fallbackPotency": 45},
+    {"nameId": 3013, "baseId": 3283, "actionId": 3163, "initialDelayMs": 15600, "cooldownMs": 31000, "range": 20, "fallbackPotency": 45},
+    {"nameId": 3013, "baseId": 3283, "actionId": 2188, "initialDelayMs": 4700, "cooldownMs": 26800, "range": 6, "fallbackPotency": 125, "targetSelf": true},
+    {"nameId": 3013, "baseId": 3283, "actionId": 1003, "initialDelayMs": 10900, "cooldownMs": 26800, "range": 5, "fallbackPotency": 135, "targetSelf": true},
+    {"nameId": 3013, "baseId": 3283, "actionId": 1005, "initialDelayMs": 20100, "cooldownMs": 26800, "range": 6, "fallbackPotency": 150, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 3004, "baseId": 3274, "autoAttackId": 872, "intervalMs": 3000, "range": 3},
+    {"nameId": 3013, "baseId": 3283, "autoAttackId": 870, "intervalMs": 3000, "range": 3}
+  ]
+}

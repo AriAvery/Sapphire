@@ -718,7 +718,7 @@
                 "data": {
                   "instance": "duty",
                   "function": "finish",
-                  "args": {"scene": 0, "protect": ["JOYE_01", "ROSTNSTHAL_01", "STEPHANIVIEN_01", "SEREST_01", "TEDALGRINCHE_01"]}
+                  "args": {"scene": 8, "protect": ["JOYE_01", "ROSTNSTHAL_01", "STEPHANIVIEN_01", "SEREST_01", "TEDALGRINCHE_01"]}
                 }
               }
             }

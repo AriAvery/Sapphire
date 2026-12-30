@@ -363,6 +363,39 @@ bool Action::Action::init( uint16_t fallbackPotency, const ActionEntry* enemySki
     }
   }
 
+  if( m_pSource->isBattleNpc() && m_pSource->getTerritoryTypeId() == 367 )
+  {
+    if( getId() == 2893 )
+    {
+      m_lutEntry.potency = 0;
+      auto& power = m_lutEntry.statuses.caster.emplace_back();
+      power.id = 53;
+      power.duration = power.maxDuration = 6000;
+      power.flag = static_cast< uint32_t >( StatusEffectFlag::BuffCategory ) |
+                   static_cast< uint32_t >( StatusEffectFlag::RemoveOnDeath );
+      power.modifiers.push_back( { Common::ParamModifier::DamageDealtPercent, 15 } );
+    }
+    else if( ( getId() == 410 || getId() == 3255 || getId() == 3256 ) && m_lutEntry.statuses.target.empty() )
+    {
+      auto& status = m_lutEntry.statuses.target.emplace_back();
+      status.id = getId() == 410 ? 1 : 18;
+      status.duration = status.maxDuration = getId() == 410 ? 9000 : 15000;
+      status.statusRefreshPolicy = 1;
+      status.flag = static_cast< uint32_t >( StatusEffectFlag::DebuffCategory ) |
+                    static_cast< uint32_t >( StatusEffectFlag::RemoveOnDeath ) |
+                    static_cast< uint32_t >( StatusEffectFlag::CanDispel );
+      if( getId() == 410 )
+        status.flag |= static_cast< uint32_t >( StatusEffectFlag::LockMovement ) |
+                       static_cast< uint32_t >( StatusEffectFlag::LockActions );
+      else
+        status.modifiers.push_back( { Common::ParamModifier::TickDamage, 30 } );
+    }
+  }
+
+  // Stranger Tides is a type-zero announcement. The spout owns World's End.
+  if( getId() == 3266 && m_pSource->isBattleNpc() && m_pSource->getTerritoryTypeId() == 387 )
+    m_castType = CastType::SingleTarget;
+
   if( m_pSource->isBattleNpc() && m_pSource->getTerritoryTypeId() == 371 )
   {
     // Frost Bombs share 872 with Wandil but hit for about a quarter
@@ -1858,6 +1891,24 @@ void Action::Action::buildActionResults()
       {
         m_actionResultBuilder->fixedDamage( pTarget, potency / static_cast< uint32_t >( m_hitActors.size() ) );
         continue;
+      }
+      // Qarn Hard needles share a fixed damage pool among the players hit.
+      if( m_pSource->isBattleNpc() && m_pSource->getTerritoryTypeId() == 367 )
+      {
+        const auto baseId = m_pSource->getAsBNpc()->getBNpcBaseId();
+        uint32_t pool = 0;
+        if( getId() == 3104 && baseId == 3346 )
+          pool = 5000;
+        else if( getId() == 3106 && baseId == 3348 )
+          pool = 3000;
+        else if( getId() == 3105 && baseId == 3348 )
+          pool = 100000;
+        if( pool )
+        {
+          const auto hits = static_cast< uint32_t >( std::max< size_t >( 1, m_hitActors.size() ) );
+          m_actionResultBuilder->fixedDamage( pTarget, pool / hits );
+          continue;
+        }
       }
       auto hitPotency = potency;
       if( getId() == 2890 && m_pSource->isPlayer() )

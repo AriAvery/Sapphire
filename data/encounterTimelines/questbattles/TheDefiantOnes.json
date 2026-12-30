@@ -511,7 +511,7 @@
               "timepoint": {
                 "type": "mechanic",
                 "startTime": 0,
-                "data": {"instance": "duty", "function": "finish", "args": {"scene": 0, "protect": ["LALAI_01"]}}
+                "data": {"instance": "duty", "function": "finish", "args": {"scene": 15, "protect": ["LALAI_01"]}}
               }
             }
           }

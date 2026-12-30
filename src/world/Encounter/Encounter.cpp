@@ -1,5 +1,6 @@
 #include "Encounter.h"
 #include "QuestNpcMovement.h"
+#include "Territory/Dungeon.h"
 #include <Navi/NavPolicy.h>
 #include <Navi/NaviProvider.h>
 
@@ -92,9 +93,8 @@ namespace Sapphire::World::Encounter
       throw std::runtime_error( "Missing timeline " + m_definition.timeline );
     m_pTimeline->setEncounter( shared_from_this() );
     m_nextWave = 0;
-    m_odinWarnAt = 0;
     m_odinNextAt = 0;
-    m_odinTargets.clear();
+    clearOdinMarkers();
     m_nextSwitch = 0;
     m_staggerUntil.clear();
     m_partRegenerated = false;
@@ -355,6 +355,14 @@ namespace Sapphire::World::Encounter
     pBNpc->setFateId( m_definition.fate.id );
     if( m_definition.instanceOwned && m_pDirector )
       pBNpc->setDirectorId( m_pDirector->getDirectorId() );
+    // Publish the guard's link before the third Needles cast.
+    if( m_pTeri->getTerritoryTypeId() == 367 && layoutId == 70002614 )
+      if( auto source = getBNpc( 4893336 ) )
+        pBNpc->setChannelingTarget( source->getId() );
+    // Publish the native Adjudicator attachment with the initial spawn.
+    if( m_pTeri->getTerritoryTypeId() == 367 && layoutId >= 70002601 && layoutId <= 70002603 )
+      if( auto parent = getBNpc( 4893332 ) )
+        pBNpc->attachPart( *parent );
     // Populate the spawn packet before pushActor exposes the add to players.
     if( defined && it->timelineOnly && m_nextWave < m_definition.waves.size() )
     {
@@ -1038,6 +1046,24 @@ namespace Sapphire::World::Encounter
     return false;
   }
 
+  void Encounter::odinMarker( uint32_t targetId, uint32_t icon )
+  {
+    if( m_pTeri->getTerritoryTypeId() != 394 )
+      return;
+    for( const auto& [ key, pPlayer ] : m_pTeri->getPlayers() )
+      Network::Util::Packet::sendActorControl( *pPlayer, targetId,
+                                               icon ? Network::ActorControl::CombatIndicationShow : 0x24, icon );
+  }
+
+  void Encounter::clearOdinMarkers()
+  {
+    for( auto targetId : m_odinMarkerIds )
+      odinMarker( targetId, 0 );
+    m_odinMarkerIds.clear();
+    m_odinTargets.clear();
+    m_odinWarnAt = 0;
+  }
+
   void Encounter::updateWaves( uint64_t time )
   {
     if( m_definition.waves.empty() || m_status == EncounterStatus::FAIL )
@@ -1050,8 +1076,7 @@ namespace Sapphire::World::Encounter
       if( !boss || !boss->isAlive() || boss->getHpPercent() <= 15 )
       {
         // Cancel pending landings and leave the final cast free to start.
-        m_odinWarnAt = 0;
-        m_odinTargets.clear();
+        clearOdinMarkers();
         m_nextWave = m_completedWaves = m_definition.waves.size();
       }
       else if( m_status == EncounterStatus::ACTIVE && m_nextWave == m_definition.waves.size() &&
@@ -1151,6 +1176,9 @@ namespace Sapphire::World::Encounter
         }
         return;
       }
+      if( previous.source == 70002926 && !previous.protectors.empty() )
+        if( auto instance = m_pTeri->getAsInstanceContent(); instance && instance->getDungeon().wildCardRadius() > 0.f )
+          return;
       if( previous.source == 70001303 && !previous.protectors.empty() )
         m_actionStates.clear();
       m_completedWaves = m_nextWave;
@@ -1210,6 +1238,16 @@ namespace Sapphire::World::Encounter
     {
       if( m_odinWarnAt )
       {
+        for( size_t i = m_odinTargets.size(); i > 0; --i )
+        {
+          auto pVictim = m_odinTargets[ i - 1 ].lock();
+          if( pVictim && pVictim->isAlive() && pVictim->getTerritoryId() == pSource->getTerritoryId() &&
+              isPositionInside( pVictim->getPos() ) )
+            continue;
+          odinMarker( m_odinMarkerIds[ i - 1 ], 0 );
+          m_odinTargets.erase( m_odinTargets.begin() + i - 1 );
+          m_odinMarkerIds.erase( m_odinMarkerIds.begin() + i - 1 );
+        }
         if( time < m_odinWarnAt + 3000 )
           return;
       }
@@ -1218,7 +1256,7 @@ namespace Sapphire::World::Encounter
         if( m_status != EncounterStatus::ACTIVE || pSource->getHpPercent() > wave.hpMax )
           return;
         std::vector< uint32_t > chosen;
-        m_odinTargets.clear();
+        clearOdinMarkers();
         for( size_t i = 0; i < wave.layouts.size() && i < 3; ++i )
         {
           auto pVictim = randomParticipant( *pSource, [ & ]( const auto& pCandidate ) {
@@ -1229,6 +1267,9 @@ namespace Sapphire::World::Encounter
             break;
           chosen.push_back( pVictim->getId() );
           m_odinTargets.emplace_back( pVictim );
+          m_odinMarkerIds.push_back( pVictim->getId() );
+          // Lockon 38 (gun_rain0f) follows the target until Gungnir lands.
+          odinMarker( pVictim->getId(), 38 );
           if( auto pPlayer = pVictim->getAsPlayer() )
             Manager::PlayerMgr::sendServerNotice( *pPlayer, "Gungnir will strike your position in 3 seconds." );
         }
@@ -1346,8 +1387,7 @@ namespace Sapphire::World::Encounter
         if( auto pVictim = pWeak.lock(); pVictim && pVictim->isAlive() &&
             pVictim->getTerritoryId() == pSource->getTerritoryId() && isPositionInside( pVictim->getPos() ) )
           landings.push_back( pVictim->getPos() );
-      m_odinTargets.clear();
-      m_odinWarnAt = 0;
+      clearOdinMarkers();
     }
     if( spawn( wave.layouts, engageTarget, wave.spawnAtSource || pCaptive ? &position : nullptr,
                landings.empty() ? nullptr : &landings ) )
@@ -1386,9 +1426,9 @@ namespace Sapphire::World::Encounter
       }
       if( wave.source == 70001302 )
         m_ledgeStart = time;
-      if( wave.source == 70001303 && !wave.protectors.empty() )
+      if( ( wave.source == 70001303 || wave.source == 70002926 ) && !wave.protectors.empty() )
       {
-        // Batraal stops chasing the tank and aims Desolation while tethered.
+        // Batraal aims Desolation and Ferdiad channels Wild Card from a fixed position.
         m_partFlags = ( Entity::AutoAttackDisabled | Entity::Immobile ) & ~pSource->getFlags();
         pSource->setFlag( m_partFlags );
         m_actionStates.clear();
@@ -1440,10 +1480,13 @@ namespace Sapphire::World::Encounter
         actor.hasFlag( Entity::Untargetable ) )
       return false;
 
-    if( m_pTeri->getTerritoryTypeId() == 350 && actor.hasFlag( Entity::StayAlive ) )
+    if( ( m_pTeri->getTerritoryTypeId() == 350 ||
+          ( m_pTeri->getTerritoryTypeId() == 387 && actor.getBNpcBaseId() == 3280 ) ) && actor.hasFlag( Entity::StayAlive ) )
       return actor.getHp() > 1;
     if( actor.getInvincibilityType() != Common::InvincibilityNone )
       return false;
+    if( m_qarnHard && qarnPriority( actor ) )
+      return true;
     if( m_prisonLayout )
       return layout == m_prisonLayout;
     // A crawling sergeant can immobilize a player. Clear it before the ordinary pirates.
@@ -1523,6 +1566,9 @@ namespace Sapphire::World::Encounter
 
     if( m_pTeri->getTerritoryTypeId() == 363 && m_definition.key == "Diabolos" )
       return 21.5f;
+
+    if( m_pTeri->getTerritoryTypeId() == 367 )
+      return m_definition.position2.x - 3.f;
 
     // The lower walkway around the raised gladiator ring breaks sight to the healer.
     if( m_definition.key == "MumuepoTheBeholden" && m_pTeri->getTerritoryTypeId() == 360 )
@@ -2033,6 +2079,8 @@ namespace Sapphire::World::Encounter
         if( !pEnemy || !pEnemy->isAlive() ||
             ( pEnemy->getState() != Entity::BNpcState::Combat && !( quest && pPlayer->isInCombat() ) ) ||
             m_staggerUntil.count( pEnemy->getLayoutId() ) ||
+            ( pEnemy->getLayoutId() == 70002926 && m_nextWave > m_completedWaves &&
+              !m_definition.waves[ m_nextWave - 1 ].protectors.empty() ) ||
             ( pEnemy->getLayoutId() == 4599073 && m_bray.start ) ||
             ( manorHard && ( ( pEnemy->getLayoutId() == 4509150 && m_consumingLayout ) ||
                               ( pEnemy->hasFlag( Entity::StayAlive ) && pEnemy->getHp() <= 1 ) ) ) ||
@@ -2376,6 +2424,7 @@ namespace Sapphire::World::Encounter
             // Use NPC effects only for scoped rules. Legacy quest actions keep their own scripts.
             const bool catalogue = rule.npcSkill || ( m_definition.fate.id && rule.baseId ) ||
                                    ( pEnemy->getTerritoryTypeId() == 332 && pEnemy->getBNpcBaseId() == 1872 ) ||
+                                   ( castrum && pEnemy->getBNpcBaseId() == 1881 ) ||
                                    ( ( castrum || praetorium ) && actionId == 10 );
             const auto* effects = catalogue ? AI::EnemySkills::catalogueEffect( actionId, rule.npcSkill ) : nullptr;
             // For job skills use their data without executing player-only scripts or spending job resources.
@@ -4169,6 +4218,20 @@ namespace Sapphire::World::Encounter
       updateHalataliHard( currTime );
     if( m_status == EncounterStatus::ACTIVE && m_pTeri->getTerritoryTypeId() == 363 && !m_definition.ambient && currTime >= m_startTime )
       updateLostCity( currTime );
+    if( m_status == EncounterStatus::ACTIVE && m_pTeri->getTerritoryTypeId() == 367 && currTime >= m_startTime )
+    {
+      updateQarnHard( currTime );
+      if( m_status != EncounterStatus::ACTIVE )
+        return;
+    }
+    if( m_status == EncounterStatus::ACTIVE && m_pTeri->getTerritoryTypeId() == 387 && currTime >= m_startTime &&
+        ( m_definition.key == "Karlabos" || m_definition.key == "CaptainMadison" || m_definition.key == "Kraken" ||
+          m_definition.key == "DrownedWench" || m_definition.key == "DrownedCourtesans" ) )
+    {
+      updateSastashaHard( currTime );
+      if( m_status != EncounterStatus::ACTIVE )
+        return;
+    }
     if( m_status == EncounterStatus::ACTIVE && m_pTeri->getTerritoryTypeId() == 371 && currTime >= m_startTime &&
         ( m_definition.key == "Wandil" || m_definition.key == "Yeti" || m_definition.key == "Fenrir" ) )
     {
@@ -4355,8 +4418,13 @@ namespace Sapphire::World::Encounter
     // Territory actors persist through a boss wipe, including defeated groups and opened doors.
     if( !m_pTimeline || m_definition.ambient || m_definition.preserveDefeated )
       return;
+    clearOdinMarkers();
     m_retreatEnd = 0;
     m_vigilHard.reset();
+    if( m_qarnHard )
+      resetQarnHard();
+    if( m_sastashaHard )
+      resetSastashaHard();
     if( m_snow )
       resetSnowcloak();
     if( m_crypt )
@@ -4644,8 +4712,14 @@ namespace Sapphire::World::Encounter
 
   void Encounter::onChangeStatus( EncounterStatus oldStatus, EncounterStatus newStatus )
   {
+    if( oldStatus == EncounterStatus::ACTIVE )
+      clearOdinMarkers();
     if( oldStatus == EncounterStatus::ACTIVE && m_pTeri->getTerritoryTypeId() == 363 && !m_definition.ambient )
       resetLostCity();
+    if( oldStatus == EncounterStatus::ACTIVE && m_qarnHard )
+      resetQarnHard();
+    if( oldStatus == EncounterStatus::ACTIVE && m_sastashaHard )
+      resetSastashaHard();
     if( oldStatus == EncounterStatus::ACTIVE && m_snow )
       resetSnowcloak();
     if( oldStatus == EncounterStatus::ACTIVE )

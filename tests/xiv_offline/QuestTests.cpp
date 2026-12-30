@@ -1181,8 +1181,30 @@ namespace Sapphire::World::Tests
     {
       if( pBattle->getState() != Event::Director::DutyFinished || !pPlayer->getEvent( director ) )
         return failed( __LINE__ );
-      if( ( waves.empty() && !recordedIntro ) || classBattle || battleId == 16 || battleId == 107 || battleId == 114 || battleId == 134 )
+      // Check both rendered endings and dialogue scenes. The banner must
+      // return first, and the quest must wait for the ending to finish.
+      uint16_t ending = 0;
+      switch( battleId )
+      {
+        case 15: ending = 9; break; // Spirithold Broken
+        case 44: ending = 5; break; // Into a Copper Hell
+        case 45: ending = 7; break; // Lord of the Inferno
+        case 51: ending = 5; break; // Over the Rails
+        case 71: ending = 10; break; // Five Easy Pieces
+        case 85: ending = 13; break; // The Beast Within
+        case 110: ending = 9; break; // Close Encounters of the VIth Kind
+        case 146: ending = 5; break; // Our Answer
+      }
+      if( !pPlayer->getEvent( director )->acceptsReturn( 60001 ) )
+        return failed( __LINE__ );
+      if( ending || ( waves.empty() && !recordedIntro ) || classBattle || battleId == 16 || battleId == 107 || battleId == 114 || battleId == 134 )
         scene( 60001 );
+      if( ending )
+      {
+        auto event = pPlayer->getEvent( director );
+        if( !event || !event->acceptsReturn( ending ) || !event->isCutscene() || quest.getSeq() != entry )
+          return failed( __LINE__ );
+      }
       // Exercise the completion callback without queuing a world transfer for the test player.
       if( !pPlayer->getEvent( director ) || !scripts.onDutyComplete( *pBattle, *pPlayer ) || quest.getSeq() != ( expectedSequence ? expectedSequence : entry + 1 ) )
         return failed( __LINE__ );

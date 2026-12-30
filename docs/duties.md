@@ -7,12 +7,12 @@
 3. Implement encounter mechanics in [timelines](encounters.md). Set the instance state to `DutyFinished` on actual success. Only bound participants receive credit. Never give completion for an exit or a wipe. First-clear rewards use the beginner bonus fields. The sheet totals include other sources of experience and gil.
 4. Extend [the duty suite](../tests/xiv_offline/DutyFinderTests.cpp). Check eligibility before the unlock, after reaching the objective, after a clear and after loading saved flags. Exercise an interrupted transfer and return to the original zone.
 
-| Duty | Territory | Finder condition | Instance | Quest | Unlock → clear |
+| Duty | Territory | Finder condition | Instance | Quest | Unlock ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ clear |
 | --- | ---: | ---: | ---: | --- | --- |
-| Sastasha | 157 | 4 | 4 | 66211, legacy 65781 | 3 → 255 |
-| Tam-Tara | 164 | 2 | 2 | 66213 | 2 → 255 |
-| Copperbell | 161 | 3 | 3 | 66196 | 3 → 4 |
-| Bowl of Embers | 202 | 56 | 20001 | 65879 | 4 → 5 |
+| Sastasha | 157 | 4 | 4 | 66211, legacy 65781 | 3 ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ 255 |
+| Tam-Tara | 164 | 2 | 2 | 66213 | 2 ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ 255 |
+| Copperbell | 161 | 3 | 3 | 66196 | 3 ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ 4 |
+| Bowl of Embers | 202 | 56 | 20001 | 65879 | 4 ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ 5 |
 
 Each row uses ContentMemberType 2, one party of four. The four duties have no item level cap. The initial scope excludes alliance matchmaking, roulette bonuses, backfill, minimum item level mode and loot rule overrides.
 
@@ -42,7 +42,7 @@ The server tests exercise route progression with simulated kills, object events,
 
 Several duties share a field map. The object named `Entrance` determines where players start and return after a wipe. Enemy Strongholds uses layout 4138489, Stinging Back uses 4138602, All's Well uses 4138622 and Flicking Sticks uses 4138434. Under the Armor shares the last map and uses 4138424. Keep other entrance objects on those maps under distinct names. The route tests check the selected layout and both spawn paths.
 
-The three regional versions of Simply the Hest (65594–65596) open 10001. Each clear through 10013 opens the next entry. Duty Finder still applies its usual level and party checks. The independent quest unlocks for 10004 and 10009 remain intact.
+The three regional versions of Simply the Hest (65594ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“65596) open 10001. Each clear through 10013 opens the next entry. Duty Finder still applies its usual level and party checks. The independent quest unlocks for 10004 and 10009 remain intact.
 
 | Instance | Objective |
 | --- | --- |
@@ -80,30 +80,30 @@ The installed 3.3 GuildOrder sheet contains the payouts for all 14 guildhests, i
 
 Static inspection of the local 3.3 IDA databases. Addresses are virtual addresses in the analyzed builds. The DX9 executable has MD5 `d1250f062d15c36a1449d46b9bacf63b` and DX11 has MD5 `719d9a64ab7f9630ad6d4e631383dbd5`.
 
-| Query | DX9 entry → reader | DX11 entry → reader |
+| Query | DX9 entry ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ reader | DX11 entry ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ reader |
 | --- | --- | --- |
-| IsInstanceContentUnlocked | 8FFE30 → E31320 | 14062DAE0 → 140C9DF10 |
-| IsInstanceContentCompleted | 8FFEC0 → E2CAD0 | 14062DB80 → 140C98940 |
-| IsContentFinderUnlocked | 901230 → E2B3C0 | 14062F2B0 → 140C96B20 |
+| IsInstanceContentUnlocked | 8FFE30 ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ E31320 | 14062DAE0 ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ 140C9DF10 |
+| IsInstanceContentCompleted | 8FFEC0 ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ E2CAD0 | 14062DB80 ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ 140C98940 |
+| IsContentFinderUnlocked | 901230 ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ E2B3C0 | 14062F2B0 ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ 140C96B20 |
 | Bit lookup | E27DF0 | 140C92A70 |
 
 DX9 E27F00 reads unlocks at CharaPc +2360 and E27F90 reads clears at +2294 (decimal). Each array occupies 66 bytes. The general finder check scans the unlock banks. For an ID in a bank, subtract its first ID and use the low bit first within each byte. The banks have padding between the used ranges.
 
 | Instance IDs | Byte offset | Bank size in bytes |
 | --- | ---: | ---: |
-| 30001–30038 | 0 | 28 |
-| 1–46 | 28 | 18 |
-| 10001–10014 | 46 | 10 |
-| 20001–20042 | 56 | 6 |
-| 40001–40012 | 62 | 2 |
-| 50001–50005 | 64 | 2 |
+| 30001ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“30038 | 0 | 28 |
+| 1ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“46 | 28 | 18 |
+| 10001ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“10014 | 46 | 10 |
+| 20001ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“20042 | 56 | 6 |
+| 40001ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“40012 | 62 | 2 |
+| 50001ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“50005 | 64 | 2 |
 
 DX9 F3EDAC and F3EDDE dispatch 0x2E2 to E4DE30 (clears) and 0x2E3 to E4DF10 (unlocks). The incremental actor controls at E5D939 and E5D9A6 use 0x82 and 0x83 respectively, with the instance content ID and a value of 1 to set the bit. The migration stores both arrays on each character. Login also reconstructs flags from active and completed quests for older saves.
 
 | DX9 routine | Packet or lookup |
 | --- | --- |
 | ADB670, 85F890, E25E60 | InstanceContent +104 gives the territory. TerritoryType +36 gives the finder condition. |
-| 860770, E9FA20 | 0x1F9 carries a 16-bit territory at payload offset 0. For 0x1FD the five 16-bit territories begin at offset 10. Options occupy bytes 4–8, including undersized at byte 6. |
+| 860770, E9FA20 | 0x1F9 carries a 16-bit territory at payload offset 0. For 0x1FD the five 16-bit territories begin at offset 10. Options occupy bytes 4ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“8, including undersized at byte 6. |
 | E9FBA0 | 0x1FE carries a random content type in byte 0. |
 | E9FCE0, E9FC60 | 0x1FB carries a single response byte. Zero accepts, 1 or 2 declines. 0x1FC cancels registration. |
 | E9FDE0, E9F930 | Registration update kind 0 uses value 2 for class and value 3 for flags. Status includes tank, damage and healer counts. |
@@ -145,10 +145,10 @@ The recruitment, Sylph, Laurentius, Little Ala Mhigo and boulder encounters use 
 
 The 3.3 client supplies object layouts, coffer locations, NPC names, action rows and the Ultima battle placements. The other three routes use authored enemy positions checked against the ground mesh. The FF Logs report indexes supply fight order, actor identities and report-wide ability lists. They do not give per-cast timestamps. HP, phase thresholds, cast spacing, damage and loot weights are estimates. Both hard dungeons share the level 50 equipment pools used by Keeper of the Lake. Only boss coffers are enabled.
 
-* [Amdapor video](https://www.youtube.com/watch?v=IJya2h8IJ8M&t=81s) and [fights 139 through 143](https://www.fflogs.com/reports/hdJ2W3RjkGHqFM6B#fight=139) show the boss order, Luminescence, the clone and the adds during Ferdiad. Exit Anchag's arena through the passage to the upper garden. Use the aetherial flows after Boogyman and after the fell orb. [Anchag's statues](https://www.gameskinny.com/tips/ffxiv-the-amdapor-keep-hard-dungeon-guide/) intercept Yggr between the boss and the marked player. Four hits destroy a statue. The warning uses a notice. The red tether, expanding Wild Card and slime restraint are pending.
-* [Wanderer's Palace video](https://www.youtube.com/watch?v=Urr7jp7OyUk&t=37s) and [fights 103 through 107](https://www.fflogs.com/reports/ADvF3zNrcMCthWYw#fight=103) support the burning spears, standards, idols and Bellows enemies. Rescue progress follows the three packs and two cell interactions. The 3.3 HUD counts rescued tonberries in byte 1 and opened cells in byte 3. [Soul Douse](https://ffxiv.gamerescape.com/wiki/The_Wanderer%27s_Palace_%28Hard%29) applies Doom to the selected player. Restore them to full HP within ten seconds. Individual fleeing NPC escorts and randomized totem effects are pending.
-* [Urth's Fount video](https://www.youtube.com/watch?v=zErm7nolMRQ&t=192s) and [Odin, fight 33](https://www.fflogs.com/reports/wQR8y24DmhndbGxZ#fight=33) support Gungnir and the final cast. [Gungnir targets three players](https://www.gameskinny.com/tips/ffxiv-urths-fount-odin-primal-battle-guide/). The server warns up to three distinct participants and uses their positions three seconds later. Missing targets leave their spears at the layout positions. Once the spears die, the next warning can start 45 seconds after the last warning. At 15% the final cast takes priority. The delay and repeat interval are estimates. Warnings use notices until the native red circles are verified.
-* [Ultima video](https://www.youtube.com/watch?v=lCEPtkwVmL0&t=174s) and [Ultima, fight 17](https://www.fflogs.com/reports/2Xg4HTbW8p1qKJ3w#fight=17) support the elemental transitions, lasers and orbs. At 40% one Magitek Bit appears. At 30% [two opposing pairs](https://ffxiv.consolegameswiki.com/wiki/The_Minstrel%27s_Ballad%3A_Ultima%27s_Bane) of Ultimaplasms converge on the center. Touch one orb to clear both ends of a pair. Players within five yalms share 3,600 damage. An unclaimed pair reaching the center kills the party inside the arena. The three-second warning, 14-second travel time, radii, thresholds and damage are estimates. The full bit waves, tracking green orbs, later pairs, knockback, tether visuals and airship impacts are pending.
+* [Amdapor video](https://www.youtube.com/watch?v=IJya2h8IJ8M&t=81s) and [fights 139 through 143](https://www.fflogs.com/reports/hdJ2W3RjkGHqFM6B#fight=139) show the boss order, Luminescence, the clone and the adds during Ferdiad. Exit Anchag's arena through the passage to the upper garden. Use the aetherial flows after Boogyman and after the fell orb. [Anchag's statues](https://www.gameskinny.com/tips/ffxiv-the-amdapor-keep-hard-dungeon-guide/) intercept Yggr between the boss and the marked player. Four hits destroy a statue. The warning uses a notice. [Ferdiad's Wild Card](https://ffxiv.gamerescape.com/wiki/Amdapor_Keep_%28Hard%29) begins with the Jesters and later the Troubadour. The ring expands from 2 to 30 yalms while protectors live. Defeating them stops the expansion. Damage resolves once after the 24-second cast in action 3183. Radius, ring appearance and 8,000 damage are estimates. Anchag's red tether and slime restraint remain open.
+* [Wanderer's Palace video](https://www.youtube.com/watch?v=Urr7jp7OyUk&t=37s) and [fights 103 through 107](https://www.fflogs.com/reports/ADvF3zNrcMCthWYw#fight=103) support the burning spears, standards, idols and Bellows enemies. Rescue progress follows the three packs and two cell interactions. The 3.3 HUD counts rescued tonberries in byte 1 and opened cells in byte 3. [Soul Douse](https://ffxiv.gamerescape.com/wiki/The_Wanderer%27s_Palace_%28Hard%29) applies Doom to the selected player. Restore them to full HP within ten seconds. Slithy summons four standards and shuffles their effects once per pull. Collecting one applies Heavy, Damage Up, Fire Resistance Down or a Toad toggle. The Toad standard can cure the boss's 12-second hex. Standard Retrieval gives the boss unclaimed Damage Up. This implementation uses fixed compass positions for identification pending verification of the colored visuals. The pickup range, damage modifiers and durations are estimates. Individual fleeing NPC escorts remain open.
+* [Urth's Fount video](https://www.youtube.com/watch?v=zErm7nolMRQ&t=192s) and [Odin, fight 33](https://www.fflogs.com/reports/wQR8y24DmhndbGxZ#fight=33) support Gungnir and the final cast. [Gungnir targets three players](https://www.gameskinny.com/tips/ffxiv-urths-fount-odin-primal-battle-guide/). The server warns up to three distinct participants and uses their positions three seconds later. Missing targets leave their spears at the layout positions. Once the spears die, the next warning can start 45 seconds after the last warning. At 15% the final cast takes priority. The delay and repeat interval are estimates. The 3.3 client shows Lockon 38 (gun_rain0f) on the selected players. Clear the circles when targets leave, die or reach impact, on reset and at transition. Odin uses humanoid base 882 and mount 42. The spears use base 1631. Verified visually on the disposable client.
+* [Ultima video](https://www.youtube.com/watch?v=lCEPtkwVmL0&t=174s) and [Ultima, fight 17](https://www.fflogs.com/reports/2Xg4HTbW8p1qKJ3w#fight=17) support the elemental transitions, lasers and orbs. At 40% one Magitek Bit appears. At 30% [two opposing pairs](https://ffxiv.consolegameswiki.com/wiki/The_Minstrel%27s_Ballad%3A_Ultima%27s_Bane) converge on the center. [Later waves](https://primagames.com/tips/final-fantasy-14-realm-reborn-how-do-i-beat-ultimas-bane) include one short and two long pairs, then four sides of a diamond. Touch one orb to clear both ends. Players within five yalms share 3,600 damage. An unclaimed pair reaching its midpoint kills the party inside the arena. After waves one and two, respectively, two airships hit near the center and four hit the edges. Each Freefire (1515) falls from 4,000 damage at impact to 100 at sixteen yalms. The six w1fb layout objects use shp18b fall 15 (450 frames), explosion 26, crash 16 and extinct 17. Verified on the 3.3 client with a GM character. Placement of the orbs, pacing, thresholds and damage are estimates. Full bit waves, tracking green orbs, knockback and tether visuals remain open.
 
 ### Operation Archon through The Ultimate Weapon
 
@@ -167,6 +167,29 @@ In [the longer December 2019 pull](https://www.fflogs.com/reports/fmhNzCPqWXJxK7
 Firebomb leaves a four-yalm hazard at the selected player's original position. Move away from [Rhitahtyn's position when the missile warning appears](https://ffxiv.guide/arr/rhitahtyn-sas-arvina). The invisible actor 4267205 casts the 15-yalm strike there while the boss continues fighting. Companions respond to the warning and avoid active fires. The client supplies the cast length and animation impact frames. Damage, the 18-second fire duration and the 2.5 seconds between warning and cast are estimates.
 
 The two multi-floor duties use a reduced boss route. A completed encounter with a destination transfers living party members and sets the shortcut checkpoint. Exit appears after the last fight. The routes skip vehicle travel and some intervening packs. See the [progression audit](arr-progression.md) for verification limits.
+
+#### The Sunken Temple of Qarn (Hard)
+
+Duty 26, territory 367, w1d8. Eleven public FF Logs report files from July 2019 through November 2021 include duplicate uploads. The three maximum HP values agree across the reports. Timing uses the start of each pull and the beginning of each cast, with the [FFXIV Online Wiki](https://ffxiv.consolegameswiki.com/wiki/The_Sunken_Temple_of_Qarn_%28Hard%29) and [Pocket Guide](https://ffxiv.guide/arr/the-sunken-temple-of-qarn-hard) for counterplay.
+
+* [Damaged Adjudicator](https://www.fflogs.com/reports/ADvF3zNrcMCthWYw#fight=87) starts at 339,166 HP. Attack the part named in chat. The head, arm and tail each have 10,667 HP. Breaking the core leaves 220,457, 101,749 and then 16,958 HP. Kill the 2,666 HP crawlers between phases. Desert Storm starts around 5 seconds and Dust to Dust follows around 13 seconds. Leave the sand sphere before Six Fulms Under finishes.
+* [Vicegerent's Head](https://www.fflogs.com/reports/ADvF3zNrcMCthWYw#fight=92) has 43,059 HP. Kill its 2,064 HP hands to release seized allies. The Warden's Verdict has a ten-second cast.
+* [Sabotender Emperatriz](https://www.fflogs.com/reports/ADvF3zNrcMCthWYw#fight=94) has 59,699 HP. Sabotendash opens at 2.4 seconds, 3,000 Needles starts at 7.2 seconds and the first 100,000 Needles starts at 12.5 seconds. The [failed pull](https://www.fflogs.com/reports/ADvF3zNrcMCthWYw#fight=93) shows the full 20-second cast. Focus the boss to interrupt it. Kill the 5,083 HP Guardia first on the third cast. Avoid the Campeador's 5,000 Needles.
+* [Vicegerent to the Warden](https://www.fflogs.com/reports/ADvF3zNrcMCthWYw#fight=97) has 160,096 HP. Smite of Fury opens at 5.8 seconds and repeats roughly every 11 seconds. Around half health, watch for Whispers of Ire and move behind the boss for Light of Anathema. Stun Chains of Malison and avoid the marching mummies. Four Curse of the Mummy stacks start a 13-second forced crossing that can spread the curse.
+
+The route uses scripted transfers between groups, automatic gate progression for sphere sections, and three interactive magicked pedestals. Pack composition and placement, non-fixed damage potencies, core order, the 5% interruption threshold and mummy paths are approximations. The marchers reuse the Temple Mummy actor. The isolated test selector `XIV_QARN_HARD_TEST_ONLY=1` runs the route, mechanic boundaries, wipe resets and three level-50 party simulations. Check the client visuals and travel between pulls separately.
+
+#### Sastasha (Hard)
+
+Duty 28, territory 387. Ten public FF Logs report files from 2019 to 2021 include overlapping uploads. Use pre-stat-squish maximum HP and measure cast starts from combat start. The [FFXIV Online Wiki guide](https://ffxiv.consolegameswiki.com/wiki/Sastasha_%28Hard%29) and [Pocket Guide](https://ffxiv.guide/arr/sastasha-hard) describe the counterplay.
+
+* [Karlabos](https://www.fflogs.com/reports/GhbrKzQ8gC3XwZB2#fight=19) has 123,287 HP. Impale opens at 2.9s. The first three Aqua Ball volleys hit one, two and three targets around 17, 47 and 71s. Spread to avoid overlapping Slime and cleanse it before Tail Screw. The two observed Tail Screw casts start at 24 and 79.1s, with Wild Instinct between them near 52s. Pass Prey before the claws stun the marked player. The [2019 report](https://www.fflogs.com/reports/z1yWcbdr4Bnp3VtP#fight=41) also includes two wipes.
+* The [Cave Crab](https://www.fflogs.com/reports/z1yWcbdr4Bnp3VtP#fight=42) begins Crab Dribble 4.3s after its first swing and follows with Bubble Shower at 9.3s.
+* [Brine](https://www.fflogs.com/reports/GhbrKzQ8gC3XwZB2#fight=20) has 138 HP. Intercept the groups of three to trigger Burst before The Giving Sea can restore 30% of a Wench or Courtesan's HP.
+* [Captain Madison](https://www.fflogs.com/reports/GhbrKzQ8gC3XwZB2#fight=21) has 99,452 HP. First Scuttle varies across pulls. Keelhaul follows by about 1.2s, then Aim after another 2.1s. Focus the captain to stop the roughly 1.25s Musket shots. Kill the captors and defeat the remaining crew after he flees near 10%.
+* [Kraken](https://www.fflogs.com/reports/GhbrKzQ8gC3XwZB2#fight=23) has 141,261 HP. Ink Blot starts at 3.7s, Ink Jet at 9.7s and Stranger Tides at 33.7s. Kill the 2,500 HP arms to reduce World's End. The 2,916 HP tentacles can grab players and do not increase the burst.
+
+Pack sizes and positions, later repeats, the Musket damage threshold, grab duration and damage potencies are estimates. Brines use timed arrivals. Scuttle relocates the captain directly and Hurl releases the victim without reproducing the throw trajectory. The isolated test selector `XIV_SASTASHA_HARD_TEST_ONLY=1` covers the route and three level-50 light-party runs. Simulated players move between pulls directly, so check corridor traversal separately in game.
 
 #### Snowcloak
 
@@ -303,11 +326,23 @@ The level 50 routes use eight party members. For each territory we compared 19 p
 
 | Castrum encounter | HP | Observed attacks and implementation |
 |---|---:|---|
-| [The Black Eft](https://www.fflogs.com/reports/tZAzxKgTrVy3FP8N#fight=59) | 65,699 | Photon Stream at about four-second intervals, first Magitek Cannon cast at 11.8s. The Eft stays in the room so a companion cannot drag it out of range of its reinforcements. |
+| [The Black Eft](https://www.fflogs.com/reports/tZAzxKgTrVy3FP8N#fight=59) | 65,699 | Photon Stream at about four-second intervals, first Magitek Cannon cast at 11.8s. The Eft stays in its room. The war hound and Laquearius join at 55% HP, then the Signifer joins at 25%. First recorded contact clusters near 49%, 48% and 16% respectively. The earlier spawn thresholds allow time to approach. |
+| [Canister carriers and escort](https://www.fflogs.com/reports/MVTRGk93nXfQmz2Z#fight=71) | 12,917 / 10,332 | Two Magitek Vanguards use Drill Cannons and Cermet Drill. The eastern Magitek Reaper uses Photon Stream and Magitek Cannon. The route places the canisters at the pump station after both groups fall. |
 | [Magitek Vanguard F-1](https://www.fflogs.com/reports/MVTRGk93nXfQmz2Z#fight=73) | 87,590 | Cermet Drill, Drill Cannons and late Overcharge with two waves. |
 | [Magitek Colossus Rubricatus](https://www.fflogs.com/reports/tZAzxKgTrVy3FP8N#fight=65) | 87,590 | Magitek Field grants Vulnerability Down. Grand Sword and Exhaust lead into Magitek Ray and Grand Strike. |
+| [Magitek Colossus](https://www.fflogs.com/reports/tZAzxKgTrVy3FP8N#fight=68) | 25,835 | One guard after the anti-aircraft battery represents the final defense. Grand Sword, Magitek Ray and Exhaust start around 5.6, 9.3 and 14.9 seconds. These are medians relative to the first recorded Colossus cast in each fight, so pulls with several Colossi can skew them. |
 | [Livia in armor](https://www.fflogs.com/reports/MVTRGk93nXfQmz2Z#fight=80) | 23,890 | Four [artillery cannons](https://www.youtube.com/watch?v=mhgqmPwNh2U&t=396s) deal 3,000 per shot. The offline crew automates loading and firing from 20s, rotating every 12s. Ordinary hits and periodic effects deal 1% damage. Waves of four enter at 75% and 50% HP. First contact in 18 reports was at a median of 74% and 48.5%. |
 | [Livia on foot](https://www.fflogs.com/reports/BqcFk8fnxwhmPtWd#fight=49) | 131,399 | Order to Attack redirects the surviving soldiers from two groups of four. It puts the marked player just ahead on enmity so the tanks can recover. The Colossus ignores the order. Delta Trance and Angry Salamander give way to Aglaia Bite below 11%. A few runs show the start of Aglaia Climb just before defeat. |
+
+The [opening pull](https://www.fflogs.com/reports/tZAzxKgTrVy3FP8N#fight=58) includes an 8th Cohort Centurion. Layout 4248336 is the perimeter placement selected for it. Eleven level 50 profiles cover 46 patrol placements outside the encounters. This includes both Eques name IDs, ranged Sagittarius, Signifer and Medicus, and the Reaper, Colossus and Death Claw. An ordinary Medicus can cast Cure on an injured ally sharing its threat list. In the archived reports 171 of 180 casts targeted another actor. The patrol Death Claw (2250) uses Defensive Maneuvers, Shred and The Hand. There are no outgoing casts from the smaller Rubricatus variant (2256) in these reports.
+
+Known gaps include the [8th Cohort Secutor](https://www.fflogs.com/reports/tZAzxKgTrVy3FP8N#fight=63) at layout 4249191, [Mana Cannon](https://www.fflogs.com/reports/tZAzxKgTrVy3FP8N#fight=67) from the assault craft, and the Magitek Loader explosion. Their 3.3 layouts require scripted activation. Skill timings, buff strengths and damage are estimates. The eight mini cannons have no outgoing attacks in these reports.
+
+The [original guide](https://www.youtube.com/watch?v=mhgqmPwNh2U&t=131s) shows the disposal chute after the Eft and the two pumps after the third searchlight. Each pump consumes one shared charge. Players can collect both canisters first or alternate pickups and detonations. The chute stays usable for followers. Clearing a sector advances the shortcut and moves living party members past the intervening gates.
+
+The [assault craft sequence](https://www.youtube.com/watch?v=mhgqmPwNh2U&t=302s) follows the second identification key and last two searchlights. All three cannons share a six-hit counter with a hull warning on hit three. This estimate follows the message order at 5:14. Each shot uses a two-second action. Generator destruction uses the pump, second key and assault craft milestones. The 3.3 client displayed all eight objectives and marked them complete in an assisted run. Director byte 1 reveals rows, byte 2 tracks the single searchlights and bytes 4 through 9 hold the six counters. Cid's escort and the falling craft animation remain unimplemented.
+
+In territory 217, Magitek Reapers (bases 2248 and 2254) use the soldier appearance with mount 14. Armored Livia (base 2027) uses mount 16. The client showed the dark Reaper and white armor, respectively. Livia's second phase remains on foot.
 
 | Praetorium encounter | HP | Observed attacks and implementation |
 |---|---:|---|
@@ -379,13 +414,13 @@ In the Eyes of Gods and Men, The Heretic among Us and History Repeating use simp
 
 The [Guardian pull](https://www.youtube.com/watch?v=q4GS1N9pMcI&t=265s) shows the body and Soulstone together. The [break and recovery](https://www.youtube.com/watch?v=aCcyJnOBxCE&t=446s) suggest a 20-second opening. The stone returns on recovery if the Guardian survives. Check the chest model while turning and after a second break.
 
-Fort of Fear and Shadows Uncast provide independent paths to [Dzemael](https://ffxiv.consolegameswiki.com/wiki/Dzemael_Darkhold). The client layout lacks stationary boss spawns, so the encounter uses local layouts for bosses and helpers (70001301–70001308 and 70001310–70001317) and the 3.3 model rows. Bring the Eye into the active light and break Batraal's crystals.
+Fort of Fear and Shadows Uncast provide independent paths to [Dzemael](https://ffxiv.consolegameswiki.com/wiki/Dzemael_Darkhold). The client layout lacks stationary boss spawns, so the encounter uses local layouts for bosses and helpers (70001301ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“70001308 and 70001310ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“70001317) and the 3.3 model rows. Bring the Eye into the active light and break Batraal's crystals.
 
 Stand in a [blue circle](https://www.youtube.com/watch?v=9XGi77azcCU&t=47s) until it disappears. Leaving it empty resets the countdown. The offline timer is fixed at four seconds. As in the [pre-rework route](https://www.icy-veins.com/ffxiv/dzemael-darkhold-dungeon-guide), I opens the optional cell, III and IV open the Grand Hall and VIII and IX disable the final field. Complete each pair in either order. The blue circles and light effects have no floating labels. The [patrol and ordinary enemies](https://www.youtube.com/watch?v=N7_SdZiZfY8&t=103s) keep their names. Defeated corridor enemies stay dead through a retreat or wipe, and door progress is independent of pack clears.
 
 In the normal Howling Eye (20003), Garuda uses the 3.3 departure and return timelines 1415 and 1416. The [first return](https://www.youtube.com/watch?v=9ymKk7cRciQ&t=63s) comes from the north and the [second return](https://www.youtube.com/watch?v=Jz1o5zXvXPc&t=151s) comes from the south. The opener uses Friction, Downburst and Wicked Wheel, with Slipstream delayed until at least 32.2 seconds. [Archived Normal casts](https://www.fflogs.com/reports/BdYr9NjV81QMK7zT#fight=53) distinguish the pre-Blast radial Mistral Song (667) from the later cone (660). Both early returns use 667 as an approximation. The first two waves send six and eight Razor Plumes from Garuda toward the pillars. An eight-plume wave comes from the rim when she returns to the center. Surviving plumes use Featherlance. The HP gates of 80%, 60%, 50% and 43%, wave timings and the three-second [Slipstream stun](https://ffxiv.consolegameswiki.com/wiki/The_Howling_Eye) duration are estimates.
 
-Layouts 4246138–4246141 are passive monoliths with three sections each. The 3.3 client renders model m0092b0001 using BNpcState rows 26–29 for a full stack, two sections, one section and empty ground. Create uses State[2] and ActorControl 0x1F changes it in combat. Timelines 1713–1715 play the corresponding debris and sound. The last break also removes collision and cover.
+Layouts 4246138ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“4246141 are passive monoliths with three sections each. The 3.3 client renders model m0092b0001 using BNpcState rows 26ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“29 for a full stack, two sections, one section and empty ground. Create uses State[2] and ActorControl 0x1F changes it in combat. Timelines 1713ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“1715 play the corresponding debris and sound. The last break also removes collision and cover.
 
 A pillar loses a section when it falls to 5,473 HP, 2,736 HP and zero. These thresholds divide the observed HP into thirds. The server uses typical logged damage of 991 for Friction, 752 for Downburst, 743 for Wicked Wheel and 755 for Slipstream and early Mistral Song. Featherlance uses an estimated 745 damage. A pillar still grants cover against the Song that breaks it. The tank holds Garuda away from the stones while the damage dealers intercept the plumes. [Early plumes](https://www.youtube.com/watch?v=525wk9tUx3E&t=86s) gather briefly at Garuda before separating. Bind stops flight without delaying detonation. Outer plumes approach from the rim.
 
@@ -409,7 +444,7 @@ Eight additional archive checks confirmed the three boss HP pools. In the [Eye p
 
 The Eye alternates Cursed Gaze and Dread Gaze, pulses Eyes on Me and summons pairs of Mouches Volantes and Amanuenses (1,290 HP each). Four Deepvoid Slaves use Firewater and Boulderdash from the ledge. Taulurd gains Hot Hands around 30%. Batraal tethers to a crystal below 90%, 65% and 40%, aiming Desolation (958) about every 5.3 seconds while shielded. After the last break, Hellssend precedes a slower Desolation cycle and Sea of Pitch. Wave thresholds, helper positions, damage, effect durations and the single repeating Void Pitch target are approximations. The 13 passage crystals use the 15-second recast from the local action sheet even though some recorded intervals are shorter.
 
-In Dzemael Darkhold the [corridor Eye](https://www.youtube.com/watch?v=DyEdHt0dN14&t=159s) uses layout 4000401 and walks server path 4235920 in both directions. It can take damage while crossing a light, but it keeps moving and survives until the gate opens. The [pre-rework mechanics](https://ffxiv.consolegameswiki.com/wiki/Dzemael_Darkhold) give players in the light Crystal Veil (322), reducing ordinary incoming damage by 80%. Eyes on Me hits for 101 there and 1,001 outside. The seven nine-yalm zones use the centres of r1r1 gimmicks 4297121–4297127.
+In Dzemael Darkhold the [corridor Eye](https://www.youtube.com/watch?v=DyEdHt0dN14&t=159s) uses layout 4000401 and walks server path 4235920 in both directions. It can take damage while crossing a light, but it keeps moving and survives until the gate opens. The [pre-rework mechanics](https://ffxiv.consolegameswiki.com/wiki/Dzemael_Darkhold) give players in the light Crystal Veil (322), reducing ordinary incoming damage by 80%. Eyes on Me hits for 101 there and 1,001 outside. The seven nine-yalm zones use the centres of r1r1 gimmicks 4297121ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“4297127.
 
 Bring the boss into the lit area to remove Invincibility (325). The [dimming warning](https://www.youtube.com/watch?v=DyEdHt0dN14&t=805s) gives about 12 seconds to get ready to move. The first light switches about 68 seconds after the pull, then every 62 seconds. The patrol has 645,000 HP and pulses every ten seconds. Light timings, order and the patrol starting point are estimates. The boss starts at the end of path 4247131. All four lights return [after the kill](https://www.youtube.com/watch?v=DyEdHt0dN14&t=1003s). Check the glow and warning in the client when crossing to another light.
 

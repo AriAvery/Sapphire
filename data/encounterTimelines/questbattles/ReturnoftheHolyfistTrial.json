@@ -129,7 +129,7 @@
                   "instance": "duty",
                   "function": "finish",
                   "args": {
-                    "scene": 0
+                    "scene": 16
                   }
                 }
               }

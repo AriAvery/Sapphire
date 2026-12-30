@@ -1,0 +1,42 @@
+{
+  "version": 31,
+  "key": "Boatswain",
+  "name": "Boatswain",
+  "arena": {
+    "type": "cylinder",
+    "center": [
+      225,
+      40,
+      -162
+    ],
+    "radius": 34,
+    "height": 23
+  },
+  "completion": {
+    "type": "allRequiredDefeated"
+  },
+  "linkParticipants": true,
+  "lockout": {
+    "enabled": false,
+    "delayMs": 15000,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {"id": 1, "name": "Enemy1", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002856, "hp": 18944, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 2, "name": "Enemy2", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002857, "hp": 12744, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []}
+  ],
+  "actions": [
+    {"nameId": 3003, "baseId": 3273, "actionId": 9, "initialDelayMs": 3900, "cooldownMs": 5500, "range": 4, "fallbackPotency": 95},
+    {"nameId": 3005, "baseId": 3275, "actionId": 3036, "initialDelayMs": 10500, "cooldownMs": 14500, "range": 5, "fallbackPotency": 150, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 3003, "baseId": 3273, "autoAttackId": 870, "intervalMs": 3000, "range": 3},
+    {"nameId": 3005, "baseId": 3275, "autoAttackId": 872, "intervalMs": 3000, "range": 3}
+  ]
+}

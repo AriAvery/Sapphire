@@ -1,15 +1,15 @@
 {
   "version": 31,
   "key": "VicegerentToTheWarden",
-  "name": "vicegerent to the Warden",
+  "name": "VicegerentToTheWarden",
   "arena": {
     "type": "cylinder",
     "center": [
-      114.89,
-      -4.0,
-      -0.19
+      115,
+      -4,
+      0
     ],
-    "radius": 37,
+    "radius": 30,
     "height": 23
   },
   "completion": {
@@ -28,24 +28,13 @@
   "selectors": [],
   "mechanics": {},
   "actors": [
-    {
-      "id": 1,
-      "name": "VicegerentToTheWarden1",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 4893337,
-      "hp": 20000,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    }
+    {"id": 1, "name": "Enemy1", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 4893337, "hp": 160096, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 2, "name": "Enemy2", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002620, "hp": 13776, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 3, "name": "Enemy3", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002621, "hp": 13776, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 4, "name": "Enemy4", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002622, "hp": 13776, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []}
   ],
-  "actions": []
+  "actions": [],
+  "combatProfiles": [
+    {"nameId": 3075, "baseId": 3349, "autoAttackId": 870, "intervalMs": 3000, "range": 3}
+  ]
 }

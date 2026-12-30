@@ -13,6 +13,8 @@
 #include "Action/NpcTiming.h"
 
 #include "Territory/Territory.h"
+#include "Territory/Dungeon.h"
+#include "Territory/InstanceContent.h"
 
 #include "Network/GameConnection.h"
 #include "Network/PacketWrappers/ActorControlPacket.h"
@@ -517,6 +519,7 @@ void BNpc::setModelPartState( uint8_t index, PartState state, uint32_t target )
 static bool usesEncounterVisibility( const BNpc& mob )
 {
   return mob.getBNpcNameId() == 1801 ||
+         ( mob.getTerritoryTypeId() == 367 && mob.getLayoutId() == 4893332 ) ||
          ( mob.getTerritoryTypeId() == 167 && mob.getLayoutId() == 3995259 ) ||
          ( mob.getTerritoryTypeId() == 160 && mob.getLayoutId() == 4378135 );
 }
@@ -1268,7 +1271,13 @@ void BNpc::checkAggro()
 
   auto pNavi = pTeri->getNaviProvider();
 
-  const bool isInstance = pTeri->getAsInstanceContent() != nullptr;
+  // Do not pull the idle boss by proximity while its introduction is
+  // playing. This leaves other enemies and explicit attacks alone.
+  const auto instance = pTeri->getAsInstanceContent();
+  if( instance )
+    if( auto dungeon = instance->getActiveDungeon(); dungeon && dungeon->watchingBossIntro( *this ) )
+      return;
+  const bool isInstance = instance != nullptr;
   auto calculateAdjustedRange = [ this, isInstance ]( float baseRange, const CharaPtr& target ) -> float {
     if( isInstance || target->getEffectiveLevel() <= getLevel() )
       return baseRange;
@@ -1584,7 +1593,10 @@ void BNpc::resetFlags( uint32_t flags )
 
   const auto changed = m_flags ^ flags;
   m_flags = flags;
-  if( ( changed & Invisible ) && hasFlag( Invisible ) && getTerritoryTypeId() == 160 && getLayoutId() == 4378135 )
+  // Remove the broken Adjudicator until it reforms after the crawler wave.
+  if( ( changed & Invisible ) && hasFlag( Invisible ) &&
+      ( ( getTerritoryTypeId() == 160 && getLayoutId() == 4378135 ) ||
+        ( getTerritoryTypeId() == 367 && getLayoutId() == 4893332 ) ) )
     for( const auto& viewer : m_inRangePlayers )
       if( viewer->hasSpawnedActor( getId() ) )
         despawn( viewer );
