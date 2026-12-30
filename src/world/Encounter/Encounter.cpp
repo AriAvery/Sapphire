@@ -375,12 +375,15 @@ namespace Sapphire::World::Encounter
         if( auto source = getBNpc( wave.source ) )
           pBNpc->setChannelingTarget( source->getId() );
     }
-    if( m_definition.fate.id && type == Common::BNpcType::Friendly )
+    const auto& fate = m_definition.fate;
+    if( fate.id && type == Common::BNpcType::Friendly )
     {
       pBNpc->setDirectorId( Common::FATE_DIRECTOR_ID );
-      if( m_definition.fate.collection && layoutId == m_definition.fate.startLayout )
+      constexpr uint32_t stationary = Entity::Immobile | Entity::Invincible | Entity::AutoAttackDisabled;
+      const bool offersDialogue = fate.introDialogue && ( pBNpc->getFlags() & stationary ) == stationary;
+      if( layoutId == fate.startLayout && ( fate.collection || offersDialogue ) )
       {
-        // Keep the collector's battle NPC appearance while enabling dialogue.
+        // Enable dialogue without changing the model or turning combat allies into event NPCs.
         constexpr uint32_t eventNpcSystem = 0x04;
         pBNpc->setDisplayFlags( pBNpc->getDisplayFlags() | eventNpcSystem );
       }
