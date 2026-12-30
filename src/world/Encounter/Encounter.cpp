@@ -376,7 +376,15 @@ namespace Sapphire::World::Encounter
           pBNpc->setChannelingTarget( source->getId() );
     }
     if( m_definition.fate.id && type == Common::BNpcType::Friendly )
+    {
       pBNpc->setDirectorId( Common::FATE_DIRECTOR_ID );
+      if( m_definition.fate.collection && layoutId == m_definition.fate.startLayout )
+      {
+        // Keep the collector's battle NPC appearance while enabling dialogue.
+        constexpr uint32_t eventNpcSystem = 0x04;
+        pBNpc->setDisplayFlags( pBNpc->getDisplayFlags() | eventNpcSystem );
+      }
+    }
     pBNpc->createSubActors( names );
     // Concurrent plumes, ice circles and meteors need independent cast IDs
     // so one player's warning cannot replace another's.
