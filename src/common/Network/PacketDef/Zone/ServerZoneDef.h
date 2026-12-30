@@ -941,7 +941,7 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
     uint8_t Birthday;
     uint8_t StartTown;
     uint8_t HomePoint;
-    uint8_t GrandCompany;
+    uint8_t LegacyCompleteFlag;
     uint8_t Pet;
     uint8_t BuddyRank;
     uint8_t BuddyRankExceeded;
@@ -949,7 +949,7 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
     uint8_t BuddyCommand;
     uint8_t BuddyStain;
     uint8_t BuddyFavorite;
-    uint8_t LegacyCompleteFlag;
+    uint8_t reserved2E[2];
     float BuddyTimer;
     uint32_t BuddyExp;
     uint32_t GCSupplySeed;
@@ -964,18 +964,24 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
     uint16_t DailyQuestLastAcceptTime;
     uint8_t DailyQuestSeed;
     uint8_t TreasureObtainedFlag;
-    uint8_t AdventureNotePhase;
-    uint8_t RetainerCount;
-    uint8_t Unknown4;
-    uint8_t __padding5;
+    uint8_t RaidProgress;
+    uint8_t reserved57;
+    uint16_t AnimaWeaponQuestGenderFlags;
     uint8_t RelicKey;
     uint8_t RelicNoteKey;
+    uint8_t AdventureNotePhase[2];
+    uint8_t RetainerCount;
+    uint8_t reserved5F;
     uint32_t Frontline01MatchCount;
     uint16_t Frontline01WeeklyMatchCount;
-    uint8_t Unknown1[10];
-    uint8_t Anima;
-    uint8_t Unknown11;
-    uint8_t MobHuntWeeklyOrder;
+    uint8_t Flags66;
+    uint8_t MeisterFlags;
+    uint8_t TripleTriadFlags;
+    uint8_t AetherCurrentCompFlags;
+    uint8_t BeginnerGuideFlags;
+    uint8_t reserved6B;
+    uint8_t FestivalQuestId;
+    uint8_t FestivalQuestFlags[2];
     uint8_t Name[32];
     uint8_t PSNId[17];
     uint16_t Lv[23];
@@ -1032,9 +1038,13 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
     uint8_t MobHuntOrderState[3];
     uint8_t MobHuntKillsCount[29];
     uint8_t TripleTriadAcquireFlags[20];
-
-
-    uint8_t padding[100];
+    uint8_t TripleTriadDefeated[7];
+    uint8_t AetherCurrentFlags[10];
+    uint8_t FolkloreBooks[3];
+    uint8_t OrchestrionRolls[12];
+    uint8_t NoviceTrainingClearFlags[3];
+    uint8_t AnimaWeaponParameters[11];
+    uint8_t reservedTail[60];
   };
 
 

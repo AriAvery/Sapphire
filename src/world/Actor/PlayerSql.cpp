@@ -115,6 +115,8 @@ bool Player::loadFromDb( uint64_t characterId, bool forLogin )
   Db::readCharacterFlags( *res, "HowTo", m_howTo, 33 );
   Db::readCharacterFlags( *res, "QuestCompleteFlags", m_questCompleteFlags, 476 );
   Db::readCharacterFlags( *res, "Aetheryte", m_aetheryte, 17 );
+  const auto currents = res->blob( "AetherCurrentFlags" );
+  m_aetherCurrents.restore( *this, { currents.begin(), currents.end() } );
   const auto questTracking = res->blob( "QuestTracking" );
 
   m_buddyName = res->get< std::string >( "BuddyName" );
@@ -513,7 +515,8 @@ void Player::updateDbChara() const
               m_leveJournal.lastRefresh, m_leveJournal.allowances,
               m_buddyName, buddy.exp, buddy.rank, buddy.cap,
               buddy.skills[ 0 ], buddy.skills[ 1 ], buddy.skills[ 2 ],
-              meal.param, meal.remainingMs, m_characterId );
+              meal.param, meal.remainingMs,
+              std::vector< uint8_t >( m_aetherCurrents.flags().begin(), m_aetherCurrents.flags().end() ), m_characterId );
 }
 
 void Player::updateDbClass() const

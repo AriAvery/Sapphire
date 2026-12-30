@@ -28,7 +28,7 @@ void Sapphire::Db::ZoneDbConnection::prepareStatements( Session& session )
                     "OTerritoryType, OTerritoryId, OPosX, OPosY, OPosZ, OPosR, GuardianDeity, "
                     "BirthDay, BirthMonth, Class, Status, TotalPlayTime, FirstClass, HomePoint, "
                     "FavoritePoint, RestPoint, StartTown, ActiveTitle, TitleList, "
-                    "Aetheryte, HowTo, Minions, Mounts, Orchestrion, EquippedMannequin, ConfigFlags, "
+                    "Aetheryte, AetherCurrentFlags, HowTo, Minions, Mounts, Orchestrion, EquippedMannequin, ConfigFlags, "
                     "QuestCompleteFlags, OpeningSequence, QuestTracking, GrandCompany, "
                     "GrandCompanyRank, Discovery, GMRank, EquipDisplayFlags, Unlocks, CFPenaltyUntil, "
                     "Pose, DutyUnlocks, DutyClears, ChocoboTaxiStands, LeveJournal, LeveHistory, LeveRefresh, LeveAllowances, BuddyName, "
@@ -51,7 +51,7 @@ void Sapphire::Db::ZoneDbConnection::prepareStatements( Session& session )
                     "CFPenaltyUntil = ?, Pose = ?, DutyUnlocks = ?, DutyClears = ?, ChocoboTaxiStands = ?, "
                     "LeveJournal = ?, LeveHistory = ?, LeveRefresh = ?, LeveAllowances = ?, BuddyName = ?, BuddyExp = ?, BuddyRank = ?, "
                     "BuddyCap = ?, BuddyDefender = ?, BuddyAttacker = ?, BuddyHealer = ?, "
-                    "MealParam = ?, MealRemainingMs = ?, UPDATE_DATE = CURRENT_TIMESTAMP WHERE CharacterId = ?;",
+                    "MealParam = ?, MealRemainingMs = ?, AetherCurrentFlags = ?, UPDATE_DATE = CURRENT_TIMESTAMP WHERE CharacterId = ?;",
                     CONNECTION_SYNC );
 
 

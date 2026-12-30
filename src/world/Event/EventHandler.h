@@ -109,6 +109,7 @@ namespace Sapphire::Event
       Adventure = 0x0020,
       DailyQuestSupply = 0x0021,
       TripleTriad = 0x0023,
+      AetherCurrent = 0x002B,
       ICDirector = 0x8003,
       QuestBattleDirector = 0x8006,
     };

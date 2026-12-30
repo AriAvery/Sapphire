@@ -62,6 +62,7 @@ void Player::finishQuest( uint16_t questId, uint32_t optionalChoice )
       return false;
 
     m_change->remember( m_questCompleteFlags );
+    m_change->remember( m_aetherCurrents );
     m_change->remember( m_unlocks );
     if( active )
     {
@@ -303,6 +304,7 @@ void Player::updateQuestsCompleted( uint32_t questId )
     }
   }
 
+  m_aetherCurrents.onQuest( *this, static_cast< uint16_t >( questId ), true );
   Common::Service< WorldServer >::ref().playerEvents().questCompletionUpdated.publish( { *this, questId, true } );
 }
 
@@ -332,6 +334,7 @@ void Player::removeQuestsCompleted( uint32_t questId )
 
   m_questCompleteFlags[ index ] &= static_cast< uint8_t >( ~value );
 
+  m_aetherCurrents.onQuest( *this, static_cast< uint16_t >( questId ), false );
   Common::Service< WorldServer >::ref().playerEvents().questCompletionUpdated.publish( { *this, questId, false } );
 }
 

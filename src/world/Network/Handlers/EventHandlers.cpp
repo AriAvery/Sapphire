@@ -69,7 +69,11 @@ void Sapphire::Network::GameConnection::eventHandlerTalk( const Packets::FFXIVAR
     eventMgr.checkEvent( player, eventId );
     return;
   }
-  if( eventId == FATE_DIRECTOR_ID && pZone->getFateMgr() )
+  if( ( eventId >> 16 ) == Event::EventHandler::AetherCurrent )
+  {
+    player.aetherCurrents().onTalk( player, actorId, eventId );
+  }
+  else if( eventId == FATE_DIRECTOR_ID && pZone->getFateMgr() )
     pZone->getFateMgr()->onTalk( player, static_cast< uint32_t >( actorId ) );
   else if( auto battle = pZone->getAsQuestBattle(); battle && eventId == battle->getDirectorId() )
     battle->onTalk( player, eventId, actorId );

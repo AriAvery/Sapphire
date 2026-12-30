@@ -364,6 +364,9 @@ void PlayerMgr::sendZoneInSetup( Sapphire::Entity::Player& player )
     player.clearSoldItems();
   }
 
+  Network::Util::Packet::sendActorControlSelf( player, player.getId(), SetMountFlightPermission,
+                                               player.aetherCurrents().permitsFlight( player.getTerritoryTypeId() ) );
+
   // Public zones use a single copy. Clear the previous selection before loading the new zone.
   Network::Util::Packet::sendActorControlSelf( player, player.getId(), SetPublicInstanceIndex, 0 );
   housingMgr.sendLandFlags( player );
