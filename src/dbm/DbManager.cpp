@@ -2,6 +2,7 @@
 #include "MySqlConnection.h"
 #include <string>
 #include <fstream>
+#include <cctype>
 #include <streambuf>
 #include <sstream>
 #include <Logging/Logger.h>
@@ -379,6 +380,19 @@ bool DbManager::modeMigrate()
   if( !selectSchema() )
     return false;
 
+  // MySQL implicitly commits before DDL. Keep a journal of the committed prefix
+  // so a later failing statement does not cause a rename or data copy to run twice.
+  auto& db = *m_pConnection;
+  db.execute( "CREATE TABLE IF NOT EXISTS __MigrationProgress ("
+              "MigrationName VARCHAR(250) NOT NULL, StepNo INT UNSIGNED NOT NULL, Digest BINARY(32) NOT NULL,"
+              "PRIMARY KEY (MigrationName, StepNo)) ENGINE=InnoDB" );
+  auto completed = db.prepareStatement( "SELECT MAX(StepNo) FROM __MigrationProgress WHERE MigrationName = ?" );
+  auto matches = db.prepareStatement( "SELECT Digest = UNHEX(SHA2(?, 256)) FROM __MigrationProgress "
+                                      "WHERE MigrationName = ? AND StepNo = ?" );
+  auto record = db.prepareStatement( "INSERT INTO __MigrationProgress VALUES (?, ?, UNHEX(SHA2(?, 256)))" );
+  auto finish = db.prepareStatement( "INSERT INTO __Migration (MigrationName) VALUES (?)" );
+  auto clear = db.prepareStatement( "DELETE FROM __MigrationProgress WHERE MigrationName = ?" );
+
   std::string query = "SELECT MigrationName FROM __Migration;";
 
   std::vector< std::string > appliedMigrations;
@@ -416,50 +430,66 @@ bool DbManager::modeMigrate()
     {
       Logger::info( "Applying migration: {}", path.filename().string() );
 
-      m_pConnection->beginTransaction();
-
-      std::ifstream mFile( path.string() );
-      if( !mFile.is_open() )
+      const auto name = path.filename().string();
+      std::ifstream file( path );
+      if( !file )
       {
-        m_lastError = "File " + path.string() + " does not exist!";
-        return false;
-      }
-      std::string content( ( std::istreambuf_iterator< char >( mFile ) ),
-                           ( std::istreambuf_iterator< char >( ) ) );
-
-      std::string delimiter = ";";
-
-      size_t pos = 0;
-      std::string token;
-      while( ( pos = content.find( delimiter ) ) != std::string::npos )
-      {
-        token = content.substr( 0, pos );
-        size_t pos1 = token.find_first_not_of( "\r\n" );
-        token = token.substr( pos1, token.size() );
-        size_t pos2 = token.find_first_of( "\r\n" );
-
-        try
-        {
-          m_pConnection->execute( token );
-        }
-        catch( std::runtime_error& e )
-        {
-          m_lastError = e.what();
-          m_pConnection->rollbackTransaction();
-          return false;
-        }
-
-        content.erase( 0, pos + delimiter.length() );
-      }
-
-      // insert into migrations table
-      if( !execute( fmt::format( "INSERT INTO __Migration (`MigrationName`) VALUES ('{}');", path.filename().string() ) ) )
-      {
-        m_pConnection->rollbackTransaction();
+        m_lastError = "Cannot open migration " + name;
         return false;
       }
 
-      m_pConnection->commitTransaction();
+      const auto resume = completed->queryOne( { name } )->get< uint32_t >( 1 );
+      uint32_t step = 0;
+      try
+      {
+        std::string sql;
+        while( std::getline( file, sql, ';' ) )
+        {
+          size_t first = sql.find_first_not_of( " \t\r\n" );
+          while( first != std::string::npos && sql.compare( first, 2, "--" ) == 0 )
+            first = sql.find_first_not_of( " \t\r\n", sql.find( '\n', first ) );
+          if( first == std::string::npos )
+            continue;
+
+          auto verb = sql.substr( first, sql.find_first_of( " \t\r\n", first ) - first );
+          for( auto& ch : verb )
+            ch = static_cast< char >( std::toupper( static_cast< unsigned char >( ch ) ) );
+
+          // Replay session setup from SQL dumps, even when resuming on a new connection.
+          if( verb == "SET" || verb == "START" || verb == "COMMIT" || sql.compare( first, 3, "/*!" ) == 0 )
+          {
+            db.execute( sql );
+            continue;
+          }
+
+          if( ++step <= resume )
+          {
+            auto row = matches->queryOne( { sql, name, step } );
+            if( !row || !row->get< bool >( 1 ) )
+              throw std::runtime_error( "Previously committed migration step changed" );
+            continue;
+          }
+
+          db.execute( sql );
+          record->execute( { name, step, sql } );
+          // Keep ordinary DML and its progress in the same transaction. DDL has
+          // already committed, so make its checkpoint durable immediately.
+          if( verb == "ALTER" || verb == "CREATE" || verb == "DROP" || verb == "RENAME" || verb == "TRUNCATE" )
+            db.commitTransaction();
+        }
+        if( file.bad() || step < resume )
+          throw std::runtime_error( "Incomplete migration file" );
+
+        finish->execute( { name } );
+        clear->execute( { name } );
+        db.commitTransaction();
+      }
+      catch( const std::runtime_error& error )
+      {
+        m_lastError = fmt::format( "{} step {}: {}", name, step, error.what() );
+        db.rollbackTransaction();
+        return false;
+      }
     }
   }
 
