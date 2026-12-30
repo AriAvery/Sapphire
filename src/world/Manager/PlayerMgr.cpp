@@ -691,7 +691,6 @@ void PlayerMgr::onNpcKillCredited( const Notifications::NpcKillCredited& event )
   const auto id = event.npc.getBNpcNameId();
   auto& pExdData = Common::Service< Data::ExdData >::ref();
 
-  // make sure we get the matching base-class if a job is being used
   auto classJobInfo = pExdData.getRow< Excel::ClassJob >( static_cast< uint8_t >( player.getClass() ) );
   if( !classJobInfo )
     return;
@@ -704,6 +703,7 @@ void PlayerMgr::onNpcKillCredited( const Notifications::NpcKillCredited& event )
     if( logEntry.rank >= ( company ? 3 : 5 ) )
       return false;
 
+    const auto classOrCompany = company ? company : classJobInfo->data().MainClass;
     auto reward = [&]( uint32_t amount ) {
       if( !company )
         onGainExp( player, OfflineRules::scale( amount, OfflineRules::get().huntingLogExp ) );
@@ -746,7 +746,7 @@ void PlayerMgr::onNpcKillCredited( const Notifications::NpcKillCredited& event )
         if( note1->data().Monster == id && logEntry.entries[ i - 1 ][ x ] < note->data().NeededKills[ x ] )
         {
           logEntry.entries[ i - 1 ][ x ]++;
-          Network::Util::Packet::sendActorControlSelf( player, player.getId(), HuntingLogEntryUpdate, monsterNoteId, x, logEntry.entries[ i - 1 ][ x ] );
+          Network::Util::Packet::sendActorControlSelf( player, player.getId(), UpdateHuntingLogEntry, monsterNoteId, x, logEntry.entries[ i - 1 ][ x ] );
           logChanged = true;
           sectionChanged = true;
         }
@@ -755,7 +755,8 @@ void PlayerMgr::onNpcKillCredited( const Notifications::NpcKillCredited& event )
       }
       if( logChanged && sectionComplete && sectionChanged )
       {
-        Network::Util::Packet::sendActorControlSelf( player, player.getId(), HuntingLogSectionFinish, monsterNoteId, i, 0 );
+        Network::Util::Packet::sendActorControlSelf( player, player.getId(), CompleteHuntingLogEntry,
+                                                     monsterNoteId, classOrCompany );
         reward( note->data().RewardExp );
       }
       if( !sectionComplete )
@@ -765,7 +766,7 @@ void PlayerMgr::onNpcKillCredited( const Notifications::NpcKillCredited& event )
     }
     if( logChanged && allSectionsComplete )
     {
-      Network::Util::Packet::sendActorControlSelf( player, player.getId(), HuntingLogRankFinish, category );
+      Network::Util::Packet::sendActorControlSelf( player, player.getId(), CompleteHuntingLogRank, category, logEntry.rank );
       constexpr uint32_t rankRewards[] = { 2500, 10000, 20000, 30000, 40000 };
       if( !company )
         reward( rankRewards[ logEntry.rank ] );
@@ -773,7 +774,9 @@ void PlayerMgr::onNpcKillCredited( const Notifications::NpcKillCredited& event )
       {
         logEntry.rank++;
         memset( logEntry.entries, 0, sizeof( logEntry.entries ) );
-        Network::Util::Packet::sendActorControlSelf( player, player.getId(), HuntingLogRankUnlock, category, logEntry.rank + 1, 0 );
+        Network::Util::Packet::sendActorControlSelf( player, player.getId(),
+                                                     company ? UnlockGrandCompanyHuntingLogRank : UnlockHuntingLogRank,
+                                                     classOrCompany, logEntry.rank + 1 );
       }
     }
 
