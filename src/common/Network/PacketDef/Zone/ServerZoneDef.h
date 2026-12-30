@@ -15,7 +15,9 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
   struct FFXIVIpcFatePcWork : FFXIVIpcBasePacket< FatePcWork >
   {
     uint32_t fateId;
-    uint32_t itemCount;
+    uint8_t itemCount;
+    uint8_t remainingWork[ 4 ];
+    uint8_t padding[ 7 ];
   };
 
   struct FFXIVIpcFateAccessCollectionEventObject : FFXIVIpcBasePacket< FateAccessCollectionEventObject >
