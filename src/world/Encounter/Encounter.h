@@ -476,6 +476,7 @@ namespace Sapphire::World::Encounter
 
   protected:
     void runLifecycle( const std::string& event );
+    void engageFateDefenders( const Entity::BNpcPtr& enemy ) const;
     size_t m_nextWave{ 0 };
     uint64_t m_odinWarnAt{ 0 };
     uint64_t m_odinNextAt{ 0 };

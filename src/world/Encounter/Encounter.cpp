@@ -539,11 +539,56 @@ namespace Sapphire::World::Encounter
     add.aggro( target );
   }
 
+  void Encounter::engageFateDefenders( const Entity::BNpcPtr& enemy ) const
+  {
+    for( const auto& defender : m_definition.participants )
+    {
+      if( defender.type != Common::BNpcType::Friendly ||
+          ( !defender.combatAlly && defender.onDefeat.type != FateDefeat::Type::Fail ) )
+      {
+        continue;
+      }
+
+      // The initial defender owns the layout. Reinforcements share it in the director's wave slots.
+      bool engaged = false;
+      const auto engage = [ & ]( const Entity::BNpcPtr& guard )
+      {
+        if( !guard || !guard->isAlive() )
+        {
+          return;
+        }
+        enemy->aggro( guard );
+        if( defender.combatAlly )
+        {
+          guard->aggro( enemy );
+        }
+        engaged = true;
+      };
+      engage( getBNpc( defender.layoutId ) );
+      const auto wave = m_spawnSlots.find( { 0, defender.layoutId } );
+      if( defender.combatAlly && wave != m_spawnSlots.end() )
+      {
+        for( auto id : wave->second )
+        {
+          auto guard = m_pTeri->getActiveBNpcByEntityId( id );
+          if( guard && !guard->getTriggerOwnerId() && guard->getFateId() == m_definition.fate.id )
+          {
+            engage( guard );
+          }
+        }
+      }
+      if( engaged )
+      {
+        break;
+      }
+    }
+  }
+
   void Encounter::spawnWave( Entity::BNpcPtr pOwner, const TimepointDataBNpcSpawner& spawner,
                              std::vector< Entity::BNpcPtr >* created )
   {
     auto it = std::find_if( m_definition.participants.begin(), m_definition.participants.end(), [ & ]( const auto& actor ) {
-      return actor.layoutId == spawner.m_layoutId && actor.timelineOnly;
+      return actor.layoutId == spawner.m_layoutId && ( actor.timelineOnly || ( !pOwner && actor.combatAlly ) );
     } );
     if( it == m_definition.participants.end() )
       return;
@@ -630,7 +675,11 @@ namespace Sapphire::World::Encounter
         applyCombatProfile( *pChild );
       if( m_definition.instanceOwned && m_pDirector )
         pChild->setDirectorId( m_pDirector->getDirectorId() );
-      pChild->resetFlags( it->flags );
+      if( it->combatAlly )
+      {
+        pChild->setDirectorId( Common::FATE_DIRECTOR_ID );
+      }
+      pChild->resetFlags( it->flags | Entity::EncounterAdd );
       if( isLocked() )
         bindActor( pChild );
       if( auto pTarget = pOwner ? pOwner->hateListGetHighest() : nullptr; pTarget && pTarget->isAlive() )
@@ -638,22 +687,9 @@ namespace Sapphire::World::Encounter
       else
       {
         m_pTeri->pushActor( pChild );
-        // Defense objectives draw attacks. Only combat allies fight back.
         if( !pOwner && m_definition.fate.id && it->type == Common::BNpcType::Enemy )
         {
-          for( const auto& defender : m_definition.participants )
-          {
-            if( defender.type != Common::BNpcType::Friendly ||
-                ( !defender.combatAlly && defender.onDefeat.type != FateDefeat::Type::Fail ) )
-              continue;
-            if( auto guard = getBNpc( defender.layoutId ); guard && guard->isAlive() )
-            {
-              pChild->aggro( guard );
-              if( defender.combatAlly )
-                guard->aggro( pChild );
-              break;
-            }
-          }
+          engageFateDefenders( pChild );
         }
       }
       if( created )
