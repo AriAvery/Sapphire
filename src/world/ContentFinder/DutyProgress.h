@@ -1,5 +1,6 @@
 #pragma once
 
+#include <Common.h>
 #include <ForwardsZone.h>
 #include <array>
 #include <cstdint>
@@ -14,6 +15,10 @@ namespace Sapphire::World
   public:
     using Flags = std::array< uint8_t, 66 >;
 
+    using GuildhestFlags = std::array< uint8_t, 28 >;
+
+    void setGuildhestBonuses( uint32_t workIndex, uint16_t bonuses );
+    GuildhestFlags guildhestClears() const;
     const Flags& unlocks() const;
     const Flags& clears() const;
     bool isUnlocked( uint32_t contentId ) const;
@@ -28,5 +33,6 @@ namespace Sapphire::World
   private:
     Flags m_unlocks{};
     Flags m_clears{};
+    std::array< uint16_t, Common::ARRSIZE_CLASSJOB > m_guildhestBonuses{};
   };
 }// namespace Sapphire::World

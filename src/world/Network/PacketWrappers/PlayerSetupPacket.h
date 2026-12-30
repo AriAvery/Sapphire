@@ -46,6 +46,8 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
       m_data.Birthday = player.getBirthDay();
       m_data.StartTown = player.getStartTown();
       m_data.HomePoint = player.getHomepoint();
+      const auto guildhests = player.getDutyProgress().guildhestClears();
+      std::copy( guildhests.begin(), guildhests.end(), m_data.GuildOrderClassClearFlags );
       const auto& poses = player.getPosePreferences();
       std::copy( poses.begin(), poses.end(), m_data.PoseEmoteType );
 

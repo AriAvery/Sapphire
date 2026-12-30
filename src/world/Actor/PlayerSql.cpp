@@ -176,6 +176,12 @@ bool Player::loadFromDb( uint64_t characterId, bool forLogin )
   m_questTracking.restore( questTracking.data(), questTracking.size(), [this]( auto slot ) {
     return m_quests[ slot ].getId() != 0;
   } );
+  auto bonuses = db.query( "SELECT ClassIdx, GuildhestBonuses FROM characlass WHERE CharacterId = " +
+                           std::to_string( getCharacterId() ) + " AND GuildhestBonuses <> 0" );
+  for( auto row : bonuses )
+  {
+    m_dutyProgress.setGuildhestBonuses( row.get< uint16_t >( 1 ), row.get< uint16_t >( 2 ) );
+  }
   m_dutyProgress.restore( *this );
   initInventory();
 

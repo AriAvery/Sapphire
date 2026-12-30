@@ -142,6 +142,7 @@ namespace Sapphire::Network::ActorControl
 
     DailyQuestSeed = 0x90, // param1 = the daily quest seed
 
+    SetGuildOrderClassClearFlag = 0x95,
     SetFateProgress = 0x9B,
 
     SetBGM = 0xA1,

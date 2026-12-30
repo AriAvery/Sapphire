@@ -2,6 +2,8 @@
 #include <Quest/Relic.h>
 #include <Quest/ZodiacDuty.h>
 
+#include <Exd/ExdData.h>
+#include <Service.h>
 #include <Logging/Logger.h>
 #include <Network/CommonActorControl.h>
 #include <fstream>
@@ -141,6 +143,46 @@ namespace
   }
 }// namespace
 
+void DutyProgress::setGuildhestBonuses( uint32_t workIndex, uint16_t bonuses )
+{
+  if( workIndex < m_guildhestBonuses.size() )
+  {
+    m_guildhestBonuses[ workIndex ] = bonuses;
+  }
+}
+
+DutyProgress::GuildhestFlags DutyProgress::guildhestClears() const
+{
+  // Each save row holds one class's duties. The profile holds two bytes of class flags per duty.
+  GuildhestFlags flags{};
+  auto& exd = Common::Service< Data::ExdData >::ref();
+  for( uint8_t id = 1; id <= static_cast< uint8_t >( Common::ClassJob::Astrologian ); ++id )
+  {
+    auto row = exd.getRow< Excel::ClassJob >( id );
+    if( !row || row->data().MainClass != id )
+    {
+      continue;
+    }
+
+    const auto& job = row->data();
+    const auto slot = job.BattleClassIndex;
+    if( slot < 0 || slot >= 16 || job.WorkIndex < 0 || job.WorkIndex >= m_guildhestBonuses.size() )
+    {
+      continue;
+    }
+
+    const auto bonuses = m_guildhestBonuses[ job.WorkIndex ];
+    for( size_t duty = 0; duty < flags.size() / 2; ++duty )
+    {
+      if( bonuses & ( 1u << duty ) )
+      {
+        flags[ 2 * duty + slot / 8 ] |= 1u << ( slot % 8 );
+      }
+    }
+  }
+  return flags;
+}
+
 const DutyProgress::Flags& DutyProgress::unlocks() const
 {
   return m_unlocks;
@@ -167,6 +209,7 @@ void DutyProgress::load( const std::vector< uint8_t >& unlocks, const std::vecto
 {
   m_unlocks.fill( 0 );
   m_clears.fill( 0 );
+  m_guildhestBonuses.fill( 0 );
   if( unlocks.size() == m_unlocks.size() )
     std::copy( unlocks.begin(), unlocks.end(), m_unlocks.begin() );
   if( clears.size() == m_clears.size() )

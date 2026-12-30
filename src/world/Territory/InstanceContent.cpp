@@ -1051,9 +1051,15 @@ void Sapphire::InstanceContent::sendDutyComplete()
       if( !order )
         continue;
       const auto& reward = order->data().Reward;
-      const size_t index = World::claimGuildhestBonus( *player, m_instanceContentId ) ? 0 : 1;
+      const bool classClear = World::claimGuildhestBonus( *player, m_instanceContentId );
+      const size_t index = classClear ? 0 : 1;
       playerMgr().onGainExp( *player, reward.Exp[ index ] );
       player->addCurrency( Common::CurrencyType::Gil, reward.Gil[ index ] );
+      if( classClear )
+      {
+        Network::Util::Packet::sendActorControlSelf( *player, id, SetGuildOrderClassClearFlag,
+                                                    m_instanceContentId - 10000, static_cast< uint8_t >( player->getClass() ), 1 );
+      }
     }
     else if( firstClear )
     {
