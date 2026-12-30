@@ -40,7 +40,7 @@
     },
     {
       "id": 1,
-      "name": "MamoolJaMenace",
+      "name": "ScarfaceBugaalJa",
       "type": "bnpc",
       "binding": {"source": "definition", "activation": "timeline"},
       "layoutId": 3966100,
@@ -52,8 +52,8 @@
       "phases": [],
       "subactors": [],
       "level": 30,
-      "baseId": 345,
-      "nameId": 1052
+      "baseId": 2151,
+      "nameId": 1522
     }
   ],
   "director": {
@@ -77,7 +77,7 @@
                 "id": 1,
                 "type": "bNpcSpawner",
                 "startTime": 0,
-                "data": {"spawnActor": "MamoolJaMenace", "count": 1, "maxCount": 1, "positions": [[464.608, 13.737, 386.294]]}
+                "data": {"spawnActor": "ScarfaceBugaalJa", "count": 1, "maxCount": 1, "positions": [[464.608, 13.737, 386.294]]}
               }
             ]
           }
@@ -89,6 +89,10 @@
   "selectors": [],
   "mechanics": {},
   "ambientActions": [
-    {"nameId": 1052, "baseId": 345, "actionId": 717, "initialDelayMs": 3500, "cooldownMs": 9500, "range": 3}
+    {"nameId": 1522, "baseId": 2151, "actionId": 474, "initialDelayMs": 4500, "cooldownMs": 30000, "range": 25, "targetSelf": true},
+    {"nameId": 1522, "baseId": 2151, "actionId": 720, "initialDelayMs": 8500, "cooldownMs": 13000, "range": 6, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 1522, "baseId": 2151, "autoAttackId": 870, "range": 3, "intervalMs": 3000}
   ]
 }
