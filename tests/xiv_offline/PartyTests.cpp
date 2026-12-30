@@ -9,6 +9,7 @@
 #include "Encounter/Encounter.h"
 #include "Territory/InstanceContent.h"
 #include "Territory/Dungeon.h"
+#include "Territory/DutyIntro.h"
 #include "Script/ScriptMgr.h"
 #include "Navi/NaviProvider.h"
 #include "Action/ActionResult.h"
@@ -618,7 +619,7 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
     owner->setPos( boss->getPos() + Common::Vector3{ offset, 0, 0 }, false );
     // Corridors are skipped. Move the entire group before proximity aggro runs.
     rideLift( *owner, owner->getPos() );
-    if( content == 15 && ( pull.layout == 4249676 || pull.layout == 4302710 ) )
+    if( const auto intro = dutyBossIntro( content, pull.key, &pull == &pulls.back() ); intro.movie )
     {
       // The client returns the arena movie before the pull. Leaving scene
       // three open keeps the entire offline party waiting through the fight.
@@ -626,6 +627,7 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
       const auto director = area.getDirectorId();
       if( owner->isInCutscene() )
       {
+        Logger::info( "Duty {} boss {} returned scene 3 for movie {}", content, pull.key, intro.movie );
         events.handleReturnEventScene( *owner, director, 3, 0, 1, { 0 } );
         events.checkEvent( *owner, director );
       }
