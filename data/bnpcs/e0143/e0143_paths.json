@@ -1,0 +1,22 @@
+{
+  "5892158": {
+    "position": [0, 0, 0],
+    "controlPoints": [{"pointId": 1, "position": [222.457, 288.172, -95.615]}, {"pointId": 2, "position": [218.492, 277.689, -55.0083]}]
+  },
+  "5892159": {
+    "position": [0, 0, 0],
+    "controlPoints": [{"pointId": 1, "position": [218.127, 267.996, 22.6616]}, {"pointId": 2, "position": [225.234, 257.859, 64.6219]}]
+  },
+  "5892161": {
+    "position": [0, 0, 0],
+    "controlPoints": [{"pointId": 1, "position": [224.307, 253.674, 95.8416]}, {"pointId": 2, "position": [223.051, 250.435, 145.464]}]
+  },
+  "5892162": {
+    "position": [0, 0, 0],
+    "controlPoints": [
+      {"pointId": 1, "position": [221.246, 245.993, 191.52]},
+      {"pointId": 2, "position": [220.127, 234.935, 237.823]},
+      {"pointId": 3, "position": [225.099, 221.93, 297.542]}
+    ]
+  }
+}

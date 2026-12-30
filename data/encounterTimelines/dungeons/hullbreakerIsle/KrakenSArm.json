@@ -1,15 +1,15 @@
 {
   "version": 31,
   "key": "KrakenSArm",
-  "name": "kraken's arm",
+  "name": "Kraken",
   "arena": {
     "type": "cylinder",
     "center": [
-      -332.35,
-      0.0,
-      53.53
+      -352,
+      2,
+      31
     ],
-    "radius": 37,
+    "radius": 63,
     "height": 23
   },
   "completion": {
@@ -30,23 +30,337 @@
   "actors": [
     {
       "id": 1,
-      "name": "KrakenSArm1",
+      "name": "Arm1",
       "type": "bnpc",
       "binding": {
         "source": "definition",
-        "activation": "initial"
+        "activation": "initial",
+        "position": [
+          -329,
+          2,
+          46
+        ]
       },
       "layoutId": 4724958,
-      "hp": 20000,
+      "hp": 6889,
       "flags": [
         "NoRoam",
-        "Immobile"
+        "Immobile",
+        "AutoAttackDisabled",
+        "NoDeaggro"
       ],
       "completionRole": "required",
       "triggers": [],
       "phases": [],
       "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "Arm2",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial",
+        "position": [
+          -325,
+          2,
+          30
+        ]
+      },
+      "layoutId": 4738419,
+      "hp": 6889,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled",
+        "NoDeaggro",
+        "Invisible",
+        "Untargetable",
+        "Invincible"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 3,
+      "name": "Arm3",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial",
+        "position": [
+          -350,
+          2,
+          60
+        ]
+      },
+      "layoutId": 4738425,
+      "hp": 6889,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled",
+        "NoDeaggro"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "Arm4",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial",
+        "position": [
+          -365,
+          2,
+          61
+        ]
+      },
+      "layoutId": 4738420,
+      "hp": 6889,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled",
+        "NoDeaggro",
+        "Invisible",
+        "Untargetable",
+        "Invincible"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "Arm5",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial",
+        "position": [
+          -384,
+          2,
+          22
+        ]
+      },
+      "layoutId": 4738421,
+      "hp": 6889,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled",
+        "NoDeaggro"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 6,
+      "name": "Arm6",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial",
+        "position": [
+          -375,
+          2,
+          17
+        ]
+      },
+      "layoutId": 4738423,
+      "hp": 6889,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled",
+        "NoDeaggro",
+        "Invisible",
+        "Untargetable",
+        "Invincible"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 7,
+      "name": "Arm7",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial",
+        "position": [
+          -352,
+          2,
+          3
+        ]
+      },
+      "layoutId": 4738424,
+      "hp": 6889,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled",
+        "NoDeaggro"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 8,
+      "name": "Arm8",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial",
+        "position": [
+          -339,
+          2,
+          2
+        ]
+      },
+      "layoutId": 4738422,
+      "hp": 6889,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled",
+        "NoDeaggro",
+        "Invisible",
+        "Untargetable",
+        "Invincible"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 9,
+      "name": "Tentacle1",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial"
+      },
+      "layoutId": 4738426,
+      "hp": 18307,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled",
+        "NoDeaggro",
+        "Invisible",
+        "Untargetable",
+        "Invincible"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 10,
+      "name": "Tentacle2",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial"
+      },
+      "layoutId": 4738427,
+      "hp": 18307,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled",
+        "NoDeaggro",
+        "Invisible",
+        "Untargetable",
+        "Invincible"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 11,
+      "name": "Kraken",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial"
+      },
+      "layoutId": 4724952,
+      "hp": 277800,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled",
+        "Untargetable",
+        "Invincible"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [
+        {
+          "name": "Ink0"
+        },
+        {
+          "name": "Ink1"
+        },
+        {
+          "name": "Ink2"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Waterspout",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4770637,
+      "hp": 2778,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled",
+        "Untargetable",
+        "Invincible"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
     }
   ],
-  "actions": []
+  "actions": [
+    {"nameId": 2905, "baseId": 2972, "actionId": 2209, "initialDelayMs": 5900, "cooldownMs": 6100, "range": 26, "fallbackPotency": 95, "targetSelf": true},
+    {"nameId": 2905, "baseId": 2972, "actionId": 2210, "initialDelayMs": 13000, "cooldownMs": 23000, "range": 14, "fallbackPotency": 165, "targetSelf": true},
+    {"nameId": 2906, "baseId": 2971, "actionId": 2219, "initialDelayMs": 3000, "cooldownMs": 43000, "range": 26, "fallbackPotency": 100},
+    {"nameId": 2906, "baseId": 2971, "actionId": 2215, "initialDelayMs": 9000, "cooldownMs": 43000, "range": 40, "target": "randomPlayer"},
+    {"nameId": 2906, "baseId": 2971, "actionId": 2217, "initialDelayMs": 21000, "cooldownMs": 6100, "range": 50, "fallbackPotency": 100, "target": "randomPlayer"},
+    {"nameId": 2906, "baseId": 2971, "actionId": 2218, "initialDelayMs": 32000, "cooldownMs": 31000, "range": 14, "fallbackPotency": 150, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 2905, "baseId": 2972, "autoAttackId": null, "intervalMs": 3000, "range": 3},
+    {"nameId": 2906, "baseId": 2971, "autoAttackId": null, "intervalMs": 3000, "range": 3}
+  ]
 }

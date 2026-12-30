@@ -23,17 +23,17 @@ namespace Sapphire::World
     const auto where = fmt::format( " WHERE CharacterId = {} AND ClassIdx = {}",
                                     player.getCharacterId(), static_cast< int >( job->data().WorkIndex ) );
     auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-    auto row = db.query( "SELECT GuildhestBonuses FROM characlass" + where );
-    if( !row || !row->next() )
+    auto row = db.queryOne( "SELECT GuildhestBonuses FROM characlass" + where );
+    if( !row )
     {
       Logger::warn( "No class record for guildhest {} bonus", contentId );
       return false;
     }
-    if( row->getUInt( 1 ) & bit )
+    if( row->get< uint32_t >( Mysql::Column( "GuildhestBonuses" ) ) & bit )
       return false;
     row.reset();
-    db.directExecute( "UPDATE characlass SET GuildhestBonuses = GuildhestBonuses | " + std::to_string( bit ) + where );
-    row = db.query( "SELECT GuildhestBonuses FROM characlass" + where );
-    return row && row->next() && ( row->getUInt( 1 ) & bit );
+    db.execute( "UPDATE characlass SET GuildhestBonuses = GuildhestBonuses | " + std::to_string( bit ) + where );
+    row = db.queryOne( "SELECT GuildhestBonuses FROM characlass" + where );
+    return row && ( row->get< uint32_t >( Mysql::Column( "GuildhestBonuses" ) ) & bit );
   }
 }

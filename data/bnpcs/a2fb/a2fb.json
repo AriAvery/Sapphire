@@ -1,0 +1,124 @@
+{
+  "Thordan": {
+    "bnpcs": {
+      "78203501": {
+        "Behaviour": {"dropItem":0,"moveAI":0,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":2000,"wanderingRange":6},
+        "SenseInfo": {"Sense":[3,0],"SenseRange":[14,10],"senseRangeRate":0.0,"territoryRange":100},
+        "baseInfo": {"activeType":0,"baseId":4211,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":78203501,"level":60,"nameId":3632,"position":[0,0,-3],"rotation":0},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":1,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      }
+    }
+  },
+  "HeavensWard": {
+    "bnpcs": {
+      "78203502": {
+        "Behaviour": {"dropItem":0,"moveAI":0,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":2000,"wanderingRange":6},
+        "SenseInfo": {"Sense":[3,0],"SenseRange":[14,10],"senseRangeRate":0.0,"territoryRange":100},
+        "baseInfo": {"activeType":0,"baseId":4212,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":78203502,"level":60,"nameId":3633,"position":[0,0,-6],"rotation":0},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":1,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      },
+      "78203503": {
+        "Behaviour": {"dropItem":0,"moveAI":0,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":2000,"wanderingRange":6},
+        "SenseInfo": {"Sense":[3,0],"SenseRange":[14,10],"senseRangeRate":0.0,"territoryRange":100},
+        "baseInfo": {"activeType":0,"baseId":4213,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":78203503,"level":60,"nameId":3634,"position":[-5,0,-3],"rotation":0},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":1,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      },
+      "78203504": {
+        "Behaviour": {"dropItem":0,"moveAI":0,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":2000,"wanderingRange":6},
+        "SenseInfo": {"Sense":[3,0],"SenseRange":[14,10],"senseRangeRate":0.0,"territoryRange":100},
+        "baseInfo": {"activeType":0,"baseId":4214,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":78203504,"level":60,"nameId":3635,"position":[5,0,-3],"rotation":0},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":1,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      }
+    }
+  },
+  "Lances": {
+    "bnpcs": {
+      "78203505": {
+        "Behaviour": {"dropItem":0,"moveAI":0,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":2000,"wanderingRange":6},
+        "SenseInfo": {"Sense":[3,0],"SenseRange":[14,10],"senseRangeRate":0.0,"territoryRange":100},
+        "baseInfo": {"activeType":0,"baseId":4215,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":78203505,"level":60,"nameId":3636,"position":[0,0,-6],"rotation":0},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":1,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      },
+      "78203506": {
+        "Behaviour": {"dropItem":0,"moveAI":0,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":2000,"wanderingRange":6},
+        "SenseInfo": {"Sense":[3,0],"SenseRange":[14,10],"senseRangeRate":0.0,"territoryRange":100},
+        "baseInfo": {"activeType":0,"baseId":4216,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":78203506,"level":60,"nameId":3637,"position":[-5,0,-3],"rotation":0},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":1,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      },
+      "78203507": {
+        "Behaviour": {"dropItem":0,"moveAI":0,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":2000,"wanderingRange":6},
+        "SenseInfo": {"Sense":[3,0],"SenseRange":[14,10],"senseRangeRate":0.0,"territoryRange":100},
+        "baseInfo": {"activeType":0,"baseId":4217,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":78203507,"level":60,"nameId":3638,"position":[5,0,-3],"rotation":0},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":1,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      }
+    }
+  },
+  "Hammers": {
+    "bnpcs": {
+      "78203508": {
+        "Behaviour": {"dropItem":0,"moveAI":0,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":2000,"wanderingRange":6},
+        "SenseInfo": {"Sense":[3,0],"SenseRange":[14,10],"senseRangeRate":0.0,"territoryRange":100},
+        "baseInfo": {"activeType":0,"baseId":4218,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":78203508,"level":60,"nameId":3639,"position":[0,0,-6],"rotation":0},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":1,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      },
+      "78203509": {
+        "Behaviour": {"dropItem":0,"moveAI":0,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":2000,"wanderingRange":6},
+        "SenseInfo": {"Sense":[3,0],"SenseRange":[14,10],"senseRangeRate":0.0,"territoryRange":100},
+        "baseInfo": {"activeType":0,"baseId":4219,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":78203509,"level":60,"nameId":3640,"position":[-5,0,-3],"rotation":0},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":1,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      },
+      "78203510": {
+        "Behaviour": {"dropItem":0,"moveAI":0,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":2000,"wanderingRange":6},
+        "SenseInfo": {"Sense":[3,0],"SenseRange":[14,10],"senseRangeRate":0.0,"territoryRange":100},
+        "baseInfo": {"activeType":0,"baseId":4220,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":78203510,"level":60,"nameId":3641,"position":[5,0,-3],"rotation":0},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":1,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      }
+    }
+  },
+  "Mages": {
+    "bnpcs": {
+      "78203511": {
+        "Behaviour": {"dropItem":0,"moveAI":0,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":2000,"wanderingRange":6},
+        "SenseInfo": {"Sense":[3,0],"SenseRange":[14,10],"senseRangeRate":0.0,"territoryRange":100},
+        "baseInfo": {"activeType":0,"baseId":4221,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":78203511,"level":60,"nameId":3642,"position":[0,0,-6],"rotation":0},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":1,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      },
+      "78203512": {
+        "Behaviour": {"dropItem":0,"moveAI":0,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":2000,"wanderingRange":6},
+        "SenseInfo": {"Sense":[3,0],"SenseRange":[14,10],"senseRangeRate":0.0,"territoryRange":100},
+        "baseInfo": {"activeType":0,"baseId":4222,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":78203512,"level":60,"nameId":3643,"position":[-5,0,-3],"rotation":0},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":1,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      },
+      "78203513": {
+        "Behaviour": {"dropItem":0,"moveAI":0,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":2000,"wanderingRange":6},
+        "SenseInfo": {"Sense":[3,0],"SenseRange":[14,10],"senseRangeRate":0.0,"territoryRange":100},
+        "baseInfo": {"activeType":0,"baseId":4223,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":78203513,"level":60,"nameId":3644,"position":[5,0,-3],"rotation":0},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":1,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      }
+    }
+  },
+  "FinalStand": {
+    "bnpcs": {
+      "78203514": {
+        "Behaviour": {"dropItem":0,"moveAI":0,"normalAI":0,"routeId":0,"serverPathId":0,"territoryRange":2000,"wanderingRange":6},
+        "SenseInfo": {"Sense":[3,0],"SenseRange":[14,10],"senseRangeRate":0.0,"territoryRange":100},
+        "baseInfo": {"activeType":0,"baseId":4211,"bnpcRankId":0,"boundInstanceId":0,"customizeId":0,"equipmentId":0,"fateLayoutLabelId":0,"groupId":0,"instanceId":78203514,"level":60,"nameId":3632,"position":[0,0,-3],"rotation":0},
+        "linkData": {"linkCountLimit":0,"linkFamily":0,"linkGroup":0,"linkOverride":0,"linkParent":0,"linkRange":0,"linkReply":0},
+        "popInfo": {"horizontalPopRange":0.0,"invalidRepop":1,"nonpop":1,"nonpopInitZone":0,"popEvent":0,"popInterval":120,"popRate":1,"popTimeEnd":0,"popTimeStart":0,"popWeather":0,"repopId":1,"verticalPopRange":1.0}
+      }
+    }
+  }
+}

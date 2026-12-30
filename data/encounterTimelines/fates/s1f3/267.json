@@ -5,7 +5,9 @@
   "arena": {"type": "cylinder", "center": [10.0023, 52.8998, 114.37], "radius": 50.2435, "height": 40.3255},
   "completion": {"type": "defeatCount", "count": 9},
   "fate": {
-    "start": "immediate",
+    "start": "interaction",
+    "introDialogue": 170,
+    "startLayout": 4323551,
     "id": 267,
     "level": 32,
     "syncLevel": 37,
@@ -20,6 +22,19 @@
   "bgm": {},
   "lifecycle": {},
   "actors": [
+    {
+      "id": 3,
+      "name": "Starter",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 4323551,
+      "hp": 1,
+      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Invincible"],
+      "completionRole": "supporting",
+      "friendly": true,
+      "phases": [],
+      "subactors": []
+    },
     {
       "id": 2,
       "name": "Defender",
@@ -88,5 +103,11 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 421, "baseId": 348, "actionId": 717, "initialDelayMs": 3500, "cooldownMs": 9500, "range": 3},
+    {"nameId": 421, "baseId": 348, "actionId": 718, "initialDelayMs": 8000, "cooldownMs": 16000, "range": 3},
+    {"nameId": 421, "baseId": 348, "actionId": 10, "initialDelayMs": 11500, "cooldownMs": 90000, "range": 25, "targetSelf": true, "hpMax": 65},
+    {"nameId": 421, "baseId": 348, "actionId": 20, "initialDelayMs": 15000, "cooldownMs": 90000, "range": 25, "targetSelf": true}
+  ]
 }

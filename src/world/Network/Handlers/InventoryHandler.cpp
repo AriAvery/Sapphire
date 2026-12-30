@@ -89,7 +89,11 @@ void Sapphire::Network::GameConnection::itemOperation( const Packets::FFXIVARR_P
       server.queueForPlayer( player.getCharacterId(), makeSlotUpdate( player, storage, index, contextId ) );
   };
 
-  // TODO: other inventory operations need to be implemented
+  // These fixed slots are managed by the currency and crystal paths, never by UID moves.
+  if( fromContainer == Common::InventoryType::Currency || toContainer == Common::InventoryType::Currency ||
+      fromContainer == Common::InventoryType::Crystal || toContainer == Common::InventoryType::Crystal )
+    return;
+
   switch( operationType )
   {
 

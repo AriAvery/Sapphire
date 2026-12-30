@@ -1,0 +1,442 @@
+{
+  "version": 31,
+  "key": "AndMyAxe",
+  "name": "And My Axe",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "CURIOUSGORGE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5821944,
+      "hp": 25345,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 2,
+      "name": "EYNZAHR_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5821946,
+      "hp": 13835,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 3,
+      "name": "WHEISKAET_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5821948,
+      "hp": 13835,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 4,
+      "name": "BROKENMOUNTAIN_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5821952,
+      "hp": 13835,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 5,
+      "name": "1T_SOL_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5821959,
+      "hp": 7415,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 6,
+      "name": "1T_SOL_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5821960,
+      "hp": 7415,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 7,
+      "name": "1T_FIG_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5821963,
+      "hp": 7415,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 8,
+      "name": "1T_FIG_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5821964,
+      "hp": 7415,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 9,
+      "name": "1T_LNC_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5821966,
+      "hp": 7415,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 10,
+      "name": "1T_LNC_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5821967,
+      "hp": 7415,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 11,
+      "name": "1T_MAG_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5821968,
+      "hp": 5091,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 12,
+      "name": "1T_MAG_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5821971,
+      "hp": 5091,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 13,
+      "name": "1T_LNC_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5821973,
+      "hp": 7415,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 14,
+      "name": "1T_LNC_04",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5821976,
+      "hp": 7415,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 15,
+      "name": "2T_SOL_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5822009,
+      "hp": 7415,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 16,
+      "name": "2T_FIG_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5822010,
+      "hp": 7415,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 17,
+      "name": "2T_LNC_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5822012,
+      "hp": 7415,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 18,
+      "name": "2T_LNC_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5822013,
+      "hp": 7415,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 19,
+      "name": "2T_MAG_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5822014,
+      "hp": 5091,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 20,
+      "name": "3T_KARLBOSS_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5822020,
+      "hp": 83010,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 21,
+      "name": "3T_SAHBOSS_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5822030,
+      "hp": 73823,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {"duty": "QuestBattleObjectives"},
+  "instanceOwned": true,
+  "ambientActions": [
+    {"nameId": 1391, "baseId": 4147, "actionId": 720, "initialDelayMs": 8800, "cooldownMs": 23000, "range": 6, "fallbackPotency": 95},
+    {"nameId": 1391, "baseId": 4147, "actionId": 1003, "initialDelayMs": 10300, "cooldownMs": 27099, "range": 5, "fallbackPotency": 95, "targetSelf": true},
+    {"nameId": 4155, "baseId": 4148, "actionId": 31, "initialDelayMs": 9400, "cooldownMs": 24300, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4155, "baseId": 4148, "actionId": 33, "initialDelayMs": 9400, "cooldownMs": 11900, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4155, "baseId": 4148, "actionId": 35, "initialDelayMs": 12000, "cooldownMs": 27900, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4155, "baseId": 4148, "actionId": 47, "initialDelayMs": 25200, "cooldownMs": 23800, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4155, "baseId": 4148, "actionId": 41, "initialDelayMs": 45000, "cooldownMs": 64399, "range": 8, "fallbackPotency": 65},
+    {"nameId": 4155, "baseId": 4148, "actionId": 37, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4156, "baseId": 4149, "actionId": 33, "initialDelayMs": 7300, "cooldownMs": 29049, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4156, "baseId": 4149, "actionId": 31, "initialDelayMs": 7300, "cooldownMs": 24500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4156, "baseId": 4149, "actionId": 37, "initialDelayMs": 11900, "cooldownMs": 44500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4156, "baseId": 4149, "actionId": 35, "initialDelayMs": 20500, "cooldownMs": 26400, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4156, "baseId": 4149, "actionId": 47, "initialDelayMs": 27100, "cooldownMs": 24299, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4156, "baseId": 4149, "actionId": 41, "initialDelayMs": 45000, "cooldownMs": 68600, "range": 8, "fallbackPotency": 65},
+    {"nameId": 4157, "baseId": 4150, "actionId": 168, "initialDelayMs": 1500, "cooldownMs": 57400, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4157, "baseId": 4150, "actionId": 163, "initialDelayMs": 8500, "cooldownMs": 21000, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4157, "baseId": 4150, "actionId": 172, "initialDelayMs": 22200, "cooldownMs": 16850, "range": 25, "fallbackPotency": 65},
+    {"nameId": 4158, "baseId": 4152, "actionId": 722, "initialDelayMs": 5700, "cooldownMs": 7650, "range": 3, "fallbackPotency": 65},
+    {"nameId": 4159, "baseId": 4153, "actionId": 557, "initialDelayMs": 10600, "cooldownMs": 17600, "range": 3, "fallbackPotency": 65},
+    {"nameId": 4160, "baseId": 4154, "actionId": 555, "initialDelayMs": 1500, "cooldownMs": 40799, "range": 25, "fallbackPotency": 65},
+    {"nameId": 4160, "baseId": 4154, "actionId": 556, "initialDelayMs": 9100, "cooldownMs": 21949, "range": 6, "fallbackPotency": 95},
+    {"nameId": 4161, "baseId": 4155, "actionId": 971, "initialDelayMs": 1500, "cooldownMs": 5500, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4161, "baseId": 4155, "actionId": 556, "initialDelayMs": 31100, "cooldownMs": 33600, "range": 6, "fallbackPotency": 95},
+    {"nameId": 4154, "baseId": 4145, "actionId": 3054, "initialDelayMs": 13800, "cooldownMs": 26500, "range": 3, "fallbackPotency": 65},
+    {"nameId": 4154, "baseId": 4145, "actionId": 4003, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 50, "fallbackPotency": 65},
+    {"nameId": 4162, "baseId": 4156, "actionId": 722, "initialDelayMs": 1500, "cooldownMs": 8600, "range": 3, "fallbackPotency": 65},
+    {"nameId": 4162, "baseId": 4156, "actionId": 556, "initialDelayMs": 16400, "cooldownMs": 44749, "range": 6, "fallbackPotency": 95},
+    {"nameId": 4161, "baseId": 4155, "actionId": 120, "initialDelayMs": 3000, "cooldownMs": 8500, "range": 30, "npcSkill": true, "support": {"bases": [4155], "hpMax": 74}},
+    {"nameId": 4154, "baseId": 4145, "actionId": 3058, "initialDelayMs": 4000, "cooldownMs": 1000, "range": 30, "npcSkill": true, "targetSelf": true, "afterAction": 4002},
+    {"nameId": 4154, "baseId": 4145, "actionId": 4002, "initialDelayMs": 12500, "cooldownMs": 16000, "range": 50, "npcSkill": true},
+    {"nameId": 4154, "baseId": 4145, "actionId": 4004, "initialDelayMs": 19000, "cooldownMs": 26500, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4158, "baseId": 4152, "actionId": 431, "initialDelayMs": 2000, "cooldownMs": 48000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4159, "baseId": 4153, "actionId": 431, "initialDelayMs": 2000, "cooldownMs": 48000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4161, "baseId": 4155, "actionId": 316, "initialDelayMs": 4500, "cooldownMs": 20000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1391, "baseId": 4147, "actionId": 32, "initialDelayMs": 12000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1391, "baseId": 4147, "actionId": 34, "initialDelayMs": 18000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4155, "baseId": 4148, "actionId": 34, "initialDelayMs": 18000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4156, "baseId": 4149, "actionId": 34, "initialDelayMs": 18000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4157, "baseId": 4150, "actionId": 164, "initialDelayMs": 12500, "cooldownMs": 36500, "range": 25, "npcSkill": true},
+    {"nameId": 4157, "baseId": 4150, "actionId": 169, "initialDelayMs": 11500, "cooldownMs": 90000, "range": 25, "npcSkill": true},
+    {"nameId": 4157, "baseId": 4150, "actionId": 178, "initialDelayMs": 13500, "cooldownMs": 51000, "range": 25, "npcSkill": true},
+    {"nameId": 4154, "baseId": 4145, "actionId": 4749, "cooldownMs": 1000, "range": 50, "npcSkill": true, "afterAction": 3058, "initialDelayMs": 3800}
+  ],
+  "director": {
+    "name": "Duty",
+    "phases": [
+      {
+        "id": 1,
+        "name": "And My Axe",
+        "onEnter": [
+          {
+            "type": "mechanic",
+            "startTime": 0,
+            "data": {
+              "instance": "duty",
+              "function": "formation",
+              "args": {
+                "event": "Wave1",
+                "enemies": ["1T_SOL_01", "1T_SOL_02", "1T_FIG_01", "1T_FIG_02", "1T_LNC_01", "1T_LNC_02", "1T_MAG_01", "1T_MAG_02", "1T_LNC_03", "1T_LNC_04"],
+                "allies": ["CURIOUSGORGE_01", "EYNZAHR_01", "WHEISKAET_01", "BROKENMOUNTAIN_01"],
+                "protect": ["CURIOUSGORGE_01"]
+              }
+            }
+          }
+        ],
+        "onExit": [],
+        "schedules": [
+          {
+            "id": 1,
+            "name": "BROKENMOUNTAIN_01 healing",
+            "description": "BROKENMOUNTAIN_01 healing",
+            "loopType": "infinite",
+            "loopCount": 0,
+            "loopIntervalMs": 6800,
+            "timepoints": [
+              {
+                "type": "mechanic",
+                "startTime": 1500,
+                "data": {
+                  "instance": "duty",
+                  "function": "heal",
+                  "args": {
+                    "caster": "BROKENMOUNTAIN_01",
+                    "targets": ["player", "CURIOUSGORGE_01", "EYNZAHR_01", "WHEISKAET_01"],
+                    "belowPercent": 75,
+                    "actionId": 190
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["CURIOUSGORGE_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"failed": true}}}
+            }
+          },
+          {
+            "id": 2,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {
+              "actors": ["1T_SOL_01", "1T_SOL_02", "1T_FIG_01", "1T_FIG_02", "1T_LNC_01", "1T_LNC_02", "1T_MAG_01", "1T_MAG_02", "1T_LNC_03", "1T_LNC_04"]
+            },
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave2",
+                    "enemies": ["2T_SOL_01", "2T_FIG_01", "2T_LNC_01", "2T_LNC_02", "2T_MAG_01"],
+                    "allies": ["CURIOUSGORGE_01", "EYNZAHR_01", "WHEISKAET_01", "BROKENMOUNTAIN_01"],
+                    "protect": ["CURIOUSGORGE_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 3,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["2T_SOL_01", "2T_FIG_01", "2T_LNC_01", "2T_LNC_02", "2T_MAG_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave3",
+                    "enemies": ["3T_KARLBOSS_01", "3T_SAHBOSS_01"],
+                    "allies": ["CURIOUSGORGE_01", "EYNZAHR_01", "WHEISKAET_01", "BROKENMOUNTAIN_01"],
+                    "protect": ["CURIOUSGORGE_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 4,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["3T_KARLBOSS_01", "3T_SAHBOSS_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {"instance": "duty", "function": "finish", "args": {"scene": 0, "protect": ["CURIOUSGORGE_01"]}}
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -76,7 +76,8 @@ namespace Sapphire::World::Manager
 
     void onMemberRejoin( Entity::Player& joiningPlayer );
 
-    void refreshBuddy( Entity::Player& owner );
+    // Returns the chocobo's slot in the owner's roster, or UINT32_MAX if absent.
+    uint32_t refreshBuddy( Entity::Player& owner );
 
     void sendMemberOnlineStatus( const Entity::Player& member );
 
@@ -100,7 +101,7 @@ namespace Sapphire::World::Manager
 
     std::unordered_map< uint64_t, PartyPtr > m_partyIdMap;
 
-    static void sendPartyUpdate( Party& party );
+    static uint32_t sendPartyUpdate( Party& party, const Entity::Player* buddyOwner = nullptr );
 
     static void removeMember( Party& party, const Entity::PlayerPtr& pMember );
 

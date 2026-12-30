@@ -6,6 +6,8 @@
 #include "ForwardsZone.h"
 #include "Notifications/Forwards.h"
 
+namespace Sapphire::Db { class CharacterLease; }
+
 namespace Sapphire::World
 {
   class Session : public std::enable_shared_from_this< Session >
@@ -13,7 +15,7 @@ namespace Sapphire::World
   public:
     Session( uint32_t entityId, const Notifications::SessionEvents& events );
 
-    ~Session() = default;
+    ~Session();
 
     void setZoneConnection( Network::GameConnectionPtr zoneCon );
 
@@ -72,6 +74,7 @@ namespace Sapphire::World
     {
       AwaitingLogin,
       LoggedIn,
+      Saving,
       Closed
     };
 
@@ -80,6 +83,7 @@ namespace Sapphire::World
     Lifecycle m_lifecycle{ Lifecycle::AwaitingLogin };
 
     Entity::PlayerPtr m_pPlayer;
+    std::unique_ptr< Db::CharacterLease > m_lease;
 
     uint32_t m_lastDataTime;
 

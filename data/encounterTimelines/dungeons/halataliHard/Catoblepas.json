@@ -37,15 +37,56 @@
         "activation": "initial"
       },
       "layoutId": 4600223,
-      "hp": 17500,
+      "hp": 55560,
       "flags": [
         "NoRoam"
       ],
       "completionRole": "required",
       "triggers": [],
       "phases": [],
-      "subactors": []
+      "subactors": [
+        {
+          "name": "Jettatura0"
+        },
+        {
+          "name": "Jettatura1"
+        },
+        {
+          "name": "Jettatura2"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "TaintedEye",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70002101,
+      "hp": 6945,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
     }
   ],
-  "actions": []
+  "actions": [
+    {"nameId": 2598, "baseId": 2761, "actionId": 2101, "initialDelayMs": 4900, "cooldownMs": 55000, "range": 60, "fallbackPotency": 110},
+    {"nameId": 2598, "baseId": 2761, "actionId": 2102, "initialDelayMs": 10200, "cooldownMs": 55000, "range": 60, "fallbackPotency": 180, "target": "randomPlayer"},
+    {"nameId": 2598, "baseId": 2761, "actionId": 2101, "initialDelayMs": 15500, "cooldownMs": 55000, "range": 60, "fallbackPotency": 110},
+    {"nameId": 2598, "baseId": 2761, "actionId": 2103, "initialDelayMs": 18600, "cooldownMs": 55000, "range": 60, "targetSelf": true},
+    {"nameId": 2598, "baseId": 2761, "actionId": 2099, "initialDelayMs": 22700, "cooldownMs": 55000, "range": 60, "targetSelf": true},
+    {"nameId": 2598, "baseId": 2761, "actionId": 2103, "initialDelayMs": 33800, "cooldownMs": 55000, "range": 60, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 2598, "baseId": 2761, "autoAttackId": 870, "intervalMs": 3000, "range": 3}
+  ]
 }

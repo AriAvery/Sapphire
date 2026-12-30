@@ -7,44 +7,47 @@
       "destination": [
         -48,
         -4,
-        40
+        32
       ],
       "checkpoint": [
         -48,
         -4,
-        40
+        32
       ]
     },
     {
-      "encounter": "Giruveganaus",
+      "encounter": "Gorynich",
       "sequence": 1,
       "destination": [
         0,
         4,
-        -229
+        -221
       ],
       "checkpoint": [
         0,
         4,
-        -229
+        -221
       ]
     },
     {
       "encounter": "CucaFera",
       "sequence": 2,
       "destination": [
-        -112,
+        -99,
         -8,
         -56
       ],
       "checkpoint": [
-        -112,
+        -99,
         -8,
         -56
+      ],
+      "open": [
+        "Mainstoragevaultgate"
       ]
     },
     {
-      "encounter": "Gorynich",
+      "encounter": "Giruveganaus",
       "sequence": 3
     }
   ],

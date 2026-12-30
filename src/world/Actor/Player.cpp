@@ -14,6 +14,7 @@
 
 #include "Session.h"
 #include "Player.h"
+#include "PlayerChange.h"
 #include "BNpc.h"
 
 #include "Manager/TerritoryMgr.h"
@@ -176,6 +177,8 @@ Player::~Player() = default;
 
 void Player::unload()
 {
+  // Cached players must not carry a shop or dialogue into the next session.
+  m_eventHandlerMap.clear();
   // do one last update to db
   updateSql();
   // Cached players survive logout. Stop the meal clock after saving it.
@@ -187,8 +190,6 @@ void Player::unload()
   setLoadingComplete( false );
   // unset player for removal
   setMarkedForRemoval( false );
-
-  syncLastDBWrite();
 }
 
 // TODO: add a proper calculation based on race / job / level / gear
@@ -899,7 +900,8 @@ void Player::setLevelForClass( uint8_t level, Common::ClassJob classjob )
   uint8_t classJobIndex = exdData.getRow< Excel::ClassJob >( static_cast< uint8_t >( classjob ) )->data().WorkIndex;
   const auto previousLevel = static_cast< uint8_t >( m_classArray[ classJobIndex ] );
 
-  if( m_classArray[ classJobIndex ] == 0 )
+  // Transient players share character ID zero. Keep their unlocks in memory.
+  if( m_classArray[ classJobIndex ] == 0 && getCharacterId() != 0 )
     insertDbClass( classJobIndex, level );
 
   m_classArray[ classJobIndex ] = level;
@@ -1002,6 +1004,8 @@ void Player::setGrandCompany( uint8_t gc )
 
 void Player::setGrandCompanyRankAt( uint8_t index, uint8_t rank )
 {
+  if( m_change )
+    m_change->remember( m_gcRank[ index ] );
   m_gcRank[ index ] = rank;
   Network::Util::Packet::sendGrandCompany( *this );
 }
@@ -2030,18 +2034,29 @@ void Player::setPartyId( uint64_t partyId )
       enemy->sendQuestClaim();
 }
 
+void Player::sendTargetMark( uint32_t sender, uint32_t slot )
+{
+  const auto actor = m_targetMarks[ slot ];
+  Network::Util::Packet::sendActorControlTarget( *this, getId(), ReceiveMarking, slot, sender,
+                                                 0, 0, actor ? actor : INVALID_GAME_OBJECT_ID );
+}
+
 void Player::applyTargetMark( uint32_t sender, uint32_t index, uint32_t target )
 {
-  auto send = [ & ]( uint32_t slot, uint32_t actor, uint32_t marker ) {
-    m_targetMarks[ slot ] = actor;
-    Network::Util::Packet::sendActorControlTarget( *this, getId(), TargetMark, slot, marker,
-                                                   0, 0, actor ? actor : INVALID_GAME_OBJECT_ID );
-  };
   if( target )
+  {
     for( uint32_t slot = 0; slot < m_targetMarks.size(); ++slot )
+    {
       if( slot != index && m_targetMarks[ slot ] == target )
-        send( slot, 0, INVALID_GAME_OBJECT_ID );
-  send( index, target, sender );
+      {
+        m_targetMarks[ slot ] = 0;
+        sendTargetMark( INVALID_GAME_OBJECT_ID, slot );
+      }
+    }
+  }
+
+  m_targetMarks[ index ] = target;
+  sendTargetMark( sender, index );
 }
 
 bool Player::markTarget( uint32_t index, uint64_t target )
@@ -2051,6 +2066,26 @@ bool Player::markTarget( uint32_t index, uint64_t target )
   const auto actor = target == INVALID_GAME_OBJECT_ID ? 0u : static_cast< uint32_t >( target );
   if( !target || ( actor && !lookupTargetById( actor, true ) ) )
     return false;
+
+  if( getPartyId() )
+  {
+    auto party = Common::Service< PartyMgr >::ref().getParty( getPartyId() );
+    auto leader = party ? Common::Service< PlayerMgr >::ref().findPlayer( party->LeaderId ) : nullptr;
+    if( leader && leader->getTerritoryId() != getTerritoryId() )
+    {
+      // The client has already moved the sign. Restore the affected slots without announcing a new mark.
+      for( uint32_t slot = 0; slot < m_targetMarks.size(); ++slot )
+      {
+        if( slot == index || ( actor && m_targetMarks[ slot ] == actor ) )
+        {
+          sendTargetMark( INVALID_GAME_OBJECT_ID, slot );
+        }
+      }
+      Network::Util::Packet::sendActorControlSelf( *this, getId(), ReceiveMarkingError );
+      return false;
+    }
+  }
+
   applyTargetMark( getId(), index, actor );
   if( getPartyId() )
   {
@@ -2203,7 +2238,8 @@ bool Player::setInstanceReturn( uint32_t popRangeId )
     return false;
 
   auto& mgr = Common::Service< World::Manager::TerritoryMgr >::ref();
-  auto pDestination = mgr.getTerritoryByTypeId( pRange->m_territoryTypeId );
+  // A story clear can lead into a private area that has not been visited yet.
+  auto pDestination = mgr.findOrCreateTerritoryByTypeId( pRange->m_territoryTypeId );
   if( !pDestination )
     return false;
 

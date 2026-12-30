@@ -5,7 +5,7 @@
   "arena": {"type": "cylinder", "center": [243.637, 25.0, 45.5761], "radius": 60.5559, "height": 20.9467},
   "completion": {"type": "defeatCount", "count": 12},
   "fate": {
-    "start": "immediate",
+    "start": "interaction",
     "id": 644,
     "level": 49,
     "syncLevel": 52,
@@ -14,7 +14,9 @@
     "cooldown": 300,
     "exp": 4872,
     "gil": 98,
-    "seals": 294
+    "seals": 294,
+    "startLayout": 4317831,
+    "introDialogue": 178
   },
   "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
   "bgm": {},
@@ -35,6 +37,19 @@
       "level": 49,
       "baseId": 2214,
       "nameId": 1681
+    },
+    {
+      "id": 2,
+      "name": "Milburh",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 4317831,
+      "hp": 1,
+      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Invincible"],
+      "completionRole": "supporting",
+      "friendly": true,
+      "phases": [],
+      "subactors": []
     }
   ],
   "director": {
@@ -74,5 +89,12 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 1681, "baseId": 2214, "actionId": 142, "initialDelayMs": 4000, "cooldownMs": 15000, "range": 25},
+    {"nameId": 1681, "baseId": 2214, "actionId": 475, "initialDelayMs": 8500, "cooldownMs": 9500, "range": 3}
+  ],
+  "combatProfiles": [
+    {"nameId": 1681, "baseId": 2214, "autoAttackId": 870, "range": 3, "intervalMs": 3000}
+  ]
 }

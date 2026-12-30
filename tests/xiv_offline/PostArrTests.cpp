@@ -847,17 +847,16 @@ bool Tests::testPostArr()
   // Rewards insert real inventory rows for the unassigned smoke character.
   // Require a clean fixture and release it even when a step fails.
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto rows = db.query( "SELECT (SELECT COUNT(*) FROM charaglobalitem WHERE CharacterId = 0) + "
-                        "(SELECT COUNT(*) FROM charaiteminventory WHERE CharacterId = 0)" );
-  if( !rows || !rows->next() || rows->getUInt( 1 ) )
+  auto row = db.queryOne( "SELECT (SELECT COUNT(*) FROM charaglobalitem WHERE CharacterId = 0) + "
+                          "(SELECT COUNT(*) FROM charaiteminventory WHERE CharacterId = 0)" );
+  if( !row || row->get< uint32_t >( 1 ) )
   {
     Logger::error( "Post-ARR requires an empty smoke inventory" );
     return false;
   }
-  rows.reset();
   const bool passed = runPostArr();
   db.waitForWrites();
-  db.directExecute( "DELETE FROM charaiteminventory WHERE CharacterId = 0" );
-  db.directExecute( "DELETE FROM charaglobalitem WHERE CharacterId = 0" );
+  db.execute( "DELETE FROM charaiteminventory WHERE CharacterId = 0" );
+  db.execute( "DELETE FROM charaglobalitem WHERE CharacterId = 0" );
   return passed;
 }

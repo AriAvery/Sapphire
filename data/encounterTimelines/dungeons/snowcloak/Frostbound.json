@@ -1,12 +1,12 @@
 {
   "version": 31,
   "key": "Frostbound",
-  "name": "white bear",
+  "name": "Hrimthurs",
   "arena": {
     "type": "cylinder",
     "center": [
       -49,
-      5,
+      3.9,
       -99
     ],
     "radius": 36,
@@ -28,88 +28,20 @@
   "selectors": [],
   "mechanics": {},
   "actors": [
-    {
-      "id": 1,
-      "name": "Frostbound1",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 70002716,
-      "hp": 4250,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    },
-    {
-      "id": 2,
-      "name": "Frostbound2",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 70002717,
-      "hp": 3400,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    },
-    {
-      "id": 3,
-      "name": "Frostbound3",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 70002718,
-      "hp": 3400,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    }
+    {"id": 1, "name": "Frostbound1", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002716, "hp": 17651, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 2, "name": "Frostbound2", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002717, "hp": 10419, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 3, "name": "Frostbound3", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002718, "hp": 9901, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []}
   ],
   "actions": [
-    {
-      "nameId": 3028,
-      "actionId": 3086,
-      "cooldownMs": 13000,
-      "range": 25,
-      "fallbackPotency": 115,
-      "initialDelayMs": 4000,
-      "target": "randomPlayer"
-    },
-    {
-      "nameId": 3035,
-      "actionId": 3455,
-      "cooldownMs": 13000,
-      "range": 40,
-      "fallbackPotency": 115,
-      "initialDelayMs": 5000,
-      "targetSelf": true
-    },
-    {
-      "nameId": 3029,
-      "actionId": 3085,
-      "cooldownMs": 13000,
-      "range": 80,
-      "fallbackPotency": 115,
-      "initialDelayMs": 6000,
-      "targetSelf": true
-    }
+    {"nameId": 114, "baseId": 3358, "actionId": 967, "initialDelayMs": 900, "cooldownMs": 3100, "range": 25, "fallbackPotency": 70},
+    {"nameId": 3220, "baseId": 3377, "actionId": 331, "initialDelayMs": 12500, "cooldownMs": 15000, "range": 7, "fallbackPotency": 115, "targetSelf": true},
+    {"nameId": 3220, "baseId": 3377, "actionId": 965, "initialDelayMs": 6500, "cooldownMs": 11000, "range": 4, "fallbackPotency": 95},
+    {"nameId": 3031, "baseId": 3359, "actionId": 3259, "initialDelayMs": 5600, "cooldownMs": 10800, "range": 8, "fallbackPotency": 120, "targetSelf": true},
+    {"nameId": 3031, "baseId": 3359, "actionId": 3258, "initialDelayMs": 11500, "cooldownMs": 16300, "range": 8, "fallbackPotency": 130, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 3031, "baseId": 3359, "autoAttackId": 872, "intervalMs": 3000, "range": 3},
+    {"nameId": 114, "baseId": 3358, "autoAttackId": null, "intervalMs": 3000, "range": 20},
+    {"nameId": 3220, "baseId": 3377, "autoAttackId": 870, "intervalMs": 3000, "range": 3}
   ]
 }
