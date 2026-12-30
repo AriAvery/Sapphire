@@ -29,6 +29,21 @@ using namespace Sapphire::Network::Packets;
 using namespace Sapphire::Network::Packets::WorldPackets::Server;
 using namespace Sapphire::World::Manager;
 
+namespace
+{
+  std::vector< uint8_t > packIds( const std::set< uint64_t >& ids )
+  {
+    std::vector< uint8_t > bytes( ids.size() * sizeof( uint64_t ) );
+    size_t offset = 0;
+    for( const auto id : ids )
+    {
+      std::memcpy( bytes.data() + offset, &id, sizeof( id ) );
+      offset += sizeof( id );
+    }
+    return bytes;
+  }
+}
+
 bool LinkshellMgr::loadLinkshells()
 {
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
@@ -47,7 +62,8 @@ bool LinkshellMgr::loadLinkshells()
       {
         uint64_t val;
         std::memcpy( &val, inData.data() + offset, sizeof( val ) );
-        outList.insert( val );
+        if( val ) // Legacy creation padded each list with zero IDs.
+          outList.insert( val );
       }
     };
 
@@ -84,33 +100,8 @@ void LinkshellMgr::writeLinkshell( uint64_t lsId )
     return;
   }
 
-  auto& members = ls->getMemberIdList();
-  auto& leaders = ls->getLeaderIdList();
-  auto& invites = ls->getInviteIdList();
-  std::vector< uint64_t > memberVec;
-  std::vector< uint64_t > leaderVec;
-  std::vector< uint64_t > inviteVec;
-
-  std::copy( members.begin(), members.end(), std::back_inserter( memberVec ) );
-  std::copy( leaders.begin(), leaders.end(), std::back_inserter( leaderVec ) );
-  std::copy( invites.begin(), invites.end(), std::back_inserter( inviteVec ) );
-
-  std::vector< uint8_t > memberBin( memberVec.size() * 8 );
-  memcpy( memberBin.data(), memberVec.data(), memberVec.size() * 8 );
-
-  std::vector< uint8_t > leaderBin( leaderVec.size() * 8 );
-  memcpy( leaderBin.data(), leaderVec.data(), leaderVec.size() * 8 );
-
-  std::vector< uint8_t > inviteBin( inviteVec.size() * 8 );
-  memcpy( inviteBin.data(), inviteVec.data(), inviteVec.size() * 8 );
-
-  db.asyncExecute( Db::LINKSHELL_UP,
-              std::move( memberBin ),
-              ls->getName(),
-              std::move( leaderBin ),
-              std::move( inviteBin ),
-              ls->getMasterId(),
-              static_cast< int64_t >( lsId ) );
+  db.execute( Db::LINKSHELL_UP, packIds( ls->getMemberIdList() ), ls->getName(),
+              packIds( ls->getLeaderIdList() ), packIds( ls->getInviteIdList() ), ls->getMasterId(), lsId );
 }
 
 LinkshellPtr LinkshellMgr::getLinkshellByName( const std::string& name )
@@ -146,46 +137,18 @@ LinkshellPtr LinkshellMgr::createLinkshell( const std::string& name, Entity::Pla
   if( lsIt != m_linkshellNameMap.end() )
     return nullptr;
 
+  const auto masterId = player.getCharacterId();
+  const std::set< uint64_t > members{ masterId };
+  const std::set< uint64_t > empty;
+  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
+  db.execute( Db::CHARA_LINKSHELL_INS, linkshellId, masterId, packIds( members ), name, packIds( empty ), packIds( empty ) );
+
   auto& chatChannelMgr = Common::Service< Manager::ChatChannelMgr >::ref();
   auto chatChannelId = chatChannelMgr.createChatChannel( Common::ChatChannelType::LinkshellChat );
   chatChannelMgr.addToChannel( chatChannelId, player );
-
-  uint64_t masterId = player.getCharacterId();
-
-  // TODO: remove this messy set
-  std::set< uint64_t > memberSet;
-  std::set< uint64_t > leaderSet;
-  std::set< uint64_t > inviteSet;
-
-  // we add linkshell owner to the list of members
-  memberSet.insert( masterId );
-
-  auto lsPtr = std::make_shared< Linkshell >( linkshellId, name, chatChannelId, masterId, memberSet, leaderSet, inviteSet );
+  auto lsPtr = std::make_shared< Linkshell >( linkshellId, name, chatChannelId, masterId, members, empty, empty );
   m_linkshellIdMap[ linkshellId ] = lsPtr;
   m_linkshellNameMap[ name ] = lsPtr;
-
-  // TODO: generalize SQL update
-  // TODO: handle player pkt
-
-  // prepare binary data for SQL
-  std::vector< uint64_t > members( 128, 0 );
-  std::vector< uint64_t > leaders( 128, 0 );
-  std::vector< uint64_t > invites( 128, 0 );
-
-  // add player entry
-  members[ 0 ] = masterId;
-  
-  std::vector< uint8_t > memVec( sizeof( members ) );
-  memcpy( memVec.data(), members.data(), sizeof( members ) );
-
-  std::vector< uint8_t > leadVec( sizeof( leaders ) );
-  memcpy( leadVec.data(), leaders.data(), sizeof( leaders ) );
-
-  std::vector< uint8_t > invVec( sizeof( invites ) );
-  memcpy( invVec.data(), invites.data(), sizeof( invites ) );
-
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  db.execute( Db::ZoneDbStatements::CHARA_LINKSHELL_INS, linkshellId, masterId, memVec, name, leadVec, invVec );
 
   return lsPtr;
 }
