@@ -1205,7 +1205,13 @@ void Territory::updateSpawnPoints()
 
 uint32_t Territory::getNextActionResultId()
 {
-  return m_effectCounter++;
+  // Zero marks a free result slot. Immediate effects use UINT32_MAX.
+  ++m_effectCounter;
+  if( m_effectCounter == 0 || m_effectCounter == UINT32_MAX )
+  {
+    m_effectCounter = 1;
+  }
+  return m_effectCounter;
 }
 
 uint32_t Territory::getNextEncounterId()
