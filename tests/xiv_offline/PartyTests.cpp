@@ -290,15 +290,18 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
     if( !object || !dungeon.isCurrentObjective( name ) )
       return false;
     owner->setPos( object->getPos(), false );
-    for( int i = 0; i < 41; ++i )
+    for( int i = 0; i < 101; ++i )
     {
-      clock.advance( 100 );
+      if( i > 0 )
+        clock.advance( 100 );
       auto now = Common::Util::getTimeMs();
       tasks.update( now );
       scripts.onInstanceUpdate( area, now );
       dungeon.update( now );
+      if( i < 100 && !dungeon.isCurrentObjective( name ) )
+        return false;
     }
-    return true;
+    return !dungeon.isCurrentObjective( name );
   };
   // Trash packs are cleared directly; the actual party fights the three bosses.
   auto clearPack = [&]( const char* name, const std::vector< uint32_t >& layouts ) {
