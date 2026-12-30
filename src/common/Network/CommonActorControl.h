@@ -329,7 +329,7 @@ namespace Sapphire::Network::ActorControl
     SetPublicInstanceIndex = 0x38D,
     SetGsWeeklyLotOffsetTime = 0x390,
     ReceiveDismountResult = 0x393,
-    ToggleOrchestrionUnlock = 0x396,
+    SetOrchestrionRoll = 0x396,
 
     EventBattleDialog = 0x39C,
 

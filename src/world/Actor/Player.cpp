@@ -787,13 +787,33 @@ bool Player::resetAttributes()
   return true;
 }
 
-void Player::learnSong( uint8_t songId, uint32_t itemId )
+bool Player::setOrchestrionRoll( uint32_t songId, bool unlocked, uint32_t itemId )
 {
-  uint16_t index;
-  uint8_t value;
-  Util::valueToFlagByteIndexValue( songId, value, index );
+  if( !songId || songId > Common::MAX_ORCHESTRION_ROLL_ID )
+  {
+    return false;
+  }
 
-  m_orchestrion[ index ] |= value;
+  uint16_t index;
+  uint8_t mask;
+  Util::valueToFlagByteIndexValue( songId, mask, index );
+  auto& flags = m_orchestrion[ index ];
+  if( ( ( flags & mask ) != 0 ) == unlocked )
+  {
+    return false;
+  }
+
+  if( unlocked )
+  {
+    flags |= mask;
+  }
+  else
+  {
+    flags &= ~mask;
+  }
+
+  Network::Util::Packet::sendActorControlSelf( *this, getId(), SetOrchestrionRoll, songId, unlocked, unlocked ? itemId : 0 );
+  return true;
 }
 
 bool Player::hasReward( Common::UnlockEntry unlockId ) const
