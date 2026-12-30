@@ -30,14 +30,14 @@
   "actors": [
     {
       "id": 1,
-      "name": "HecatoncheirMastermind1",
+      "name": "HecatoncheirMastermind4497410",
       "type": "bnpc",
       "binding": {
         "source": "definition",
         "activation": "initial"
       },
       "layoutId": 4497410,
-      "hp": 15000,
+      "hp": 50059,
       "flags": [
         "NoRoam"
       ],
@@ -48,27 +48,243 @@
     },
     {
       "id": 2,
-      "name": "HecatoncheirMastermind2",
+      "name": "MiningDross4497412",
       "type": "bnpc",
       "binding": {
         "source": "definition",
-        "activation": "initial",
-        "position": [
-          78.46,
-          -12.0,
-          -90.98
-        ]
+        "activation": "timeline"
       },
-      "layoutId": 4507181,
-      "hp": 2100,
+      "layoutId": 4497412,
+      "hp": 1389,
       "flags": [
         "NoRoam"
       ],
-      "completionRole": "required",
+      "completionRole": "supporting",
       "triggers": [],
       "phases": [],
       "subactors": []
+    },
+    {
+      "id": 3,
+      "name": "MiningDross4497414",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4497414,
+      "hp": 1389,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "MiningDross4497416",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4497416,
+      "hp": 1389,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "MiningDross4497424",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4497424,
+      "hp": 1389,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 6,
+      "name": "MiningDross4497425",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4497425,
+      "hp": 1389,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 7,
+      "name": "MiningDross4497427",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4497427,
+      "hp": 1389,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 8,
+      "name": "MiningDross4497429",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4497429,
+      "hp": 1389,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 9,
+      "name": "MiningDross4497430",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4497430,
+      "hp": 1389,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 10,
+      "name": "MiningDross4497431",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4497431,
+      "hp": 1389,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 11,
+      "name": "Flambeau4497437",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4497437,
+      "hp": 1333,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 12,
+      "name": "HecatoncheirRockvaulter4507181",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4507181,
+      "hp": 1944,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 13,
+      "name": "HecatoncheirRockvaulter4507182",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4507182,
+      "hp": 1944,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
     }
   ],
-  "actions": []
+  "actions": [
+    {"nameId": 2282, "baseId": 2375, "actionId": 1679, "initialDelayMs": 6500, "cooldownMs": 15000, "range": 55, "target": "randomPlayer", "once": true},
+    {"nameId": 2282, "baseId": 2375, "actionId": 1679, "initialDelayMs": 21600, "cooldownMs": 15000, "range": 55, "target": "randomPlayer", "once": true},
+    {"nameId": 2282, "baseId": 2375, "actionId": 1679, "initialDelayMs": 36700, "cooldownMs": 15000, "range": 55, "target": "randomPlayer", "once": true},
+    {"nameId": 2282, "baseId": 2375, "actionId": 989, "initialDelayMs": 16800, "cooldownMs": 15200, "range": 6, "fallbackPotency": 115, "targetSelf": true},
+    {"nameId": 2282, "baseId": 2375, "actionId": 421, "initialDelayMs": 51900, "cooldownMs": 30000, "range": 25, "targetSelf": true, "once": true},
+    {"nameId": 2282, "baseId": 2375, "actionId": 967, "initialDelayMs": 0, "cooldownMs": 3200, "range": 25, "fallbackPotency": 70},
+    {"nameId": 2283, "baseId": 2376, "actionId": 725, "initialDelayMs": 6800, "cooldownMs": 11000, "range": 3, "once": true},
+    {"nameId": 2283, "baseId": 2377, "actionId": 726, "initialDelayMs": 6800, "cooldownMs": 11000, "range": 3, "once": true},
+    {"nameId": 2283, "baseId": 2378, "actionId": 727, "initialDelayMs": 6800, "cooldownMs": 11000, "range": 3, "once": true},
+    {"nameId": 983, "baseId": 2379, "actionId": 1680, "initialDelayMs": 5500, "cooldownMs": 10000, "range": 18, "fallbackPotency": 210, "targetSelf": true, "once": true, "selfDestruct": true},
+    {"nameId": 2284, "baseId": 2380, "actionId": 720, "initialDelayMs": 6600, "cooldownMs": 12000, "range": 6, "fallbackPotency": 90, "targetSelf": true, "once": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 2282, "baseId": 2375, "autoAttackId": null, "intervalMs": 3000, "range": 3},
+    {"nameId": 2283, "baseId": 2376, "autoAttackId": 872, "intervalMs": 3000, "range": 3},
+    {"nameId": 2283, "baseId": 2377, "autoAttackId": 872, "intervalMs": 3000, "range": 3},
+    {"nameId": 2283, "baseId": 2378, "autoAttackId": 872, "intervalMs": 3000, "range": 3},
+    {"nameId": 983, "baseId": 2379, "autoAttackId": 872, "intervalMs": 3000, "range": 3},
+    {"nameId": 2284, "baseId": 2380, "autoAttackId": 870, "intervalMs": 3000, "range": 3}
+  ]
 }

@@ -1,0 +1,73 @@
+{
+  "version": 31,
+  "key": "CopperbellHardPacks",
+  "name": "Copperbell Mines Hard corridor packs",
+  "arena": {
+    "type": "territory"
+  },
+  "completion": {
+    "type": "ambient"
+  },
+  "lockout": {
+    "enabled": false,
+    "delayMs": 0,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "combatProfiles": [
+    {"nameId": 2268, "baseId": 2332, "autoAttackId": 870, "intervalMs": 3000, "range": 3, "roamingHp": 8611},
+    {"nameId": 2269, "baseId": 2333, "autoAttackId": 870, "intervalMs": 3000, "range": 3, "roamingHp": 11194},
+    {"nameId": 2270, "baseId": 2334, "autoAttackId": 870, "intervalMs": 3000, "range": 3, "roamingHp": 8611},
+    {"nameId": 2271, "baseId": 2335, "autoAttackId": 870, "intervalMs": 3000, "range": 3, "roamingHp": 11194},
+    {"nameId": 2272, "baseId": 2336, "autoAttackId": null, "intervalMs": 3000, "range": 20, "roamingHp": 3111},
+    {"nameId": 2273, "baseId": 2337, "autoAttackId": 871, "intervalMs": 3000, "range": 3, "roamingHp": 3722},
+    {"nameId": 2274, "baseId": 2338, "autoAttackId": null, "intervalMs": 3000, "range": 20, "roamingHp": 8180},
+    {"nameId": 2275, "baseId": 2339, "autoAttackId": 870, "intervalMs": 3000, "range": 3, "roamingHp": 9470},
+    {"nameId": 2276, "baseId": 2340, "autoAttackId": 870, "intervalMs": 3000, "range": 3, "roamingHp": 8180},
+    {"nameId": 2277, "baseId": 2341, "autoAttackId": 870, "intervalMs": 3000, "range": 3, "roamingHp": 9470},
+    {"nameId": 2278, "baseId": 2342, "autoAttackId": 872, "intervalMs": 3000, "range": 3, "roamingHp": 9470},
+    {"nameId": 2279, "baseId": 2343, "autoAttackId": 872, "intervalMs": 3000, "range": 3, "roamingHp": 10332},
+    {"nameId": 2280, "baseId": 2344, "autoAttackId": 872, "intervalMs": 3000, "range": 3, "roamingHp": 3111},
+    {"nameId": 2281, "baseId": 2345, "autoAttackId": 872, "intervalMs": 3000, "range": 3, "roamingHp": 2778},
+    {"nameId": 2281, "baseId": 2389, "autoAttackId": null, "intervalMs": 3000, "range": 20, "roamingHp": 2778},
+    {"nameId": 2291, "baseId": 2426, "autoAttackId": 1788, "intervalMs": 3000, "range": 3, "roamingHp": 13890},
+    {"nameId": 2292, "baseId": 2427, "autoAttackId": 1788, "intervalMs": 3000, "range": 3, "roamingHp": 13890},
+    {"nameId": 2292, "baseId": 2428, "autoAttackId": 1788, "intervalMs": 3000, "range": 3, "roamingHp": 13890},
+    {"nameId": 2292, "baseId": 2429, "autoAttackId": 1788, "intervalMs": 3000, "range": 3, "roamingHp": 13890},
+    {"nameId": 2293, "baseId": 2430, "autoAttackId": null, "intervalMs": 3000, "range": 3, "roamingHp": 3111},
+    {"nameId": 2293, "baseId": 2431, "autoAttackId": null, "intervalMs": 3000, "range": 3, "roamingHp": 6194},
+    {"nameId": 2293, "baseId": 2432, "autoAttackId": null, "intervalMs": 3000, "range": 3, "roamingHp": 19223},
+    {"nameId": 2374, "baseId": 2661, "autoAttackId": null, "intervalMs": 3000, "range": 3, "roamingHp": 138}
+  ],
+  "ambientActions": [
+    {"nameId": 2268, "baseId": 2332, "actionId": 421, "initialDelayMs": 11200, "cooldownMs": 24500, "range": 20, "targetSelf": true},
+    {"nameId": 2269, "baseId": 2333, "actionId": 421, "initialDelayMs": 11200, "cooldownMs": 24500, "range": 20, "targetSelf": true},
+    {"nameId": 2270, "baseId": 2334, "actionId": 421, "initialDelayMs": 11200, "cooldownMs": 24500, "range": 20, "targetSelf": true},
+    {"nameId": 2271, "baseId": 2335, "actionId": 421, "initialDelayMs": 11200, "cooldownMs": 24500, "range": 20, "targetSelf": true},
+    {"nameId": 2273, "baseId": 2337, "actionId": 421, "initialDelayMs": 11200, "cooldownMs": 24500, "range": 20, "targetSelf": true},
+    {"nameId": 2269, "baseId": 2333, "actionId": 694, "initialDelayMs": 1000, "cooldownMs": 45000, "range": 20, "targetSelf": true, "once": true},
+    {"nameId": 2269, "baseId": 2333, "actionId": 422, "initialDelayMs": 6600, "cooldownMs": 12300, "range": 6, "fallbackPotency": 95, "targetSelf": true},
+    {"nameId": 2270, "baseId": 2334, "actionId": 422, "initialDelayMs": 6600, "cooldownMs": 12300, "range": 6, "fallbackPotency": 95, "targetSelf": true},
+    {"nameId": 2271, "baseId": 2335, "actionId": 720, "initialDelayMs": 6600, "cooldownMs": 12100, "range": 6, "fallbackPotency": 90, "targetSelf": true},
+    {"nameId": 2272, "baseId": 2336, "actionId": 1678, "initialDelayMs": 7500, "cooldownMs": 15700, "range": 25, "fallbackPotency": 100, "target": "randomPlayer"},
+    {"nameId": 2272, "baseId": 2336, "actionId": 967, "initialDelayMs": 0, "cooldownMs": 3200, "range": 25, "fallbackPotency": 70},
+    {"nameId": 2273, "baseId": 2337, "actionId": 722, "initialDelayMs": 4200, "cooldownMs": 6700, "range": 3},
+    {"nameId": 2274, "baseId": 2338, "actionId": 970, "initialDelayMs": 0, "cooldownMs": 3200, "range": 25, "fallbackPotency": 75},
+    {"nameId": 2276, "baseId": 2340, "actionId": 601, "initialDelayMs": 6100, "cooldownMs": 9100, "range": 3, "fallbackPotency": 95},
+    {"nameId": 2277, "baseId": 2341, "actionId": 914, "initialDelayMs": 11400, "cooldownMs": 13700, "range": 6, "fallbackPotency": 90, "targetSelf": true},
+    {"nameId": 2277, "baseId": 2341, "actionId": 913, "initialDelayMs": 5000, "cooldownMs": 7100, "range": 3, "fallbackPotency": 90},
+    {"nameId": 2278, "baseId": 2342, "actionId": 724, "initialDelayMs": 4500, "cooldownMs": 6700, "range": 3, "fallbackPotency": 90},
+    {"nameId": 2279, "baseId": 2343, "actionId": 347, "initialDelayMs": 0, "cooldownMs": 24500, "range": 25, "fallbackPotency": 55},
+    {"nameId": 2279, "baseId": 2343, "actionId": 348, "initialDelayMs": 5000, "cooldownMs": 22000, "range": 20, "targetSelf": true},
+    {"nameId": 2279, "baseId": 2343, "actionId": 1006, "initialDelayMs": 11600, "cooldownMs": 18000, "range": 25, "fallbackPotency": 95, "target": "randomPlayer"},
+    {"nameId": 2279, "baseId": 2343, "actionId": 976, "initialDelayMs": 2900, "cooldownMs": 6800, "range": 3, "fallbackPotency": 80},
+    {"nameId": 2280, "baseId": 2344, "actionId": 337, "initialDelayMs": 8000, "cooldownMs": 10000, "range": 6, "fallbackPotency": 150, "targetSelf": true, "once": true, "selfDestruct": true},
+    {"nameId": 2281, "baseId": 2389, "actionId": 1690, "initialDelayMs": 1400, "cooldownMs": 6400, "range": 30, "fallbackPotency": 65, "target": "randomPlayer"}
+  ],
+  "actors": [],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {}
+}

@@ -25,6 +25,18 @@ public:
     if( !pWarp )
       return;
 
+    // Warp scene 0 cancels immediately for an unqualified traveler. Play Ivory
+    // Sparrow's own refusal instead, with no callback that could start travel.
+    constexpr uint32_t ivorySparrow = 131162;
+    constexpr uint32_t whereTheHeartIsGoblet = 66749;
+    if( eventId == ivorySparrow && !player.isQuestCompleted( whereTheHeartIsGoblet ) )
+    {
+      const auto talk = pWarp->data().UnqualifiedPreTalk;
+      eventMgr().eventStart( player, actorId, talk, Event::EventHandler::Nest, 0, 5 );
+      eventMgr().playScene( player, talk, 0, HIDE_HOTBAR | NO_DEFAULT_CAMERA, { 0 }, nullptr );
+      return;
+    }
+
     // Both ferries land at the same pier. Only the Old Gridania route requires
     // the housing quest. The client silently cancels scene 0 if it is locked.
     constexpr uint32_t romarique = 131158;

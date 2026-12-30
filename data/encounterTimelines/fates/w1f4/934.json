@@ -33,7 +33,7 @@
       "phases": [],
       "subactors": [],
       "level": 32,
-      "baseId": 10,
+      "baseId": 5253,
       "nameId": 4671
     }
   ],
@@ -68,5 +68,9 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 4671, "baseId": 5253, "actionId": 5387, "initialDelayMs": 4000, "cooldownMs": 15000, "range": 25, "fallbackPotency": 100},
+    {"nameId": 4671, "baseId": 5253, "actionId": 5388, "initialDelayMs": 9000, "cooldownMs": 18000, "range": 3, "fallbackPotency": 100}
+  ]
 }

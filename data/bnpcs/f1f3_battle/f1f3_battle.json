@@ -1,0 +1,262 @@
+{
+  "urthsFount": {
+    "bnpcs": {
+      "72002701": {
+        "baseInfo": {
+          "instanceId": 72002701,
+          "baseId": 882,
+          "nameId": 887,
+          "position": [
+            623,
+            23.57,
+            71
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "72002702": {
+        "baseInfo": {
+          "instanceId": 72002702,
+          "baseId": 1631,
+          "nameId": 1858,
+          "position": [
+            614,
+            23.58,
+            82
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "72002703": {
+        "baseInfo": {
+          "instanceId": 72002703,
+          "baseId": 1631,
+          "nameId": 1858,
+          "position": [
+            632,
+            23.72,
+            82
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      },
+      "72002704": {
+        "baseInfo": {
+          "instanceId": 72002704,
+          "baseId": 1631,
+          "nameId": 1858,
+          "position": [
+            623,
+            23.57,
+            71
+          ],
+          "rotation": 0.0,
+          "level": 50,
+          "activeType": 3,
+          "boundInstanceId": 0,
+          "fateLayoutLabelId": 0,
+          "equipmentId": 0,
+          "customizeId": 0,
+          "bnpcRankId": 0
+        },
+        "popInfo": {
+          "repopId": 1,
+          "invalidRepop": 0,
+          "nonpopInitZone": 1,
+          "nonpop": 1,
+          "popWeather": 0,
+          "popTimeStart": 0,
+          "popTimeEnd": 0,
+          "popInterval": 120,
+          "popRate": 1,
+          "popEvent": 0,
+          "horizontalPopRange": 0,
+          "verticalPopRange": 1
+        },
+        "linkData": {
+          "linkGroup": 0,
+          "linkFamily": 0,
+          "linkRange": 0,
+          "linkCountLimit": 0,
+          "linkParent": 0,
+          "linkOverride": 0,
+          "linkReply": 0
+        },
+        "Behaviour": {
+          "moveAI": 0,
+          "normalAI": 0,
+          "wanderingRange": 0,
+          "routeId": 0,
+          "territoryRange": 0,
+          "dropItem": 0,
+          "serverPathId": 0
+        },
+        "SenseInfo": {
+          "senseRangeRate": 0,
+          "territoryRange": 0,
+          "SenseRange": [
+            14,
+            0
+          ],
+          "Sense": [
+            1,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

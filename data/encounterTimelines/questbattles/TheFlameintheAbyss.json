@@ -1,0 +1,222 @@
+{
+  "version": 31,
+  "key": "TheFlameintheAbyss",
+  "name": "The Flame in the Abyss",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "SIDURGU_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5912555,
+      "hp": 45036,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 2,
+      "name": "PHASE_1_TANK_MOOGLE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5912556,
+      "hp": 12960,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 3,
+      "name": "PHASE_1_HEALER_MOOGLE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5912557,
+      "hp": 9072,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "PHASE_2_SNIPER_MOOGLE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5912558,
+      "hp": 9720,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "PHASE_2_NUKER_MOOGLE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5912559,
+      "hp": 9720,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 6,
+      "name": "PHASE_3_ATTACKER_MOOGLE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5912560,
+      "hp": 9072,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 7,
+      "name": "PHASE_3_BUFFER_MOOGLE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5912561,
+      "hp": 5184,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 8,
+      "name": "PHASE_3_DEBUFFER_MOOGLE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5912562,
+      "hp": 5832,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {"duty": "QuestBattleObjectives"},
+  "instanceOwned": true,
+  "ambientActions": [
+    {"nameId": 4331, "baseId": 4519, "actionId": 3617, "initialDelayMs": 20300, "cooldownMs": 23700, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4331, "baseId": 4519, "actionId": 3619, "initialDelayMs": 22900, "cooldownMs": 23700, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4331, "baseId": 4519, "actionId": 3627, "initialDelayMs": 27400, "cooldownMs": 23700, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4327, "baseId": 4515, "actionId": 4427, "initialDelayMs": 2000, "cooldownMs": 5500, "range": 20, "fallbackPotency": 65},
+    {"nameId": 4330, "baseId": 4518, "actionId": 4432, "initialDelayMs": 10300, "cooldownMs": 12800, "range": 5, "fallbackPotency": 65},
+    {"nameId": 4326, "baseId": 4514, "actionId": 4426, "initialDelayMs": 2000, "cooldownMs": 12000, "range": 30, "npcSkill": true, "support": {"bases": [4512], "hpMax": 74}},
+    {"nameId": 4325, "baseId": 4513, "actionId": 4429, "initialDelayMs": 12500, "cooldownMs": 16000, "range": 20, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4331, "baseId": 4519, "actionId": 3628, "initialDelayMs": 1000, "cooldownMs": 40000, "range": 30, "npcSkill": true, "targetSelf": true, "once": true}
+  ],
+  "director": {
+    "name": "Duty",
+    "phases": [
+      {
+        "id": 1,
+        "name": "The Flame in the Abyss",
+        "onEnter": [
+          {
+            "type": "mechanic",
+            "startTime": 0,
+            "data": {
+              "instance": "duty",
+              "function": "formation",
+              "args": {
+                "event": "Wave1",
+                "enemies": ["PHASE_1_TANK_MOOGLE_01", "PHASE_1_HEALER_MOOGLE_01"],
+                "allies": ["SIDURGU_01"],
+                "protect": ["SIDURGU_01"]
+              }
+            }
+          }
+        ],
+        "onExit": [],
+        "schedules": [],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["SIDURGU_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"failed": true}}}
+            }
+          },
+          {
+            "id": 2,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["PHASE_1_TANK_MOOGLE_01", "PHASE_1_HEALER_MOOGLE_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave2",
+                    "enemies": ["PHASE_2_SNIPER_MOOGLE_01", "PHASE_2_NUKER_MOOGLE_01"],
+                    "allies": ["SIDURGU_01"],
+                    "protect": ["SIDURGU_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 3,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["PHASE_2_SNIPER_MOOGLE_01", "PHASE_2_NUKER_MOOGLE_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave3",
+                    "enemies": ["PHASE_3_ATTACKER_MOOGLE_01", "PHASE_3_BUFFER_MOOGLE_01", "PHASE_3_DEBUFFER_MOOGLE_01"],
+                    "allies": ["SIDURGU_01"],
+                    "protect": ["SIDURGU_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 4,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["PHASE_3_ATTACKER_MOOGLE_01", "PHASE_3_BUFFER_MOOGLE_01", "PHASE_3_DEBUFFER_MOOGLE_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {"instance": "duty", "function": "finish", "args": {"scene": 5, "protect": ["SIDURGU_01"]}}
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -27,7 +27,7 @@
         "spawnEvent": "Wave1"
       },
       "layoutId": 3872242,
-      "hp": 0,
+      "hp": 844,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -39,6 +39,10 @@
   "mechanics": {
     "duty": "QuestBattleObjectives"
   },
+  "ambientActions": [
+    {"nameId": 30, "baseId": 549, "actionId": 445, "initialDelayMs": 12500, "cooldownMs": 20500, "range": 6, "npcSkill": true, "targetSelf": true},
+    {"nameId": 30, "baseId": 549, "actionId": 482, "initialDelayMs": 13500, "cooldownMs": 20000, "range": 6, "npcSkill": true, "targetSelf": true}
+  ],
   "director": {
     "name": "Duty",
     "phases": [
@@ -80,7 +84,7 @@
                   "instance": "duty",
                   "function": "finish",
                   "args": {
-                    "scene": 0
+                    "scene": 10
                   }
                 }
               }

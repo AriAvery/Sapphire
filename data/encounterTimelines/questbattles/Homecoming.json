@@ -14,7 +14,7 @@
       "type": "bnpc",
       "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
       "layoutId": 3906824,
-      "hp": 0,
+      "hp": 412,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -26,7 +26,7 @@
       "type": "bnpc",
       "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
       "layoutId": 3906825,
-      "hp": 0,
+      "hp": 412,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -38,7 +38,7 @@
       "type": "bnpc",
       "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
       "layoutId": 3777844,
-      "hp": 0,
+      "hp": 1960,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -48,6 +48,14 @@
   "eobjs": [],
   "selectors": [],
   "mechanics": {"duty": "QuestBattleObjectives"},
+  "ambientActions": [
+    {"nameId": 602, "baseId": 1428, "actionId": 965, "initialDelayMs": 1500, "cooldownMs": 10399, "range": 3, "fallbackPotency": 65},
+    {"nameId": 598, "baseId": 539, "actionId": 97, "initialDelayMs": 8100, "cooldownMs": 36900, "range": 25, "fallbackPotency": 65},
+    {"nameId": 598, "baseId": 539, "actionId": 100, "initialDelayMs": 12700, "cooldownMs": 15200, "range": 25, "fallbackPotency": 65},
+    {"nameId": 598, "baseId": 539, "actionId": 106, "initialDelayMs": 21300, "cooldownMs": 15350, "range": 8, "fallbackPotency": 65},
+    {"nameId": 598, "baseId": 539, "actionId": 101, "initialDelayMs": 4500, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 602, "baseId": 1428, "actionId": 331, "initialDelayMs": 12500, "cooldownMs": 11000, "range": 6, "npcSkill": true, "targetSelf": true}
+  ],
   "director": {
     "name": "Duty",
     "phases": [
@@ -105,7 +113,7 @@
                 "data": {
                   "instance": "duty",
                   "function": "finish",
-                  "args": {"scene": 0}
+                  "args": {"scene": 8}
                 }
               }
             }

@@ -8,7 +8,7 @@
     "count": 8,
     "item": 2001940,
     "graceSeconds": 60,
-    "dialogue": {"intro": 272, "request": 273, "empty": 274, "extra": 275, "complete": 276},
+    "dialogue": {"intro": 273, "request": 274, "empty": 272, "extra": 276, "complete": 275},
     "object": 2006757,
     "nodes": [{"layoutId": 6147254, "position": [-122.272, 1.60029, 722.675]}],
     "reuseSeconds": 4
@@ -100,5 +100,8 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 4664, "baseId": 5, "actionId": 322, "initialDelayMs": 2000, "cooldownMs": 10000, "range": 25}
+  ]
 }

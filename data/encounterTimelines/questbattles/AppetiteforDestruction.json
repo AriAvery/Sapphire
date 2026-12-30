@@ -1,0 +1,394 @@
+{
+  "version": 31,
+  "key": "AppetiteforDestruction",
+  "name": "Appetite for Destruction",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "WIDARGELT_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5908791,
+      "hp": 66408,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 2,
+      "name": "OTCHAKHA_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5908792,
+      "hp": 66408,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 3,
+      "name": "HRAHATIA_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5908804,
+      "hp": 132816,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "PACK_A_MNK_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5908820,
+      "hp": 1439,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "PACK_A_MNK_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5908821,
+      "hp": 1439,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 6,
+      "name": "PACK_A_MNK_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5908822,
+      "hp": 1439,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 7,
+      "name": "PACK_A_MNK_04",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5908823,
+      "hp": 1439,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 8,
+      "name": "PACK_B_MNK_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5908838,
+      "hp": 1439,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 9,
+      "name": "PACK_B_MNK_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5908840,
+      "hp": 1439,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 10,
+      "name": "DZENTSA_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 5908849,
+      "hp": 66408,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 11,
+      "name": "HRAHATIA_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 5908852,
+      "hp": 177088,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 12,
+      "name": "PACK_C_MNK_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 5908854,
+      "hp": 1439,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 13,
+      "name": "PACK_C_MNK_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 5908856,
+      "hp": 1439,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 14,
+      "name": "PACK_C_MNK_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 5908857,
+      "hp": 1439,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 15,
+      "name": "PACK_C_MNK_04",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 5908858,
+      "hp": 1439,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 16,
+      "name": "PACK_C_MNK_05",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 5908860,
+      "hp": 1439,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 17,
+      "name": "PACK_C_MNK_06",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 5908861,
+      "hp": 1439,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {"duty": "QuestBattleObjectives"},
+  "instanceOwned": true,
+  "ambientActions": [
+    {"nameId": 1416, "baseId": 4654, "actionId": 53, "initialDelayMs": 13100, "cooldownMs": 86850, "range": 4, "fallbackPotency": 65},
+    {"nameId": 1416, "baseId": 4654, "actionId": 61, "initialDelayMs": 15800, "cooldownMs": 17799, "range": 4, "fallbackPotency": 65},
+    {"nameId": 1416, "baseId": 4654, "actionId": 66, "initialDelayMs": 20400, "cooldownMs": 18000, "range": 4, "fallbackPotency": 65},
+    {"nameId": 1416, "baseId": 4654, "actionId": 74, "initialDelayMs": 25000, "cooldownMs": 17800, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4226, "baseId": 4655, "actionId": 53, "initialDelayMs": 16000, "cooldownMs": 85750, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4226, "baseId": 4655, "actionId": 61, "initialDelayMs": 20100, "cooldownMs": 17649, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4226, "baseId": 4655, "actionId": 66, "initialDelayMs": 24700, "cooldownMs": 18549, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4226, "baseId": 4655, "actionId": 74, "initialDelayMs": 29400, "cooldownMs": 18900, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4228, "baseId": 4650, "actionId": 4365, "initialDelayMs": 1500, "cooldownMs": 19500, "range": 10, "fallbackPotency": 95},
+    {"nameId": 4228, "baseId": 4650, "actionId": 53, "initialDelayMs": 13400, "cooldownMs": 34900, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4228, "baseId": 4650, "actionId": 61, "initialDelayMs": 15900, "cooldownMs": 30950, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4228, "baseId": 4650, "actionId": 66, "initialDelayMs": 18700, "cooldownMs": 37400, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4230, "baseId": 4653, "actionId": 67, "initialDelayMs": 14000, "cooldownMs": 11599, "range": 10, "fallbackPotency": 65},
+    {"nameId": 4230, "baseId": 4653, "actionId": 53, "initialDelayMs": 17700, "cooldownMs": 9200, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4230, "baseId": 4653, "actionId": 72, "initialDelayMs": 20300, "cooldownMs": 36249, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4230, "baseId": 4653, "actionId": 74, "initialDelayMs": 20700, "cooldownMs": 15000, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4230, "baseId": 4653, "actionId": 61, "initialDelayMs": 23200, "cooldownMs": 17900, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4230, "baseId": 4653, "actionId": 66, "initialDelayMs": 24900, "cooldownMs": 25500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4230, "baseId": 4653, "actionId": 54, "initialDelayMs": 25800, "cooldownMs": 17450, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4230, "baseId": 4653, "actionId": 68, "initialDelayMs": 26800, "cooldownMs": 21799, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4230, "baseId": 4653, "actionId": 56, "initialDelayMs": 43700, "cooldownMs": 28149, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4230, "baseId": 4653, "actionId": 64, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4227, "baseId": 4656, "actionId": 53, "initialDelayMs": 9600, "cooldownMs": 12100, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4227, "baseId": 4656, "actionId": 61, "initialDelayMs": 15300, "cooldownMs": 16200, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4227, "baseId": 4656, "actionId": 66, "initialDelayMs": 18000, "cooldownMs": 18000, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4227, "baseId": 4656, "actionId": 74, "initialDelayMs": 22700, "cooldownMs": 18000, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4228, "baseId": 4674, "actionId": 53, "initialDelayMs": 4300, "cooldownMs": 16050, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4228, "baseId": 4674, "actionId": 61, "initialDelayMs": 8300, "cooldownMs": 17900, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4228, "baseId": 4674, "actionId": 66, "initialDelayMs": 10900, "cooldownMs": 13400, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4228, "baseId": 4674, "actionId": 4365, "initialDelayMs": 17600, "cooldownMs": 20100, "range": 10, "fallbackPotency": 95},
+    {"nameId": 4228, "baseId": 4650, "actionId": 55, "initialDelayMs": 12000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4228, "baseId": 4650, "actionId": 57, "initialDelayMs": 3000, "cooldownMs": 45000, "range": 30, "npcSkill": true, "targetSelf": true, "hpMax": 60},
+    {"nameId": 4228, "baseId": 4650, "actionId": 59, "initialDelayMs": 10500, "cooldownMs": 60000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4228, "baseId": 4650, "actionId": 1094, "initialDelayMs": 8000, "cooldownMs": 42500, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4230, "baseId": 4653, "actionId": 55, "initialDelayMs": 12000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4230, "baseId": 4653, "actionId": 57, "initialDelayMs": 1000, "cooldownMs": 45000, "range": 30, "npcSkill": true, "targetSelf": true, "hpMax": 60},
+    {"nameId": 4230, "baseId": 4653, "actionId": 59, "initialDelayMs": 10500, "cooldownMs": 60000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4230, "baseId": 4653, "actionId": 60, "initialDelayMs": 2000, "cooldownMs": 20000, "range": 30, "npcSkill": true, "targetSelf": true, "once": true},
+    {"nameId": 4228, "baseId": 4674, "actionId": 55, "initialDelayMs": 12000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4228, "baseId": 4674, "actionId": 57, "initialDelayMs": 1000, "cooldownMs": 45000, "range": 30, "npcSkill": true, "targetSelf": true, "hpMax": 60},
+    {"nameId": 4228, "baseId": 4674, "actionId": 59, "initialDelayMs": 13500, "cooldownMs": 60000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1416, "baseId": 4654, "actionId": 55, "initialDelayMs": 12000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1416, "baseId": 4654, "actionId": 59, "initialDelayMs": 10500, "cooldownMs": 60000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1416, "baseId": 4654, "actionId": 63, "initialDelayMs": 1000, "cooldownMs": 84000, "range": 30, "npcSkill": true, "targetSelf": true, "once": true},
+    {"nameId": 4226, "baseId": 4655, "actionId": 55, "initialDelayMs": 12000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4226, "baseId": 4655, "actionId": 59, "initialDelayMs": 10500, "cooldownMs": 60000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4226, "baseId": 4655, "actionId": 63, "initialDelayMs": 1000, "cooldownMs": 84000, "range": 30, "npcSkill": true, "targetSelf": true, "once": true},
+    {"nameId": 4227, "baseId": 4656, "actionId": 59, "initialDelayMs": 10500, "cooldownMs": 60000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4227, "baseId": 4656, "actionId": 63, "initialDelayMs": 1000, "cooldownMs": 84000, "range": 30, "npcSkill": true, "targetSelf": true, "once": true},
+    {"nameId": 4228, "baseId": 4650, "actionId": 1093, "cooldownMs": 1000, "range": 6, "targetSelf": true, "npcSkill": true, "afterAction": 1094, "initialDelayMs": 5200}
+  ],
+  "dutySupport": {"damage": {"statusId": 1041, "damageTaken": -25, "missingHpRegen": 8}},
+  "director": {
+    "name": "Duty",
+    "phases": [
+      {
+        "id": 1,
+        "name": "Appetite for Destruction",
+        "onEnter": [
+          {
+            "type": "mechanic",
+            "startTime": 0,
+            "data": {
+              "instance": "duty",
+              "function": "formation",
+              "args": {"event": "Wave1", "enemies": ["HRAHATIA_01"], "allies": ["WIDARGELT_01", "OTCHAKHA_01"]}
+            }
+          }
+        ],
+        "onExit": [],
+        "schedules": [],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "hpPctLessThan",
+            "paramData": {"sourceActor": "HRAHATIA_01", "hp": 80},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave2",
+                    "enemies": ["HRAHATIA_01", "PACK_A_MNK_01", "PACK_A_MNK_02", "PACK_A_MNK_03", "PACK_A_MNK_04"],
+                    "allies": ["WIDARGELT_01", "OTCHAKHA_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 2,
+            "enabled": true,
+            "condition": "hpPctLessThan",
+            "paramData": {"sourceActor": "HRAHATIA_01", "hp": 45},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave3",
+                    "enemies": ["HRAHATIA_01", "PACK_A_MNK_01", "PACK_A_MNK_02", "PACK_A_MNK_03", "PACK_A_MNK_04", "PACK_B_MNK_01", "PACK_B_MNK_02"],
+                    "allies": ["WIDARGELT_01", "OTCHAKHA_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 3,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["HRAHATIA_01", "PACK_A_MNK_01", "PACK_A_MNK_02", "PACK_A_MNK_03", "PACK_A_MNK_04", "PACK_B_MNK_01", "PACK_B_MNK_02"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {"event": "Wave4", "enemies": ["HRAHATIA_02"], "allies": ["WIDARGELT_01", "OTCHAKHA_01", "DZENTSA_01"]}
+                }
+              }
+            }
+          },
+          {
+            "id": 4,
+            "enabled": true,
+            "condition": "hpPctLessThan",
+            "paramData": {"sourceActor": "HRAHATIA_02", "hp": 60},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave5",
+                    "enemies": ["HRAHATIA_02", "PACK_C_MNK_01", "PACK_C_MNK_02", "PACK_C_MNK_03", "PACK_C_MNK_04", "PACK_C_MNK_05", "PACK_C_MNK_06"],
+                    "allies": ["WIDARGELT_01", "OTCHAKHA_01", "DZENTSA_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 5,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["HRAHATIA_02", "PACK_C_MNK_01", "PACK_C_MNK_02", "PACK_C_MNK_03", "PACK_C_MNK_04", "PACK_C_MNK_05", "PACK_C_MNK_06"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"scene": 0, "protect": []}}}
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

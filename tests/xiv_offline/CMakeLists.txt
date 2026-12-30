@@ -13,6 +13,7 @@ add_executable( xiv_offline_tests
   ShopTests.cpp
   NavigationTests.cpp
   PartyTests.cpp
+  PostArrTests.cpp
   QuestTests.cpp
   RegionalQuestTests.cpp
 )

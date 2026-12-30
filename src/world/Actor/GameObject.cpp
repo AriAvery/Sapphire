@@ -21,6 +21,8 @@
 #include "WorldServer.h"
 #include "Session.h"
 
+#include <xiv_offline/OfflineParty.h>
+
 #include "Manager/PlayerMgr.h"
 #include "Manager/TerritoryMgr.h"
 
@@ -400,9 +402,14 @@ uint32_t GameObject::getBoundEncounterId() const
 
 void GameObject::setBoundEncounterId( uint32_t id )
 {
-  if( m_boundEncounterId != id )
-    invalidatePendingImpacts();
+  if( m_boundEncounterId == id )
+    return;
+  invalidatePendingImpacts();
   m_boundEncounterId = id;
+  // An enemy can snapshot an area attack before the next companion update.
+  if( isPlayer() && !Sapphire::World::OfflineParty::isCompanion( getId() ) )
+    if( auto player = dynamic_cast< Player* >( this ) )
+      Sapphire::World::OfflineParty::syncBoundEncounterId( *player );
 }
 
 uint32_t& GameObject::getObstacleRef()

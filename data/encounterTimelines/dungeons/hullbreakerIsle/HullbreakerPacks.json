@@ -1,0 +1,70 @@
+{
+  "version": 31,
+  "key": "HullbreakerPacks",
+  "name": "Hullbreaker Isle corridor packs",
+  "arena": {
+    "type": "territory"
+  },
+  "completion": {
+    "type": "ambient"
+  },
+  "lockout": {
+    "enabled": false,
+    "delayMs": 0,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "combatProfiles": [
+    {"nameId": 2887, "baseId": 2955, "autoAttackId": 870, "intervalMs": 3000, "range": 3, "roamingHp": 11625},
+    {"nameId": 2888, "baseId": 2956, "autoAttackId": 871, "intervalMs": 3000, "range": 3, "roamingHp": 11625},
+    {"nameId": 2889, "baseId": 2957, "autoAttackId": 872, "intervalMs": 3000, "range": 3, "roamingHp": 11625},
+    {"nameId": 2890, "baseId": 2958, "autoAttackId": 870, "intervalMs": 3000, "range": 3, "roamingHp": 11625},
+    {"nameId": 2892, "baseId": 2959, "autoAttackId": 870, "intervalMs": 3000, "range": 3, "roamingHp": 11625},
+    {"nameId": 2894, "baseId": 2961, "autoAttackId": 872, "intervalMs": 3000, "range": 3, "roamingHp": 11625},
+    {"nameId": 2895, "baseId": 2962, "autoAttackId": 872, "intervalMs": 3000, "range": 3, "roamingHp": 3875},
+    {"nameId": 2896, "baseId": 2963, "autoAttackId": 870, "intervalMs": 3000, "range": 3, "roamingHp": 7750},
+    {"nameId": 2897, "baseId": 2964, "autoAttackId": 870, "intervalMs": 3000, "range": 3, "roamingHp": 11625},
+    {"nameId": 2898, "baseId": 2965, "autoAttackId": 870, "intervalMs": 3000, "range": 3, "roamingHp": 11625},
+    {"nameId": 2899, "baseId": 2966, "autoAttackId": 871, "intervalMs": 3000, "range": 3, "roamingHp": 11625},
+    {"nameId": 2900, "baseId": 2967, "autoAttackId": null, "intervalMs": 3000, "range": 20, "roamingHp": 9470}
+  ],
+  "ambientActions": [
+    {"nameId": 2887, "baseId": 2955, "actionId": 2273, "initialDelayMs": 6000, "cooldownMs": 14000, "range": 9, "fallbackPotency": 130, "targetSelf": true},
+    {"nameId": 2887, "baseId": 2955, "actionId": 939, "initialDelayMs": 11000, "cooldownMs": 14000, "range": 4, "fallbackPotency": 125},
+    {"nameId": 2888, "baseId": 2956, "actionId": 918, "initialDelayMs": 5000, "cooldownMs": 9000, "range": 5, "fallbackPotency": 115},
+    {"nameId": 2888, "baseId": 2956, "actionId": 2482, "initialDelayMs": 10000, "cooldownMs": 20000, "range": 6, "fallbackPotency": 480, "hpMax": 25, "once": true},
+    {"nameId": 2889, "baseId": 2957, "actionId": 322, "initialDelayMs": 4000, "cooldownMs": 8000, "range": 25, "fallbackPotency": 90, "target": "randomPlayer"},
+    {"nameId": 2890, "baseId": 2958, "actionId": 2478, "initialDelayMs": 7000, "cooldownMs": 12000, "range": 25, "fallbackPotency": 115, "target": "randomPlayer"},
+    {"nameId": 2894, "baseId": 2961, "actionId": 2477, "initialDelayMs": 7500, "cooldownMs": 36000, "range": 30, "targetSelf": true},
+    {"nameId": 2894, "baseId": 2961, "actionId": 2476, "initialDelayMs": 9000, "cooldownMs": 13000, "range": 30, "fallbackPotency": 100, "target": "randomPlayer"},
+    {"nameId": 2894, "baseId": 2961, "actionId": 2475, "initialDelayMs": 14000, "cooldownMs": 13000, "range": 7, "fallbackPotency": 125, "targetSelf": true},
+    {"nameId": 2896, "baseId": 2963, "actionId": 1885, "initialDelayMs": 3000, "cooldownMs": 7000, "range": 6, "fallbackPotency": 95},
+    {"nameId": 2896, "baseId": 2963, "actionId": 1886, "initialDelayMs": 8000, "cooldownMs": 30000, "range": 4, "fallbackPotency": 140, "targetSelf": true},
+    {"nameId": 2897, "baseId": 2964, "actionId": 2480, "initialDelayMs": 4000, "cooldownMs": 8000, "range": 4, "fallbackPotency": 110},
+    {"nameId": 2897, "baseId": 2964, "actionId": 2481, "initialDelayMs": 8000, "cooldownMs": 12000, "range": 7, "fallbackPotency": 130, "targetSelf": true},
+    {"nameId": 2898, "baseId": 2965, "actionId": 387, "initialDelayMs": 4000, "cooldownMs": 9000, "range": 5, "fallbackPotency": 110},
+    {"nameId": 2898, "baseId": 2965, "actionId": 389, "initialDelayMs": 8000, "cooldownMs": 13000, "range": 7, "fallbackPotency": 95, "targetSelf": true},
+    {"nameId": 2899, "baseId": 2966, "actionId": 588, "initialDelayMs": 6000, "cooldownMs": 12000, "range": 7, "fallbackPotency": 115, "targetSelf": true},
+    {"nameId": 2900, "baseId": 2967, "actionId": 971, "initialDelayMs": 1000, "cooldownMs": 3200, "range": 25, "fallbackPotency": 75}
+  ],
+  "actors": [
+    {
+      "id": 1,
+      "name": "Nanka",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline"},
+      "layoutId": 4725438,
+      "hp": 3875,
+      "flags": ["NoRoam"],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {}
+}

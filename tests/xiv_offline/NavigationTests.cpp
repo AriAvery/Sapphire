@@ -2,6 +2,10 @@
 
 #include <xiv_offline/CompanionNavigation.h>
 #include <Encounter/Encounter.h>
+#include <AI/Controller/Controller.h>
+#include <AI/Fsm/StateRetreat.h>
+#include <AI/Fsm/StateCombat.h>
+#include <AI/Fsm/StateResumePath.h>
 #include <Manager/TerritoryMgr.h>
 #include <Territory/Territory.h>
 #include <Service.h>
@@ -9,6 +13,7 @@
 #include <Util/UtilMath.h>
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
 #include <set>
 
 using namespace Sapphire;
@@ -429,9 +434,121 @@ bool CompanionNavigationTest::run( std::shared_ptr< Common::Navi::NaviProvider >
   return true;
 }
 
+namespace
+{
+  bool testEnemyRecovery( Manager::TerritoryMgr& mgr )
+  {
+    auto zone = mgr.getTerritoryByTypeId( 140 );
+    if( !zone )
+      zone = mgr.createTerritoryInstance( 140 );
+    auto nav = zone ? zone->getNaviProvider() : nullptr;
+    if( !nav )
+    {
+      Logger::error( "Missing Western Thanalan navigation. Run Options > Build navigation." );
+      return false;
+    }
+
+    // Legacy navigation receipts can be valid without the wall triangles this test exercises.
+    const auto& map = nav->getInternalName();
+    const auto sight = std::filesystem::path( nav->getNaviPath() ) / map / ( map + ".visibility" );
+    if( !std::filesystem::is_regular_file( sight ) || !std::filesystem::file_size( sight ) )
+    {
+      Logger::error( "Missing {}. Run Options > Build navigation to upgrade the sight data.", sight.string() );
+      return false;
+    }
+    if( nav->addAgent( { 5000.f, 80.f, 5000.f }, 0.5f ) != -1 )
+      return false;
+
+    // Even with the original layout, the fallback must find the side
+    // visible from the spawn instead of projecting through the wall.
+    const Common::Vector3 oldSpawn{ -118.171f, 56.4728f, 411.1815f };
+    const auto agent = nav->addAgent( oldSpawn, 0.5f );
+    if( !nav->isAgentNavigable( agent ) )
+      return false;
+    const auto safe = nav->getAgentPos( agent );
+    nav->removeAgent( agent );
+    if( !nav->visible( oldSpawn, safe ) || !nav->isPointReachable( { -119.f, 55.0456f, 409.f }, safe ) )
+      return false;
+
+    auto npc = zone->createBNpcFromLayoutId( 3949791, 100, Common::BNpcType::Enemy );
+    if( !npc || !npc->getController() )
+      return false;
+    Entity::GameObjectPtr actor = npc;
+    const auto home = npc->getSpawnPos();
+    // A combatant losing its slot must reacquire it from its actual position.
+    auto target = zone->createBNpcFromLayoutIdNoPush( 3949791, 100, Common::BNpcType::Enemy );
+    if( !target )
+      return false;
+    target->setPos( { -121.f, 54.8909f, 410.f }, false );
+    npc->hateListAdd( target, 1 );
+    AI::Fsm::StateCombat combat;
+    combat.onEnter( actor );
+    nav->removeAgent( npc->getAgentId() );
+    combat.onUpdate( actor, 2000 );
+    const bool recovered = nav->isAgentNavigable( npc->getAgentId() ) &&
+                           ( npc->getPos() - home ).lengthSq() < 0.01f;
+    combat.onExit( actor );
+    if( !recovered )
+      return false;
+
+    const Common::Vector3 island{ -116.f, 56.3946f, 411.f };
+    auto checkReturn = [ & ]( AI::Fsm::State& state, bool missingAgent, Common::InvincibilityType immunity ) {
+      nav->removeAgent( npc->getAgentId() );
+      npc->setPos( island );
+      if( !missingAgent )
+        npc->setAgentId( nav->addAgent( island, npc->getRadius(), npc->getRunSpeed() ) );
+      npc->setPathingActive( !missingAgent );
+      if( nav->isAgentNavigable( npc->getAgentId() ) == missingAgent )
+        return false;
+      npc->setInvincibilityType( immunity );
+      state.onEnter( actor );
+      const auto hp = npc->getHp();
+      npc->takeDamage( 1, false );
+      if( npc->getHp() != hp )
+        return false;
+      for( uint64_t tick = 1000; tick <= 8000 && !npc->isRoamTargetReached(); tick += 1000 )
+      {
+        state.onUpdate( actor, tick );
+        if( tick < 7000 && ( npc->isRoamTargetReached() || ( npc->getPos() - island ).lengthSq() > 0.01f ||
+                             npc->getInvincibilityType() != Common::InvincibilityIgnoreDamage ) )
+          return false;
+      }
+      if( !npc->isRoamTargetReached() || !nav->isAgentNavigable( npc->getAgentId() ) ||
+          ( npc->getPos() - home ).lengthSq() > 0.01f ||
+          ( nav->getAgentPos( npc->getAgentId() ) - home ).lengthSq() > 0.01f )
+        return false;
+      state.onExit( actor );
+      return npc->getInvincibilityType() == immunity;
+    };
+
+    AI::Fsm::StateRetreat retreat;
+    AI::Fsm::StateResumePath resume;
+    bool ok = !nav->isPointReachable( island, home ) &&
+              checkReturn( retreat, false, Common::InvincibilityNone );
+    if( ok )
+    {
+      const auto hp = npc->getHp();
+      npc->takeDamage( 1, false );
+      ok = npc->getHp() + 1 == hp && checkReturn( retreat, true, Common::InvincibilityNone );
+    }
+    npc->getController()->getPath().m_points = { home };
+    ok = ok && checkReturn( resume, false, Common::InvincibilityStayAlive ) &&
+         checkReturn( resume, true, Common::InvincibilityNone );
+    zone->removeActor( npc );
+    if( ok )
+      Logger::info( "Enemy navigation recovery passed for disconnected retreat, lost agent, damage and protected patrol" );
+    return ok;
+  }
+}
+
 bool Tests::testNavigation( Common::Vector3& start )
 {
   auto& mgr = Common::Service< Manager::TerritoryMgr >::ref();
+  if( !testEnemyRecovery( mgr ) )
+  {
+    Logger::error( "Enemy navigation recovery failed" );
+    return false;
+  }
   for( const auto type : { 132u, 148u } )
   {
     auto pZone = mgr.getTerritoryByTypeId( type );

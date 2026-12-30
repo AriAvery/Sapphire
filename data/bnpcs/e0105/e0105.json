@@ -18,49 +18,49 @@
       "5886181": {
         "Behaviour": {"dropItem": 0, "moveAI": 0, "normalAI": 0, "routeId": 0, "serverPathId": 0, "territoryRange": 0, "wanderingRange": 6},
         "SenseInfo": {"Sense": [3, 0], "SenseRange": [80, 10], "senseRangeRate": 0.0, "territoryRange": 0},
-        "baseInfo": {"activeType": 0, "baseId": 4096, "bnpcRankId": 0, "boundInstanceId": 0, "customizeId": 0, "equipmentId": 934, "fateLayoutLabelId": 0, "groupId": 0, "instanceId": 5886181, "level": 52, "nameId": 3895, "position": [658.0, -66, -134], "rotation": 0.0},
+        "baseInfo": {"activeType": 0, "baseId": 4096, "bnpcRankId": 0, "boundInstanceId": 0, "customizeId": 0, "equipmentId": 934, "fateLayoutLabelId": 0, "groupId": 0, "instanceId": 5886181, "level": 52, "nameId": 3501, "position": [658.0, -66, -134], "rotation": 0.0},
         "linkData": {"linkCountLimit": 0, "linkFamily": 0, "linkGroup": 0, "linkOverride": 0, "linkParent": 0, "linkRange": 0, "linkReply": 0},
         "popInfo": {"horizontalPopRange": 0.0, "invalidRepop": 0, "nonpop": 1, "nonpopInitZone": 0, "popEvent": 0, "popInterval": 120, "popRate": 1, "popTimeEnd": 0, "popTimeStart": 0, "popWeather": 0, "repopId": 1, "verticalPopRange": 1.0}
       },
       "5886182": {
         "Behaviour": {"dropItem": 0, "moveAI": 0, "normalAI": 0, "routeId": 0, "serverPathId": 0, "territoryRange": 0, "wanderingRange": 6},
         "SenseInfo": {"Sense": [3, 0], "SenseRange": [80, 10], "senseRangeRate": 0.0, "territoryRange": 0},
-        "baseInfo": {"activeType": 0, "baseId": 4097, "bnpcRankId": 0, "boundInstanceId": 0, "customizeId": 0, "equipmentId": 935, "fateLayoutLabelId": 0, "groupId": 0, "instanceId": 5886182, "level": 52, "nameId": 3896, "position": [660.0, -66, -132], "rotation": 0.0},
+        "baseInfo": {"activeType": 0, "baseId": 4097, "bnpcRankId": 0, "boundInstanceId": 0, "customizeId": 0, "equipmentId": 935, "fateLayoutLabelId": 0, "groupId": 0, "instanceId": 5886182, "level": 52, "nameId": 3502, "position": [660.0, -66, -132], "rotation": 0.0},
         "linkData": {"linkCountLimit": 0, "linkFamily": 0, "linkGroup": 0, "linkOverride": 0, "linkParent": 0, "linkRange": 0, "linkReply": 0},
         "popInfo": {"horizontalPopRange": 0.0, "invalidRepop": 0, "nonpop": 1, "nonpopInitZone": 0, "popEvent": 0, "popInterval": 120, "popRate": 1, "popTimeEnd": 0, "popTimeStart": 0, "popWeather": 0, "repopId": 1, "verticalPopRange": 1.0}
       },
       "5886191": {
         "Behaviour": {"dropItem": 0, "moveAI": 0, "normalAI": 0, "routeId": 0, "serverPathId": 0, "territoryRange": 0, "wanderingRange": 6},
         "SenseInfo": {"Sense": [3, 0], "SenseRange": [80, 10], "senseRangeRate": 0.0, "territoryRange": 0},
-        "baseInfo": {"activeType": 0, "baseId": 4096, "bnpcRankId": 0, "boundInstanceId": 0, "customizeId": 0, "equipmentId": 934, "fateLayoutLabelId": 0, "groupId": 0, "instanceId": 5886191, "level": 52, "nameId": 3895, "position": [654.0, -66, -133], "rotation": 0.0},
+        "baseInfo": {"activeType": 0, "baseId": 4096, "bnpcRankId": 0, "boundInstanceId": 0, "customizeId": 0, "equipmentId": 934, "fateLayoutLabelId": 0, "groupId": 0, "instanceId": 5886191, "level": 52, "nameId": 3501, "position": [654.0, -66, -133], "rotation": 0.0},
         "linkData": {"linkCountLimit": 0, "linkFamily": 0, "linkGroup": 0, "linkOverride": 0, "linkParent": 0, "linkRange": 0, "linkReply": 0},
         "popInfo": {"horizontalPopRange": 0.0, "invalidRepop": 0, "nonpop": 1, "nonpopInitZone": 0, "popEvent": 0, "popInterval": 120, "popRate": 1, "popTimeEnd": 0, "popTimeStart": 0, "popWeather": 0, "repopId": 1, "verticalPopRange": 1.0}
       },
       "5886193": {
         "Behaviour": {"dropItem": 0, "moveAI": 0, "normalAI": 0, "routeId": 0, "serverPathId": 0, "territoryRange": 0, "wanderingRange": 6},
         "SenseInfo": {"Sense": [3, 0], "SenseRange": [80, 10], "senseRangeRate": 0.0, "territoryRange": 0},
-        "baseInfo": {"activeType": 0, "baseId": 4097, "bnpcRankId": 0, "boundInstanceId": 0, "customizeId": 0, "equipmentId": 935, "fateLayoutLabelId": 0, "groupId": 0, "instanceId": 5886193, "level": 52, "nameId": 3896, "position": [656.0, -66, -134], "rotation": 0.0},
+        "baseInfo": {"activeType": 0, "baseId": 4097, "bnpcRankId": 0, "boundInstanceId": 0, "customizeId": 0, "equipmentId": 935, "fateLayoutLabelId": 0, "groupId": 0, "instanceId": 5886193, "level": 52, "nameId": 3502, "position": [656.0, -66, -134], "rotation": 0.0},
         "linkData": {"linkCountLimit": 0, "linkFamily": 0, "linkGroup": 0, "linkOverride": 0, "linkParent": 0, "linkRange": 0, "linkReply": 0},
         "popInfo": {"horizontalPopRange": 0.0, "invalidRepop": 0, "nonpop": 1, "nonpopInitZone": 0, "popEvent": 0, "popInterval": 120, "popRate": 1, "popTimeEnd": 0, "popTimeStart": 0, "popWeather": 0, "repopId": 1, "verticalPopRange": 1.0}
       },
       "5886194": {
         "Behaviour": {"dropItem": 0, "moveAI": 0, "normalAI": 0, "routeId": 0, "serverPathId": 0, "territoryRange": 0, "wanderingRange": 6},
         "SenseInfo": {"Sense": [3, 0], "SenseRange": [80, 10], "senseRangeRate": 0.0, "territoryRange": 0},
-        "baseInfo": {"activeType": 0, "baseId": 4096, "bnpcRankId": 0, "boundInstanceId": 0, "customizeId": 0, "equipmentId": 934, "fateLayoutLabelId": 0, "groupId": 0, "instanceId": 5886194, "level": 52, "nameId": 3895, "position": [658.0, -66, -132], "rotation": 0.0},
+        "baseInfo": {"activeType": 0, "baseId": 4096, "bnpcRankId": 0, "boundInstanceId": 0, "customizeId": 0, "equipmentId": 934, "fateLayoutLabelId": 0, "groupId": 0, "instanceId": 5886194, "level": 52, "nameId": 3501, "position": [658.0, -66, -132], "rotation": 0.0},
         "linkData": {"linkCountLimit": 0, "linkFamily": 0, "linkGroup": 0, "linkOverride": 0, "linkParent": 0, "linkRange": 0, "linkReply": 0},
         "popInfo": {"horizontalPopRange": 0.0, "invalidRepop": 0, "nonpop": 1, "nonpopInitZone": 0, "popEvent": 0, "popInterval": 120, "popRate": 1, "popTimeEnd": 0, "popTimeStart": 0, "popWeather": 0, "repopId": 1, "verticalPopRange": 1.0}
       },
       "5886200": {
         "Behaviour": {"dropItem": 0, "moveAI": 0, "normalAI": 0, "routeId": 0, "serverPathId": 0, "territoryRange": 0, "wanderingRange": 6},
         "SenseInfo": {"Sense": [3, 0], "SenseRange": [80, 10], "senseRangeRate": 0.0, "territoryRange": 0},
-        "baseInfo": {"activeType": 0, "baseId": 4096, "bnpcRankId": 0, "boundInstanceId": 0, "customizeId": 0, "equipmentId": 934, "fateLayoutLabelId": 0, "groupId": 0, "instanceId": 5886200, "level": 52, "nameId": 3895, "position": [660.425, -65.5375, -123.857], "rotation": 0.0},
+        "baseInfo": {"activeType": 0, "baseId": 4096, "bnpcRankId": 0, "boundInstanceId": 0, "customizeId": 0, "equipmentId": 934, "fateLayoutLabelId": 0, "groupId": 0, "instanceId": 5886200, "level": 52, "nameId": 3501, "position": [660.425, -65.5375, -123.857], "rotation": 0.0},
         "linkData": {"linkCountLimit": 0, "linkFamily": 0, "linkGroup": 0, "linkOverride": 0, "linkParent": 0, "linkRange": 0, "linkReply": 0},
         "popInfo": {"horizontalPopRange": 0.0, "invalidRepop": 0, "nonpop": 1, "nonpopInitZone": 0, "popEvent": 0, "popInterval": 120, "popRate": 1, "popTimeEnd": 0, "popTimeStart": 0, "popWeather": 0, "repopId": 1, "verticalPopRange": 1.0}
       },
       "5886201": {
         "Behaviour": {"dropItem": 0, "moveAI": 0, "normalAI": 0, "routeId": 0, "serverPathId": 0, "territoryRange": 0, "wanderingRange": 6},
         "SenseInfo": {"Sense": [3, 0], "SenseRange": [80, 10], "senseRangeRate": 0.0, "territoryRange": 0},
-        "baseInfo": {"activeType": 0, "baseId": 4098, "bnpcRankId": 0, "boundInstanceId": 0, "customizeId": 0, "equipmentId": 936, "fateLayoutLabelId": 0, "groupId": 0, "instanceId": 5886201, "level": 52, "nameId": 3897, "position": [653.354, -65.5365, -125.686], "rotation": 0.0},
+        "baseInfo": {"activeType": 0, "baseId": 4098, "bnpcRankId": 0, "boundInstanceId": 0, "customizeId": 0, "equipmentId": 936, "fateLayoutLabelId": 0, "groupId": 0, "instanceId": 5886201, "level": 52, "nameId": 3503, "position": [653.354, -65.5365, -125.686], "rotation": 0.0},
         "linkData": {"linkCountLimit": 0, "linkFamily": 0, "linkGroup": 0, "linkOverride": 0, "linkParent": 0, "linkRange": 0, "linkReply": 0},
         "popInfo": {"horizontalPopRange": 0.0, "invalidRepop": 0, "nonpop": 1, "nonpopInitZone": 0, "popEvent": 0, "popInterval": 120, "popRate": 1, "popTimeEnd": 0, "popTimeStart": 0, "popWeather": 0, "repopId": 1, "verticalPopRange": 1.0}
       }

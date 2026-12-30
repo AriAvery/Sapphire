@@ -374,6 +374,11 @@ void ActionResult::execute()
       if( damage && hp > m_target->getHp() && m_source->isPlayer() && m_target->isBattleNpc() &&
           m_result.Flag != static_cast< uint8_t >( ActionResultFlag::Reflected ) )
       {
+        // A hit on a Carpet Bomb pushes that bomb away from the attacker.
+        // Giant Bomb is a separate, stationary damage check.
+        if( m_target->getTerritoryTypeId() == 362 && m_target->getAsBNpc()->getLayoutId() == 4621582 &&
+            m_target->isAlive() && !m_target->getCurrentAction() )
+          m_target->knockback( m_source->getPos(), 12.f );
         // Mercy Stroke rewards the actual killing blow after absorption and invulnerability.
         if( m_damageAction == 36 && !m_target->isAlive() && m_source->isAlive() )
         {

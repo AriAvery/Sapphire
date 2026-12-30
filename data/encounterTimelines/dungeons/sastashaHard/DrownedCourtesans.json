@@ -1,0 +1,45 @@
+{
+  "version": 31,
+  "key": "DrownedCourtesans",
+  "name": "DrownedCourtesans",
+  "arena": {
+    "type": "cylinder",
+    "center": [
+      -86,
+      7,
+      5
+    ],
+    "radius": 34,
+    "height": 23
+  },
+  "completion": {
+    "type": "allRequiredDefeated"
+  },
+  "linkParticipants": true,
+  "lockout": {
+    "enabled": false,
+    "delayMs": 15000,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {"id": 1, "name": "Enemy1", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002870, "hp": 13776, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 2, "name": "Enemy2", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002871, "hp": 12744, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 3, "name": "Enemy3", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002872, "hp": 12744, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 4, "name": "Brine1", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002893, "hp": 138, "flags": ["NoRoam", "AutoAttackDisabled", "Immobile", "StayAlive"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true},
+    {"id": 5, "name": "Brine2", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002894, "hp": 138, "flags": ["NoRoam", "AutoAttackDisabled", "Immobile", "StayAlive"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true},
+    {"id": 6, "name": "Brine3", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002895, "hp": 138, "flags": ["NoRoam", "AutoAttackDisabled", "Immobile", "StayAlive"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true}
+  ],
+  "actions": [
+    {"nameId": 3011, "baseId": 3281, "actionId": 3236, "initialDelayMs": 9500, "cooldownMs": 12500, "range": 30, "fallbackPotency": 110}
+  ],
+  "combatProfiles": [
+    {"nameId": 3011, "baseId": 3281, "autoAttackId": 2150, "intervalMs": 3000, "range": 3},
+    {"nameId": 3012, "baseId": 3282, "autoAttackId": 870, "intervalMs": 3000, "range": 3}
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "version": 31,
+  "key": "KeepPacks",
+  "name": "Amdapor Keep corridor packs",
+  "arena": {
+    "type": "territory"
+  },
+  "completion": {
+    "type": "ambient"
+  },
+  "lockout": {
+    "enabled": false,
+    "delayMs": 0,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "combatProfiles": [
+    {"nameId": 1681, "baseId": 1493, "autoAttackId": 870, "intervalMs": 3000, "range": 3, "roamingHp": 8611},
+    {"nameId": 1681, "baseId": 1494, "autoAttackId": 872, "intervalMs": 3000, "range": 3, "roamingHp": 8611},
+    {"nameId": 1681, "baseId": 1495, "autoAttackId": 871, "intervalMs": 3000, "range": 3, "roamingHp": 8611},
+    {"nameId": 1681, "baseId": 1496, "autoAttackId": null, "intervalMs": 3000, "range": 20, "roamingHp": 3013},
+    {"nameId": 1682, "baseId": 1497, "autoAttackId": 1461, "intervalMs": 3000, "range": 3, "roamingHp": 8611},
+    {"nameId": 1683, "baseId": 1498, "autoAttackId": null, "intervalMs": 3000, "range": 20, "roamingHp": 8611},
+    {"nameId": 1684, "baseId": 1499, "autoAttackId": 870, "intervalMs": 3000, "range": 3, "roamingHp": 8611},
+    {"nameId": 1685, "baseId": 1500, "autoAttackId": 1461, "intervalMs": 3000, "range": 3, "roamingHp": 8611},
+    {"nameId": 1686, "baseId": 1501, "autoAttackId": null, "intervalMs": 3000, "range": 5, "roamingHp": 8611},
+    {"nameId": 1687, "baseId": 1502, "autoAttackId": 870, "intervalMs": 3000, "range": 3, "roamingHp": 8611},
+    {"nameId": 29, "baseId": 1503, "autoAttackId": 1461, "intervalMs": 3000, "range": 3, "roamingHp": 8611},
+    {"nameId": 1688, "baseId": 1740, "autoAttackId": 1461, "intervalMs": 3000, "range": 3, "roamingHp": 8611}
+  ],
+  "ambientActions": [
+    {"nameId": 1684, "baseId": 1499, "actionId": 739, "initialDelayMs": 3400, "cooldownMs": 7900, "range": 3, "fallbackPotency": 100},
+    {"nameId": 1687, "baseId": 1502, "actionId": 1085, "initialDelayMs": 19900, "cooldownMs": 21300, "range": 25, "fallbackPotency": 120},
+    {"nameId": 1687, "baseId": 1502, "actionId": 1048, "initialDelayMs": 0, "cooldownMs": 11100, "range": 25, "fallbackPotency": 90, "target": "randomPlayer"}
+  ],
+  "actors": [],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {}
+}

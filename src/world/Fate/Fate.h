@@ -13,8 +13,7 @@ namespace Sapphire::World
     {
       Dialogue = 1,
       Request = 2,
-      Introduction = 3,
-      Gather = 4
+      Introduction = 3
     };
 
     // A context exists from CreateFate until RemoveFate. Acknowledgement,
@@ -22,9 +21,11 @@ namespace Sapphire::World
     struct Participant {
       bool initialized{ false };
       bool synced{ false };
+      bool prompted{ false };
       uint64_t credit{ 0 };
       uint8_t itemCount{ 0 };
       uint64_t nextPickup{ 0 };
+      uint32_t pickupTarget{ 0 };
       std::array< uint32_t, Encounter::FateCollectionDefinition::HistorySize > recent{};
     };
 
@@ -40,6 +41,7 @@ namespace Sapphire::World
     uint64_t finished{ 0 };
     uint64_t deliveryDeadline{ 0 };
     uint64_t escortDeadline{ 0 };
+    uint32_t escortWaypoint{ 0 };
     uint32_t completed{ 0 };
     uint8_t progress{ 0 };
     bool failed{ false };
@@ -60,7 +62,9 @@ namespace Sapphire::World
 
     void spawnCollection();
     void clearCollection();
+    void openDialogue( Entity::Player& player, uint32_t actorId );
     void onTalk( Entity::Player& player, uint32_t actorId );
+    bool canCollect( const Entity::Player& player, uint32_t actorId, uint64_t time ) const;
     void collect( Entity::Player& player, uint32_t actorId, uint64_t time );
     bool deliver( Entity::Player& player, uint32_t actorId, uint32_t item, uint32_t quantity, uint64_t time );
 

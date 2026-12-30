@@ -37,7 +37,7 @@
         "activation": "initial"
       },
       "layoutId": 4390603,
-      "hp": 20000,
+      "hp": 25502,
       "flags": [
         "NoRoam"
       ],
@@ -45,7 +45,96 @@
       "triggers": [],
       "phases": [],
       "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "Tyrant2",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4489395,
+      "hp": 2222,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 3,
+      "name": "Tyrant3",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70001718,
+      "hp": 2222,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 4,
+      "name": "Tyrant4",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70001719,
+      "hp": 2222,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 5,
+      "name": "Tyrant5",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70001720,
+      "hp": 2222,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
     }
   ],
-  "actions": []
+  "actions": [
+    {"nameId": 2264, "baseId": 2328, "actionId": 1672, "initialDelayMs": 11000, "cooldownMs": 11000, "range": 40, "targetSelf": true},
+    {"nameId": 2264, "baseId": 2328, "actionId": 1674, "initialDelayMs": 20600, "cooldownMs": 30000, "range": 6, "fallbackPotency": 110, "targetSelf": true, "once": true},
+    {"nameId": 2264, "baseId": 2328, "actionId": 1673, "initialDelayMs": 15500, "cooldownMs": 7400, "range": 4, "fallbackPotency": 110, "targetSelf": true},
+    {"nameId": 2256, "baseId": 2330, "actionId": 1670, "initialDelayMs": 600, "cooldownMs": 7500, "range": 3, "fallbackPotency": 75, "targetSelf": true}
+  ],
+  "useEnemySkills": false,
+  "combatProfiles": [
+    {"nameId": 2264, "baseId": 2328, "autoAttackId": 870, "intervalMs": 3000, "range": 3},
+    {"nameId": 2256, "baseId": 2330, "autoAttackId": 872, "intervalMs": 3000, "range": 3}
+  ],
+  "waves": [
+    {"source": 4390603, "hpMax": 55, "actors": [4489395, 70001718, 70001719, 70001720]}
+  ]
 }

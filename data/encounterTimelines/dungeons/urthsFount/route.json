@@ -1,0 +1,16 @@
+{
+  "scriptedDirector": true,
+  "steps": [
+    {
+      "encounter": "Odin",
+      "objectiveMask": 1
+    }
+  ],
+  "treasure": [
+    {
+      "encounter": "Odin",
+      "layoutId": 5656818,
+      "table": "urths_fount"
+    }
+  ]
+}

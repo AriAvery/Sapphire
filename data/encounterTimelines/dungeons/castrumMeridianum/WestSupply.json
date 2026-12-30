@@ -1,0 +1,37 @@
+{
+  "version": 31,
+  "key": "WestSupply",
+  "name": "West supply Vanguard",
+  "arena": {"type": "cylinder", "center": [-22, 74, 103], "radius": 32, "height": 22},
+  "completion": {"type": "allRequiredDefeated"},
+  "linkParticipants": true,
+  "useEnemySkills": false,
+  "lockout": {"enabled": false, "delayMs": 15000, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "Npc4324134",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 4324134,
+      "hp": 12917,
+      "flags": ["NoRoam"],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "actions": [
+    {"nameId": 269, "baseId": 1879, "actionId": 1433, "initialDelayMs": 5600, "cooldownMs": 19000, "range": 30, "fallbackPotency": 160, "target": "randomPlayer"},
+    {"nameId": 269, "baseId": 1879, "actionId": 1434, "initialDelayMs": 9600, "cooldownMs": 9300, "range": 6, "fallbackPotency": 130}
+  ],
+  "selectors": [],
+  "mechanics": {},
+  "combatProfiles": [
+    {"nameId": 269, "baseId": 1879, "autoAttackId": 870, "intervalMs": 3000, "range": 3}
+  ]
+}

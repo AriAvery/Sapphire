@@ -37,7 +37,7 @@
         "activation": "initial"
       },
       "layoutId": 4599073,
-      "hp": 20000,
+      "hp": 52948,
       "flags": [
         "NoRoam"
       ],
@@ -48,22 +48,111 @@
     },
     {
       "id": 2,
-      "name": "GobmachineGVi2",
+      "name": "Sniper",
       "type": "bnpc",
       "binding": {
         "source": "definition",
-        "activation": "initial"
+        "activation": "timeline"
       },
       "layoutId": 4621581,
-      "hp": 2100,
+      "hp": 1805,
       "flags": [
-        "NoRoam"
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled"
       ],
-      "completionRole": "required",
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 3,
+      "name": "Bomb",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4621582,
+      "hp": 5556,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "supporting",
       "triggers": [],
       "phases": [],
       "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "GiantBomb",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4621583,
+      "hp": 7195,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
     }
   ],
-  "actions": []
+  "actions": [
+    {
+      "nameId": 2547,
+      "initialDelayMs": 10500,
+      "cooldownMs": 16000,
+      "range": 8,
+      "actionId": 1931,
+      "fallbackPotency": 150,
+      "targetSelf": true
+    },
+    {
+      "nameId": 2654,
+      "initialDelayMs": 900,
+      "cooldownMs": 3700,
+      "range": 100,
+      "actionId": 2190,
+      "fallbackPotency": 90,
+      "target": "randomPlayer"
+    }
+  ],
+  "combatProfiles": [
+    {
+      "nameId": 2547,
+      "baseId": 2796,
+      "autoAttackId": 1930,
+      "intervalMs": 3000
+    },
+    {
+      "nameId": 2654,
+      "baseId": 2797,
+      "autoAttackId": null,
+      "intervalMs": 3000
+    },
+    {
+      "nameId": 1385,
+      "baseId": 2798,
+      "autoAttackId": null,
+      "intervalMs": 3000
+    },
+    {
+      "nameId": 2650,
+      "baseId": 2799,
+      "autoAttackId": null,
+      "intervalMs": 3000
+    }
+  ]
 }

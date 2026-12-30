@@ -11,27 +11,21 @@ using namespace Sapphire::World;
 
 void AI::Fsm::StateRetreat::onUpdate( Entity::GameObjectPtr& pEntity, uint64_t tickCount )
 {
-  auto elapsed = tickCount - m_lastTick;
   auto elapsedHeal = tickCount - m_lastHeal;
+
+  auto& teriMgr = Common::Service< World::Manager::TerritoryMgr >::ref();
+  auto pZone = teriMgr.getTerritoryByGuId( pEntity->getTerritoryId() );
+  auto pNaviProvider = pZone ? pZone->getNaviProvider() : nullptr;
 
   if( auto pBNpc = pEntity->getAsBNpc() )
   {
     auto& bnpc = *pBNpc;
 
-    // we call moveTo on tick to sync the position from navmesh agent
-    if( bnpc.moveTo( bnpc.getSpawnPos() ) )
+    if( bnpc.hasFlag( Entity::Immobile ) || bnpc.moveTo( bnpc.getSpawnPos() ) ||
+        m_returnProgress.recover( bnpc, pNaviProvider.get(), bnpc.getSpawnPos(), tickCount ) )
     {
       bnpc.setRoamTargetReached( true );
       bnpc.setLastRoamTargetReachedTime( Common::Util::getTimeSeconds() );
-    }
-    else
-    {
-      if( auto pController = bnpc.getController() )
-      {
-        auto& path = pController->getPath();
-        path.m_flags = static_cast< Controller::Controller::PathFlags >( Controller::Controller::IgnoreObstacles |
-                       Controller::Controller::IgnoreActorCollision );
-      }
     }
 
     if( elapsedHeal >= 2500 && bnpc.getHpPercent() < 100 )
@@ -40,21 +34,20 @@ void AI::Fsm::StateRetreat::onUpdate( Entity::GameObjectPtr& pEntity, uint64_t t
       m_lastHeal = tickCount;
     }
   }
-  m_lastTick = tickCount;
 }
 
 void AI::Fsm::StateRetreat::onEnter( Entity::GameObjectPtr& pEntity )
 {
   auto& teriMgr = Common::Service< World::Manager::TerritoryMgr >::ref();
   auto pZone = teriMgr.getTerritoryByGuId( pEntity->getTerritoryId() );
-  auto pNaviProvider = pZone->getNaviProvider();
+  auto pNaviProvider = pZone ? pZone->getNaviProvider() : nullptr;
 
   if( auto pBNpc = pEntity->getAsBNpc() )
   {
     auto& bnpc = *pBNpc;
 
     bnpc.setRoamTargetReached( false );
-    bnpc.setInvincibilityType( Common::InvincibilityType::InvincibilityIgnoreDamage );
+    m_returnProgress.begin( bnpc );
 
     bnpc.setState( Entity::BNpcState::Retreat );
 
@@ -82,7 +75,7 @@ void AI::Fsm::StateRetreat::onExit( Entity::GameObjectPtr& pEntity )
 
     bnpc.setOwner( nullptr );
     bnpc.setRoamTargetReached( false );
-    bnpc.setInvincibilityType( Common::InvincibilityType::InvincibilityNone );
+    m_returnProgress.finish( bnpc );
     bnpc.setRot( bnpc.getSpawnRot() );
 
     bnpc.setState( Entity::BNpcState::Idle );

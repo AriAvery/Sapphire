@@ -302,7 +302,7 @@
                 "data": {
                   "instance": "duty",
                   "function": "heal",
-                  "args": {"caster": "Arun01", "targets": ["player", "Arun01", "Rayao01", "Atowa01"], "belowPercent": 70, "actionId": 120}
+                  "args": {"caster": "Arun01", "targets": ["player", "Arun01", "Rayao01", "Atowa01", "MotherTree"], "belowPercent": 70, "actionId": 120}
                 }
               }
             ]
@@ -321,7 +321,7 @@
                 "data": {
                   "instance": "duty",
                   "function": "heal",
-                  "args": {"caster": "Rayao01", "targets": ["player", "Arun01", "Rayao01", "Atowa01"], "belowPercent": 70, "actionId": 120}
+                  "args": {"caster": "Rayao01", "targets": ["player", "Arun01", "Rayao01", "Atowa01", "MotherTree"], "belowPercent": 70, "actionId": 120}
                 }
               }
             ]
@@ -340,7 +340,7 @@
                 "data": {
                   "instance": "duty",
                   "function": "heal",
-                  "args": {"caster": "Atowa01", "targets": ["player", "Arun01", "Rayao01", "Atowa01"], "belowPercent": 70, "actionId": 120}
+                  "args": {"caster": "Atowa01", "targets": ["player", "Arun01", "Rayao01", "Atowa01", "MotherTree"], "belowPercent": 70, "actionId": 120}
                 }
               }
             ]
@@ -452,7 +452,7 @@
               "timepoint": {
                 "type": "mechanic",
                 "startTime": 0,
-                "data": {"instance": "duty", "function": "finish", "args": {"scene": 0, "requireAlive": "MotherTree"}}
+                "data": {"instance": "duty", "function": "finish", "args": {"scene": 9, "requireAlive": "MotherTree"}}
               }
             }
           }
@@ -468,7 +468,23 @@
     {"nameId": 1927, "actionId": 440, "range": 5, "cooldownMs": 12000, "initialDelayMs": 3500},
     {"nameId": 1929, "actionId": 907, "range": 5, "cooldownMs": 12000, "initialDelayMs": 3500},
     {"nameId": 1451, "actionId": 1341, "range": 5, "cooldownMs": 12000, "initialDelayMs": 3500},
-    {"nameId": 213, "actionId": 1308, "range": 5, "cooldownMs": 12000, "initialDelayMs": 3500}
+    {"nameId": 213, "actionId": 1308, "range": 5, "cooldownMs": 12000, "initialDelayMs": 3500},
+    {"nameId": 1422, "baseId": 1706, "actionId": 129, "initialDelayMs": 3000, "cooldownMs": 26000, "range": 30, "npcSkill": true, "support": {"bases": [1702, 1706], "skipStatus": 151}},
+    {"nameId": 1422, "baseId": 1706, "actionId": 137, "initialDelayMs": 4000, "cooldownMs": 18000, "range": 30, "npcSkill": true, "support": {"bases": [1707], "hpMax": 79, "skipStatus": 158}},
+    {"nameId": 1423, "baseId": 1707, "actionId": 129, "initialDelayMs": 3000, "cooldownMs": 26000, "range": 30, "npcSkill": true, "support": {"bases": [1702, 1706, 1707, 1708], "player": true, "skipStatus": 151}},
+    {"nameId": 1423, "baseId": 1707, "actionId": 137, "initialDelayMs": 4000, "cooldownMs": 18000, "range": 30, "npcSkill": true, "support": {"bases": [1702], "player": true, "hpMax": 79, "skipStatus": 158}},
+    {"nameId": 1452, "baseId": 1708, "actionId": 129, "initialDelayMs": 3000, "cooldownMs": 26000, "range": 30, "npcSkill": true, "support": {"bases": [1702, 1707, 1708], "player": true, "skipStatus": 151}},
+    {"nameId": 1452, "baseId": 1708, "actionId": 137, "initialDelayMs": 4000, "cooldownMs": 18000, "range": 30, "npcSkill": true, "support": {"bases": [1702], "hpMax": 79, "skipStatus": 158}},
+    {"nameId": 1927, "baseId": 1701, "actionId": 863, "initialDelayMs": 12500, "cooldownMs": 17500, "range": 25, "npcSkill": true},
+    {"nameId": 1422, "baseId": 1706, "actionId": 119, "initialDelayMs": 8500, "cooldownMs": 10000, "range": 25, "npcSkill": true},
+    {"nameId": 1422, "baseId": 1706, "actionId": 132, "initialDelayMs": 12500, "cooldownMs": 32500, "range": 25, "npcSkill": true},
+    {"nameId": 1422, "baseId": 1706, "actionId": 138, "initialDelayMs": 18000, "cooldownMs": 84000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1423, "baseId": 1707, "actionId": 119, "initialDelayMs": 8500, "cooldownMs": 10000, "range": 25, "npcSkill": true},
+    {"nameId": 1423, "baseId": 1707, "actionId": 138, "initialDelayMs": 18000, "cooldownMs": 84000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1423, "baseId": 1707, "actionId": 139, "initialDelayMs": 12500, "cooldownMs": 16000, "range": 8, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1452, "baseId": 1708, "actionId": 119, "initialDelayMs": 8500, "cooldownMs": 10000, "range": 25, "npcSkill": true},
+    {"nameId": 1452, "baseId": 1708, "actionId": 138, "initialDelayMs": 18000, "cooldownMs": 84000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1452, "baseId": 1708, "actionId": 139, "initialDelayMs": 12500, "cooldownMs": 16000, "range": 8, "npcSkill": true, "targetSelf": true}
   ],
   "combatProfiles": [
     {"nameId": 1927, "autoAttackId": 872, "range": 3},

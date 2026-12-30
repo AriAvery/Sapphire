@@ -1,0 +1,43 @@
+{
+  "version": 31,
+  "key": "BurialChamber",
+  "name": "BurialChamber",
+  "arena": {
+    "type": "cylinder",
+    "center": [
+      9,
+      -19,
+      -38
+    ],
+    "radius": 30,
+    "height": 23
+  },
+  "completion": {
+    "type": "allRequiredDefeated"
+  },
+  "linkParticipants": true,
+  "lockout": {
+    "enabled": false,
+    "delayMs": 15000,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {"id": 1, "name": "Enemy1", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002659, "hp": 12744, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 2, "name": "Enemy2", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002660, "hp": 12744, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 3, "name": "Enemy3", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002661, "hp": 13776, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []}
+  ],
+  "actions": [
+    {"nameId": 3050, "baseId": 3242, "actionId": 2893, "initialDelayMs": 1300, "cooldownMs": 14000, "range": 5, "fallbackPotency": 1, "targetSelf": true},
+    {"nameId": 3051, "baseId": 3243, "actionId": 2895, "initialDelayMs": 8000, "cooldownMs": 20000, "range": 4, "fallbackPotency": 125, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 3050, "baseId": 3242, "autoAttackId": 870, "intervalMs": 3000, "range": 3},
+    {"nameId": 3051, "baseId": 3243, "autoAttackId": 872, "intervalMs": 3000, "range": 3}
+  ]
+}

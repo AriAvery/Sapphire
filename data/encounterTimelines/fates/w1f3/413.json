@@ -144,5 +144,17 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 879, "baseId": 1281, "actionId": 520, "initialDelayMs": 5000, "cooldownMs": 14000, "range": 3, "targetSelf": true},
+    {"nameId": 879, "baseId": 1281, "actionId": 521, "initialDelayMs": 9000, "cooldownMs": 18000, "range": 3, "targetSelf": true},
+    {"nameId": 880, "baseId": 1282, "actionId": 520, "initialDelayMs": 5000, "cooldownMs": 14000, "range": 3, "targetSelf": true},
+    {"nameId": 880, "baseId": 1282, "actionId": 521, "initialDelayMs": 9000, "cooldownMs": 18000, "range": 3, "targetSelf": true},
+    {"nameId": 881, "baseId": 1283, "actionId": 520, "initialDelayMs": 5000, "cooldownMs": 14000, "range": 3, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 879, "baseId": 1281, "autoAttackId": 872, "range": 3, "intervalMs": 3000},
+    {"nameId": 880, "baseId": 1282, "autoAttackId": 872, "range": 3, "intervalMs": 3000},
+    {"nameId": 881, "baseId": 1283, "autoAttackId": 872, "range": 3, "intervalMs": 3000}
+  ]
 }

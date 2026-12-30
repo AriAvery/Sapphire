@@ -1,13 +1,13 @@
 {
   "version": 31,
   "key": "FrozenPass",
-  "name": "dove aevis",
+  "name": "White Bear",
   "arena": {
     "type": "cylinder",
     "center": [
-      80,
-      -6,
-      9
+      81.6,
+      7.7,
+      -7.2
     ],
     "radius": 36,
     "height": 20
@@ -28,79 +28,18 @@
   "selectors": [],
   "mechanics": {},
   "actors": [
-    {
-      "id": 1,
-      "name": "FrozenPass1",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 70002704,
-      "hp": 4125,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    },
-    {
-      "id": 2,
-      "name": "FrozenPass2",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 70002705,
-      "hp": 3300,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    },
-    {
-      "id": 3,
-      "name": "FrozenPass3",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 70002706,
-      "hp": 3300,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    }
+    {"id": 1, "name": "FrozenPass1", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002704, "hp": 18944, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 2, "name": "FrozenPass2", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002705, "hp": 10763, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 3, "name": "FrozenPass3", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002706, "hp": 10676, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []}
   ],
   "actions": [
-    {
-      "nameId": 3035,
-      "actionId": 3455,
-      "cooldownMs": 13000,
-      "range": 40,
-      "fallbackPotency": 115,
-      "initialDelayMs": 4000,
-      "targetSelf": true
-    },
-    {
-      "nameId": 3028,
-      "actionId": 3086,
-      "cooldownMs": 13000,
-      "range": 25,
-      "fallbackPotency": 115,
-      "initialDelayMs": 6000,
-      "target": "randomPlayer"
-    }
+    {"nameId": 3028, "baseId": 3353, "actionId": 3098, "initialDelayMs": 7500, "cooldownMs": 12000, "range": 8, "fallbackPotency": 135, "targetSelf": true},
+    {"nameId": 3029, "baseId": 3364, "actionId": 3257, "initialDelayMs": 16000, "cooldownMs": 20000, "range": 8, "fallbackPotency": 120, "targetSelf": true},
+    {"nameId": 3219, "baseId": 3363, "actionId": 510, "initialDelayMs": 7100, "cooldownMs": 10000, "range": 4, "fallbackPotency": 110}
+  ],
+  "combatProfiles": [
+    {"nameId": 3028, "baseId": 3353, "autoAttackId": 872, "intervalMs": 3000, "range": 3},
+    {"nameId": 3029, "baseId": 3364, "autoAttackId": 872, "intervalMs": 3000, "range": 3},
+    {"nameId": 3219, "baseId": 3363, "autoAttackId": 872, "intervalMs": 3000, "range": 3}
   ]
 }

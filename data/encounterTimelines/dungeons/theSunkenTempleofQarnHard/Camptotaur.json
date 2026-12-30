@@ -1,0 +1,45 @@
+{
+  "version": 31,
+  "key": "Camptotaur",
+  "name": "Camptotaur",
+  "arena": {
+    "type": "cylinder",
+    "center": [
+      -26,
+      -18,
+      1
+    ],
+    "radius": 30,
+    "height": 23
+  },
+  "completion": {
+    "type": "allRequiredDefeated"
+  },
+  "linkParticipants": true,
+  "lockout": {
+    "enabled": false,
+    "delayMs": 15000,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {"id": 1, "name": "Enemy1", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002639, "hp": 13776, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 2, "name": "Enemy2", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002640, "hp": 10419, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 3, "name": "Enemy3", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002641, "hp": 10419, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 4, "name": "Enemy4", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002609, "hp": 44, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Invincible", "Untargetable"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []}
+  ],
+  "actions": [
+    {"nameId": 3059, "baseId": 3253, "actionId": 3255, "initialDelayMs": 6200, "cooldownMs": 12500, "range": 3, "fallbackPotency": 140},
+    {"nameId": 3059, "baseId": 3253, "actionId": 931, "initialDelayMs": 10500, "cooldownMs": 15000, "range": 6, "fallbackPotency": 125, "targetSelf": true},
+    {"nameId": 3060, "baseId": 3254, "actionId": 939, "initialDelayMs": 6500, "cooldownMs": 7850, "range": 3, "fallbackPotency": 120}
+  ],
+  "combatProfiles": [
+    {"nameId": 3059, "baseId": 3253, "autoAttackId": 870, "intervalMs": 3000, "range": 3},
+    {"nameId": 3060, "baseId": 3254, "autoAttackId": 870, "intervalMs": 3000, "range": 3}
+  ]
+}

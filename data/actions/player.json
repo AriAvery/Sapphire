@@ -4776,8 +4776,8 @@
       "target": [
         {
           "id": 7,
-          "duration": 15000,
-          "maxDuration": 15000,
+          "duration": 5000,
+          "maxDuration": 5000,
           "statusRefreshPolicy": 1,
           "flag": 32802,
           "modifiers": []
@@ -6762,7 +6762,16 @@
     "targetFilter": 0,
     "aggroModifier": 1.0,
     "statuses": {
-      "caster": [],
+      "caster": [
+        {
+          "id": 211,
+          "duration": 15000,
+          "maxDuration": 15000,
+          "statusRefreshPolicy": 1,
+          "flag": 32769,
+          "modifiers": []
+        }
+      ],
       "target": []
     }
   },
@@ -9073,7 +9082,7 @@
   },
   "584": {
     "name": "Rotten Breath",
-    "potency": 0,
+    "potency": 105,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -9085,7 +9094,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 181,
+          "duration": 15000,
+          "maxDuration": 15000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": [
+            {
+              "modifier": "HealingMagicRecoveryPercent",
+              "value": -20
+            }
+          ]
+        }
+      ]
     }
   },
   "585": {
@@ -11142,7 +11165,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 18,
+          "duration": 21000,
+          "maxDuration": 21000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": [
+            {
+              "modifier": "TickDamage",
+              "value": 20
+            }
+          ]
+        }
+      ]
     }
   },
   "726": {
@@ -11159,7 +11196,16 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 17,
+          "duration": 9000,
+          "maxDuration": 9000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": []
+        }
+      ]
     }
   },
   "727": {
@@ -11176,7 +11222,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 181,
+          "duration": 15000,
+          "maxDuration": 15000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": [
+            {
+              "modifier": "HealingMagicRecoveryPercent",
+              "value": -20
+            }
+          ]
+        }
+      ]
     }
   },
   "728": {
@@ -14240,7 +14300,7 @@
   },
   "941": {
     "name": "Moldy Phlegm",
-    "potency": 0,
+    "potency": 115,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -14252,12 +14312,26 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 323,
+          "duration": 15000,
+          "maxDuration": 15000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": [
+            {
+              "modifier": "HealingMagicRecoveryPercent",
+              "value": -20
+            }
+          ]
+        }
+      ]
     }
   },
   "942": {
     "name": "Goobbue's Grief",
-    "potency": 0,
+    "potency": 150,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -14269,7 +14343,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 18,
+          "duration": 15000,
+          "maxDuration": 15000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": [
+            {
+              "modifier": "TickDamage",
+              "value": 15
+            }
+          ]
+        }
+      ]
     }
   },
   "943": {
@@ -14372,7 +14460,8 @@
     "statuses": {
       "caster": [],
       "target": []
-    }
+    },
+    "drawIn": true
   },
   "951": {
     "name": "Eyes on Me",
@@ -15978,7 +16067,7 @@
   },
   "1045": {
     "name": "Liquefy",
-    "potency": 0,
+    "potency": 105,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -15990,12 +16079,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 14,
+          "duration": 10000,
+          "maxDuration": 10000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": []
+        }
+      ]
     }
   },
   "1046": {
     "name": "Liquefy",
-    "potency": 0,
+    "potency": 105,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -16007,12 +16105,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 9,
+          "duration": 10000,
+          "maxDuration": 10000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": []
+        }
+      ]
     }
   },
   "1047": {
     "name": "Repel",
-    "potency": 0,
+    "potency": 95,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -16025,7 +16132,8 @@
     "statuses": {
       "caster": [],
       "target": []
-    }
+    },
+    "knockback": 2
   },
   "1048": {
     "name": "Void Fire II",
@@ -16369,7 +16477,7 @@
   },
   "1073": {
     "name": "Tail Drive",
-    "potency": 0,
+    "potency": 125,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -16381,7 +16489,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 266,
+          "duration": 12000,
+          "maxDuration": 12000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": [
+            {
+              "modifier": "TickDamage",
+              "value": 15
+            }
+          ]
+        }
+      ]
     }
   },
   "1074": {
@@ -16471,7 +16593,7 @@
   },
   "1079": {
     "name": "Canker",
-    "potency": 0,
+    "potency": 85,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -16483,7 +16605,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 181,
+          "duration": 15000,
+          "maxDuration": 15000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": [
+            {
+              "modifier": "HealingMagicRecoveryPercent",
+              "value": -20
+            }
+          ]
+        }
+      ]
     }
   },
   "1080": {
@@ -16658,7 +16794,7 @@
   },
   "1090": {
     "name": "Moldy Sneeze",
-    "potency": 0,
+    "potency": 110,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -16670,7 +16806,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 323,
+          "duration": 15000,
+          "maxDuration": 15000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": [
+            {
+              "modifier": "HealingMagicRecoveryPercent",
+              "value": -20
+            }
+          ]
+        }
+      ]
     }
   },
   "1091": {
@@ -16911,8 +17061,8 @@
       "target": [
         {
           "id": 268,
-          "duration": 12000,
-          "maxDuration": 12000,
+          "duration": 15000,
+          "maxDuration": 15000,
           "statusRefreshPolicy": 1,
           "flag": 32770,
           "modifiers": [
@@ -16959,8 +17109,8 @@
       "target": [
         {
           "id": 268,
-          "duration": 12000,
-          "maxDuration": 12000,
+          "duration": 15000,
+          "maxDuration": 15000,
           "statusRefreshPolicy": 1,
           "flag": 32770,
           "modifiers": [
@@ -16972,8 +17122,8 @@
         },
         {
           "id": 14,
-          "duration": 12000,
-          "maxDuration": 12000,
+          "duration": 15000,
+          "maxDuration": 15000,
           "statusRefreshPolicy": 1,
           "flag": 32802,
           "modifiers": []
@@ -17015,8 +17165,8 @@
       "target": [
         {
           "id": 17,
-          "duration": 9000,
-          "maxDuration": 9000,
+          "duration": 30000,
+          "maxDuration": 30000,
           "statusRefreshPolicy": 1,
           "flag": 32802,
           "modifiers": []
@@ -21558,7 +21708,7 @@
   },
   "1395": {
     "name": "Blizzard",
-    "potency": 0,
+    "potency": 55,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -21570,12 +21720,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 14,
+          "duration": 10000,
+          "maxDuration": 10000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": []
+        }
+      ]
     }
   },
   "1396": {
     "name": "Thunder",
-    "potency": 0,
+    "potency": 45,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -21587,12 +21746,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 17,
+          "duration": 6000,
+          "maxDuration": 6000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": []
+        }
+      ]
     }
   },
   "1397": {
     "name": "Aero",
-    "potency": 0,
+    "potency": 50,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -21604,7 +21772,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 269,
+          "duration": 21000,
+          "maxDuration": 21000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": [
+            {
+              "modifier": "TickDamage",
+              "value": 10
+            }
+          ]
+        }
+      ]
     }
   },
   "1398": {
@@ -22370,8 +22552,8 @@
       "target": [
         {
           "id": 17,
-          "duration": 9000,
-          "maxDuration": 9000,
+          "duration": 10000,
+          "maxDuration": 10000,
           "statusRefreshPolicy": 1,
           "flag": 32802,
           "modifiers": []
@@ -22602,7 +22784,7 @@
   },
   "1461": {
     "name": "attack",
-    "potency": 0,
+    "potency": 110,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -22874,7 +23056,7 @@
   },
   "1482": {
     "name": "attack",
-    "potency": 0,
+    "potency": 110,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -22891,7 +23073,7 @@
   },
   "1483": {
     "name": "Deathly Verse",
-    "potency": 0,
+    "potency": 70,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -22903,7 +23085,16 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 370,
+          "duration": 20000,
+          "maxDuration": 20000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": []
+        }
+      ]
     }
   },
   "1484": {
@@ -22925,7 +23116,7 @@
   },
   "1485": {
     "name": "Lunatic Voice",
-    "potency": 0,
+    "potency": 70,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -22937,12 +23128,26 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 323,
+          "duration": 15000,
+          "maxDuration": 15000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": [
+            {
+              "modifier": "HealingMagicRecoveryPercent",
+              "value": -30
+            }
+          ]
+        }
+      ]
     }
   },
   "1486": {
     "name": "Song of Torment",
-    "potency": 0,
+    "potency": 115,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -22954,12 +23159,26 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 273,
+          "duration": 12000,
+          "maxDuration": 12000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": [
+            {
+              "modifier": "TickDamage",
+              "value": 15
+            }
+          ]
+        }
+      ]
     }
   },
   "1487": {
     "name": "Deathly Cadenza",
-    "potency": 0,
+    "potency": 90,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -22971,12 +23190,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 370,
+          "duration": 20000,
+          "maxDuration": 20000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": []
+        }
+      ]
     }
   },
   "1488": {
     "name": "attack",
-    "potency": 0,
+    "potency": 110,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -22993,7 +23221,7 @@
   },
   "1489": {
     "name": "Flying Frenzy",
-    "potency": 0,
+    "potency": 105,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -23005,7 +23233,24 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 2,
+          "duration": 2000,
+          "maxDuration": 2000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": []
+        },
+        {
+          "id": 202,
+          "duration": 10000,
+          "maxDuration": 10000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": []
+        }
+      ]
     }
   },
   "1490": {
@@ -23027,7 +23272,7 @@
   },
   "1491": {
     "name": "Breath Wing",
-    "potency": 0,
+    "potency": 85,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -23112,7 +23357,7 @@
   },
   "1496": {
     "name": "attack",
-    "potency": 0,
+    "potency": 90,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -23129,7 +23374,7 @@
   },
   "1497": {
     "name": "Sonic Boom",
-    "potency": 0,
+    "potency": 100,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -23141,12 +23386,26 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 235,
+          "duration": 21000,
+          "maxDuration": 21000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": [
+            {
+              "modifier": "TickDamage",
+              "value": 12
+            }
+          ]
+        }
+      ]
     }
   },
   "1498": {
     "name": "Corrupting Shot",
-    "potency": 0,
+    "potency": 105,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -23158,12 +23417,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 374,
+          "duration": 30000,
+          "maxDuration": 30000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": []
+        }
+      ]
     }
   },
   "1499": {
     "name": "Corrupting Spit",
-    "potency": 0,
+    "potency": 65,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -23175,12 +23443,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 374,
+          "duration": 30000,
+          "maxDuration": 30000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": []
+        }
+      ]
     }
   },
   "1500": {
     "name": "Corrupting Burst",
-    "potency": 0,
+    "potency": 130,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -23192,7 +23469,16 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 202,
+          "duration": 10000,
+          "maxDuration": 10000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": []
+        }
+      ]
     }
   },
   "1501": {
@@ -23809,7 +24095,7 @@
   },
   "1539": {
     "name": "Death Throes",
-    "potency": 0,
+    "potency": 40,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -25441,7 +25727,7 @@
   },
   "1654": {
     "name": "Acid Mist",
-    "potency": 0,
+    "potency": 75,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -25453,12 +25739,26 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 272,
+          "duration": 12000,
+          "maxDuration": 12000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": [
+            {
+              "modifier": "TickDamage",
+              "value": 10
+            }
+          ]
+        }
+      ]
     }
   },
   "1655": {
     "name": "Gas Shell",
-    "potency": 0,
+    "potency": 90,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -25470,7 +25770,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 18,
+          "duration": 12000,
+          "maxDuration": 12000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": [
+            {
+              "modifier": "TickDamage",
+              "value": 12
+            }
+          ]
+        }
+      ]
     }
   },
   "1656": {
@@ -25492,7 +25806,7 @@
   },
   "1657": {
     "name": "Acid Shower",
-    "potency": 0,
+    "potency": 90,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -25504,7 +25818,16 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 64,
+          "duration": 12000,
+          "maxDuration": 12000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": []
+        }
+      ]
     }
   },
   "1658": {
@@ -25577,7 +25900,7 @@
   },
   "1662": {
     "name": "Paralyze III",
-    "potency": 0,
+    "potency": 75,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -25589,7 +25912,16 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 17,
+          "duration": 9000,
+          "maxDuration": 9000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": []
+        }
+      ]
     }
   },
   "1663": {
@@ -25747,7 +26079,7 @@
   },
   "1672": {
     "name": "Aero Blast",
-    "potency": 0,
+    "potency": 95,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -25759,7 +26091,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 269,
+          "duration": 12000,
+          "maxDuration": 12000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": [
+            {
+              "modifier": "TickDamage",
+              "value": 12
+            }
+          ]
+        }
+      ]
     }
   },
   "1673": {
@@ -25810,7 +26156,16 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 11,
+          "duration": 8000,
+          "maxDuration": 8000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": []
+        }
+      ]
     }
   },
   "1676": {
@@ -25866,7 +26221,7 @@
   },
   "1679": {
     "name": "Dark Fire III",
-    "potency": 0,
+    "potency": 115,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -25878,7 +26233,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 267,
+          "duration": 9000,
+          "maxDuration": 9000,
+          "statusRefreshPolicy": 17,
+          "flag": 32802,
+          "modifiers": [
+            {
+              "modifier": "TickDamage",
+              "value": 25
+            }
+          ]
+        }
+      ]
     }
   },
   "1680": {
@@ -25968,7 +26337,7 @@
   },
   "1685": {
     "name": "Dark Fire III",
-    "potency": 0,
+    "potency": 80,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -25980,7 +26349,21 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 267,
+          "duration": 9000,
+          "maxDuration": 9000,
+          "statusRefreshPolicy": 17,
+          "flag": 32802,
+          "modifiers": [
+            {
+              "modifier": "TickDamage",
+              "value": 25
+            }
+          ]
+        }
+      ]
     }
   },
   "1686": {
@@ -26002,7 +26385,7 @@
   },
   "1687": {
     "name": "Power Attack",
-    "potency": 0,
+    "potency": 155,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,
@@ -26014,7 +26397,15 @@
     "aggroModifier": 1.0,
     "statuses": {
       "caster": [],
-      "target": []
+      "target": [
+        {
+          "id": 14,
+          "duration": 12000,
+          "statusRefreshPolicy": 1,
+          "flag": 32802,
+          "modifiers": []
+        }
+      ]
     }
   },
   "1688": {
@@ -29759,7 +30150,7 @@
   },
   "1930": {
     "name": "attack",
-    "potency": 0,
+    "potency": 110,
     "comboPotency": 0,
     "flankPotency": 0,
     "frontPotency": 0,

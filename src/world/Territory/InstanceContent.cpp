@@ -25,6 +25,7 @@
 #include "Event/EventHandler.h"
 
 #include "InstanceContent.h"
+#include "DutyVictory.h"
 #include "Dungeon.h"
 #include "Manager/PartyMgr.h"
 #include "ContentFinder/GuildhestRewards.h"
@@ -128,7 +129,7 @@ namespace Sapphire::World::Palace
       auto info = makeZonePacket< FloorInfo >( player.getId() );
       auto& data = info->data();
       data = {};
-      data.floor = static_cast< uint8_t >( number );
+      data.floor = nativeFloor( static_cast< uint32_t >( number ) );
       data.arm = static_cast< uint8_t >( arm );
       data.armor = static_cast< uint8_t >( armor );
       // The solo duty has no resurrection cairn.
@@ -262,7 +263,13 @@ void Sapphire::InstanceContent::onPlayerZoneIn( Entity::Player& player )
   // The 3.3 Duty Finder keeps both flags set inside party duties, including solo entry.
   const bool palace = Common::isOfflineSession() && m_instanceContentId == 60001 && isPlayerBound( player.getId() );
   if( palace )
+  {
+    namespace P = World::Palace;
+    const auto first = getCustomVar( P::SetStart );
+    if( first && first <= P::LastFloor )
+      setDirectorContent( P::setContentId( static_cast< uint32_t >( first ) ) );
     player.setConditions( { PlayerCondition::BoundByDuty, PlayerCondition::BoundByDuty48, PlayerCondition::DeepDungeon } );
+  }
   else
     player.setConditions( { PlayerCondition::BoundByDuty, PlayerCondition::BoundByDuty48 } );
   // The offline course uses server scoring. A native Frontline director waits
@@ -596,7 +603,10 @@ void Sapphire::InstanceContent::updateState( uint64_t tickCount )
             playerMgr().onExitInstance( *player );
       }
       else
+      {
+        sendDutyVictoryMovie();
         updateDutyClock( tickCount );
+      }
       break;
     }
 
@@ -734,7 +744,6 @@ void Sapphire::InstanceContent::onUpdate( uint64_t tickCount )
   if( m_state == InstanceContentState::DutyFinished && !m_completionSent )
     updateState( tickCount );
 
-  m_lastUpdate = tickCount;
 }
 
 void Sapphire::InstanceContent::onEventHandlerOrder( Entity::Player& player, uint32_t arg0, uint32_t arg1,
@@ -1064,6 +1073,38 @@ void Sapphire::InstanceContent::sendDutyComplete()
         server.queueForPlayer( player->getCharacterId(), makeEventLogMessage( id, getDirectorId(), 2163,
                                { reward.BeginnerBonusExp, reward.BeginnerBonusGil } ) );
     }
+  }
+}
+
+bool Sapphire::InstanceContent::canViewDutyMovie( Entity::Player& player ) const
+{
+  const auto id = player.getId();
+  return isPlayerBound( id ) && !m_exitingPlayers.count( id ) && player.getTerritoryId() == getGuId() &&
+         player.isLoadingComplete() && !player.hasCondition( Common::PlayerCondition::BetweenAreas ) &&
+         !player.isOccupiedByEvent() && !player.getCurrentAction() && !player.getEventCount();
+}
+
+void Sapphire::InstanceContent::playDutyMovie( Entity::Player& player, uint32_t movie, uint32_t music, bool intro )
+{
+  auto& eventMgr = Common::Service< World::Manager::EventMgr >::ref();
+  eventMgr.eventStart( player, player.getId(), getDirectorId(), Event::EventHandler::GameProgress, 1, 1 );
+  eventMgr.playScene( player, getDirectorId(), 3, 0x08502403, { movie, 1, music, intro ? 1u : 0u } );
+}
+
+void Sapphire::InstanceContent::sendDutyVictoryMovie()
+{
+  // DutyComplete and the loot timer precede scene 3. Retry occupied viewers
+  // on subsequent ticks without replaying the ending for the rest of the party.
+  const auto movieId = World::dutyVictoryMovie( m_instanceContentId );
+  if( !movieId )
+    return;
+
+  for( const auto& [ id, player ] : m_playerMap )
+  {
+    if( !player || m_dutyVictoryMovieViewers.count( id ) || !canViewDutyMovie( *player ) )
+      continue;
+    m_dutyVictoryMovieViewers.insert( id );
+    playDutyMovie( *player, movieId, m_instanceConfiguration->data().ClearMusic, false );
   }
 }
 

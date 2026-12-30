@@ -27,7 +27,7 @@
         "spawnEvent": "Wave1"
       },
       "layoutId": 4082301,
-      "hp": 0,
+      "hp": 12167,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -44,7 +44,7 @@
         "spawnEvent": "Wave6"
       },
       "layoutId": 4082299,
-      "hp": 0,
+      "hp": 8485,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -60,7 +60,7 @@
         "spawnEvent": "Wave1"
       },
       "layoutId": 4082315,
-      "hp": 0,
+      "hp": 425,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -76,7 +76,7 @@
         "spawnEvent": "Wave1"
       },
       "layoutId": 4082316,
-      "hp": 0,
+      "hp": 425,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -92,7 +92,7 @@
         "spawnEvent": "Wave1"
       },
       "layoutId": 4082317,
-      "hp": 0,
+      "hp": 372,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -108,7 +108,7 @@
         "spawnEvent": "Wave2"
       },
       "layoutId": 4082311,
-      "hp": 0,
+      "hp": 425,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -124,7 +124,7 @@
         "spawnEvent": "Wave2"
       },
       "layoutId": 4082312,
-      "hp": 0,
+      "hp": 425,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -140,7 +140,7 @@
         "spawnEvent": "Wave2"
       },
       "layoutId": 4082314,
-      "hp": 0,
+      "hp": 568,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -156,7 +156,7 @@
         "spawnEvent": "Wave3"
       },
       "layoutId": 4082323,
-      "hp": 0,
+      "hp": 1663,
       "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
@@ -168,6 +168,31 @@
   "mechanics": {
     "duty": "QuestBattleObjectives"
   },
+  "ambientActions": [
+    {"nameId": 823, "baseId": 699, "actionId": 53, "initialDelayMs": 18400, "cooldownMs": 22399, "range": 4, "fallbackPotency": 65},
+    {"nameId": 823, "baseId": 699, "actionId": 61, "initialDelayMs": 21000, "cooldownMs": 23450, "range": 4, "fallbackPotency": 65},
+    {"nameId": 823, "baseId": 699, "actionId": 66, "initialDelayMs": 29900, "cooldownMs": 24500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 823, "baseId": 699, "actionId": 68, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 828, "baseId": 698, "actionId": 68, "initialDelayMs": 13600, "cooldownMs": 16100, "range": 4, "fallbackPotency": 65},
+    {"nameId": 828, "baseId": 698, "actionId": 53, "initialDelayMs": 18200, "cooldownMs": 19799, "range": 4, "fallbackPotency": 65},
+    {"nameId": 828, "baseId": 698, "actionId": 61, "initialDelayMs": 20800, "cooldownMs": 24399, "range": 4, "fallbackPotency": 65},
+    {"nameId": 828, "baseId": 698, "actionId": 56, "initialDelayMs": 25400, "cooldownMs": 23399, "range": 4, "fallbackPotency": 65},
+    {"nameId": 828, "baseId": 698, "actionId": 54, "initialDelayMs": 25600, "cooldownMs": 28100, "range": 4, "fallbackPotency": 65},
+    {"nameId": 829, "baseId": 700, "actionId": 975, "initialDelayMs": 1500, "cooldownMs": 16500, "range": 3, "fallbackPotency": 95},
+    {"nameId": 829, "baseId": 700, "actionId": 510, "initialDelayMs": 21500, "cooldownMs": 5549, "range": 3, "fallbackPotency": 65},
+    {"nameId": 830, "baseId": 701, "actionId": 510, "initialDelayMs": 8800, "cooldownMs": 11799, "range": 3, "fallbackPotency": 65},
+    {"nameId": 831, "baseId": 702, "actionId": 352, "initialDelayMs": 5500, "cooldownMs": 14100, "range": 3, "fallbackPotency": 95},
+    {"nameId": 823, "baseId": 699, "actionId": 120, "initialDelayMs": 2000, "cooldownMs": 8500, "range": 30, "npcSkill": true, "support": {"player": true, "hpMax": 74}},
+    {"nameId": 828, "baseId": 698, "actionId": 55, "initialDelayMs": 12000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 828, "baseId": 698, "actionId": 57, "initialDelayMs": 1000, "cooldownMs": 45000, "range": 30, "npcSkill": true, "targetSelf": true, "hpMax": 60},
+    {"nameId": 828, "baseId": 698, "actionId": 59, "initialDelayMs": 10500, "cooldownMs": 60000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 828, "baseId": 698, "actionId": 63, "initialDelayMs": 2000, "cooldownMs": 84000, "range": 30, "npcSkill": true, "targetSelf": true, "once": true},
+    {"nameId": 830, "baseId": 701, "actionId": 509, "initialDelayMs": 1500, "cooldownMs": 20000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 823, "baseId": 699, "actionId": 55, "initialDelayMs": 12000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 823, "baseId": 699, "actionId": 57, "initialDelayMs": 1000, "cooldownMs": 45000, "range": 30, "npcSkill": true, "targetSelf": true, "hpMax": 60},
+    {"nameId": 823, "baseId": 699, "actionId": 59, "initialDelayMs": 10500, "cooldownMs": 60000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 823, "baseId": 699, "actionId": 60, "initialDelayMs": 3000, "cooldownMs": 20000, "range": 30, "npcSkill": true, "targetSelf": true, "once": true}
+  ],
   "director": {
     "name": "Duty",
     "phases": [
@@ -292,7 +317,7 @@
                   "instance": "duty",
                   "function": "finish",
                   "args": {
-                    "scene": 0
+                    "scene": 7
                   }
                 }
               }

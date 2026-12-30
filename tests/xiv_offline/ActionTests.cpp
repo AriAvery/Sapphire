@@ -3,9 +3,11 @@
 #include <Network/PacketWrappers/ActorCastPacket.h>
 #include <Network/PacketWrappers/DefeatPacket.h>
 #include <Network/PacketWrappers/StatusLossPacket.h>
+#include <Network/PacketContainer.h>
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <fstream>
 #include <nlohmann/json.hpp>
 #include <Exd/ExdData.h>
@@ -35,6 +37,7 @@
 #include "Actor/EventObject.h"
 #include "Actor/Player.h"
 #include "Manager/TaskMgr.h"
+#include "Manager/ActionMgr.h"
 #include "Math/CalcStats.h"
 #include <Network/PacketWrappers/EffectPacket.h>
 #include <Network/PacketWrappers/EffectPacket1.h>
@@ -139,6 +142,52 @@ namespace
            row.CalcResultCt[ 0 ].Type == Common::TypeRecoverHp && row.CalcResultCt[ 0 ].Arg0 == 5 &&
            row.CalcResultCt[ 0 ].Flag == 0x80 && row.CalcResultCt[ 0 ].Value == 30 &&
            row.CalcResultCt[ 1 ].Type == Common::TypeRecoverMp && row.CalcResultCt[ 1 ].Value == 10;
+  }
+
+  bool testEffectPacketWire()
+  {
+    using namespace Network::Packets;
+    using namespace Network::Packets::WorldPackets::Server;
+    constexpr uint32_t caster = 0x10000011, target = 0x40000012;
+    auto single = makeEffectPacket1( caster, target, 75 );
+    single->setRequestId( 0xabcdef12 );
+    Common::CalcResultParam combo{};
+    combo.Type = Common::TypeCombo;
+    combo.Value = 75;
+    combo.Flag = static_cast< uint8_t >( Common::ActionResultFlag::EffectOnSource );
+    single->addSourceEffect( combo );
+
+    auto area = makeEffectPacket( caster, target, 86 );
+    area->setRequestId( 0x7654fedc );
+    for( uint32_t i = 0; i < 16; ++i )
+      area->addTargetEffect( {}, target + i );
+    auto loss = makeStatusLoss( caster, 50, 30, caster );
+
+    PacketContainer container;
+    container.addPacket( single );
+    container.addPacket( area );
+    container.addPacket( loss );
+    std::vector< uint8_t > wire;
+    container.fillSendBuffer( wire );
+
+    // The 3.3 client expects the next segment immediately after each fixed-size result.
+    constexpr size_t first = sizeof( FFXIVARR_PACKET_HEADER );
+    constexpr size_t second = first + 144, feedback = second + 1232;
+    constexpr size_t payload = sizeof( FFXIVARR_PACKET_SEGMENT_HEADER ) + sizeof( FFXIVARR_IPC_HEADER );
+    if( wire.size() != feedback + loss->getAlignedSize() )
+      return false;
+    auto word = [&]( size_t offset ) {
+      uint32_t value;
+      std::memcpy( &value, wire.data() + offset, sizeof( value ) );
+      return value;
+    };
+    constexpr size_t comboOffset = first + payload + offsetof( FFXIVIpcActionResult1, CalcResult ) +
+                                   offsetof( Common::CalcResult, CalcResultCt );
+    return word( first ) == 144 && word( second ) == 1232 &&
+           word( first + payload + 16 ) == 0xabcdef12 && word( second + payload + 16 ) == 0x7654fedc &&
+           std::memcmp( wire.data() + comboOffset, &combo, sizeof( combo ) ) == 0 &&
+           word( second + payload + offsetof( FFXIVIpcActionResult, Target ) + 15 * sizeof( uint64_t ) ) == target + 15 &&
+           word( feedback ) == loss->getAlignedSize() && word( feedback + payload + 4 ) == 50;
   }
 
   bool testTraitEffects( Entity::Player& player, Entity::BNpc& enemy )
@@ -658,6 +707,34 @@ namespace
         return fail( __LINE__ );
     }
     player.setLevelSync( 0 );
+    // Use normal request dispatch and weave Jump without breaking the thrust chain.
+    const auto previousCombo = player.getLastComboActionId();
+    const auto previousTp = player.getTp();
+    player.setLastComboActionId( 0 );
+    player.setTp( 1000 );
+    {
+      Tests::SimulationClock::Scope timer( Common::Util::getTimeMs() + 1000 );
+      auto& actions = Common::Service< Manager::ActionMgr >::ref();
+      uint32_t request = 0x10000;
+      for( uint32_t id : { 75, 78, 92, 84 } )
+      {
+        enemy.resetHp();
+        const auto before = player.getTp();
+        if( !actions.handleTargetedAction( player, id, enemy.getId(), ++request ) )
+          return fail( __LINE__ );
+        impact();
+        if( player.getLastComboActionId() != ( id == 92 ? 78u : id ) ||
+            ( id != 92 && player.getTp() >= before ) )
+          return fail( __LINE__ );
+        timer.advance( id == 78 ? 700 : id == 92 ? 1800 : 2500 );
+      }
+    }
+    player.resetRecastGroups();
+    player.setLastComboActionId( previousCombo );
+    player.setTp( previousTp );
+    enemy.resetHp();
+    Logger::info( "True Thrust, Vorpal Thrust and Full Thrust combo passed" );
+
     if( Action::Dragoon::canUse( player, 3555 ) || !self( 3553 ) ||
         !Action::Dragoon::canUse( player, 3555 ) || Action::Dragoon::canUse( player, 3554 ) ||
         Action::Dragoon::canUse( player, 3556 ) )
@@ -2046,6 +2123,12 @@ bool Tests::testActionRules( Entity::Player& player, Entity::BNpc& target )
     return false;
   }
   Logger::info( "Direct healing, critical recovery and drain packets passed" );
+  if( !testEffectPacketWire() )
+  {
+    Logger::error( "Mixed action result and status loss container layout mismatch" );
+    return false;
+  }
+  Logger::info( "Mixed action result and status loss container layout passed" );
   {
     Network::Packets::WorldPackets::Server::EffectPacket result( target.getId(), target.getId(), 912 );
     Common::CalcResultParam effect{};

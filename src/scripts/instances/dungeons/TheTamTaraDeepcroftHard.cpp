@@ -2,6 +2,7 @@
 #include <Territory/InstanceContent.h>
 #include <Territory/Dungeon.h>
 #include <Actor/EventObject.h>
+#include <Encounter/Encounter.h>
 
 using namespace Sapphire;
 
@@ -160,13 +161,16 @@ public:
     pEObj = instance.addEObj( "sgpl_w_lvd_void01_large_5", 2004285, 4867486, 4867480, 4, { -65.834686f, 14.055000f, -19.944820f }, 1.000000f, 0.000000f, 0 ); 
     // States -> vfx_on (id: 47) vfx_off (id: 48) 
 
+    auto definition = World::Encounter::EncounterDefinition::load( "dungeons/theTamTaraDeepcroftHard/TamTaraHardPacks" );
+    instance.registerEncounterDefinition( definition, instance.getAsInstanceContent() )->init();
 
     instance.getDungeon().load( "theTamTaraDeepcroftHard" );
   }
 
   void onUpdate( InstanceContent& instance, uint64_t tickCount ) override
   {
-
+    if( instance.getState() == InstanceContentState::DutyInProgress )
+      instance.getEncounter( "TamTaraHardPacks" )->update( tickCount );
   }
 
   void onTalk( InstanceContent& instance, Entity::Player& player, Entity::EventObject& eobj, uint32_t eventId ) override

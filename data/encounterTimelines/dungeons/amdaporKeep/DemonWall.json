@@ -37,10 +37,12 @@
         "activation": "initial"
       },
       "layoutId": 3995506,
-      "hp": 17500,
+      "hp": 52004,
       "flags": [
         "NoRoam",
-        "Immobile"
+        "AutoAttackDisabled",
+        "Immobile",
+        "TurningDisabled"
       ],
       "completionRole": "required",
       "triggers": [],
@@ -53,14 +55,20 @@
       "type": "bnpc",
       "binding": {
         "source": "definition",
-        "activation": "initial"
+        "activation": "timeline"
       },
-      "layoutId": 4248835,
-      "hp": 2100,
+      "layoutId": 4265066,
+      "hp": 2778,
       "flags": [
-        "NoRoam"
+        "NoRoam",
+        "AutoAttackDisabled",
+        "Immobile",
+        "TurningDisabled",
+        "Invisible",
+        "Untargetable",
+        "Invincible"
       ],
-      "completionRole": "required",
+      "completionRole": "supporting",
       "triggers": [],
       "phases": [],
       "subactors": []
@@ -71,18 +79,63 @@
       "type": "bnpc",
       "binding": {
         "source": "definition",
-        "activation": "initial"
+        "activation": "timeline"
       },
-      "layoutId": 4265065,
-      "hp": 2100,
+      "layoutId": 4306240,
+      "hp": 2778,
       "flags": [
-        "NoRoam"
+        "NoRoam",
+        "AutoAttackDisabled",
+        "Immobile",
+        "TurningDisabled",
+        "Invisible",
+        "Untargetable",
+        "Invincible"
       ],
-      "completionRole": "required",
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "DemonWall4",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4306242,
+      "hp": 2778,
+      "flags": [
+        "NoRoam",
+        "AutoAttackDisabled",
+        "Immobile",
+        "TurningDisabled",
+        "Invisible",
+        "Untargetable",
+        "Invincible"
+      ],
+      "completionRole": "supporting",
       "triggers": [],
       "phases": [],
       "subactors": []
     }
   ],
-  "actions": []
+  "actions": [
+    {"nameId": 1694, "baseId": 643, "actionId": 1047, "initialDelayMs": 31300, "cooldownMs": 36700, "range": 40, "targetSelf": true},
+    {"nameId": 1694, "baseId": 643, "actionId": 1044, "initialDelayMs": 3500, "cooldownMs": 3100, "range": 50, "fallbackPotency": 55, "target": "randomPlayer"},
+    {"nameId": 1694, "baseId": 410, "actionId": 1045, "initialDelayMs": 6300, "cooldownMs": 36700, "range": 50, "targetSelf": true},
+    {"nameId": 1694, "baseId": 410, "actionId": 1046, "initialDelayMs": 10300, "cooldownMs": 36700, "range": 50, "targetSelf": true},
+    {"nameId": 1694, "baseId": 410, "actionId": 1045, "initialDelayMs": 20400, "cooldownMs": 36700, "range": 50, "targetSelf": true},
+    {"nameId": 1694, "baseId": 410, "actionId": 1046, "initialDelayMs": 24400, "cooldownMs": 36700, "range": 50, "targetSelf": true}
+  ],
+  "useEnemySkills": false,
+  "combatProfiles": [
+    {"nameId": 1694, "baseId": 643, "autoAttackId": null, "intervalMs": 3000, "range": 3},
+    {"nameId": 1694, "baseId": 410, "autoAttackId": null, "intervalMs": 3000, "range": 3}
+  ],
+  "waves": [
+    {"source": 3995506, "hpMax": 100, "actors": [4265066, 4306240, 4306242]}
+  ]
 }

@@ -1,0 +1,43 @@
+{
+  "version": 31,
+  "key": "SpelaeanSlugs",
+  "name": "SpelaeanSlugs",
+  "arena": {
+    "type": "cylinder",
+    "center": [
+      197,
+      29,
+      -71
+    ],
+    "radius": 34,
+    "height": 23
+  },
+  "completion": {
+    "type": "allRequiredDefeated"
+  },
+  "linkParticipants": true,
+  "lockout": {
+    "enabled": false,
+    "delayMs": 15000,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {"id": 1, "name": "Enemy1", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002858, "hp": 10419, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 2, "name": "Enemy2", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002859, "hp": 10419, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 3, "name": "Enemy3", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002860, "hp": 10419, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []}
+  ],
+  "actions": [
+    {"nameId": 2998, "baseId": 3268, "actionId": 381, "initialDelayMs": 18000, "cooldownMs": 18000, "range": 4, "fallbackPotency": 120, "targetSelf": true},
+    {"nameId": 2999, "baseId": 3269, "actionId": 986, "initialDelayMs": 3300, "cooldownMs": 7500, "range": 6, "fallbackPotency": 115, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 2998, "baseId": 3268, "autoAttackId": 872, "intervalMs": 3000, "range": 3},
+    {"nameId": 2999, "baseId": 3269, "autoAttackId": 870, "intervalMs": 3000, "range": 3}
+  ]
+}

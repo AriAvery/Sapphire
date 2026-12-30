@@ -1,15 +1,15 @@
 {
   "version": 31,
   "key": "SabotenderEmperatriz",
-  "name": "sabotender emperatriz",
+  "name": "SabotenderEmperatriz",
   "arena": {
     "type": "cylinder",
     "center": [
-      240.04,
-      -4.0,
-      2.43
+      240,
+      -4,
+      2
     ],
-    "radius": 37,
+    "radius": 35,
     "height": 23
   },
   "completion": {
@@ -28,24 +28,20 @@
   "selectors": [],
   "mechanics": {},
   "actors": [
-    {
-      "id": 1,
-      "name": "SabotenderEmperatriz1",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 4893336,
-      "hp": 17500,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    }
+    {"id": 1, "name": "Enemy1", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 4893336, "hp": 59699, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 2, "name": "Enemy2", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002610, "hp": 2694, "flags": ["NoRoam"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 3, "name": "Enemy3", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002611, "hp": 2694, "flags": ["NoRoam"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 4, "name": "Enemy4", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002612, "hp": 2694, "flags": ["NoRoam"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 5, "name": "Enemy5", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002613, "hp": 11667, "flags": ["NoRoam"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 6, "name": "Enemy6", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002614, "hp": 5083, "flags": ["NoRoam"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true}
   ],
-  "actions": []
+  "actions": [
+    {"nameId": 3073, "baseId": 3346, "actionId": 3104, "initialDelayMs": 12000, "cooldownMs": 19800, "range": 8, "fallbackPotency": 1, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 3072, "baseId": 3345, "autoAttackId": 872, "intervalMs": 3000, "range": 3},
+    {"nameId": 3073, "baseId": 3346, "autoAttackId": 872, "intervalMs": 3000, "range": 3},
+    {"nameId": 3074, "baseId": 3347, "autoAttackId": 872, "intervalMs": 3000, "range": 3},
+    {"nameId": 3071, "baseId": 3348, "autoAttackId": 872, "intervalMs": 3000, "range": 3}
+  ]
 }

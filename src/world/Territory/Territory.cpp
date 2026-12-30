@@ -1,3 +1,4 @@
+#include <cmath>
 #include <stdio.h>
 #include <vector>
 #include <time.h>
@@ -106,50 +107,43 @@ void Territory::loadServerPaths()
     jsonFile >> pathsData;
     jsonFile.close();
 
-    // Iterate through each path entry
-    for( auto& [ instanceIdStr, pathData ] : pathsData.items() )
+    // A malformed route must not disable later paths or introduce a
+    // waypoint at the world origin. Point order is the JSON array order.
+    for( const auto& [ key, data ] : pathsData.items() )
     {
-      uint32_t instanceId = std::stoul( instanceIdStr );
-
-      // Create cached path entry
-      auto cachedPath = std::make_shared< Common::CachedServerPath >();
-
-      // Basic information
-      cachedPath->instanceId = instanceId;
-
-      // Position data
-      if( pathData.contains( "position" ) && pathData[ "position" ].is_array() && pathData[ "position" ].size() == 3 )
+      try
       {
-        cachedPath->position.x = pathData[ "position" ][ 0 ].get< float >();
-        cachedPath->position.y = pathData[ "position" ][ 1 ].get< float >();
-        cachedPath->position.z = pathData[ "position" ][ 2 ].get< float >();
-      }
-
-      // Control points
-      if( pathData.contains( "controlPoints" ) && pathData[ "controlPoints" ].is_array() )
-      {
-        for( const auto& controlPointData : pathData[ "controlPoints" ] )
+        const auto id = std::stoul( key );
+        if( !id || std::to_string( id ) != key )
+          throw std::invalid_argument( "invalid path id" );
+        const auto& points = data.at( "controlPoints" );
+        if( !points.is_array() || points.empty() )
+          throw std::invalid_argument( "missing control points" );
+        auto readPosition = []( const auto& values, auto& result ) {
+          if( !values.is_array() || values.size() != 3 )
+            throw std::invalid_argument( "expected three coordinates" );
+          result.x = values.at( 0 ).template get< float >();
+          result.y = values.at( 1 ).template get< float >();
+          result.z = values.at( 2 ).template get< float >();
+          if( !std::isfinite( result.x ) || !std::isfinite( result.y ) || !std::isfinite( result.z ) )
+            throw std::invalid_argument( "nonfinite coordinate" );
+        };
+        auto path = std::make_shared< Common::CachedServerPath >();
+        path->instanceId = id;
+        readPosition( data.at( "position" ), path->position );
+        for( const auto& entry : points )
         {
-          PathControlPoint point;
-
-          if( controlPointData.contains( "pointId" ) )
-            point.PointID = controlPointData[ "pointId" ].get< uint16_t >();
-
-          if( controlPointData.contains( "position" ) && controlPointData[ "position" ].is_array() && controlPointData[
-                "position" ].size() == 3 )
-          {
-            point.Translation.x = controlPointData[ "position" ][ 0 ].get< float >();
-            point.Translation.y = controlPointData[ "position" ][ 1 ].get< float >();
-            point.Translation.z = controlPointData[ "position" ][ 2 ].get< float >();
-          }
-
-
-          cachedPath->points.push_back( point );
+          PathControlPoint point{};
+          point.PointID = entry.value( "pointId", 0 );
+          readPosition( entry.at( "position" ), point.Translation );
+          path->points.push_back( point );
         }
+        m_serverPathCache.emplace( id, std::move( path ) );
       }
-
-      // Store in cache
-      m_serverPathCache[ instanceId ] = cachedPath;
+      catch( const std::exception& e )
+      {
+        Logger::error( "Invalid server path {} in {}: {}", key, jsonPath, e.what() );
+      }
     }
 
     Logger::info( "Loaded {} server paths for zone: {}", m_serverPathCache.size(), m_internalName );
@@ -164,7 +158,6 @@ Territory::Territory( uint16_t territoryTypeId, uint32_t guId, const std::string
   m_currentWeather( Common::Weather::FairSkies ),
   m_nextEObjId( START_EOBJ_ID ),
   m_nextActorId( START_GAMEOBJECT_ID ),
-  m_lastUpdate( 0 ),
   m_lastActivityTime( Common::Util::getTimeMs() ),
   m_inRangeDistance( 80.f )
 {
@@ -379,19 +372,17 @@ void Territory::pushActor( const Entity::GameObjectPtr& pActor )
 
     if( m_pNaviProvider && !pBNpc->hasFlag( Entity::Immobile ) )
     {
-      auto state = pBNpc->getState();
-      bool isRunning = state == Entity::BNpcState::Retreat || state == Entity::BNpcState::Combat;
       agentId = m_pNaviProvider->addAgent( pBNpc->getPos(), pBNpc->getRadius(), pBNpc->getCurrentSpeed() );
       pBNpc->setAgentId( agentId );
-      pBNpc->setPathingActive( true );
+      pBNpc->setPathingActive( agentId != -1 );
     }
     else
     {
       pBNpc->setPathingActive( false );
     }
 
+    // Spawning the initial population must not mark every cell as player-active.
     m_bNpcMap[ pBNpc->getId() ] = pBNpc;
-    updateCellActivity( cx, cy, 1 );
   }
   else if( pActor->isEventObj() )
   {
@@ -578,9 +569,6 @@ bool Territory::checkWeather()
 
 void Territory::updateBNpcs( uint64_t tickCount )
 {
-  //if( ( tickCount - m_lastMobUpdate ) <= 250 )
-  //  return;
-
   m_lastMobUpdate = tickCount;
   uint64_t currTime = Common::Util::getTimeSeconds();
 
@@ -629,16 +617,34 @@ std::shared_ptr< Common::CachedServerPath > Territory::getServerPath( uint32_t i
   return nullptr;
 }
 
+std::vector< Sapphire::Common::Vector3 > Territory::getServerPathPoints( uint32_t instanceId ) const
+{
+  std::vector< Common::Vector3 > points;
+  auto it = m_serverPathCache.find( instanceId );
+  if( it == m_serverPathCache.end() )
+    return points;
+
+  const auto& path = *it->second;
+  points.reserve( path.points.size() );
+  for( const auto& point : path.points )
+    points.push_back( { path.position.x + point.Translation.x,
+                        path.position.y + point.Translation.y,
+                        path.position.z + point.Translation.z } );
+  return points;
+}
+
 bool Territory::update( uint64_t tickCount )
 {
   //TODO: this should be moved to a updateWeather call and pulled out of updateSessions
   bool changedWeather = checkWeather();
 
-  auto dt = static_cast< float >( std::difftime( tickCount, m_lastUpdate ) / 1000.f );
-
-  if( m_pNaviProvider )
+  // Integrate active crowds at 20 Hz. Do not replay idle time when a player enters.
+  if( m_playerMap.empty() || !m_lastNaviUpdate || tickCount < m_lastNaviUpdate )
+    m_lastNaviUpdate = tickCount;
+  else if( m_pNaviProvider && tickCount - m_lastNaviUpdate >= 50 )
   {
-    m_pNaviProvider->update( dt );
+    m_pNaviProvider->update( static_cast< float >( tickCount - m_lastNaviUpdate ) / 1000.f );
+    m_lastNaviUpdate = tickCount;
     // A pet can enter follow range or a combat controller can stop steering
     // mid-drop. Continue publishing the descent through the landing tick.
     for( const auto& [ id, actor ] : m_bNpcMap )
@@ -807,8 +813,6 @@ bool Territory::update( uint64_t tickCount )
     }
     m_mapRangeInsideMap = newMap;
   }
-
-  m_lastUpdate = tickCount;
 
   return true;
 }
@@ -1069,7 +1073,9 @@ void Territory::onUpdate( uint64_t tickCount )
   if( m_pFateMgr )
     m_pFateMgr->update( tickCount );
   updateSpawnPoints();
-  updateBNpcs( tickCount );
+  // Only pace the open-world grid scan. Duties drive combat on their own clock.
+  if( tickCount - m_lastMobUpdate >= 250 )
+    updateBNpcs( tickCount );
 }
 
 void Territory::onFinishLoading( Entity::Player& player )

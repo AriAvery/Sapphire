@@ -33,7 +33,7 @@
       "phases": [],
       "subactors": [],
       "level": 14,
-      "baseId": 138,
+      "baseId": 1224,
       "nameId": 851
     }
   ],
@@ -68,5 +68,12 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 851, "baseId": 1224, "actionId": 510, "initialDelayMs": 3000, "cooldownMs": 7300, "range": 3},
+    {"nameId": 851, "baseId": 1224, "actionId": 511, "initialDelayMs": 9000, "cooldownMs": 15000, "range": 3, "targetSelf": true, "hpMax": 60}
+  ],
+  "combatProfiles": [
+    {"nameId": 851, "baseId": 1224, "autoAttackId": 870, "range": 3, "intervalMs": 3000}
+  ]
 }

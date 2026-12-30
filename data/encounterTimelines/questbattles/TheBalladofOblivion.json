@@ -1,0 +1,136 @@
+{
+  "version": 31,
+  "key": "TheBalladofOblivion",
+  "name": "The Ballad of Oblivion",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "SANSON_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5908646,
+      "hp": 71942,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 2,
+      "name": "GUYDELOT_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5908647,
+      "hp": 44272,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 3,
+      "name": "MOGTA_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5908650,
+      "hp": 44272,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 4,
+      "name": "SIREN_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5908651,
+      "hp": 132816,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {"duty": "QuestBattleObjectives"},
+  "instanceOwned": true,
+  "ambientActions": [
+    {"nameId": 4236, "baseId": 4508, "actionId": 75, "initialDelayMs": 11500, "cooldownMs": 24100, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4236, "baseId": 4508, "actionId": 78, "initialDelayMs": 14100, "cooldownMs": 23899, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4236, "baseId": 4508, "actionId": 84, "initialDelayMs": 32400, "cooldownMs": 21699, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4237, "baseId": 4509, "actionId": 106, "initialDelayMs": 33100, "cooldownMs": 28449, "range": 8, "fallbackPotency": 65},
+    {"nameId": 4237, "baseId": 4509, "actionId": 113, "initialDelayMs": 35600, "cooldownMs": 34050, "range": 25, "fallbackPotency": 65},
+    {"nameId": 4237, "baseId": 4509, "actionId": 97, "initialDelayMs": 38300, "cooldownMs": 58250, "range": 25, "fallbackPotency": 65},
+    {"nameId": 4237, "baseId": 4509, "actionId": 100, "initialDelayMs": 45000, "cooldownMs": 8700, "range": 25, "fallbackPotency": 65},
+    {"nameId": 4238, "baseId": 4510, "actionId": 4427, "initialDelayMs": 1500, "cooldownMs": 5500, "range": 20, "fallbackPotency": 65},
+    {"nameId": 4239, "baseId": 4511, "actionId": 1482, "initialDelayMs": 1500, "cooldownMs": 5500, "range": 9, "fallbackPotency": 65},
+    {"nameId": 4239, "baseId": 4511, "actionId": 1486, "initialDelayMs": 14600, "cooldownMs": 20100, "range": 50, "fallbackPotency": 95},
+    {"nameId": 4239, "baseId": 4511, "actionId": 4991, "initialDelayMs": 1100, "cooldownMs": 69050, "range": 50, "fallbackPotency": 95, "targetSelf": true, "npcSkill": true, "afterAction": 1538},
+    {"nameId": 4236, "baseId": 4508, "actionId": 4879, "initialDelayMs": 2000, "cooldownMs": 12000, "range": 30, "npcSkill": true, "support": {"bases": [4509], "hpMax": 74}},
+    {"nameId": 4239, "baseId": 4511, "actionId": 1537, "initialDelayMs": 16500, "cooldownMs": 41000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4239, "baseId": 4511, "actionId": 1538, "initialDelayMs": 4850, "cooldownMs": 1000, "range": 30, "npcSkill": true, "targetSelf": true, "afterAction": 1537},
+    {"nameId": 4236, "baseId": 4508, "actionId": 83, "initialDelayMs": 9000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4237, "baseId": 4509, "actionId": 101, "initialDelayMs": 4500, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4237, "baseId": 4509, "actionId": 107, "initialDelayMs": 6000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4237, "baseId": 4509, "actionId": 1065, "initialDelayMs": 3000, "cooldownMs": 40000, "range": 30, "npcSkill": true, "targetSelf": true}
+  ],
+  "dutySupport": {"damage": {"statusId": 1041, "damageTaken": -25, "missingHpRegen": 8}},
+  "director": {
+    "name": "Duty",
+    "phases": [
+      {
+        "id": 1,
+        "name": "The Ballad of Oblivion",
+        "onEnter": [
+          {
+            "type": "mechanic",
+            "startTime": 0,
+            "data": {
+              "instance": "duty",
+              "function": "formation",
+              "args": {"event": "Wave1", "enemies": ["SIREN_01"], "allies": ["SANSON_01", "GUYDELOT_01", "MOGTA_01"], "protect": ["SANSON_01"]}
+            }
+          }
+        ],
+        "onExit": [],
+        "schedules": [],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["SANSON_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"failed": true}}}
+            }
+          },
+          {
+            "id": 2,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["SIREN_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {"instance": "duty", "function": "finish", "args": {"scene": 22, "protect": ["SANSON_01"]}}
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

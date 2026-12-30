@@ -30,14 +30,14 @@
   "actors": [
     {
       "id": 1,
-      "name": "Ouranos1",
+      "name": "Ouranos4507086",
       "type": "bnpc",
       "binding": {
         "source": "definition",
         "activation": "initial"
       },
       "layoutId": 4507086,
-      "hp": 20000,
+      "hp": 107175,
       "flags": [
         "NoRoam"
       ],
@@ -48,27 +48,102 @@
     },
     {
       "id": 2,
-      "name": "Ouranos2",
+      "name": "AbyssWorm4508154",
       "type": "bnpc",
       "binding": {
         "source": "definition",
-        "activation": "initial",
-        "position": [
-          -96.32,
-          -58.12,
-          4.44
-        ]
+        "activation": "timeline"
       },
-      "layoutId": 4577644,
-      "hp": 2100,
+      "layoutId": 4508154,
+      "hp": 277800,
       "flags": [
-        "NoRoam"
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled",
+        "Untargetable",
+        "PassiveObject"
       ],
-      "completionRole": "required",
+      "completionRole": "supporting",
       "triggers": [],
       "phases": [],
       "subactors": []
+    },
+    {
+      "id": 3,
+      "name": "AbyssWorm4508145",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4508145,
+      "hp": 277800,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled",
+        "Untargetable",
+        "PassiveObject"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "AbyssWorm4549506",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4549506,
+      "hp": 277800,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled",
+        "Untargetable",
+        "PassiveObject"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "HecatoncheirRocksplitter4577644",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4577644,
+      "hp": 3139,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
     }
   ],
-  "actions": []
+  "actions": [
+    {"nameId": 2289, "baseId": 2386, "actionId": 1686, "initialDelayMs": 19500, "cooldownMs": 45100, "range": 6, "fallbackPotency": 130, "targetSelf": true},
+    {"nameId": 2289, "baseId": 2386, "actionId": 1688, "initialDelayMs": 0, "cooldownMs": 26200, "range": 40, "fallbackPotency": 120, "targetSelf": true, "hpMax": 40},
+    {"nameId": 2289, "baseId": 2386, "actionId": 1687, "initialDelayMs": 0, "cooldownMs": 21700, "range": 50, "target": "randomPlayer", "hpMax": 70},
+    {"nameId": 2289, "baseId": 2386, "actionId": 989, "initialDelayMs": 7300, "cooldownMs": 9100, "range": 6, "fallbackPotency": 110, "targetSelf": true},
+    {"nameId": 2273, "baseId": 2682, "actionId": 421, "initialDelayMs": 10500, "cooldownMs": 28000, "range": 25, "targetSelf": true},
+    {"nameId": 2273, "baseId": 2682, "actionId": 722, "initialDelayMs": 4100, "cooldownMs": 6800, "range": 3}
+  ],
+  "combatProfiles": [
+    {"nameId": 2289, "baseId": 2386, "autoAttackId": 872, "intervalMs": 3000, "range": 3},
+    {"nameId": 2290, "baseId": 2387, "autoAttackId": null, "intervalMs": 3000, "range": 3},
+    {"nameId": 2290, "baseId": 2388, "autoAttackId": null, "intervalMs": 3000, "range": 3},
+    {"nameId": 2273, "baseId": 2682, "autoAttackId": 871, "intervalMs": 3000, "range": 3}
+  ]
 }

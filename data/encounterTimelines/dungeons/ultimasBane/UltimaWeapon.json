@@ -1,0 +1,208 @@
+{
+  "version": 31,
+  "key": "UltimaWeapon",
+  "name": "UltimaWeapon",
+  "arena": {
+    "type": "cylinder",
+    "center": [
+      0,
+      0,
+      0
+    ],
+    "radius": 30,
+    "height": 14
+  },
+  "completion": {
+    "type": "allRequiredDefeated"
+  },
+  "linkParticipants": true,
+  "lockout": {
+    "enabled": false,
+    "delayMs": 15000,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "UltimaWeapon1",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial"
+      },
+      "layoutId": 4391946,
+      "hp": 170000,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "UltimaWeapon2",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4391952,
+      "hp": 5500,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    }
+  ],
+  "actions": [
+    {
+      "nameId": 2137,
+      "actionId": 1503,
+      "cooldownMs": 14000,
+      "range": 40,
+      "fallbackPotency": 180,
+      "initialDelayMs": 4000
+    },
+    {
+      "nameId": 2137,
+      "actionId": 1505,
+      "cooldownMs": 17000,
+      "range": 40,
+      "fallbackPotency": 150,
+      "initialDelayMs": 8000,
+      "target": "randomPlayer",
+      "party": {
+        "response": "spread",
+        "radius": 6
+      }
+    },
+    {
+      "nameId": 2137,
+      "actionId": 1506,
+      "cooldownMs": 16000,
+      "range": 40,
+      "fallbackPotency": 175,
+      "initialDelayMs": 13000
+    },
+    {
+      "nameId": 2137,
+      "actionId": 1519,
+      "cooldownMs": 24000,
+      "range": 40,
+      "fallbackPotency": 155,
+      "initialDelayMs": 6000,
+      "targetSelf": true,
+      "hpMin": 81
+    },
+    {
+      "nameId": 2137,
+      "actionId": 1520,
+      "cooldownMs": 26000,
+      "range": 40,
+      "fallbackPotency": 160,
+      "initialDelayMs": 10000,
+      "targetSelf": true,
+      "hpMin": 61,
+      "hpMax": 80
+    },
+    {
+      "nameId": 2137,
+      "actionId": 1521,
+      "cooldownMs": 20000,
+      "range": 40,
+      "fallbackPotency": 155,
+      "initialDelayMs": 9000,
+      "target": "randomPlayer",
+      "party": {
+        "response": "spread",
+        "radius": 6
+      },
+      "hpMin": 41,
+      "hpMax": 60
+    },
+    {
+      "nameId": 2137,
+      "actionId": 1524,
+      "cooldownMs": 20000,
+      "range": 40,
+      "fallbackPotency": 160,
+      "initialDelayMs": 15000,
+      "target": "randomPlayer",
+      "hpMin": 41,
+      "hpMax": 60
+    },
+    {
+      "nameId": 2137,
+      "actionId": 1507,
+      "cooldownMs": 14000,
+      "range": 40,
+      "fallbackPotency": 175,
+      "initialDelayMs": 5000,
+      "target": "randomPlayer",
+      "hpMax": 40
+    },
+    {
+      "nameId": 2137,
+      "actionId": 1514,
+      "cooldownMs": 24000,
+      "range": 40,
+      "fallbackPotency": 145,
+      "initialDelayMs": 12000,
+      "targetSelf": true,
+      "hpMax": 40
+    },
+    {
+      "nameId": 2137,
+      "actionId": 1511,
+      "cooldownMs": 30000,
+      "range": 40,
+      "fallbackPotency": 125,
+      "initialDelayMs": 2000,
+      "targetSelf": true,
+      "hpMax": 30,
+      "once": true
+    },
+    {
+      "nameId": 2137,
+      "actionId": 1516,
+      "cooldownMs": 360000,
+      "range": 40,
+      "fallbackPotency": 9999,
+      "initialDelayMs": 360000,
+      "targetSelf": true,
+      "once": true
+    },
+    {
+      "nameId": 2142,
+      "actionId": 1787,
+      "cooldownMs": 7000,
+      "range": 40,
+      "fallbackPotency": 150,
+      "initialDelayMs": 3000,
+      "target": "randomPlayer"
+    }
+  ],
+  "waves": [
+    {
+      "hpMax": 40,
+      "actors": [
+        4391952
+      ],
+      "source": 4391946
+    }
+  ]
+}

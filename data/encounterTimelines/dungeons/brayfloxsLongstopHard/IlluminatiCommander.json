@@ -37,33 +37,111 @@
         "activation": "initial"
       },
       "layoutId": 4598120,
-      "hp": 15000,
+      "hp": 56976,
       "flags": [
         "NoRoam"
       ],
       "completionRole": "required",
       "triggers": [],
       "phases": [],
-      "subactors": []
+      "subactors": [
+        {
+          "name": "Cross0"
+        },
+        {
+          "name": "Cross1"
+        },
+        {
+          "name": "Cross2"
+        },
+        {
+          "name": "Cross3"
+        }
+      ]
     },
     {
       "id": 2,
-      "name": "IlluminatiCommander2",
+      "name": "Sniper1",
       "type": "bnpc",
       "binding": {
         "source": "definition",
-        "activation": "initial"
+        "activation": "timeline"
       },
       "layoutId": 4598123,
-      "hp": 2100,
+      "hp": 4528,
       "flags": [
-        "NoRoam"
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled"
       ],
-      "completionRole": "required",
+      "completionRole": "supporting",
       "triggers": [],
       "phases": [],
-      "subactors": []
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 3,
+      "name": "Sniper2",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4621489,
+      "hp": 4528,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
     }
   ],
-  "actions": []
+  "actions": [
+    {
+      "nameId": 2548,
+      "initialDelayMs": 10500,
+      "cooldownMs": 11000,
+      "range": 6,
+      "actionId": 2181,
+      "fallbackPotency": 175
+    },
+    {
+      "nameId": 2548,
+      "initialDelayMs": 18000,
+      "cooldownMs": 24000,
+      "range": 100,
+      "actionId": 2182,
+      "fallbackPotency": 155,
+      "target": "randomPlayer"
+    },
+    {
+      "nameId": 2654,
+      "initialDelayMs": 900,
+      "cooldownMs": 3700,
+      "range": 100,
+      "actionId": 2190,
+      "fallbackPotency": 90,
+      "target": "randomPlayer"
+    }
+  ],
+  "combatProfiles": [
+    {
+      "nameId": 2548,
+      "baseId": 2791,
+      "autoAttackId": 870,
+      "intervalMs": 3000
+    },
+    {
+      "nameId": 2654,
+      "baseId": 2792,
+      "autoAttackId": null,
+      "intervalMs": 3000
+    }
+  ]
 }

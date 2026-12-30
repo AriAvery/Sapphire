@@ -14,6 +14,7 @@ namespace Sapphire::World::Tests
   using Equipment = std::array< uint32_t, Common::SoulCrystal + 1 >;
   void equipAdventurer( Entity::Player& player, const Equipment& items );
   bool testRegionalQuests();
+  bool testPostArr();
   bool testQuestBattles();
   bool simulateQuestBattles();
   enum class Coverage { Interaction, Timeline, Combat };
@@ -25,6 +26,7 @@ namespace Sapphire::World::Tests
   bool testStoryLayerSets();
   bool testJobUnlocks();
   bool testNavigation( Common::Vector3& start );
+  bool testTravel();
   bool testDutyFinder( Entity::Player& player );
   bool testParty( const Common::Vector3& start );
 }// namespace Sapphire::World::Tests

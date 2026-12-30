@@ -5,7 +5,9 @@
   "arena": {"type": "cylinder", "center": [-17.2987, 8.92136, 851.893], "radius": 50.0, "height": 10.0},
   "completion": {"type": "defeatCount", "count": 2},
   "fate": {
-    "start": "immediate",
+    "start": "interaction",
+    "introDialogue": 56,
+    "startLayout": 4143928,
     "id": 261,
     "level": 10,
     "syncLevel": 15,
@@ -20,6 +22,19 @@
   "bgm": {},
   "lifecycle": {},
   "actors": [
+    {
+      "id": 3,
+      "name": "Starter",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 4143928,
+      "hp": 1,
+      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Invincible"],
+      "completionRole": "supporting",
+      "friendly": true,
+      "phases": [],
+      "subactors": []
+    },
     {
       "id": 1,
       "name": "AnselmLarkscall",
@@ -74,5 +89,15 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 854, "baseId": 1227, "actionId": 55, "initialDelayMs": 4000, "cooldownMs": 90000, "range": 3, "targetSelf": true},
+    {"nameId": 854, "baseId": 1227, "actionId": 57, "initialDelayMs": 7000, "cooldownMs": 120000, "range": 25, "targetSelf": true, "hpMax": 60},
+    {"nameId": 854, "baseId": 1227, "actionId": 475, "initialDelayMs": 11000, "cooldownMs": 9500, "range": 3},
+    {"nameId": 854, "baseId": 1227, "actionId": 476, "initialDelayMs": 14500, "cooldownMs": 30000, "range": 25, "targetSelf": true},
+    {"nameId": 855, "baseId": 1228, "actionId": 55, "initialDelayMs": 4000, "cooldownMs": 90000, "range": 3, "targetSelf": true},
+    {"nameId": 855, "baseId": 1228, "actionId": 57, "initialDelayMs": 7000, "cooldownMs": 120000, "range": 25, "targetSelf": true, "hpMax": 60},
+    {"nameId": 855, "baseId": 1228, "actionId": 475, "initialDelayMs": 11000, "cooldownMs": 9500, "range": 3},
+    {"nameId": 855, "baseId": 1228, "actionId": 476, "initialDelayMs": 14500, "cooldownMs": 30000, "range": 25, "targetSelf": true}
+  ]
 }
