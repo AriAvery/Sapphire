@@ -305,10 +305,8 @@ void PlayerMinimal::saveAsNew( Db::Transaction& tx )
 
   auto addItem = [&]( uint32_t itemId )
   {
-    tx.execute( "INSERT INTO uniqueiddata (IdName) VALUES ('NOT_SET')" );
-    const auto uid = tx.lastInsertId();
-    tx.execute( Db::CHARA_ITEMGLOBAL_INS, m_characterId, uid, itemId, 1 );
-    return uid;
+    tx.execute( Db::CHARA_ITEMGLOBAL_INS, m_characterId, itemId, 1, 0 );
+    return tx.lastInsertId();
   };
 
   const auto weaponUid = addItem( weaponId );

@@ -4011,7 +4011,7 @@ namespace Sapphire::World::Tests
         player->getCurrency( Common::CurrencyType::Gil ) == gilAfter;
     // Keep the unassigned test inventory empty for subsequent shop fixtures.
     auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-    std::vector< ItemPtr > created{ sword, legs, player->getItemAt( Common::Currency, 0 ) };
+    std::vector< ItemPtr > created{ sword, legs };
     for( const auto& [ slot, item ] : starter )
       created.push_back( item );
     bool stored = true;
@@ -4511,15 +4511,6 @@ namespace Sapphire::World::Tests
         passed = false;
         break;
       }
-    }
-    // The test player has no persistent inventory. Remove the gil item
-    // created by addCurrency so the next inventory fixture starts empty.
-    if( auto gil = player->getItemAt( Common::Currency, 0 ) )
-    {
-      // deleteItemDb only marks a row deleted. Shop tests require zero rows.
-      auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-      db.execute( "DELETE FROM charaglobalitem WHERE CharacterId = 0 AND catalogId = 1 AND itemId = " +
-                  std::to_string( gil->getUId() ) );
     }
     if( !passed )
       return false;

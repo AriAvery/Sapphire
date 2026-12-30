@@ -39,6 +39,54 @@ namespace Sapphire::World::Tests
 {
   namespace
   {
+    bool checkStackSplit( Entity::Player& player )
+    {
+      auto stack = player.addItem( 4552, 5 );
+      if( !stack || player.getItemAt( Bag0, 0 ) != stack )
+        return false;
+
+      player.splitItem( Bag0, 0, Bag0, 4, 5 );
+      if( player.getItemAt( Bag0, 0 ) != stack || player.getItemAt( Bag0, 4 ) )
+        return false;
+
+      // An aborted purchase must revert the split and debit together, both in
+      // the live inventory and on a fresh load. Reading balances must not mint items.
+      auto& db = Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
+      if( db.queryOne( "SELECT 1 FROM charaitemcurrency WHERE CharacterId = 0" ) )
+        return false;
+      db.execute( Db::CHARA_CURRENCYINV_INS, 0 );
+      player.addCurrency( CurrencyType::Gil, 100 );
+      const bool committed = player.commitChange( [&]( Db::Transaction& )
+      {
+        player.splitItem( Bag0, 0, Bag0, 4, 2 );
+        player.removeCurrency( CurrencyType::Gil, 60 );
+        return false;
+      } );
+      auto restored = Entity::make_Player();
+      restored->initInventory();
+      auto saved = restored->getItemAt( Bag0, 0 );
+      auto count = db.queryOne( "SELECT COUNT(*) FROM charaglobalitem WHERE CharacterId = 0" );
+      db.execute( "DELETE FROM charaitemcurrency WHERE CharacterId = 0" );
+      if( committed || !saved || saved->getStackSize() != 5 || restored->getItemAt( Bag0, 4 ) ||
+          stack->getStackSize() != 5 || player.getItemAt( Bag0, 4 ) ||
+          player.getCurrency( CurrencyType::Gil ) != 100 || restored->getCurrency( CurrencyType::Gil ) != 100 ||
+          count->get< uint64_t >( 1 ) != 1 )
+        return false;
+
+      player.splitItem( Bag0, 0, Bag0, 4, 2 );
+      auto loaded = Entity::make_Player();
+      loaded->initInventory();
+      auto source = loaded->getItemAt( Bag0, 0 );
+      auto split = loaded->getItemAt( Bag0, 4 );
+      if( !source || !split || source->getUId() == split->getUId() || source->getStackSize() != 3 ||
+          split->getStackSize() != 2 || loaded->getItemAt( Bag0, 1 ) )
+        return false;
+
+      player.discardItem( Bag0, 4 );
+      player.discardItem( Bag0, 0 );
+      return true;
+    }
+
     bool checkOfflineServices()
     {
       using namespace Network::Packets::WorldPackets::Server;
@@ -1165,7 +1213,11 @@ namespace Sapphire::World::Tests
     db.execute( "INSERT INTO charaiteminventory (CharacterId, storageId) "
                 "VALUES (0, 0), (0, 2001), (0, 3207), (0, 3208), (0, 3209), (0, 3300), (0, 3500)" );
     pPlayer->initInventory();
-    bool passed = checkAwards( *pPlayer );
+    bool passed = checkStackSplit( *pPlayer );
+    if( !passed )
+      Logger::error( "Stack split, currency reload or transaction rollback failed" );
+    pPlayer->initInventory();
+    passed = passed && checkAwards( *pPlayer );
     if( passed && !checkAccessoryTabs( *pPlayer ) )
     {
       Logger::error( "Accessory armoury routing or login repair failed" );

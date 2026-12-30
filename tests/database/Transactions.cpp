@@ -51,6 +51,29 @@ static void checkTransactions( Pool& db )
   CHECK( db.execute( "DELETE FROM sapphire_tx_test" ) == 2 );
 }
 
+static void checkItemIds( Pool& db )
+{
+  // Exercise the real key definition without touching player inventory.
+  db.execute( "CREATE TEMPORARY TABLE sapphire_items LIKE charaglobalitem" );
+  db.transaction( []( Transaction& tx )
+  {
+    tx.execute( "INSERT INTO sapphire_items (CharacterId, catalogId, stack) VALUES (10, 4552, 1)" );
+    const auto first = tx.lastInsertId();
+    tx.execute( "INSERT INTO sapphire_items (CharacterId, catalogId, stack) VALUES (11, 4552, 1)" );
+    const auto second = tx.lastInsertId();
+    CHECK( first != 0 && second > first );
+    CHECK( tx.execute( "UPDATE sapphire_items SET stack = 2 WHERE itemId = " + std::to_string( first ) ) == 1 );
+    CHECK( tx.queryOne( "SELECT stack FROM sapphire_items WHERE CharacterId = 11" )->get< int >( 1 ) == 1 );
+  } );
+  bool rejected = false;
+  try
+  {
+    db.execute( "UPDATE sapphire_items SET itemId = 1" );
+  }
+  catch( const Mysql::Error& e ) { rejected = e.code() == 1062; }
+  CHECK( rejected );
+}
+
 static void checkRecovery( Pool& db, const ConnectionInfo& info )
 {
   Mysql::Connection observer( info.host, info.user, info.password, {}, info.port );
@@ -143,6 +166,7 @@ int main( int argc, char** argv ) try
   Pool db;
   CHECK( db.open( info ) );
   checkTransactions( db );
+  checkItemIds( db );
   checkRecovery( db, info );
   checkWriteBarrier( db );
   checkQueue( db );

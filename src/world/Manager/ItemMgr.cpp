@@ -193,20 +193,3 @@ Common::ContainerType ItemMgr::getContainerType( uint32_t containerId )
   }
 }
 
-uint64_t ItemMgr::getNextUId()
-{
-  // todo: fix crosstalk bug here, we're possibly creating two items of the same id
-  uint64_t charId;
-
-  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto pQR = db.queryOne( "SELECT MAX(ItemId) FROM charaglobalitem" );
-
-  if( !pQR )
-    return 0x00500001;
-
-  charId = pQR->get< uint64_t >( 1 ) + 1;
-  if( charId < 0x00500001 )
-    return 0x00500001;
-
-  return charId;
-}

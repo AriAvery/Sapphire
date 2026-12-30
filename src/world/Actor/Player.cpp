@@ -1004,6 +1004,8 @@ void Player::setGrandCompany( uint8_t gc )
 
 void Player::setGrandCompanyRankAt( uint8_t index, uint8_t rank )
 {
+  if( m_change )
+    m_change->remember( m_gcRank[ index ] );
   m_gcRank[ index ] = rank;
   Network::Util::Packet::sendGrandCompany( *this );
 }
