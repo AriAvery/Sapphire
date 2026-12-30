@@ -137,6 +137,9 @@ namespace Sapphire::World::Tests
     pPlayer->addCurrency( gil, 783 );
     if( !open() )
       return false;
+    reply( 40, { 0, 99 } );
+    if( !waitingFor( 40 ) || pPlayer->getCurrency( gil ) != 783 )
+      return false;
     std::vector< uint32_t > buy{ 0, 1, 0, 2, 783, 1, 1824 };
     buy.resize( 255 );
     reply( 40, buy );
