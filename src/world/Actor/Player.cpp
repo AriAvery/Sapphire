@@ -906,7 +906,7 @@ void Player::setLevelForClass( uint8_t level, Common::ClassJob classjob )
 
   m_classArray[ classJobIndex ] = level;
 
-  Network::Util::Packet::sendActorControlSelf( *this, getId(), ClassJobUpdate, static_cast< uint8_t >( classjob ), getLevelForClass( classjob ) );
+  Network::Util::Packet::sendActorControlSelf( *this, getId(), SetLevel, static_cast< uint8_t >( classjob ), getLevelForClass( classjob ) );
 
   Common::Service< World::WorldServer >::ref().playerEvents().jobLevelChanged.publish(
     { *this, classjob, previousLevel, level } );

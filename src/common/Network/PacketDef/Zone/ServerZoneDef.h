@@ -927,9 +927,8 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
     uint64_t Crest;
     uint32_t EntityId;
     uint32_t RestPoint;
-    uint8_t Unknown8;
-    uint8_t Unknown9;
-    uint8_t Unknown10;
+    uint16_t CurrentLevel;
+    uint8_t LevelLimit;
     uint8_t ExpansionLevel;
     uint8_t Race;
     uint8_t Tribe;
@@ -1085,9 +1084,9 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
   {
     uint8_t ClassJob;
     uint8_t __padding1;
-    uint16_t Lv;
-    uint16_t Lv1;
-    uint16_t LvSync;
+    uint16_t CurrentLevel;
+    uint16_t ClassLevel;
+    uint16_t SyncLevel;
     uint32_t Exp;
     uint32_t RestPoint;
   };
@@ -1098,8 +1097,8 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
     uint8_t Penalty;
     uint8_t Login;
     uint8_t __padding1;
-    uint16_t Lv1;
-    uint16_t Lv;
+    uint16_t CurrentLevel;
+    uint16_t ClassLevel;
     uint32_t BorrowAction[10];
     uint8_t PhysicalBonus[6];
   };

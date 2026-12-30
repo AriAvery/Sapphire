@@ -99,9 +99,9 @@ void Util::Packet::sendStatusUpdate( Entity::Player& player )
 {
   auto playerStatusUpdate = makeZonePacket< FFXIVIpcPlayerStatusUpdate >( player.getId() );
   playerStatusUpdate->data().ClassJob = static_cast< uint8_t >( player.getClass() );
-  playerStatusUpdate->data().Lv = player.getEffectiveLevel();
-  playerStatusUpdate->data().Lv1 = player.getLevel();
-  playerStatusUpdate->data().LvSync = player.getLevelSync();
+  playerStatusUpdate->data().CurrentLevel = player.getEffectiveLevel();
+  playerStatusUpdate->data().ClassLevel = player.getLevel();
+  playerStatusUpdate->data().SyncLevel = player.getLevelSync();
   playerStatusUpdate->data().Exp = player.getCurrentExp();
   playerStatusUpdate->data().RestPoint = player.getRestPoint();
 
@@ -363,8 +363,8 @@ void Util::Packet::sendChangeClass( Entity::Player& player )
   auto classInfo = makeZonePacket< FFXIVIpcChangeClass >( player.getId() );
   auto& borrowAction = player.getBorrowAction();
   classInfo->data().ClassJob = static_cast< uint8_t >( player.getClass() );
-  classInfo->data().Lv = player.getLevel();
-  classInfo->data().Lv1 = player.getEffectiveLevel();
+  classInfo->data().CurrentLevel = player.getEffectiveLevel();
+  classInfo->data().ClassLevel = player.getLevel();
   classInfo->data().Login = player.isLogin() ? 1 : 0;
   static_assert( sizeof( classInfo->data().BorrowAction ) == sizeof( borrowAction ) );
   std::memcpy( classInfo->data().BorrowAction, borrowAction.data(), sizeof( borrowAction ) );

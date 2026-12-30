@@ -30,7 +30,7 @@ namespace Sapphire::Network::ActorControl
     DefeatMsg = 0x06,
     GainExpMsg = 0x07,
 
-    ClassJobUpdate = 0x9,
+    SetLevel = 0x09, // Class or job, unsynced level
 
     LevelUpEffect = 0x0A,
 
