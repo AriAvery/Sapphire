@@ -1,0 +1,56 @@
+{
+  "version": 31,
+  "key": "Clones",
+  "name": "facility dreadnaught",
+  "arena": {"type": "cylinder", "center": [100, 220, 272], "radius": 36, "height": 20},
+  "completion": {"type": "allRequiredDefeated"},
+  "linkParticipants": true,
+  "lockout": {"enabled": false, "delayMs": 15000, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "Clones1",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 78003823,
+      "hp": 12100,
+      "flags": ["NoRoam"],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "Clones2",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 78003824,
+      "hp": 8100,
+      "flags": ["NoRoam"],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 3,
+      "name": "Clones3",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 78003825,
+      "hp": 9100,
+      "flags": ["NoRoam"],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "actions": []
+}

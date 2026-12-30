@@ -5,7 +5,9 @@
   "arena": {"type": "cylinder", "center": [117.015, -11.8147, 109.305], "radius": 59.6661, "height": 30.718},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4088065},
   "fate": {
-    "start": "immediate",
+    "start": "interaction",
+    "introDialogue": 33,
+    "startLayout": 4086684,
     "id": 195,
     "level": 26,
     "syncLevel": 31,
@@ -20,6 +22,19 @@
   "bgm": {},
   "lifecycle": {},
   "actors": [
+    {
+      "id": 2,
+      "name": "Starter",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 4086684,
+      "hp": 1,
+      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Invincible"],
+      "completionRole": "supporting",
+      "friendly": true,
+      "phases": [],
+      "subactors": []
+    },
     {
       "id": 1,
       "name": "NayokkRoh",
@@ -58,5 +73,9 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 1242, "baseId": 804, "actionId": 426, "initialDelayMs": 2000, "cooldownMs": 30000, "range": 15, "targetSelf": true},
+    {"nameId": 1242, "baseId": 804, "actionId": 490, "initialDelayMs": 5000, "cooldownMs": 14000, "range": 3, "targetSelf": true}
+  ]
 }

@@ -71,7 +71,13 @@
     }
   ],
   "ambientActions": [
-    {"nameId": 185, "actionId": 76, "cooldownMs": 8000, "range": 4, "fallbackPotency": 100}
+    {"nameId": 185, "actionId": 76, "cooldownMs": 8000, "range": 4, "fallbackPotency": 100},
+    {"nameId": 185, "baseId": 152, "actionId": 75, "initialDelayMs": 11500, "cooldownMs": 21500, "range": 3, "npcSkill": true},
+    {"nameId": 185, "baseId": 152, "actionId": 477, "initialDelayMs": 0, "cooldownMs": 22500, "range": 30, "npcSkill": true, "targetSelf": true, "hpMax": 34, "once": true},
+    {"nameId": 185, "baseId": 152, "actionId": 866, "initialDelayMs": 10000, "cooldownMs": 10000, "range": 3, "npcSkill": true, "targetSelf": true},
+    {"nameId": 186, "baseId": 154, "actionId": 119, "initialDelayMs": 8500, "cooldownMs": 10000, "range": 25, "npcSkill": true},
+    {"nameId": 752, "baseId": 932, "actionId": 119, "initialDelayMs": 8500, "cooldownMs": 10000, "range": 25, "npcSkill": true},
+    {"nameId": 752, "baseId": 932, "actionId": 121, "initialDelayMs": 12500, "cooldownMs": 19500, "range": 25, "npcSkill": true}
   ],
   "eobjs": [],
   "selectors": [],
@@ -171,20 +177,6 @@
                   "function": "finish",
                   "args": {"scene": 6}
                 }
-              }
-            }
-          },
-          {
-            "id": 3,
-            "enabled": true,
-            "condition": "hpPctLessThan",
-            "paramData": {"sourceActor": "Janremi", "hp": 35},
-            "action": {
-              "type": "fireTimepoint",
-              "timepoint": {
-                "type": "castAction",
-                "startTime": 0,
-                "data": {"sourceActor": "Janremi", "actionId": 477, "targetType": "self", "selectorName": "", "selectorIndex": 0}
               }
             }
           }

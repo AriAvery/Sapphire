@@ -71,7 +71,7 @@
         "baseInfo": {
           "instanceId": 5112969,
           "baseId": 3390,
-          "nameId": 3166,
+          "nameId": 3168,
           "position": [-30.4667, 8.92136, 849.671],
           "rotation": 0,
           "level": 48,
@@ -104,7 +104,7 @@
         "baseInfo": {
           "instanceId": 5112977,
           "baseId": 3390,
-          "nameId": 3166,
+          "nameId": 3168,
           "position": [-30.1513, 8.92136, 856.251],
           "rotation": 0,
           "level": 48,
@@ -137,7 +137,7 @@
         "baseInfo": {
           "instanceId": 5112962,
           "baseId": 3524,
-          "nameId": 3172,
+          "nameId": 3175,
           "position": [-22.8536, 8.92136, 851.645],
           "rotation": 0,
           "level": 48,
@@ -170,7 +170,7 @@
         "baseInfo": {
           "instanceId": 5112979,
           "baseId": 3524,
-          "nameId": 3172,
+          "nameId": 3175,
           "position": [-24.2443, 8.92136, 853.015],
           "rotation": 0,
           "level": 48,
@@ -203,7 +203,7 @@
         "baseInfo": {
           "instanceId": 5112980,
           "baseId": 3524,
-          "nameId": 3172,
+          "nameId": 3175,
           "position": [-24.211, 8.92136, 850.144],
           "rotation": 0,
           "level": 48,

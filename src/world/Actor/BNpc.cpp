@@ -562,6 +562,9 @@ float BNpc::getCurrentSpeed() const
   if( getTerritoryTypeId() == 160 && getBNpcBaseId() == 2289 && getState() == Entity::BNpcState::Combat )
     return getWalkSpeed();
   auto state = getState();
+  // The Dominion is over 350 yalms away. Allow time for the bend in the pass.
+  if( state == BNpcState::Retreat && getFateId() == 505 && getBNpcNameId() == 655 && hasFlag( Untargetable ) )
+    return 9.5f;
   bool isRunning = state == Entity::BNpcState::Retreat || state == Entity::BNpcState::Combat || !m_buddyOwner.expired();
   return isRunning ? getRunSpeed() : getWalkSpeed();
 }
@@ -1055,10 +1058,9 @@ void BNpc::onTick()
   if( isAlive() && getMp() < getMaxMp() && !hasModifier( ParamModifier::MpRestRegenSuppressed ) )
     restoreMP( getMaxMp() / 50 + 1 );
 
-  if( m_state == BNpcState::Retreat )
-  {
+  // A scripted departure after victory is not a combat reset.
+  if( m_state == BNpcState::Retreat && !( getFateId() == 505 && getBNpcNameId() == 655 && hasFlag( Untargetable ) ) )
     restHp();
-  }
 }
 
 void BNpc::update( uint64_t tickCount )
@@ -1080,15 +1082,10 @@ void BNpc::update( uint64_t tickCount )
 
 void BNpc::restHp()
 {
-  if( m_hp < getMaxHp() )
-  {
-    auto addHp = static_cast< uint32_t >( getMaxHp() * 0.1f + 1 );
-
-    if( m_hp + addHp < getMaxHp() )
-      m_hp += addHp;
-    else
-      m_hp = getMaxHp();
-  }
+  // Behemoth has already lost half its health by the time it reaches the Dominion.
+  const auto cap = getFateId() == 506 && getBNpcNameId() == 655 ? getMaxHp() / 2 : getMaxHp();
+  if( m_hp < cap )
+    m_hp = std::min( cap, m_hp + static_cast< uint32_t >( getMaxHp() * 0.1f + 1 ) );
 
   Network::Util::Packet::sendHudParam( *this );
 }
@@ -1675,7 +1672,11 @@ void BNpc::autoAttack( CharaPtr pTarget )
   if( now < m_lastAttack + interval )
     return;
 
-  if( Common::Service< World::Manager::ActionMgr >::ref().handleTargetedAction( *this, m_autoAttackId, pTarget->getId(), 0 ) )
+  // These FATE attacks have no LUT potency. Preserve the strength of the default swing.
+  const bool fateSwing = getFateId() && ( m_autoAttackId == 777 || m_autoAttackId == 878 || m_autoAttackId == 1325 );
+  const uint16_t fallbackPotency = fateSwing ? 110 : 0;
+  if( Common::Service< World::Manager::ActionMgr >::ref().handleTargetedAction( *this, m_autoAttackId, pTarget->getId(), 0,
+                                                                              fallbackPotency ) )
     m_lastAttack = now;
 }
 

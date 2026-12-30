@@ -258,6 +258,23 @@
   "mechanics": {
     "duty": "QuestBattleObjectives"
   },
+  "ambientActions": [
+    {"nameId": 2200, "baseId": 1647, "actionId": 866, "initialDelayMs": 24200, "cooldownMs": 38100, "range": 3, "fallbackPotency": 95},
+    {"nameId": 2199, "baseId": 1648, "actionId": 147, "initialDelayMs": 1500, "cooldownMs": 27250, "range": 25, "fallbackPotency": 95},
+    {"nameId": 2199, "baseId": 1648, "actionId": 144, "initialDelayMs": 2200, "cooldownMs": 9000, "range": 25, "fallbackPotency": 95},
+    {"nameId": 2199, "baseId": 1648, "actionId": 156, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 25, "fallbackPotency": 65},
+    {"nameId": 2199, "baseId": 1648, "actionId": 141, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 25, "fallbackPotency": 95},
+    {"nameId": 2199, "baseId": 1648, "actionId": 142, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 25, "fallbackPotency": 95},
+    {"nameId": 2199, "baseId": 1648, "actionId": 148, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 25, "fallbackPotency": 95},
+    {"nameId": 2198, "baseId": 1649, "actionId": 31, "initialDelayMs": 6200, "cooldownMs": 58899, "range": 4, "fallbackPotency": 65},
+    {"nameId": 2198, "baseId": 1649, "actionId": 35, "initialDelayMs": 10800, "cooldownMs": 13300, "range": 4, "fallbackPotency": 65},
+    {"nameId": 2198, "baseId": 1649, "actionId": 33, "initialDelayMs": 24500, "cooldownMs": 9500, "range": 4, "fallbackPotency": 65},
+    {"nameId": 2197, "baseId": 2200, "actionId": 1330, "initialDelayMs": 13600, "cooldownMs": 16100, "range": 3, "fallbackPotency": 65},
+    {"nameId": 2196, "baseId": 2202, "actionId": 341, "initialDelayMs": 1500, "cooldownMs": 7350, "range": 3, "fallbackPotency": 65},
+    {"nameId": 2200, "baseId": 1647, "actionId": 83, "initialDelayMs": 9000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 2200, "baseId": 1647, "actionId": 477, "initialDelayMs": 18000, "cooldownMs": 22500, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 2199, "baseId": 1648, "actionId": 157, "initialDelayMs": 18000, "cooldownMs": 30500, "range": 30, "npcSkill": true, "targetSelf": true}
+  ],
   "director": {
     "name": "Duty",
     "phases": [

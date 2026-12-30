@@ -1,7 +1,7 @@
 {
   "version": 31,
   "key": "Icebound",
-  "name": "dove aevis",
+  "name": "Hrimthurs",
   "arena": {
     "type": "cylinder",
     "center": [
@@ -28,79 +28,20 @@
   "selectors": [],
   "mechanics": {},
   "actors": [
-    {
-      "id": 1,
-      "name": "Icebound1",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 70002728,
-      "hp": 4437,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    },
-    {
-      "id": 2,
-      "name": "Icebound2",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 70002729,
-      "hp": 3550,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    },
-    {
-      "id": 3,
-      "name": "Icebound3",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 70002730,
-      "hp": 3550,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    }
+    {"id": 1, "name": "Icebound1", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002728, "hp": 17651, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 2, "name": "Icebound2", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002729, "hp": 3444, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 3, "name": "Icebound3", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002730, "hp": 12917, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []}
   ],
   "actions": [
-    {
-      "nameId": 3035,
-      "actionId": 3455,
-      "cooldownMs": 13000,
-      "range": 40,
-      "fallbackPotency": 115,
-      "initialDelayMs": 4000,
-      "targetSelf": true
-    },
-    {
-      "nameId": 3037,
-      "actionId": 3093,
-      "cooldownMs": 13000,
-      "range": 25,
-      "fallbackPotency": 115,
-      "initialDelayMs": 6000,
-      "target": "randomPlayer"
-    }
+    {"nameId": 3031, "baseId": 3359, "actionId": 3259, "initialDelayMs": 5600, "cooldownMs": 10800, "range": 8, "fallbackPotency": 120, "targetSelf": true},
+    {"nameId": 3031, "baseId": 3359, "actionId": 3258, "initialDelayMs": 11500, "cooldownMs": 16300, "range": 8, "fallbackPotency": 130, "targetSelf": true},
+    {"nameId": 3026, "baseId": 3385, "actionId": 3156, "initialDelayMs": 6500, "cooldownMs": 14000, "range": 9, "fallbackPotency": 150, "targetSelf": true},
+    {"nameId": 3033, "baseId": 3376, "actionId": 937, "initialDelayMs": 2600, "cooldownMs": 12000, "range": 7, "fallbackPotency": 120, "targetSelf": true},
+    {"nameId": 3033, "baseId": 3376, "actionId": 936, "initialDelayMs": 11000, "cooldownMs": 15000, "range": 4, "fallbackPotency": 115}
+  ],
+  "combatProfiles": [
+    {"nameId": 3031, "baseId": 3359, "autoAttackId": 872, "intervalMs": 3000, "range": 3},
+    {"nameId": 3026, "baseId": 3385, "autoAttackId": null, "intervalMs": 3000, "range": 3},
+    {"nameId": 3033, "baseId": 3376, "autoAttackId": 872, "intervalMs": 3000, "range": 3}
   ]
 }

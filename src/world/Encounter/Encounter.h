@@ -107,6 +107,13 @@ namespace Sapphire::World::Encounter
     uint32_t hpMax;
     bool targetSelf;
     bool randomPlayer{ false };
+    bool npcSkill{ false };
+    uint32_t afterAction{ 0 };
+    std::vector< uint32_t > assistBases;
+    std::vector< uint32_t > allyBases;
+    bool includePlayer{ false };
+    uint32_t allyHpMax{ 100 };
+    uint16_t skipStatus{ 0 };
     uint16_t fallbackPotency{ 0 };
     uint32_t hpMin{ 0 };
     bool once{ false };
@@ -127,6 +134,8 @@ namespace Sapphire::World::Encounter
   struct EncounterActionState
   {
     uint64_t due{ 0 };
+    uint64_t triggerAt{ 0 };
+    Action::ActionPtr triggerCast;
     size_t index{ 0 };
   };
 
@@ -161,6 +170,8 @@ namespace Sapphire::World::Encounter
     bool enabled{ true };
     FateStart start{ FateStart::Immediate };
     uint32_t startLayout{ 0 };
+    uint32_t introDialogue{ 0 };
+    uint32_t activeDialogue{ 0 };
     uint32_t trackHpLayout{ 0 };
     uint32_t escortPathId{ 0 };
     uint32_t goal{ 0 };
@@ -354,7 +365,15 @@ namespace Sapphire::World::Encounter
     void setStartTime( uint64_t startTime );
 
     Entity::EventObjectPtr getAvailableDevice() const;
-    bool activateDevice( const std::string& name );
+    std::optional< Common::Vector3 > hullbreakerShelter( unsigned slot ) const;
+    std::optional< Common::Vector3 > krakenCrossing( const Common::Vector3& from, const Common::Vector3& to ) const;
+    std::optional< Common::Vector3 > waterspoutHazard() const;
+    std::optional< Common::Vector3 > tamTaraDestination( uint32_t playerId ) const;
+    std::optional< Common::Vector3 > cloudcover() const;
+    bool fireBertha( unsigned index, Entity::Player& gunner );
+    std::optional< Common::Vector3 > snowcloakGoal( uint32_t playerId ) const;
+    bool behindIcicle( const Common::Vector3& pos ) const;
+    bool activateDevice( const std::string& name, Entity::Player* player = nullptr );
     EncounterStatus getStatus() const;
 
     void setStatus( EncounterStatus status );
@@ -448,6 +467,9 @@ namespace Sapphire::World::Encounter
   protected:
     void runLifecycle( const std::string& event );
     size_t m_nextWave{ 0 };
+    uint64_t m_odinWarnAt{ 0 };
+    uint64_t m_odinNextAt{ 0 };
+    std::vector< std::weak_ptr< Entity::Chara > > m_odinTargets;
     uint64_t m_waveDeadline{ 0 };
     uint64_t m_nextConsume{ 0 };
     uint32_t m_consumingLayout{ 0 };
@@ -469,6 +491,64 @@ namespace Sapphire::World::Encounter
       unsigned phase{};
       std::vector< Entity::BNpcPtr > bombs;
     } m_bray;
+
+    struct HalataliHardState
+    {
+      Action::ActionPtr cast, wall;
+      Entity::EventObjectPtr device;
+      std::vector< Entity::CharaPtr > bound;
+      uint64_t eyeAt{}, roarAt{};
+      unsigned orbs{}, roars{}, scepter{};
+    } m_halatali;
+    void updateHalataliHard( uint64_t now );
+    void releaseStandstill();
+    struct Snowcloak;
+    std::shared_ptr< Snowcloak > m_snow;
+    void updateSnowcloak( uint64_t now );
+    void resetSnowcloak();
+    struct VigilHard;
+    std::shared_ptr< VigilHard > m_vigilHard;
+    void updateVigilHard( uint64_t now );
+    struct TamTaraHard;
+    std::shared_ptr< TamTaraHard > m_crypt;
+    void updateTamTaraHard( uint64_t now );
+    void resetTamTaraHard();
+    struct HullbreakerState
+    {
+      uint64_t hungryAt{}, thumpAt{}, feedAt{};
+      unsigned trees{}, meals{}, thumps{};
+      Entity::EventObjectPtr tree;
+      uint64_t diveAt{}, breachAt{}, rippleAt{}, spittleAt{}, bubbleAt{}, whirlAt{};
+      Common::Vector3 breach{};
+      unsigned ripple{}, spit{}, dives{};
+      bool submerged{};
+      std::map< uint32_t, uint64_t > trapped;
+      std::map< uint32_t, uint64_t > crossing;
+      std::weak_ptr< Entity::Chara > marked, seized;
+      uint64_t stormAt{}, inkAt{}, hurlAt{}, tentacleAt{};
+      Common::Vector3 storm{};
+      unsigned storms{}, tentacles{};
+      bool placed{};
+    } m_isle;
+    void updateHullbreaker( uint64_t now );
+    void updateSjoorm( Entity::BNpc& worm, uint64_t now );
+    void updateKraken( uint64_t now );
+    void resetHullbreaker();
+    bool dropBanana( const std::string& name, Entity::Player& player );
+
+    struct LostCityState
+    {
+      std::weak_ptr< Entity::Chara > prey, marked;
+      Entity::BNpcPtr wamoura;
+      Action::ActionPtr cast, groundCast;
+      Common::Vector3 groundPos{};
+      uint64_t inhaleAt{}, devourAt{}, digestAt{}, dustAt{}, addAt{}, omenAt{}, pulseAt{}, expiresAt{}, gateUntil{};
+      unsigned consumed{}, opened{}, stacks{};
+      bool airborne{}, revealed{};
+    } m_city;
+    void updateLostCity( uint64_t now );
+    void resetLostCity();
+    bool openLostGate( const std::string& name, Entity::Player& player );
     void updateAmdapor();
 
     struct
@@ -526,6 +606,25 @@ namespace Sapphire::World::Encounter
     void updateCuttersCry( uint64_t time );
     void updateAsh( uint64_t time );
     void updateBrayfloxHard( uint64_t time );
+    struct Gungnir
+    {
+      struct Spear
+      {
+        Entity::BNpcPtr actor;
+        uint64_t fieldAt;
+        std::map< uint32_t, std::weak_ptr< Entity::Player > > victims;
+      };
+      Action::ActionPtr cast;
+      uint64_t impactAt{};
+      uint64_t nextTick{};
+      bool triple{};
+      std::vector< Common::Vector3 > landings;
+      std::vector< Spear > spears;
+    };
+    Gungnir m_gungnir;
+    void armGungnir( Entity::BNpc& odin, uint64_t time );
+    void updateGungnir( uint64_t time );
+    void clearGungnir();
     void updateActions( uint64_t time );
     void assistParticipants();
     bool loadEncounterShape( const std::string& path );

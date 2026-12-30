@@ -1,0 +1,17 @@
+{
+  "steps": [
+    {"encounter": "Vanguard"},
+    {"encounter": "Repurposers"},
+    {"encounter": "Avengers"},
+    {"encounter": "Regula", "sequence": 1},
+    {"objects": ["Transfer1"], "checkpoint": [28, 210, 220], "destination": [28, 210, 220]},
+    {"encounter": "Bioculture", "open": ["sgvf_a2d1_b0686"]},
+    {"encounter": "Clones", "open": ["sgvf_a2d1_b0686_1"]},
+    {"encounter": "Harmachis", "sequence": 2},
+    {"objects": ["Transfer2"], "checkpoint": [230, -96, -155], "destination": [230, -96, -155]},
+    {"encounter": "Ascians", "sequence": 3},
+    {"objects": ["Transfer3"], "checkpoint": [230, -456, 96], "destination": [230, -456, 96]},
+    {"encounter": "AscianPrime", "sequence": 4}
+  ],
+  "treasure": []
+}

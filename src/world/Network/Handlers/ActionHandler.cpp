@@ -26,8 +26,6 @@ void Sapphire::Network::GameConnection::actionRequest( const Packets::FFXIVARR_P
   const auto actionId = packet.data().ActionKey;
   const auto requestId = packet.data().RequestId;
   const auto targetId = packet.data().Target;
-  const auto itemSourceSlot = packet.data().Arg & 0x0000FFFF;
-  const auto itemSourceContainer = static_cast< uint16_t >( ( packet.data().Arg >> 16 ) & 0xFFFF );
 
   PlayerMgr::sendDebug( player, "Skill type: {0}, requestId: {1}, actionId: {2}, targetId: {3}", type, requestId, actionId, targetId );
 
@@ -62,7 +60,17 @@ void Sapphire::Network::GameConnection::actionRequest( const Packets::FFXIVARR_P
 
     case Common::ActionKind::ACTION_KIND_ITEM:
     {
-      actionMgr.handleItemAction( player, actionId, itemSourceSlot, itemSourceContainer, requestId );
+      // Item actions use one slot number across all four bags. Hotbar actions can omit it.
+      constexpr uint16_t slotsPerBag = 25;
+      const auto slot = packet.data().Arg;
+      if( slot == UINT16_MAX )
+      {
+        actionMgr.handleItemAction( player, actionId, UINT16_MAX, UINT16_MAX, requestId );
+      }
+      else if( slot < ( Bag3 + 1 ) * slotsPerBag )
+      {
+        actionMgr.handleItemAction( player, actionId, slot % slotsPerBag, slot / slotsPerBag, requestId );
+      }
       break;
     }
 

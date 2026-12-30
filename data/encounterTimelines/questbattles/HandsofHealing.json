@@ -267,7 +267,7 @@
                   "function": "heal",
                   "args": {
                     "caster": "RayaOSenna",
-                    "targets": ["player", "RayaOSenna", "ARuhnSenna", "Servant"],
+                    "targets": ["player", "RayaOSenna", "ARuhnSenna", "Servant", "Ether1", "Ether2"],
                     "belowPercent": 70,
                     "actionId": 120
                   }
@@ -291,7 +291,7 @@
                   "function": "heal",
                   "args": {
                     "caster": "ARuhnSenna",
-                    "targets": ["player", "RayaOSenna", "ARuhnSenna", "Servant"],
+                    "targets": ["player", "RayaOSenna", "ARuhnSenna", "Servant", "Ether1", "Ether2"],
                     "belowPercent": 70,
                     "actionId": 120
                   }
@@ -560,7 +560,25 @@
     {"nameId": 1422, "actionId": 127, "range": 25, "cooldownMs": 5000, "initialDelayMs": 3500},
     {"nameId": 1423, "actionId": 127, "range": 25, "cooldownMs": 5000, "initialDelayMs": 3500},
     {"nameId": 4184, "actionId": 75, "range": 5, "cooldownMs": 5000, "initialDelayMs": 3500},
-    {"nameId": 4187, "actionId": 4182, "range": 25, "cooldownMs": 12000, "initialDelayMs": 3500}
+    {"nameId": 4187, "actionId": 4182, "range": 25, "cooldownMs": 12000, "initialDelayMs": 3500},
+    {"nameId": 1422, "baseId": 4255, "actionId": 135, "initialDelayMs": 2000, "cooldownMs": 18000, "range": 30, "npcSkill": true, "support": {"bases": [4238], "hpMax": 54}},
+    {"nameId": 1423, "baseId": 4256, "actionId": 135, "initialDelayMs": 2000, "cooldownMs": 18000, "range": 30, "npcSkill": true, "support": {"bases": [4238], "hpMax": 54}},
+    {"nameId": 1422, "baseId": 4255, "actionId": 129, "initialDelayMs": 3000, "cooldownMs": 26000, "range": 30, "npcSkill": true, "support": {"bases": [4237, 4255, 4256], "skipStatus": 151}},
+    {"nameId": 1422, "baseId": 4255, "actionId": 137, "initialDelayMs": 4000, "cooldownMs": 18000, "range": 30, "npcSkill": true, "support": {"player": true, "hpMax": 79, "skipStatus": 158}},
+    {"nameId": 1423, "baseId": 4256, "actionId": 129, "initialDelayMs": 3000, "cooldownMs": 26000, "range": 30, "npcSkill": true, "support": {"bases": [4255, 4256], "player": true, "skipStatus": 151}},
+    {"nameId": 1423, "baseId": 4256, "actionId": 137, "initialDelayMs": 4000, "cooldownMs": 18000, "range": 30, "npcSkill": true, "support": {"bases": [4237, 4255], "player": true, "hpMax": 79, "skipStatus": 158}},
+    {"nameId": 4185, "baseId": 4236, "actionId": 736, "initialDelayMs": 12500, "cooldownMs": 90000, "range": 6, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4184, "baseId": 4237, "actionId": 76, "initialDelayMs": 12500, "cooldownMs": 20000, "range": 3, "npcSkill": true},
+    {"nameId": 4184, "baseId": 4237, "actionId": 78, "initialDelayMs": 13500, "cooldownMs": 24500, "range": 3, "npcSkill": true},
+    {"nameId": 4184, "baseId": 4237, "actionId": 82, "initialDelayMs": 14500, "cooldownMs": 44500, "range": 3, "npcSkill": true},
+    {"nameId": 4184, "baseId": 4237, "actionId": 83, "initialDelayMs": 9000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1422, "baseId": 4255, "actionId": 119, "initialDelayMs": 8500, "cooldownMs": 10000, "range": 25, "npcSkill": true},
+    {"nameId": 1422, "baseId": 4255, "actionId": 138, "initialDelayMs": 18000, "cooldownMs": 84000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1422, "baseId": 4255, "actionId": 139, "initialDelayMs": 12500, "cooldownMs": 16000, "range": 8, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1423, "baseId": 4256, "actionId": 119, "initialDelayMs": 8500, "cooldownMs": 10000, "range": 25, "npcSkill": true},
+    {"nameId": 1423, "baseId": 4256, "actionId": 132, "initialDelayMs": 12500, "cooldownMs": 32500, "range": 25, "npcSkill": true},
+    {"nameId": 1423, "baseId": 4256, "actionId": 138, "initialDelayMs": 18000, "cooldownMs": 84000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 1423, "baseId": 4256, "actionId": 139, "initialDelayMs": 13500, "cooldownMs": 16000, "range": 8, "npcSkill": true, "targetSelf": true}
   ],
   "combatProfiles": [
     {"nameId": 4185, "autoAttackId": 1461, "range": 3},

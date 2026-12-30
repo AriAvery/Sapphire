@@ -1,11 +1,12 @@
 {
+  "scriptedDirector": true,
   "steps": [
     {
       "encounter": "ChudoYudo",
       "optional": [
         "Gatehouse"
       ],
-      "sequence": 2,
+      "objectiveMask": 1,
       "open": [
         "sgbg_r1d1_t1_fwal1"
       ],
@@ -20,7 +21,7 @@
       "optional": [
         "Barracks"
       ],
-      "sequence": 4,
+      "objectiveMask": 3,
       "open": [
         "sgbg_r1d1_t1_fwal1_1"
       ],
@@ -37,7 +38,6 @@
       "optional": [
         "Strongroom"
       ],
-      "sequence": 5,
       "open": [
         "Strongroomgate"
       ],
@@ -49,7 +49,7 @@
     },
     {
       "encounter": "Isgebind",
-      "sequence": 6
+      "objectiveMask": 7
     }
   ],
   "treasure": [

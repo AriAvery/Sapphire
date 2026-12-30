@@ -5,7 +5,9 @@
   "arena": {"type": "cylinder", "center": [140.841, 40.4793, 47.4943], "radius": 50.0, "height": 10.0},
   "completion": {"type": "defeatCount", "count": 12},
   "fate": {
-    "start": "immediate",
+    "start": "interaction",
+    "introDialogue": 43,
+    "startLayout": 4104259,
     "id": 249,
     "level": 4,
     "syncLevel": 9,
@@ -20,6 +22,19 @@
   "bgm": {},
   "lifecycle": {},
   "actors": [
+    {
+      "id": 2,
+      "name": "Starter",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 4104259,
+      "hp": 1,
+      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Invincible"],
+      "completionRole": "supporting",
+      "friendly": true,
+      "phases": [],
+      "subactors": []
+    },
     {
       "id": 1,
       "name": "Rivertoad",
@@ -74,5 +89,12 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 349, "baseId": 313, "actionId": 1006, "initialDelayMs": 6000, "cooldownMs": 18000, "range": 6, "targetSelf": true},
+    {"nameId": 349, "baseId": 313, "actionId": 976, "initialDelayMs": 2000, "cooldownMs": 9000, "range": 3}
+  ],
+  "combatProfiles": [
+    {"nameId": 349, "baseId": 313, "autoAttackId": 872, "range": 3, "intervalMs": 3000}
+  ]
 }

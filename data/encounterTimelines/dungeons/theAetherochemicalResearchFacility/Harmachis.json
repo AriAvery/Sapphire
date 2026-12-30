@@ -1,0 +1,34 @@
+{
+  "version": 31,
+  "key": "Harmachis",
+  "name": "Harmachis",
+  "arena": {"type": "cylinder", "center": [246, 225, 272], "radius": 36, "height": 20},
+  "completion": {"type": "allRequiredDefeated"},
+  "linkParticipants": true,
+  "lockout": {"enabled": false, "delayMs": 15000, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "Harmachis1",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 78003826,
+      "hp": 142000,
+      "flags": ["NoRoam"],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "actions": [
+    {"nameId": 3821, "actionId": 4325, "cooldownMs": 14000, "range": 100, "fallbackPotency": 125, "initialDelayMs": 4500, "target": "randomPlayer"},
+    {"nameId": 3821, "actionId": 4326, "cooldownMs": 16000, "range": 40, "fallbackPotency": 125, "initialDelayMs": 8700, "targetSelf": true},
+    {"nameId": 3821, "actionId": 4327, "cooldownMs": 18000, "range": 12, "fallbackPotency": 125, "initialDelayMs": 12900, "targetSelf": true}
+  ]
+}

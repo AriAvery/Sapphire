@@ -61,6 +61,13 @@ private:
     if( result.numOfResults >= 2 && result.results.size() >= result.numOfResults && !result.getResult( 0 ) )
     {
       command = result.getResult( 1 );
+      // An unsupported command is not an exit or a rejected purchase. Refresh
+      // the full list, including its original oldest-first buyback ordering.
+      if( command < 1 || command > 3 )
+      {
+        showShop( player, shop, shops.getGilShopList( player, shop ) );
+        return;
+      }
       if( result.numOfResults == 255 && ( command == 1 || command == 2 ) )
       {
         index = result.getResult( 3 );

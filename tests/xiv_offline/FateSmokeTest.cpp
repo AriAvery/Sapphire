@@ -6,8 +6,12 @@
 #include <fstream>
 
 #include <Actor/EventObject.h>
+#include <Database/DatabaseDef.h>
+#include <Inventory/Item.h>
 #include <Navi/NaviProvider.h>
 #include <AI/Controller/Controller.h>
+#include <AI/EnemySkills.h>
+#include <Action/Action.h>
 #include <Actor/Player.h>
 #include <Event/EventDefs.h>
 #include <Manager/EventMgr.h>
@@ -93,11 +97,31 @@ namespace Sapphire::World::Manager
         m_tp = 1000;
       }
     };
+    const auto checkPrize = []( Fate& fate, Entity::Player& player, uint64_t score, uint32_t item, uint32_t count,
+                               std::vector< ItemPtr >& prizeStacks ) {
+      auto& config = fate.definition.fate;
+      const auto saved = config;
+      config.exp = config.gil = config.seals = 0;
+      fate.reward( player, score );
+      config = saved;
+      auto stack = player.getItemAt( Common::Bag0, 0 );
+      if( stack && stack->getId() == item && !player.getCharacterId() &&
+          std::find( prizeStacks.begin(), prizeStacks.end(), stack ) == prizeStacks.end() )
+        prizeStacks.push_back( stack );
+      return count ? stack && stack->getId() == item && stack->getStackSize() == count : !stack;
+    };
+    const auto cleanupPrizeStacks = []( const std::vector< ItemPtr >& prizeStacks ) {
+      auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
+      for( const auto& stack : prizeStacks )
+        db.execute( "DELETE FROM charaglobalitem WHERE CharacterId = 0 AND catalogId = " +
+                    std::to_string( stack->getId() ) + " AND itemId = " + std::to_string( stack->getUId() ) );
+    };
     auto pPlayer = std::make_shared< TestPlayer >();
     pPlayer->setId( 0x10000123 );
     pPlayer->setTerritoryId( territory.getGuId() );
     const auto now = Common::Util::getTimeMs();
     const auto baseline = territory.getBNpcs().size();
+    bool matchingActionRule = false;
     struct ExpectedBaseExp
     {
       uint32_t id;
@@ -151,6 +175,21 @@ namespace Sapphire::World::Manager
             return false;
           pRotation->start( fate, now );
         }
+        if( fate.config().introDialogue && !fate.config().escortPathId )
+        {
+          auto starter = fate.pEncounter->getBNpc( fate.config().startLayout );
+          if( fate.status != Common::FateStatus::Preparing || !starter || !starter->isAlive() )
+            return false;
+          pPlayer->setPos( starter->getPos(), false );
+          fate.participants[ pPlayer->getId() ].initialized = true;
+          pRotation->handleCommand( *pPlayer, PacketCommand::FATE_START, id, starter->getId() );
+          fate.participants.erase( pPlayer->getId() );
+          if( fate.status != Common::FateStatus::Active )
+          {
+            Logger::error( "Regional FATE {} could not be accepted at layout {}", id, fate.config().startLayout );
+            return false;
+          }
+        }
         if( auto collection = fate.config().collection )
         {
           auto collector = fate.pEncounter->getBNpc( fate.config().startLayout );
@@ -167,7 +206,57 @@ namespace Sapphire::World::Manager
           gatherer->setPos( collector->getPos(), false );
           pRotation->updatePlayer( fate, *gatherer );
           pRotation->handleCommand( *gatherer, PacketCommand::FATE_INIT_RETURN, id, 0 );
-          pRotation->start( fate, now );
+          if( id == 556 )
+          {
+            auto& events = Common::Service< EventMgr >::ref();
+            auto select = [ & ]( uint32_t target ) {
+              gatherer->changeTarget( target );
+              pRotation->updatePlayer( fate, *gatherer );
+              return gatherer->getEvent( Common::FATE_DIRECTOR_ID );
+            };
+            auto away = collector->getPos();
+            away.x += 8.f;
+            gatherer->setPos( away, false );
+            if( select( collector->getId() ) )
+              return false;
+            gatherer->setPos( collector->getPos(), false );
+            if( select( collector->getId() + 1 ) )
+              return false;
+            auto prompt = select( collector->getId() );
+            if( !prompt || !prompt->hasPlayedScene() || prompt->getActorId() != collector->getId() ||
+                !prompt->getScenePlayParams()->getParams( Fate::Introduction ) )
+              return false;
+            events.handleReturnEventScene( *gatherer, Common::FATE_DIRECTOR_ID, Fate::Introduction, 0, 0, {} );
+            if( fate.status != Common::FateStatus::Preparing || select( collector->getId() ) ||
+                select( Common::INVALID_GAME_OBJECT_ID ) || !select( collector->getId() ) )
+              return false;
+            pRotation->handleCommand( *gatherer, PacketCommand::FATE_START, id, collector->getId() );
+            events.handleReturnEventScene( *gatherer, Common::FATE_DIRECTOR_ID, Fate::Introduction, 0, 0, {} );
+            if( fate.status != Common::FateStatus::Active )
+              return false;
+            Logger::info( "Core Blimey target, decline, retry and accept passed" );
+          }
+          else if( id == 180 || id == 472 )
+          {
+            auto& events = Common::Service< EventMgr >::ref();
+            pRotation->interact( *gatherer );
+            auto away = collector->getPos();
+            away.x += 8.f;
+            gatherer->setPos( away, false );
+            events.handleReturnEventScene( *gatherer, Common::FATE_DIRECTOR_ID, Fate::Introduction, 0, 0, {} );
+            if( fate.status != Common::FateStatus::Preparing )
+              return false;
+            gatherer->setPos( collector->getPos(), false );
+            pRotation->interact( *gatherer );
+            events.handleReturnEventScene( *gatherer, Common::FATE_DIRECTOR_ID, Fate::Introduction, 0, 0, {} );
+            if( fate.status != Common::FateStatus::Active )
+            {
+              Logger::error( "Plain FATE introduction {} failed to start", id );
+              return false;
+            }
+          }
+          else
+            pRotation->start( fate, now );
           if( fate.objects.size() != collection->positions.size() || fate.objects.empty() ||
               gatherer->getFateId() != id )
             return false;
@@ -187,6 +276,19 @@ namespace Sapphire::World::Manager
               node = fate.objects.begin();
           }
           gatherer->setPos( collector->getPos(), false );
+          if( id == 556 )
+          {
+            pRotation->updatePlayer( fate, *gatherer );
+            auto request = gatherer->getEvent( Common::FATE_DIRECTOR_ID );
+            if( !request || request->getActorId() != collector->getId() ||
+                !request->hasPlayedScene() || !request->getScenePlayParams()->getParams( Fate::Request ) )
+              return false;
+            Common::Service< EventMgr >::ref().handleReturnEventScene(
+                *gatherer, Common::FATE_DIRECTOR_ID, Fate::Request, 0, 0, {} );
+            pRotation->updatePlayer( fate, *gatherer );
+            if( gatherer->getEventCount() )
+              return false;
+          }
           if( !fate.deliver( *gatherer, collector->getId(), collection->item, fate.config().goal, now ) )
             return false;
           pRotation->clearPlayer( *gatherer );
@@ -198,6 +300,14 @@ namespace Sapphire::World::Manager
             return false;
           if( defender && !pBoss->hateListHasActor( defender ) )
             return false;
+          if( id == 331 )
+          {
+            auto sergeant = fate.pEncounter->getBNpc( fate.config().startLayout );
+            if( !sergeant || !sergeant->isAlive() || sergeant->getAutoAttackId() != 870 ||
+                sergeant->hateListGetHighest() != pBoss ||
+                !pBoss->hateListHasActor( sergeant ) || sergeant->hasFlag( Entity::AutoAttackDisabled ) )
+              return false;
+          }
           pPlayer->setPos( pBoss->getPos(), false );
           if( !fate.inRange( *pPlayer ) )
             return false;
@@ -215,6 +325,16 @@ namespace Sapphire::World::Manager
                 enemies.push_back( npc );
             if( enemies.empty() )
               return false;
+            if( std::any_of( enemies.begin(), enemies.end(), [ & ]( const auto& npc )
+            {
+              auto action = fate.definition.actions.find( npc->getBNpcNameId() );
+              return action != fate.definition.actions.end() &&
+                     std::any_of( action->second.begin(), action->second.end(), [ & ]( const auto& rule )
+                     {
+                       return rule.baseId == npc->getBNpcBaseId();
+                     } );
+            } ) )
+              matchingActionRule = true;
             if( id == 349 )
             {
               auto ally = fate.pEncounter->getBNpc( 4103559 );
@@ -332,6 +452,8 @@ namespace Sapphire::World::Manager
           return false;
       }
     }
+    if( !matchingActionRule )
+      return false;
     for( const auto& expected : expectedBaseExp )
       if( !expected.seen )
       {
@@ -490,12 +612,462 @@ namespace Sapphire::World::Manager
         return false;
       pMgr->finish( fate, now + 300000, true );
       pMgr->remove( fate );
-      if( pMgr->eligible( fate, now + 300001 ) || pMgr->eligible( fate, fate.nextStart ) != fate.config().enabled ||
+      // Central Shroud 672 reserves the arena for 673, which cannot roll on its own.
+      if( id == 672 )
+      {
+        if( !pMgr->m_followUps.count( 673 ) || pMgr->eligible( fate, fate.nextStart ) )
+          return false;
+        pMgr->m_followUps.erase( 673 );
+      }
+      const bool canRoll = fate.config().enabled && id != 673;
+      if( pMgr->eligible( fate, now + 300001 ) || pMgr->eligible( fate, fate.nextStart ) != canRoll ||
           territory.getBNpcs().size() != baseline )
         return false;
       fate.nextStart = 0;
     }
     Logger::info( "Central Shroud FATE timeline smoke tests passed" );
+
+    {
+      // The regional loop can leave a failed encounter cooldown or pending Behemoth sequel behind.
+      auto pBehemothZone = Common::Service< TerritoryMgr >::ref().getTerritoryByTypeId( 155 );
+      auto pBehemothMgr = pBehemothZone ? pBehemothZone->getFateMgr() : nullptr;
+      if( !pBehemothMgr || !pBehemothMgr->m_fates.count( 505 ) || !pBehemothMgr->m_fates.count( 506 ) )
+        return false;
+      auto& behemoth = pBehemothMgr->m_fates.at( 505 );
+      auto& sequel = pBehemothMgr->m_fates.at( 506 );
+      if( behemoth.pEncounter )
+        pBehemothMgr->remove( behemoth );
+      if( sequel.pEncounter )
+        pBehemothMgr->remove( sequel );
+      behemoth.nextStart = 0;
+      sequel.nextStart = 0;
+      pBehemothMgr->m_followUps.clear();
+
+      pBehemothMgr->activate( behemoth, now );
+      if( !behemoth.pEncounter )
+        return false;
+      pBehemothMgr->finish( behemoth, now, false );
+      pBehemothMgr->remove( behemoth );
+      if( !pBehemothMgr->m_followUps.empty() ||
+          pBehemothMgr->tryStartSequel( now + 42000, 0 ) )
+        return false;
+
+      pBehemothMgr->activate( behemoth, now );
+      auto pBoss505 = behemoth.pEncounter ? behemoth.pEncounter->getBNpc( behemoth.config().trackHpLayout ) : nullptr;
+      if( !pBoss505 || !pBoss505->isAlive() )
+        return false;
+      const auto maxHp505 = pBoss505->getMaxHp();
+      pBoss505->takeDamage( maxHp505, false );
+      if( !pBoss505->isAlive() || pBoss505->getHp() < maxHp505 / 2 || pBoss505->getHp() > ( maxHp505 + 1 ) / 2 )
+        return false;
+      behemoth.updateObjective( now );
+      if( behemoth.failed || behemoth.progress != 100 || behemoth.completed != behemoth.config().goal )
+        return false;
+      pBehemothMgr->finish( behemoth, now, true );
+      const auto boss505Id = pBoss505->getId();
+      if( pBehemothZone->getActiveBNpcByEntityId( boss505Id ) != pBoss505 || !pBoss505->isAlive() ||
+          pBoss505->getHp() < maxHp505 / 2 || pBoss505->getHp() > ( maxHp505 + 1 ) / 2 ||
+          !pBoss505->hasFlag( Entity::Untargetable ) ||
+          pBoss505->getState() == Entity::BNpcState::Combat ||
+          pBoss505->hateListGetHighest() || pBoss505->getCurrentAction() )
+      {
+        Logger::error( "Behemoth 505 did not remain visible and untargetable at half HP" );
+        return false;
+      }
+      const auto retreatStart = pBoss505->getPos();
+      auto behemothNav = pBehemothZone->getNaviProvider();
+      for( uint64_t elapsed = 100; elapsed < 42000; elapsed += 100 )
+      {
+        if( elapsed == 1000 )
+          pBehemothMgr->remove( behemoth );
+        if( behemothNav )
+          behemothNav->update( 0.1f );
+        if( elapsed % 300 == 0 )
+          pBehemothMgr->tryStartSequel( now + elapsed, 0 );
+        const auto cell = pBoss505->getCellId();
+        if( pBehemothZone->isCellActive( cell.x, cell.y ) )
+          pBoss505->update( now + elapsed );
+        if( pBoss505->getHp() != maxHp505 / 2 || pBoss505->getCurrentAction() )
+        {
+          Logger::error( "Behemoth 505 healed or attacked at {} ms", elapsed );
+          return false;
+        }
+      }
+      const auto end = pBoss505->getPos();
+      Logger::info( "Behemoth retreat from {} {} {} to {} {} {}", retreatStart.x, retreatStart.y, retreatStart.z, end.x, end.y, end.z );
+      if( sequel.pEncounter || !pBehemothZone->getActiveBNpcByEntityId( boss505Id ) )
+        return false;
+      if( Common::Util::distance( end, sequel.definition.position ) > 10.f )
+      {
+        Logger::error( "Behemoth did not reach the Dominion before the handoff" );
+        return false;
+      }
+      if( !pBehemothMgr->m_followUps.count( 506 ) || pBehemothMgr->m_followUps.at( 506 ) != now + 42000ULL )
+        return false;
+      if( pBehemothMgr->tryStartSequel( now + 41999, 0 ) ||
+          pBehemothMgr->tryStartSequel( now + 42000, pBehemothMgr->m_rotation.maxActive ) )
+        return false;
+      if( pBehemothZone->getActiveBNpcByEntityId( boss505Id ) )
+        return false;
+      if( !pBehemothMgr->tryStartSequel( now + 42000, 0 ) || !sequel.pEncounter )
+        return false;
+      auto pBoss506 = sequel.pEncounter->getBNpc( sequel.config().trackHpLayout );
+      if( !pBoss506 || !pBoss506->isAlive() )
+        return false;
+      const auto maxHp506 = pBoss506->getMaxHp();
+      if( pBoss506->getHp() < maxHp506 / 2 || pBoss506->getHp() > ( maxHp506 + 1 ) / 2 )
+        return false;
+      if( pBehemothMgr->eligible( behemoth, now + 42000 ) )
+        return false;
+      auto target = std::make_shared< TestPlayer >();
+      target->setId( 0x10000126 );
+      target->setTerritoryId( pBehemothZone->getGuId() );
+      target->setTerritoryTypeId( 155 );
+      target->initInventory();
+      target->setClassJob( Common::ClassJob::Gladiator );
+      target->setLevel( 50 );
+      target->setLoadingComplete( true );
+      target->setPos( pBoss506->getPos(), false );
+      pBehemothZone->pushActor( target );
+      target->setFateId( 506 );
+      for( int index = 0; index < 5; ++index )
+      {
+        auto caster = pBoss506->getSubActor( "Charybdis" + std::to_string( index ) );
+        if( !caster || !caster->actorId )
+          return false;
+        NpcSpawnPacket spawn( *pBoss506, *target, caster );
+        if( spawn.data().NpcId != 570 || spawn.data().ModelCharaId != 480 || spawn.data().LayoutId ||
+            !( spawn.data().Flag & 8 ) )
+        {
+          Logger::error( "Visible Behemoth helper {}", index );
+          return false;
+        }
+      }
+      target->addInRangeActor( pBoss506 );
+      pBoss506->addInRangeActor( target );
+      pBoss506->aggro( target );
+      sequel.pEncounter->update( now + 43000 );
+      sequel.pEncounter->update( now + 73000 );
+      auto helper = pBoss506->getSubActor( "Charybdis0" );
+      if( !helper || !helper->actorId || !helper->pAction || helper->pAction->getId() != 772 ||
+          helper->pAction->getCastTime() != 4000 )
+      {
+        Logger::error( "Behemoth failed to place the first four-second Charybdis" );
+        return false;
+      }
+      pBoss506->cancelSubActors();
+      if( auto current = pBoss506->getCurrentAction() )
+      {
+        current->interrupt();
+        pBoss506->setCurrentAction( nullptr );
+      }
+      pBoss506->takeDamage( maxHp506, false );
+      if( !pBoss506->isAlive() || pBoss506->getHp() != 1 )
+        return false;
+      sequel.pEncounter->update( now + 74000 );
+      if( pBoss506->getInvincibilityType() != Common::InvincibilityNone )
+      {
+        Logger::error( "Behemoth did not release its HP floor after Ecliptic Meteor" );
+        return false;
+      }
+      // A retreat and an unfinished fight award nothing. Only a clear pays horns.
+      std::vector< ItemPtr > prizeStacks;
+      const bool retreatPayouts = checkPrize( behemoth, *target, 100, 6155, 0, prizeStacks ) &&
+                                  checkPrize( sequel, *target, 100, 6155, 0, prizeStacks );
+      sequel.completed = sequel.config().goal;
+      const bool clearPayouts = checkPrize( sequel, *target, 25, 6155, 1, prizeStacks ) &&
+                                checkPrize( sequel, *target, 50, 6155, 6, prizeStacks );
+      cleanupPrizeStacks( prizeStacks );
+      if( !retreatPayouts || !clearPayouts )
+      {
+        Logger::error( "Behemoth horn inventory payouts failed" );
+        return false;
+      }
+      sequel.completed = 0;
+      target->setFateId( 0 );
+      pBehemothZone->removeActor( target );
+      pBehemothMgr->finish( sequel, now + 74001, false );
+      pBehemothMgr->remove( sequel );
+      if( behemoth.pEncounter || sequel.pEncounter || !pBehemothMgr->m_followUps.empty() )
+        return false;
+      behemoth.nextStart = 0;
+      sequel.nextStart = 0;
+      Logger::info( "Coerthas Behemoth failure, half HP completion and delayed sequel passed" );
+    }
+
+    // Every seasonal pair must use the same arena, even when two openers share it.
+    for( uint16_t zoneId : { 134, 135, 137, 138, 139, 140, 141, 145, 146, 147, 148, 152, 153, 154, 155, 156, 180 } )
+    {
+      auto zone = Common::Service< TerritoryMgr >::ref().getTerritoryByTypeId( zoneId );
+      auto manager = zone->getFateMgr();
+      for( auto& [ firstId, first ] : manager->m_fates )
+      {
+        const bool lightning = firstId == 655 || firstId == 656;
+        const bool brick = firstId == 660 || ( firstId >= 666 && firstId <= 676 && firstId % 2 == 0 );
+        const bool spriggan = firstId >= 679 && firstId <= 689 && firstId % 2 == 1;
+        if( !lightning && !brick && !spriggan )
+          continue;
+        auto& second = manager->m_fates.at( firstId + ( lightning ? 2 : 1 ) );
+        first.nextStart = second.nextStart = 0;
+        if( !first.overlaps( second ) || manager->eligible( second, now ) )
+          return false;
+        manager->activate( first, now );
+        manager->finish( first, now + 1000, true );
+        manager->remove( first );
+        if( manager->tryStartSequel( now + 10999, 0 ) || !manager->tryStartSequel( now + 11000, 0 ) ||
+            !second.pEncounter || manager->eligible( first, now + 999999 ) )
+        {
+          Logger::error( "Seasonal FATE {} failed to hand off to {}", firstId, second.config().id );
+          return false;
+        }
+        manager->remove( second );
+        first.nextStart = second.nextStart = 0;
+      }
+    }
+    Logger::info( "Seasonal FATE chain sites and delays passed" );
+
+    // Core Blimey and The Ceruleum Road used to occupy both slots in
+    // Northern Thanalan while waiting for someone to speak to their NPCs.
+    {
+      auto zone = Common::Service< TerritoryMgr >::ref().getTerritoryByTypeId( 147 );
+      auto north = zone ? zone->getFateMgr() : nullptr;
+      if( !north || north->m_rotation.maxActive != 2 )
+        return false;
+      auto& collector = north->m_fates.at( 556 );
+      auto& escort = north->m_fates.at( 642 );
+      auto& first = north->m_fates.at( 450 );
+      auto& second = north->m_fates.at( 449 );
+      for( auto& [ id, fate ] : north->m_fates )
+      {
+        if( fate.pEncounter )
+          north->remove( fate );
+        fate.nextStart = id == 556 || id == 642 || id == 450 || id == 449 ? 0 : now + 600000;
+      }
+      north->activate( collector, now );
+      first.started = 1;
+      second.started = 2;
+      escort.started = 0;
+      north->m_nextRoll = 0;
+      if( collector.status != Common::FateStatus::Preparing || !north->eligible( escort, now ) )
+        return false;
+      for( unsigned turn = 0; turn < 8; ++turn )
+      {
+        auto& next = turn % 2 ? second : first;
+        const auto time = now + turn * north->m_rotation.intervalMs;
+        north->roll( time, 1 );
+        if( next.status != Common::FateStatus::Active || escort.pEncounter ||
+            collector.status != Common::FateStatus::Preparing )
+          return false;
+        north->remove( next );
+      }
+      north->remove( collector );
+      // A running event leaves the other slot available for a starter.
+      const auto later = now + 8 * north->m_rotation.intervalMs;
+      north->activate( first, later );
+      north->roll( later, 1 );
+      if( escort.status != Common::FateStatus::Preparing || first.status != Common::FateStatus::Active )
+        return false;
+      north->remove( escort );
+      north->remove( first );
+      for( auto& [ id, fate ] : north->m_fates )
+        fate.nextStart = fate.started = 0;
+      north->m_nextRoll = 0;
+      Logger::info( "Northern Thanalan rotation with waiting starters passed" );
+    }
+
+    // ARR chains must wait for delayed activation, then respect any native starter.
+    struct ChainStep
+    {
+      uint16_t from;
+      uint16_t to;
+      bool success;
+    };
+    struct ChainCase
+    {
+      uint16_t zone;
+      std::initializer_list< ChainStep > steps;
+    };
+    const ChainCase chainCases[] = {
+      { 155, { { 501, 502, true }, { 502, 503, true } } },
+      { 155, { { 501, 502, true }, { 502, 504, false } } },
+      { 145, { { 191, 192, true }, { 192, 193, true }, { 193, 194, true } } },
+      { 145, { { 191, 192, true }, { 192, 195, false } } },
+      { 145, { { 191, 192, true }, { 192, 193, true }, { 193, 195, false } } },
+      { 145, { { 191, 192, true }, { 192, 193, true }, { 193, 194, true }, { 194, 195, false } } },
+      { 147, { { 643, 644, true }, { 644, 645, true }, { 645, 646, true } } },
+      { 138, { { 568, 569, true } } },
+      { 138, { { 570, 571, true } } },
+      { 153, { { 159, 160, true }, { 160, 161, true }, { 161, 162, true }, { 162, 161, true } } }
+    };
+    auto testChain = [ & ]( const ChainCase& chain ) -> bool
+    {
+      auto zone = Common::Service< TerritoryMgr >::ref().getTerritoryByTypeId( chain.zone );
+      auto manager = zone ? zone->getFateMgr() : nullptr;
+      if( !manager || !chain.steps.size() )
+        return false;
+      const auto headId = chain.steps.begin()->from;
+      const auto finalId = ( chain.steps.end() - 1 )->to;
+      if( !manager->m_fates.count( headId ) || !manager->m_fates.count( finalId ) )
+        return false;
+      // Clear leftovers from the regional and Behemoth passes in this territory.
+      for( auto& [ id, fate ] : manager->m_fates )
+      {
+        if( fate.pEncounter )
+          manager->remove( fate );
+        fate.nextStart = 0;
+      }
+      manager->m_followUps.clear();
+      manager->m_nextRoll = 0;
+
+      const auto introDialogueFor = []( uint16_t id ) -> uint16_t
+      {
+        if( id == 195 )
+          return 33;
+        if( id == 501 )
+          return 144;
+        if( id == 643 )
+          return 175;
+        if( id == 644 )
+          return 178;
+        return 0;
+      };
+      auto& head = manager->m_fates.at( headId );
+      uint64_t time = now;
+      for( const auto& step : chain.steps )
+        if( manager->eligible( manager->m_fates.at( step.to ), time ) )
+          return false;
+      manager->activate( head, time );
+      if( !head.pEncounter )
+        return false;
+      // Keep the same player in the zone. Removing the last actor abandons a chain.
+      std::shared_ptr< TestPlayer > actor;
+      uint32_t previousStarter = 0;
+      const auto enterStage = [ & ]( uint16_t id ) {
+        auto& from = manager->m_fates.at( id );
+        const auto expectedDialogue = introDialogueFor( id );
+        if( from.config().introDialogue != expectedDialogue )
+          return false;
+        if( expectedDialogue )
+        {
+          auto npc = from.pEncounter->getBNpc( from.config().startLayout );
+          if( !npc || from.status != Common::FateStatus::Preparing || from.startEpoch )
+            return false;
+          if( !actor )
+          {
+            actor = std::make_shared< TestPlayer >();
+            actor->setId( 0x10000188 );
+            actor->setTerritoryId( zone->getGuId() );
+            actor->setTerritoryTypeId( chain.zone );
+            actor->initInventory();
+            actor->setClassJob( Common::ClassJob::Gladiator );
+            actor->setLevel( from.config().level );
+            actor->setLoadingComplete( true );
+            actor->setPos( npc->getPos(), false );
+            zone->pushActor( actor );
+          }
+          else
+            actor->setPos( npc->getPos(), false );
+          manager->updatePlayer( from, *actor );
+          auto accept = [ & ]( uint32_t entity ) {
+            manager->handleCommand( *actor, PacketCommand::FATE_START, id, entity );
+          };
+          accept( npc->getId() );
+          manager->handleCommand( *actor, PacketCommand::FATE_INIT_RETURN, id, 0 );
+          manager->handleCommand( *actor, PacketCommand::FATE_INIT_CHARACTER_RETURN, npc->getId(), 0 );
+          accept( npc->getId() + 1 );
+          if( previousStarter && previousStarter != npc->getId() )
+            accept( previousStarter );
+          previousStarter = npc->getId();
+          auto away = npc->getPos();
+          away.x += 7.f;
+          actor->setPos( away, false );
+          accept( npc->getId() );
+          actor->setPos( npc->getPos(), false );
+          auto& events = Common::Service< EventMgr >::ref();
+          auto checkScene = [ & ]( uint16_t scene, uint32_t row ) {
+            events.eventStart( *actor, npc->getId(), Common::FATE_DIRECTOR_ID, Event::EventHandler::Talk, 0, 0 );
+            manager->onTalk( *actor, npc->getId() );
+            auto event = actor->getEvent( Common::FATE_DIRECTOR_ID );
+            auto params = event && event->hasPlayedScene() ? event->getScenePlayParams()->getParams( scene ) : nullptr;
+            // EventPlayPacket2 consumes and clears the scene vector when serializing.
+            const auto configured = scene == Fate::Introduction ? from.config().introDialogue : from.config().activeDialogue;
+            return params && params->empty() && row == configured && event->getActorId() == npc->getId();
+          };
+          auto close = [ & ]( uint16_t scene ) {
+            events.handleReturnEventScene( *actor, Common::FATE_DIRECTOR_ID, scene, 0, 0, {} );
+          };
+          if( !checkScene( Fate::Introduction, expectedDialogue ) || from.status != Common::FateStatus::Preparing )
+          {
+            Logger::error( "FATE {} could not open its starter prompt {} while preparing", id, expectedDialogue );
+            return false;
+          }
+          close( Fate::Introduction ); // Decline, then talk again.
+          if( from.status != Common::FateStatus::Preparing || !checkScene( Fate::Introduction, expectedDialogue ) )
+            return false;
+          accept( npc->getId() );
+          close( Fate::Introduction );
+          const auto startedAt = from.started;
+          accept( npc->getId() );
+          if( from.status != Common::FateStatus::Active || startedAt != from.started )
+            return false;
+          if( id == 643 )
+          {
+            if( !checkScene( Fate::Dialogue, 176 ) )
+              return false;
+            close( Fate::Dialogue );
+          }
+          Logger::info( "FATE {} starter {} prompt {}, rejection, retry and acceptance passed", id,
+                        from.config().startLayout, expectedDialogue );
+        }
+        return from.status == Common::FateStatus::Active;
+      };
+      uint16_t current = headId;
+      for( const auto& step : chain.steps )
+      {
+        if( step.from != current || !enterStage( current ) )
+          return false;
+        auto& from = manager->m_fates.at( current );
+        const auto finishAt = time + 1000;
+        manager->finish( from, finishAt, step.success );
+        manager->remove( from );
+        auto& next = manager->m_fates.at( step.to );
+        const uint64_t due = finishAt + 10000;
+        // Hive defenses repeat. Even a queued defense waits for its own cooldown.
+        const auto ready = std::max( due, next.nextStart );
+        if( manager->m_followUps.size() != 1 || !manager->m_followUps.count( step.to ) || manager->m_followUps.at( step.to ) != due ||
+            manager->tryStartSequel( ready - 1, 0 ) || next.pEncounter ||
+            !manager->tryStartSequel( ready, 0 ) || !next.pEncounter )
+          return false;
+        current = step.to;
+        time = ready;
+      }
+      if( current != finalId || !enterStage( current ) )
+        return false;
+      auto& finalFate = manager->m_fates.at( finalId );
+      uint64_t blockedAt = time + 1;
+      for( const auto& [ id, fate ] : manager->m_fates )
+        blockedAt = std::max( blockedAt, fate.nextStart + 1 );
+      if( manager->eligible( head, blockedAt ) )
+        return false;
+      manager->finish( finalFate, time + 1000, finalId != 161 );
+      if( !manager->m_followUps.empty() )
+        return false;
+      manager->remove( finalFate );
+      if( actor )
+        zone->removeActor( actor );
+      for( auto& [ id, fate ] : manager->m_fates )
+        fate.nextStart = 0;
+      manager->m_followUps.clear();
+      manager->m_nextRoll = 0;
+      return true;
+    };
+    for( const auto& chain : chainCases )
+      if( !testChain( chain ) )
+      {
+        Logger::error( "ARR FATE chain handoff test failed in territory {}", chain.zone );
+        return false;
+      }
+    Logger::info( "ARR FATE chain handoffs and failure branches passed" );
 
     // Force a roll in Central Shroud and verify another territory observes it.
     auto east = Common::Service< TerritoryMgr >::ref().getTerritoryByTypeId( 152 )->getFateMgr();
@@ -509,14 +1081,301 @@ namespace Sapphire::World::Manager
       return false;
     auto odin = centralSite.pEncounter->getBNpc( centralSite.config().trackHpLayout );
     const auto expiresAt = now + centralSite.config().cooldown * 1000ULL;
-    if( !odin || odin->getBNpcNameId() != 887 || odin->getLevel() != 50 ||
+    if( !odin || odin->getBNpcNameId() != 887 || odin->getBNpcBaseId() != 882 || odin->getLevel() != 50 ||
+        odin->getAutoAttackId() != 777 ||
         east->eligible( easternSite, expiresAt - 1 ) || !east->eligible( easternSite, expiresAt ) )
       return false;
+    const auto& odinActions = centralSite.definition.actions.at( 887 );
+    const bool lowHpAction780 = std::any_of( odinActions.begin(), odinActions.end(), []( const auto& rule ) {
+      return rule.baseId == 882 && rule.once && rule.hpMax == 5 && rule.initialDelayMs == 0 &&
+             std::find( rule.rotation.begin(), rule.rotation.end(), 780u ) != rule.rotation.end();
+    } );
+    if( !lowHpAction780 )
+    {
+      Logger::error( "Steel Reign definition does not schedule action 780" );
+      return false;
+    }
+    const auto* pAction770 = Sapphire::World::AI::EnemySkills::catalogueEffect( 770 );
+    bool stun = false;
+    if( pAction770 )
+      for( const auto& status : pAction770->statuses.target )
+        if( status.id == 2 )
+          stun = true;
+    if( !pAction770 || pAction770->potency != 115 || !stun )
+    {
+      Logger::error( "Enemy skill catalogue action 770 lost its potency 115 stun" );
+      return false;
+    }
+    // Exercise the scheduler and the installed Action sheet at the threshold.
+    auto challenger = std::make_shared< TestPlayer >();
+    challenger->setId( 0x10000125 );
+    challenger->setTerritoryId( territory.getGuId() );
+    challenger->setTerritoryTypeId( territory.getTerritoryTypeId() );
+    challenger->initInventory();
+    challenger->setClassJob( Common::ClassJob::Gladiator );
+    challenger->setLevel( 50 );
+    challenger->setLoadingComplete( true );
+    challenger->setPos( odin->getPos(), false );
+    territory.pushActor( challenger );
+    challenger->setFateId( 196 );
+    NpcSpawnPacket odinSpawn( *odin, *challenger );
+    if( odinSpawn.data().Mount.Id != 42 )
+      return false;
+    challenger->addInRangeActor( odin );
+    const auto centre = challenger->getPos();
+    auto leftPos = centre;
+    leftPos.x -= 8.0f;
+    auto rightPos = centre;
+    rightPos.x += 8.0f;
+    auto addChallenger = [ & ]( uint32_t id, const auto& pos ) {
+      auto player = std::make_shared< TestPlayer >();
+      player->setId( id );
+      player->setTerritoryId( territory.getGuId() );
+      player->setTerritoryTypeId( territory.getTerritoryTypeId() );
+      player->initInventory();
+      player->setClassJob( Common::ClassJob::Gladiator );
+      player->setLevel( 50 );
+      player->setLoadingComplete( true );
+      player->setPos( pos, false );
+      territory.pushActor( player );
+      player->setFateId( 196 );
+      player->addInRangeActor( odin );
+      odin->addInRangeActor( player );
+      return player;
+    };
+    auto leftChallenger = addChallenger( 0x10000126, leftPos );
+    auto rightChallenger = addChallenger( 0x10000127, rightPos );
+    odin->addInRangeActor( challenger );
+    odin->aggro( challenger );
+    odin->setHp( odin->getMaxHp() * 40 / 100 );
+    centralSite.pEncounter->update( now + 1000 );
+    auto throwCast = odin->getCurrentAction();
+    if( !throwCast || throwCast->getId() != 778 || throwCast->getCastTime() != 2000 )
+    {
+      Logger::error( "Steel Reign failed to start Gungnir" );
+      return false;
+    }
+    throwCast->execute();
+    odin->setCurrentAction( nullptr );
+    leftChallenger->setPos( centre, false );
+    rightChallenger->setPos( centre, false );
+    const auto spear = [ & ]() -> Entity::BNpcPtr {
+      for( const auto& [ id, npc ] : territory.getBNpcs() )
+        if( npc->getFateId() == 196 && npc->getBNpcBaseId() == 1631 && npc->getBNpcNameId() == 1858 )
+          return npc;
+      return nullptr;
+    };
+    centralSite.pEncounter->update( now + 6750 );
+    if( spear() )
+      return false;
+    centralSite.pEncounter->update( now + 7000 );
+    auto landed = spear();
+    if( !landed || !challenger->hasStatusEffect( 13 ) || challenger->hasStatusEffect( 352 ) ||
+        landed->getTriggerOwnerId() || landed->getHp() != 500 || landed->getMaxHp() != 500 )
+    {
+      Logger::error( "Steel Reign failed to land and bind at the selected point" );
+      return false;
+    }
+    Entity::BNpcPtr gungnirs[ 3 ];
+    int gungnirCount = 0;
+    bool atCentre = false;
+    bool atLeft = false;
+    bool atRight = false;
+    for( const auto& [ id, npc ] : territory.getBNpcs() )
+    {
+      if( npc->getFateId() != 196 || npc->getBNpcBaseId() != 1631 || npc->getBNpcNameId() != 1858 )
+        continue;
+      if( gungnirCount < 3 )
+        gungnirs[ gungnirCount ] = npc;
+      ++gungnirCount;
+      const auto pos = npc->getPos();
+      if( pos.x == centre.x && pos.z == centre.z )
+        atCentre = true;
+      else if( pos.x == leftPos.x && pos.z == leftPos.z )
+        atLeft = true;
+      else if( pos.x == rightPos.x && pos.z == rightPos.z )
+        atRight = true;
+    }
+    if( gungnirCount != 3 || !atCentre || !atLeft || !atRight )
+    {
+      Logger::error( "Steel Reign failed to create one Gungnir at each challenger location" );
+      return false;
+    }
+    NpcSpawnPacket gungnirSpawn( *landed, *challenger );
+    if( gungnirSpawn.data().Mount.Id || gungnirSpawn.data().TriggerId || gungnirSpawn.data().FATE != 196 ||
+        gungnirSpawn.data().PermissionInvisibility || ( gungnirSpawn.data().Flag & 8 ) ||
+        !challenger->canInteractWithFate( *landed ) )
+      return false;
+    challenger->removeSingleStatusEffectById( 13 );
+    odin->setHp( odin->getMaxHp() * 5 / 100 + 1 );
+    centralSite.pEncounter->update( now + 7500 );
+    if( odin->getCurrentAction() )
+      return false;
+    odin->setHp( ( odin->getMaxHp() * 5 + 99 ) / 100 );
+    centralSite.pEncounter->update( now + 9250 );
+    if( !challenger->hasStatusEffect( 352 ) || challenger->hasStatusEffect( 13 ) )
+    {
+      Logger::error( "Gungnir field failed to bleed or undid a cleansed bind" );
+      return false;
+    }
+    for( auto& gungnir : gungnirs )
+      gungnir->takeDamage( gungnir->getMaxHp(), false );
+    centralSite.pEncounter->update( now + 9500 );
+    if( spear() || centralSite.completed || challenger->hasStatusEffect( 352 ) )
+    {
+      Logger::error( "Spear death leaked effects or advanced Steel Reign" );
+      return false;
+    }
+    Logger::info( "Gungnir throw, impact, cleanse, field and spear defeat passed" );
+    auto finisher = odin->getCurrentAction();
+    if( !finisher || finisher->getId() != 780 || finisher->getCastTime() != 30000 )
+    {
+      Logger::error( "Steel Reign failed to start the 30-second Zantetsuken at five percent" );
+      return false;
+    }
+    finisher->interrupt();
+
+    // Two distinct 64-bit parties share their low bits. Only the first has two contributors.
+    auto ally = addChallenger( 0x10000128, centre );
+    challenger->setPartyId( 0x100000001ULL );
+    ally->setPartyId( 0x100000001ULL );
+    leftChallenger->setPartyId( 0x200000001ULL );
+    odin->hateListClear();
+    for( const auto& member : { challenger, ally, leftChallenger, rightChallenger } )
+      centralSite.participants[ member->getId() ].initialized = true;
+    odin->hateListAdd( challenger, 55 );
+    odin->hateListAdd( ally, 45 );
+    odin->hateListAdd( leftChallenger, 25 );
+    odin->hateListAdd( rightChallenger, 24 );
+    centralSite.onDeath( *odin, now + 10000 );
+    auto credit = [ & ]( const auto& member ) { return centralSite.participants.at( member->getId() ).credit; };
+    if( credit( challenger ) != 100 || credit( ally ) != 100 ||
+        credit( leftChallenger ) != 25 || credit( rightChallenger ) != 24 )
+    {
+      Logger::error( "Steel Reign contribution scores {}, {}, {}, {}", credit( challenger ), credit( ally ),
+                     credit( leftChallenger ), credit( rightChallenger ) );
+      return false;
+    }
+    std::vector< ItemPtr > prizeStacks;
+    const bool goldPaid = checkPrize( centralSite, *challenger, credit( challenger ), 6164, 5, prizeStacks );
+    const bool silverPaid = checkPrize( centralSite, *leftChallenger, credit( leftChallenger ), 6164, 1, prizeStacks );
+    const bool bronzePaid = checkPrize( centralSite, *rightChallenger, credit( rightChallenger ), 6164, 0, prizeStacks );
+    cleanupPrizeStacks( prizeStacks );
+    if( !goldPaid || !silverPaid || !bronzePaid )
+    {
+      Logger::error( "Steel Reign rank payouts failed" );
+      return false;
+    }
+    Logger::info( "Steel Reign party enmity and gold/silver/bronze inventory payouts passed" );
+    ally->setFateId( 0 );
+    territory.removeActor( ally );
+    challenger->setFateId( 0 );
+    territory.removeActor( challenger );
+    leftChallenger->setFateId( 0 );
+    territory.removeActor( leftChallenger );
+    rightChallenger->setFateId( 0 );
+    territory.removeActor( rightChallenger );
     pMgr->remove( centralSite );
     for( auto& [ id, fate ] : pMgr->m_fates )
       fate.nextStart = 0;
     pMgr->m_nextRoll = 0;
     Logger::info( "Steel Reign shared rotation cooldown passed" );
+
+    // Isolate the normal opener and the 40% transition from the rest of the rotation.
+    auto& odinRotation = centralSite.definition.actions.at( 887 );
+    const auto savedRotation = odinRotation;
+    odinRotation.erase( std::remove_if( odinRotation.begin(), odinRotation.end(), []( const auto& rule ) {
+      return rule.rotation.front() != 778;
+    } ), odinRotation.end() );
+    if( odinRotation.size() != 1 )
+      return false;
+    odinRotation.front().initialDelayMs = 0;
+    for( unsigned count = 1; count <= 4; ++count )
+    {
+      pMgr->activate( centralSite, now );
+      if( !centralSite.pEncounter )
+        return false;
+      odin = centralSite.pEncounter->getBNpc( centralSite.config().trackHpLayout );
+      std::vector< Entity::PlayerPtr > players;
+      for( unsigned i = 0; i < count + 3; ++i )
+      {
+        auto pos = centre;
+        pos.x += i == count + 1 ? 80.f : i >= count ? 12.f : count == 2 ? 0.f : 1.f * i;
+        players.push_back( addChallenger( 0x10000130 + i, pos ) );
+      }
+      players[ count ]->setHp( 0 );
+      players[ count + 2 ]->setFateId( 0 );
+      odin->aggro( players.front() );
+      const auto threshold = odin->getMaxHp() * 40 / 100;
+      odin->setHp( threshold + 1 );
+      const auto executeThrow = [ & ]() {
+        auto cast = odin->getCurrentAction();
+        if( !cast || cast->getId() != 778 )
+          return false;
+        cast->execute();
+        odin->setCurrentAction( nullptr );
+        return true;
+      };
+      centralSite.pEncounter->update( now + 1000 );
+      if( !executeThrow() )
+        return false;
+      odin->setHp( threshold );
+      centralSite.pEncounter->update( now + 3500 );
+      if( odin->getCurrentAction() || spear() )
+      {
+        Logger::error( "Threshold replaced an in-flight Gungnir" );
+        return false;
+      }
+      centralSite.pEncounter->update( now + 7000 );
+      auto first = spear();
+      if( !first || !executeThrow() )
+      {
+        Logger::error( "Lost Gungnir opener or deferred spread with {} participants", count );
+        return false;
+      }
+      first->takeDamage( first->getMaxHp(), false );
+      centralSite.pEncounter->update( now + 7500 );
+      if( spear() )
+        return false;
+      centralSite.pEncounter->update( now + 13000 );
+      std::vector< Entity::BNpcPtr > spread;
+      std::set< float > positions;
+      for( const auto& [ id, npc ] : territory.getBNpcs() )
+      {
+        if( npc->getFateId() != 196 || npc->getBNpcBaseId() != 1631 )
+          continue;
+        spread.push_back( npc );
+        positions.insert( npc->getPos().x );
+        if( std::none_of( players.begin(), players.begin() + count, [ & ]( const auto& p ) {
+              return npc->getPos().x == p->getPos().x;
+            } ) )
+          return false;
+      }
+      if( spread.size() != std::min( count, 3u ) || positions.size() != ( count == 2 ? 1 : spread.size() ) ||
+          players[ count ]->hasStatusEffect( 13 ) || players[ count + 2 ]->hasStatusEffect( 13 ) )
+      {
+        Logger::error( "Gungnir selected {} spears at {} positions for {} eligible players", spread.size(), positions.size(), count );
+        return false;
+      }
+      players.front()->removeSingleStatusEffectById( 13 );
+      centralSite.pEncounter->update( now + 15500 );
+      uint64_t tick = now + 15500;
+      for( auto& point : spread )
+      {
+        point->takeDamage( point->getMaxHp(), false );
+        centralSite.pEncounter->update( tick += 500 );
+        if( players.front()->hasStatusEffect( 352 ) != bool( spear() ) || players.front()->hasStatusEffect( 13 ) )
+          return false;
+      }
+      Logger::info( "Gungnir transition with {} eligible, three excluded, {} spears at {} positions passed", count, spread.size(), positions.size() );
+      for( auto& player : players )
+      {
+        player->setFateId( 0 );
+        territory.removeActor( player );
+      }
+      pMgr->remove( centralSite );
+    }
+    odinRotation = savedRotation;
 
     // Simulate the client handshake and one kill without writing currency to a character database.
     auto& boss = pMgr->m_fates.at( 123 );
@@ -921,7 +1780,9 @@ namespace Sapphire::World::Manager
       for( const auto& pActor : pPlayer->getInRangeActors() )
       {
         auto pNpc = pActor->getAsBNpc();
-        if( !pNpc || pNpc->getFateId() != 120 || pNpc->getBNpcNameId() != 120 || !pNpc->isAlive() )
+        if( !pNpc || pNpc->getFateId() != 120 || pNpc->getBNpcType() != Common::BNpcType::Enemy ||
+            pNpc->getBNpcNameId() != 120 || pNpc->getBNpcBaseId() != 142 || pNpc->getAutoAttackId() != 870 ||
+            !pNpc->isAlive() )
           continue;
         NpcSpawnPacket spawn( *pNpc, *pPlayer );
         if( spawn.data().FATE == 120 && spawn.data().LayoutId == 3824728 && !spawn.data().PermissionInvisibility &&

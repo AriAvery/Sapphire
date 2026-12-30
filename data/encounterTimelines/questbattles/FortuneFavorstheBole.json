@@ -1,0 +1,593 @@
+{
+  "version": 31,
+  "key": "FortuneFavorstheBole",
+  "name": "Fortune Favors the Bole",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "P_BNPC_LNC_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5898751,
+      "hp": 2418,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 2,
+      "name": "P_BNPC_SEBAS_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5898750,
+      "hp": 3042,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 3,
+      "name": "PACK_A_LNC_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5898639,
+      "hp": 936,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "PACK_A_ARC_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5898640,
+      "hp": 780,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "PACK_A_ARC_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5898644,
+      "hp": 780,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 6,
+      "name": "STAR_A_BAT_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5898699,
+      "hp": 965,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 7,
+      "name": "STAR_A_BAT_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5898704,
+      "hp": 965,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 8,
+      "name": "STAR_A_BAT_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5898705,
+      "hp": 965,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 9,
+      "name": "PACK_B_LNC_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 5898690,
+      "hp": 936,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 10,
+      "name": "PACK_B_ARC_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 5898691,
+      "hp": 780,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 11,
+      "name": "PACK_B_ARC_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 5898692,
+      "hp": 780,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 12,
+      "name": "PACK_B_CNJ_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave5"},
+      "layoutId": 5898693,
+      "hp": 780,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 13,
+      "name": "PACK_C_LNC_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave7"},
+      "layoutId": 5898710,
+      "hp": 936,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 14,
+      "name": "PACK_C_ARC_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave7"},
+      "layoutId": 5898711,
+      "hp": 780,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 15,
+      "name": "PACK_C_THM_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave7"},
+      "layoutId": 5898712,
+      "hp": 780,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 16,
+      "name": "PACK_C_CNJ_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave7"},
+      "layoutId": 5898713,
+      "hp": 780,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 17,
+      "name": "STAR_C_TREANT_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave9"},
+      "layoutId": 5898717,
+      "hp": 965,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 18,
+      "name": "STAR_C_BAT_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave9"},
+      "layoutId": 5898718,
+      "hp": 965,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 19,
+      "name": "STAR_C_BAT_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave9"},
+      "layoutId": 5898719,
+      "hp": 965,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 20,
+      "name": "PACK_D_ACN_BOSS_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave11"},
+      "layoutId": 5898722,
+      "hp": 3120,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 21,
+      "name": "PACK_D_ARC_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave11"},
+      "layoutId": 5898724,
+      "hp": 780,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 22,
+      "name": "PACK_D_ARC_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave11"},
+      "layoutId": 5898725,
+      "hp": 780,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 23,
+      "name": "ADD_DEEP_EYE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave12"},
+      "layoutId": 5898739,
+      "hp": 1560,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 24,
+      "name": "ADD_GOLEM_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave12"},
+      "layoutId": 5898740,
+      "hp": 1950,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {"duty": "QuestBattleObjectives"},
+  "instanceOwned": true,
+  "ambientActions": [
+    {"nameId": 3859, "baseId": 4306, "actionId": 75, "initialDelayMs": 4100, "cooldownMs": 50200, "range": 4, "fallbackPotency": 65},
+    {"nameId": 3859, "baseId": 4306, "actionId": 78, "initialDelayMs": 6700, "cooldownMs": 50900, "range": 4, "fallbackPotency": 65},
+    {"nameId": 3859, "baseId": 4306, "actionId": 84, "initialDelayMs": 18500, "cooldownMs": 38250, "range": 4, "fallbackPotency": 65},
+    {"nameId": 3861, "baseId": 4308, "actionId": 9, "initialDelayMs": 9700, "cooldownMs": 53550, "range": 4, "fallbackPotency": 65},
+    {"nameId": 3861, "baseId": 4308, "actionId": 11, "initialDelayMs": 14300, "cooldownMs": 52549, "range": 4, "fallbackPotency": 65},
+    {"nameId": 3861, "baseId": 4308, "actionId": 21, "initialDelayMs": 21000, "cooldownMs": 50699, "range": 4, "fallbackPotency": 65},
+    {"nameId": 3854, "baseId": 4301, "actionId": 866, "initialDelayMs": 1500, "cooldownMs": 51700, "range": 3, "fallbackPotency": 95},
+    {"nameId": 3855, "baseId": 4302, "actionId": 106, "initialDelayMs": 6100, "cooldownMs": 13000, "range": 8, "fallbackPotency": 65},
+    {"nameId": 3855, "baseId": 4302, "actionId": 97, "initialDelayMs": 26200, "cooldownMs": 9949, "range": 25, "fallbackPotency": 65},
+    {"nameId": 3855, "baseId": 4302, "actionId": 113, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 25, "fallbackPotency": 65},
+    {"nameId": 3855, "baseId": 4302, "actionId": 100, "initialDelayMs": 45000, "cooldownMs": 19899, "range": 25, "fallbackPotency": 65},
+    {"nameId": 112, "baseId": 4297, "actionId": 378, "initialDelayMs": 6500, "cooldownMs": 7800, "range": 3, "fallbackPotency": 65},
+    {"nameId": 3857, "baseId": 4304, "actionId": 119, "initialDelayMs": 1500, "cooldownMs": 5699, "range": 25, "fallbackPotency": 95},
+    {"nameId": 3857, "baseId": 4304, "actionId": 121, "initialDelayMs": 6400, "cooldownMs": 9000, "range": 25, "fallbackPotency": 65},
+    {"nameId": 3856, "baseId": 4303, "actionId": 156, "initialDelayMs": 1500, "cooldownMs": 9000, "range": 25, "fallbackPotency": 65},
+    {"nameId": 3856, "baseId": 4303, "actionId": 141, "initialDelayMs": 10100, "cooldownMs": 12600, "range": 25, "fallbackPotency": 95},
+    {"nameId": 3856, "baseId": 4303, "actionId": 146, "initialDelayMs": 14800, "cooldownMs": 17300, "range": 5, "fallbackPotency": 95, "targetSelf": true},
+    {"nameId": 3856, "baseId": 4303, "actionId": 142, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 25, "fallbackPotency": 95},
+    {"nameId": 24, "baseId": 4300, "actionId": 441, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 6, "fallbackPotency": 95, "targetSelf": true},
+    {"nameId": 4248, "baseId": 4305, "actionId": 163, "initialDelayMs": 4200, "cooldownMs": 17250, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4248, "baseId": 4305, "actionId": 172, "initialDelayMs": 45000, "cooldownMs": 47500, "range": 25, "fallbackPotency": 65},
+    {"nameId": 3862, "baseId": 4309, "actionId": 4529, "initialDelayMs": 45000, "cooldownMs": 8199, "range": 3, "fallbackPotency": 65},
+    {"nameId": 3863, "baseId": 4310, "actionId": 4457, "initialDelayMs": 2100, "cooldownMs": 11199, "range": 6, "fallbackPotency": 95},
+    {"nameId": 3857, "baseId": 4304, "actionId": 120, "initialDelayMs": 3000, "cooldownMs": 8500, "range": 30, "npcSkill": true, "support": {"bases": [4301, 4302, 4303, 4304], "hpMax": 74}},
+    {"nameId": 3854, "baseId": 4301, "actionId": 83, "initialDelayMs": 9000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 3854, "baseId": 4301, "actionId": 477, "initialDelayMs": 18000, "cooldownMs": 22500, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 3855, "baseId": 4302, "actionId": 101, "initialDelayMs": 4500, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4248, "baseId": 4305, "actionId": 169, "initialDelayMs": 11500, "cooldownMs": 90000, "range": 25, "npcSkill": true},
+    {"nameId": 4248, "baseId": 4305, "actionId": 178, "initialDelayMs": 12500, "cooldownMs": 51000, "range": 25, "npcSkill": true},
+    {"nameId": 4248, "baseId": 4305, "actionId": 4779, "initialDelayMs": 1000, "cooldownMs": 20000, "range": 30, "npcSkill": true, "targetSelf": true, "once": true, "assistBases": [4309, 4310]},
+    {"nameId": 3862, "baseId": 4309, "actionId": 4528, "initialDelayMs": 5000, "cooldownMs": 16000, "range": 6, "npcSkill": true, "targetSelf": true},
+    {"nameId": 3859, "baseId": 4306, "actionId": 83, "initialDelayMs": 9000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 3861, "baseId": 4308, "actionId": 10, "initialDelayMs": 5500, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 3861, "baseId": 4308, "actionId": 14, "initialDelayMs": 7000, "cooldownMs": 12500, "range": 5, "npcSkill": true, "targetSelf": true}
+  ],
+  "director": {
+    "name": "Duty",
+    "phases": [
+      {
+        "id": 1,
+        "name": "Fortune Favors the Bole",
+        "onEnter": [
+          {
+            "type": "mechanic",
+            "startTime": 0,
+            "data": {
+              "instance": "duty",
+              "function": "formation",
+              "args": {
+                "event": "Wave1",
+                "enemies": ["PACK_A_LNC_01", "PACK_A_ARC_01", "PACK_A_ARC_02"],
+                "allies": ["P_BNPC_LNC_01", "P_BNPC_SEBAS_01"],
+                "protect": ["P_BNPC_SEBAS_01"]
+              }
+            }
+          }
+        ],
+        "onExit": [],
+        "schedules": [],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["P_BNPC_SEBAS_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"failed": true}}}
+            }
+          },
+          {
+            "id": 2,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["PACK_A_LNC_01", "PACK_A_ARC_01", "PACK_A_ARC_02"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "revealObjective", "args": {"index": 1}}}
+            }
+          },
+          {
+            "id": 3,
+            "enabled": true,
+            "condition": "directorSeqEquals",
+            "paramData": {"seq": 3},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave3",
+                    "enemies": ["STAR_A_BAT_01", "STAR_A_BAT_02", "STAR_A_BAT_03"],
+                    "allies": ["P_BNPC_LNC_01", "P_BNPC_SEBAS_01"],
+                    "protect": ["P_BNPC_SEBAS_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 4,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["STAR_A_BAT_01", "STAR_A_BAT_02", "STAR_A_BAT_03"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "revealObjective", "args": {"index": 2}}}
+            }
+          },
+          {
+            "id": 5,
+            "enabled": true,
+            "condition": "directorSeqEquals",
+            "paramData": {"seq": 4},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave5",
+                    "enemies": ["PACK_B_LNC_01", "PACK_B_ARC_01", "PACK_B_ARC_02", "PACK_B_CNJ_01"],
+                    "allies": ["P_BNPC_LNC_01", "P_BNPC_SEBAS_01"],
+                    "protect": ["P_BNPC_SEBAS_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 6,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["PACK_B_LNC_01", "PACK_B_ARC_01", "PACK_B_ARC_02", "PACK_B_CNJ_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "revealObjective", "args": {"index": 3}}}
+            }
+          },
+          {
+            "id": 7,
+            "enabled": true,
+            "condition": "directorSeqEquals",
+            "paramData": {"seq": 5},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave7",
+                    "enemies": ["PACK_C_LNC_01", "PACK_C_ARC_01", "PACK_C_THM_01", "PACK_C_CNJ_01"],
+                    "allies": ["P_BNPC_LNC_01", "P_BNPC_SEBAS_01"],
+                    "protect": ["P_BNPC_SEBAS_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 8,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["PACK_C_LNC_01", "PACK_C_ARC_01", "PACK_C_THM_01", "PACK_C_CNJ_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "revealObjective", "args": {"index": 4}}}
+            }
+          },
+          {
+            "id": 9,
+            "enabled": true,
+            "condition": "directorSeqEquals",
+            "paramData": {"seq": 6},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave9",
+                    "enemies": ["STAR_C_TREANT_01", "STAR_C_BAT_01", "STAR_C_BAT_02"],
+                    "allies": ["P_BNPC_LNC_01", "P_BNPC_SEBAS_01"],
+                    "protect": ["P_BNPC_SEBAS_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 10,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["STAR_C_TREANT_01", "STAR_C_BAT_01", "STAR_C_BAT_02"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "revealObjective", "args": {"index": 5}}}
+            }
+          },
+          {
+            "id": 11,
+            "enabled": true,
+            "condition": "directorSeqEquals",
+            "paramData": {"seq": 7},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave11",
+                    "enemies": ["PACK_D_ACN_BOSS_01", "PACK_D_ARC_01", "PACK_D_ARC_02"],
+                    "allies": ["P_BNPC_LNC_01", "P_BNPC_SEBAS_01"],
+                    "protect": ["P_BNPC_SEBAS_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 12,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["PACK_D_ACN_BOSS_01", "PACK_D_ARC_01", "PACK_D_ARC_02"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave12",
+                    "enemies": ["ADD_DEEP_EYE_01", "ADD_GOLEM_01"],
+                    "allies": ["P_BNPC_LNC_01", "P_BNPC_SEBAS_01"],
+                    "protect": ["P_BNPC_SEBAS_01"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 13,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["ADD_DEEP_EYE_01", "ADD_GOLEM_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "revealObjective", "args": {"index": 6}}}
+            }
+          },
+          {
+            "id": 14,
+            "enabled": true,
+            "condition": "directorSeqEquals",
+            "paramData": {"seq": 8},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {"instance": "duty", "function": "finish", "args": {"scene": 0, "protect": ["P_BNPC_SEBAS_01"]}}
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

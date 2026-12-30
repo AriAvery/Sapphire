@@ -1,24 +1,23 @@
 #include "ZoneDbConnection.h"
 
-Sapphire::Db::ZoneDbConnection::ZoneDbConnection( ConnectionInfo& connInfo ) :
-  DbConnection( connInfo )
+void Sapphire::Db::ZoneDbConnection::prepareStatements( Session& session )
 {
-}
-
-Sapphire::Db::ZoneDbConnection::ZoneDbConnection( Common::Util::LockedWaitQueue< std::shared_ptr< Operation > >* q,
-                                                  ConnectionInfo& connInfo ) :
-  DbConnection( q, connInfo )
-{
-}
-
-Sapphire::Db::ZoneDbConnection::~ZoneDbConnection()
-{
-}
-
-void Sapphire::Db::ZoneDbConnection::doPrepareStatements()
-{
-  if( !m_reconnecting )
-    m_stmts.resize( MAX_STATEMENTS );
+  session.statements.resize( MAX_STATEMENTS );
+  auto prepareStatement = [&]( ZoneDbStatements index, const char* sql, ConnectionFlags flags )
+  {
+    if( !( flags & m_flags ) )
+      return;
+    if( session.statements[ index ] )
+      throw Mysql::Error( "Duplicate prepared statement " + std::to_string( index ) );
+    try
+    {
+      session.statements[ index ] = session.connection->prepareStatement( sql );
+    }
+    catch( const Mysql::Error& error )
+    {
+      throw Mysql::Error( "Statement " + std::to_string( index ), error );
+    }
+  };
 
   /// CHARA
   prepareStatement( CHARA_SEL,
@@ -47,13 +46,13 @@ void Sapphire::Db::ZoneDbConnection::doPrepareStatements()
                     "OTerritoryType = ?, OTerritoryId = ?, OPosX = ?, OPosY = ?, OPosZ = ?, OPosR = ?, "
                     "Class = ?, Status = ?, TotalPlayTime = ?, HomePoint = ?, FavoritePoint = ?, RestPoint = ?, "
                     "ActiveTitle = ?, TitleList = ?, Aetheryte = ?, HowTo = ?, Minions = ?, Mounts = ?, Orchestrion = ?, "
-                    "EquippedMannequin = ?, ConfigFlags = ?, QuestCompleteFlags = ?, OpeningSequence = ?, "
+                    "EquippedMannequin = ?, QuestCompleteFlags = ?, OpeningSequence = ?, "
                     "QuestTracking = ?, GrandCompany = ?, GrandCompanyRank = ?, Discovery = ?, GMRank = ?, EquipDisplayFlags = ?, Unlocks = ?, "
                     "CFPenaltyUntil = ?, Pose = ?, DutyUnlocks = ?, DutyClears = ?, ChocoboTaxiStands = ?, "
                     "LeveJournal = ?, LeveHistory = ?, LeveRefresh = ?, LeveAllowances = ?, BuddyName = ?, BuddyExp = ?, BuddyRank = ?, "
                     "BuddyCap = ?, BuddyDefender = ?, BuddyAttacker = ?, BuddyHealer = ?, "
                     "MealParam = ?, MealRemainingMs = ?, UPDATE_DATE = CURRENT_TIMESTAMP WHERE CharacterId = ?;",
-                    CONNECTION_ASYNC );
+                    CONNECTION_SYNC );
 
 
   prepareStatement( CHARA_SEL_MINIMAL,
@@ -140,11 +139,11 @@ void Sapphire::Db::ZoneDbConnection::doPrepareStatements()
   prepareStatement( CHARA_SEARCHINFO_INS,
                     "INSERT INTO charainfosearch (CharacterId, UPDATE_DATE ) VALUES ( ?, NOW() );", CONNECTION_BOTH );
   prepareStatement( CHARA_SEARCHINFO_UP_SELECTCLASS,
-                    "UPDATE charainfosearch SET SelectClassId = ? WHERE CharacterId = ?;", CONNECTION_ASYNC );
+                    "UPDATE charainfosearch SET SelectClassId = ? WHERE CharacterId = ?;", CONNECTION_SYNC );
   prepareStatement( CHARA_SEARCHINFO_UP_SELECTREGION,
-                    "UPDATE charainfosearch SET SelectRegion = ? WHERE CharacterId = ?;", CONNECTION_ASYNC );
+                    "UPDATE charainfosearch SET SelectRegion = ? WHERE CharacterId = ?;", CONNECTION_SYNC );
   prepareStatement( CHARA_SEARCHINFO_UP_SEARCHCOMMENT,
-                    "UPDATE charainfosearch SET SearchComment = ? WHERE CharacterId = ?;", CONNECTION_ASYNC );
+                    "UPDATE charainfosearch SET SearchComment = ? WHERE CharacterId = ?;", CONNECTION_SYNC );
   prepareStatement( CHARA_SEL_SEARCHINFO, "SELECT * FROM charainfosearch WHERE CharacterId = ?;", CONNECTION_SYNC );
 
   /// QUEST INFO
@@ -156,7 +155,7 @@ void Sapphire::Db::ZoneDbConnection::doPrepareStatements()
   prepareStatement( CHARA_QUEST_UP, "UPDATE charaquest SET Sequence = ?, Flags = ?, Variables_0 = ?, "
                                     "Variables_1 = ?, Variables_2 = ?, Variables_3 = ?, "
                                     "Variables_4 = ?, Variables_5 = ?, Variables_6 = ? "
-                                    "WHERE CharacterId = ? AND QuestId = ?;", CONNECTION_ASYNC );
+                                    "WHERE CharacterId = ? AND QuestId = ?;", CONNECTION_SYNC );
 
   prepareStatement( CHARA_QUEST_DEL, "DELETE FROM charaquest WHERE CharacterId = ? AND QuestId = ?;",
                     CONNECTION_SYNC );
@@ -169,7 +168,7 @@ void Sapphire::Db::ZoneDbConnection::doPrepareStatements()
   prepareStatement( CHARA_CLASS_INS, "INSERT INTO characlass ( CharacterId, ClassIdx, Exp, Lvl, BorrowAction ) VALUES( ?,?,?,?,? );",
                     CONNECTION_BOTH );
   prepareStatement( CHARA_CLASS_UP, "UPDATE characlass SET Exp = ?, Lvl = ?, BorrowAction = ?, PhysicalBonus = ? WHERE CharacterId = ? AND ClassIdx = ?;",
-                    CONNECTION_ASYNC );
+                    CONNECTION_SYNC );
   prepareStatement( CHARA_CLASS_DEL, "DELETE FROM characlass WHERE CharacterId = ?;", CONNECTION_ASYNC );
 
   /// INVENTORY INFO
@@ -181,9 +180,15 @@ void Sapphire::Db::ZoneDbConnection::doPrepareStatements()
                     "INSERT INTO charaitemcurrency ( CharacterId, storageId, idx, UPDATE_DATE ) VALUES ( ?, 2000, 2, NOW() );",
                     CONNECTION_BOTH );
 
+  // Main hand, body, hands, legs and feet. The remaining slots default to zero.
+  prepareStatement( CHARA_STARTING_GEAR_INS,
+                    "INSERT INTO charaitemgearset (CharacterId, storageId, container_0, container_3, "
+                    "container_4, container_6, container_7, UPDATE_DATE) VALUES (?, ?, ?, ?, ?, ?, ?, NOW());",
+                    CONNECTION_SYNC );
+
   /// ITEM GLOBAL
   prepareStatement( CHARA_ITEMGLOBAL_INS,
-                    "INSERT INTO charaglobalitem ( CharacterId, ItemId, catalogId, stack, UPDATE_DATE ) VALUES ( ?, ?, ?, ?, NOW() );",
+                    "INSERT INTO charaglobalitem ( CharacterId, catalogId, stack, flags, UPDATE_DATE ) VALUES ( ?, ?, ?, ?, NOW() );",
                     CONNECTION_SYNC );
 
   prepareStatement( CHARA_ITEMGLOBAL_SELECT,
@@ -215,7 +220,7 @@ void Sapphire::Db::ZoneDbConnection::doPrepareStatements()
                                               " Category_10 = ?,"
                                               " Category_11 = ?"
                                               " WHERE CharacterId = ?;",
-                    CONNECTION_ASYNC );
+                    CONNECTION_SYNC );
 
   /// CLASS INFO
   prepareStatement( CHARA_MONSTERNOTE_SEL, "SELECT Category_0, Category_1, Category_2, "
@@ -236,7 +241,7 @@ void Sapphire::Db::ZoneDbConnection::doPrepareStatements()
                                          " ProgressData = ?,"
                                          " HistoryList = ?"
                                          " WHERE CharacterId = ?;",
-                    CONNECTION_ASYNC );
+                    CONNECTION_SYNC );
 
   prepareStatement( CHARA_ACHIEV_SEL, "SELECT UnlockList, ProgressData, HistoryList FROM charainfoachievement "
                                           "WHERE CharacterId = ?;",
@@ -253,7 +258,7 @@ void Sapphire::Db::ZoneDbConnection::doPrepareStatements()
                                           " SET CharacterIdList = ?,"
                                           " InviteDataList = ?"
                                           " WHERE CharacterId = ?;",
-                    CONNECTION_ASYNC );
+                    CONNECTION_SYNC );
 
   prepareStatement( CHARA_FRIENDLIST_SEL, "SELECT CharacterIdList, InviteDataList FROM charainfofriendlist "
                                            "WHERE CharacterId = ?;",
@@ -268,7 +273,7 @@ void Sapphire::Db::ZoneDbConnection::doPrepareStatements()
   prepareStatement( CHARA_BLACKLIST_UP, "UPDATE charainfoblacklist "
                                         " SET CharacterIdList = ?"
                                         " WHERE CharacterId = ?;",
-                    CONNECTION_ASYNC );
+                    CONNECTION_SYNC );
 
   prepareStatement( CHARA_BLACKLIST_SEL, "SELECT CharacterIdList FROM charainfoblacklist "
                                           " WHERE CharacterId = ?;",
@@ -304,19 +309,24 @@ void Sapphire::Db::ZoneDbConnection::doPrepareStatements()
 
   /// HOUSING
   prepareStatement( HOUSING_HOUSE_INS,
-                    "INSERT INTO house ( LandSetId, HouseId, HouseName ) VALUES ( ?, ?, ? );",
-                    CONNECTION_BOTH );
+                    "INSERT INTO house ( LandSetId, HouseName, BuildTime ) VALUES ( ?, ?, UNIX_TIMESTAMP() );",
+                    CONNECTION_SYNC );
+
+  prepareStatement( HOUSING_LINK,
+                    "UPDATE land SET HouseId = ?, Status = ?, Type = ? "
+                    "WHERE LandSetId = ? AND LandId = ? AND OwnerId = ? AND COALESCE(HouseId, 0) = ?",
+                    CONNECTION_SYNC );
 
   prepareStatement( HOUSING_HOUSE_UP,
-                    "UPDATE house SET BuildTime = ?, Aetheryte = ?, Comment = ?, HouseName = ?, Endorsements = ? WHERE HouseId = ?;",
-                    CONNECTION_BOTH );
+                    "UPDATE house SET Comment = ?, HouseName = ? WHERE HouseId = ?;",
+                    CONNECTION_SYNC );
 
   prepareStatement( HOUSING_HOUSE_DEL,
                     "DELETE from house WHERE HouseId = ?;",
                     CONNECTION_BOTH );
 
   prepareStatement( LAND_INV_SEL_ALL,
-                    "SELECT houseiteminventory.*, charaglobalitem.catalogId, charaglobalitem.stain, charaglobalitem.CharacterId, "
+                    "SELECT houseiteminventory.*, charaglobalitem.catalogId, charaglobalitem.stain, charaglobalitem.stack, charaglobalitem.flags, "
                     "landplaceditems.PosX, landplaceditems.PosY, landplaceditems.PosZ, landplaceditems.Rotation "
                     "FROM houseiteminventory "
                     "LEFT JOIN charaglobalitem "
@@ -342,20 +352,22 @@ void Sapphire::Db::ZoneDbConnection::doPrepareStatements()
 
   prepareStatement( LAND_INV_UP,
                     "INSERT INTO houseiteminventory ( LandIdent, ContainerId, SlotId, ItemId ) "
-                    "VALUES ( ?, ?, ?, ? ) "
-                    "ON DUPLICATE KEY UPDATE ItemId = ?;",
-                    CONNECTION_BOTH );
+                    "VALUES ( ?, ?, ?, ? );", CONNECTION_SYNC );
 
   prepareStatement( LAND_INV_DEL,
                     "DELETE FROM houseiteminventory "
-                    "WHERE LandIdent = ? AND ContainerId = ? AND SlotId = ?;",
-                    CONNECTION_BOTH );
+                    "WHERE LandIdent = ? AND ContainerId = ? AND SlotId = ? AND ItemId = ?;",
+                    CONNECTION_SYNC );
+
+  prepareStatement( LAND_INV_OWNER, "UPDATE charaglobalitem SET CharacterId = ? WHERE ItemId = ?", CONNECTION_SYNC );
 
   prepareStatement( LAND_INV_UP_ITEMPOS,
                     "INSERT INTO landplaceditems ( ItemId, PosX, PosY, PosZ, Rotation ) "
-                    "VALUES ( ?, ?, ?, ?, ? ) "
-                    "ON DUPLICATE KEY UPDATE PosX = ?, PosY = ?, PosZ = ?, Rotation = ?;",
-                    CONNECTION_BOTH );
+                    "VALUES ( ?, ?, ?, ?, ? );", CONNECTION_SYNC );
+
+  prepareStatement( LAND_INV_MOVE,
+                    "UPDATE landplaceditems SET PosX = ?, PosY = ?, PosZ = ?, Rotation = ? WHERE ItemId = ?",
+                    CONNECTION_SYNC );
 
   prepareStatement( LAND_INV_DEL_ITEMPOS,
                     "DELETE FROM landplaceditems "
@@ -513,7 +525,7 @@ void Sapphire::Db::ZoneDbConnection::doPrepareStatements()
                     CONNECTION_SYNC );
 
   prepareStatement( ACCOUNT_INS,
-                    "INSERT INTO accounts (account_Id, account_name, account_pass, account_created) VALUE( ?, ?, ?, ? );",
+                    "INSERT INTO accounts (account_name, account_pass, account_created) VALUES (?, ?, ?);",
                     CONNECTION_SYNC );
 
   prepareStatement( CHARA_SEL_BY_ACCOUNT_ID,
@@ -523,5 +535,18 @@ void Sapphire::Db::ZoneDbConnection::doPrepareStatements()
   prepareStatement( CHARA_SEL_BY_NAME,
                     "SELECT CharacterId FROM charainfo WHERE Name = ?;",
                     CONNECTION_SYNC );
+
+  prepareStatement( CHARA_LOCK_FOR_DELETE,
+                    "SELECT CharacterId FROM charainfo WHERE AccountId = ? AND BINARY Name = ? FOR UPDATE",
+                    CONNECTION_SYNC );
+
+  prepareStatement( CHARA_CAN_DELETE,
+                    "SELECT IS_FREE_LOCK(CONCAT(LEFT(DATABASE(),32), ':avatar:', ?)) "
+                    "AND NOT EXISTS (SELECT 1 FROM land WHERE OwnerId = ?) "
+                    "AND NOT EXISTS (SELECT 1 FROM fcmember WHERE FcMemberId = ?) "
+                    "AND NOT EXISTS (SELECT 1 FROM freecompany WHERE MasterCharacterId = ? OR RosterOwnerId = ?) "
+                    "AND NOT EXISTS (SELECT 1 FROM infolinkshell WHERE MasterCharacterId = ?) "
+                    "AND NOT EXISTS (SELECT 1 FROM houseiteminventory h JOIN charaglobalitem i ON i.itemId = h.ItemId "
+                    "WHERE i.CharacterId = ?)", CONNECTION_SYNC );
 
 }

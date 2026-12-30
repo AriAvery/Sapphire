@@ -5,7 +5,10 @@
   "arena": {"type": "cylinder", "center": [-164.247, 30.5538, 161.636], "radius": 50.0, "height": 25.0},
   "completion": {"type": "defeatCount", "count": 1, "trackHpLayout": 4314090},
   "fate": {
-    "start": "immediate",
+    "start": "interaction",
+    "introDialogue": 182,
+    "activeDialogue": 183,
+    "startLayout": 4325027,
     "id": 427,
     "level": 48,
     "syncLevel": 51,
@@ -20,6 +23,19 @@
   "bgm": {},
   "lifecycle": {},
   "actors": [
+    {
+      "id": 2,
+      "name": "Starter",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 4325027,
+      "hp": 1,
+      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Invincible"],
+      "completionRole": "supporting",
+      "friendly": true,
+      "phases": [],
+      "subactors": []
+    },
     {
       "id": 1,
       "name": "DiamondjawNezeddGah",
@@ -58,5 +74,9 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 257, "baseId": 2131, "actionId": 426, "initialDelayMs": 2000, "cooldownMs": 30000, "range": 15, "targetSelf": true},
+    {"nameId": 257, "baseId": 2131, "actionId": 490, "initialDelayMs": 5000, "cooldownMs": 14000, "range": 3, "targetSelf": true}
+  ]
 }

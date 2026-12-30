@@ -1,127 +1,90 @@
-#ifndef _LOCKED_WAIT_H
-#define _LOCKED_WAIT_H
+#pragma once
 
+#include <atomic>
 #include <condition_variable>
+#include <cstddef>
 #include <mutex>
 #include <queue>
-#include <atomic>
-#include <type_traits>
 #include <utility>
 
 namespace Sapphire::Common::Util
 {
-
+  // Empty T marks an exhausted queue. Closing wakes every waiter after queued work drains.
   template< typename T >
   class LockedWaitQueue
   {
-  private:
-    std::mutex m_queueLock;
-    std::queue< T > m_queue;
-    std::condition_variable m_condition;
-    std::condition_variable m_idle;
-    size_t m_inFlight{ 0 };
-    std::atomic< bool > m_shutdown;
-
   public:
-
-    LockedWaitQueue< T >() :
-      m_shutdown( false )
+    void push( T value )
     {
+      {
+        std::lock_guard< std::mutex > lock( m_mutex );
+        if( m_closed )
+          return;
+        m_queue.push( std::move( value ) );
+      }
+      m_ready.notify_one();
     }
 
-    void push( const T& value )
+    // Opt-in tracking keeps popped values counted until completePop().
+    T waitAndPop( bool trackInFlight = false )
     {
-      std::lock_guard< std::mutex > lock( m_queueLock );
-      m_queue.push( std::move( value ) );
-
-      m_condition.notify_one();
+      std::unique_lock< std::mutex > lock( m_mutex );
+      m_ready.wait( lock, [&] { return m_closed || !m_queue.empty(); } );
+      if( m_queue.empty() )
+        return {};
+      if( trackInFlight )
+        m_inFlight.fetch_add( 1, std::memory_order_relaxed );
+      return pop();
     }
 
-    bool empty()
+    T tryPop()
     {
-      std::lock_guard< std::mutex > lock( m_queueLock );
-
-      return m_queue.empty();
+      std::lock_guard< std::mutex > lock( m_mutex );
+      return pop();
     }
 
-    bool pop( T& value )
+    void completePop()
     {
-      std::lock_guard< std::mutex > lock( m_queueLock );
-
-      if( m_queue.empty() || m_shutdown )
-        return false;
-
-      value = m_queue.front();
-
-      m_queue.pop();
-
-      return true;
-    }
-
-    // A worker must release the popped task and call taskDone before
-    // waiting again. An empty queue alone does not mean all writes finished.
-    bool waitAndPop( T& value )
-    {
-      std::unique_lock< std::mutex > lock( m_queueLock );
-
-      while( m_queue.empty() && !m_shutdown )
-        m_condition.wait( lock );
-
-      if( m_queue.empty() || m_shutdown )
-        return false;
-
-      value = m_queue.front();
-
-      m_queue.pop();
-      ++m_inFlight;
-      return true;
-    }
-
-    void taskDone()
-    {
-      std::lock_guard< std::mutex > lock( m_queueLock );
-      if( --m_inFlight == 0 && m_queue.empty() )
-        m_idle.notify_all();
+      {
+        std::lock_guard< std::mutex > lock( m_mutex );
+        m_inFlight.fetch_sub( 1, std::memory_order_relaxed );
+      }
+      m_idle.notify_all();
     }
 
     void waitUntilIdle()
     {
-      std::unique_lock< std::mutex > lock( m_queueLock );
-      m_idle.wait( lock, [this] { return m_queue.empty() && !m_inFlight; } );
+      std::unique_lock< std::mutex > lock( m_mutex );
+      m_idle.wait( lock, [&]
+      {
+        return m_queue.empty() && m_inFlight.load( std::memory_order_relaxed ) == 0;
+      } );
     }
 
-    void cancel()
+    void close()
     {
-      std::unique_lock< std::mutex > lock( m_queueLock );
-
-      while( !m_queue.empty() )
       {
-        T& value = m_queue.front();
-
-        deleteQueuedObject( value );
-
-        m_queue.pop();
+        std::lock_guard< std::mutex > lock( m_mutex );
+        m_closed = true;
       }
-
-      m_shutdown = true;
-
-      m_condition.notify_all();
-      m_idle.notify_all();
+      m_ready.notify_all();
     }
 
   private:
-    template< typename E = T >
-    typename std::enable_if< std::is_pointer< E >::value >::type deleteQueuedObject( E& obj )
+    T pop()
     {
-      delete obj;
+      if( m_queue.empty() )
+        return {};
+      auto value = std::move( m_queue.front() );
+      m_queue.pop();
+      return value;
     }
 
-    template< typename E = T >
-    typename std::enable_if< !std::is_pointer< E >::value >::type deleteQueuedObject( E const& )
-    {
-    }
+    std::mutex m_mutex;
+    std::condition_variable m_ready;
+    std::condition_variable m_idle;
+    std::queue< T > m_queue;
+    bool m_closed = false;
+    std::atomic< std::size_t > m_inFlight{ 0 };
   };
 }
-
-#endif
-

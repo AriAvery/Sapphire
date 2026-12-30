@@ -13,6 +13,23 @@ namespace Sapphire::World::Palace
   static_assert( LastFloor <= 255 && RouteCount <= 256 && std::size( Rooms ) <= 8 && GuardCount <= 255 );
   static_assert( MaxRank <= 255 && MaxPomanders <= 3 );
 
+  // The client looks up the duty title by director content ID. The
+  // simulation and the script stay bound to the f1c1 instance (60001).
+  constexpr uint16_t setContentId( uint32_t floor )
+  {
+    if( !floor || floor > LastFloor ) return 0;
+    // Only the first five sets have duty rows in 3.3. Keep the original
+    // director for later sets so map and inventory orders still work.
+    return floor <= 50 ? static_cast< uint16_t >( 60001 + ( floor - 1 ) / FloorsPerSet ) : 60001;
+  }
+
+  // The client adds the offset of its selected duty to the floor byte.
+  constexpr uint8_t nativeFloor( uint32_t number )
+  {
+    const auto duty = setContentId( number );
+    return duty ? static_cast< uint8_t >( number - ( duty - 60001u ) * FloorsPerSet ) : 0;
+  }
+
   inline std::array< uint8_t, 25 > nativeRooms( uint32_t route, uint32_t seen, uint32_t number )
   {
     std::array< uint8_t, 25 > cells{};

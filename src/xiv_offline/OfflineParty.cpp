@@ -1,5 +1,7 @@
 #include "OfflineParty.h"
 #include "OfflinePartyInternal.h"
+#include "CompanionTactics.h"
+#include <Action/Job/Astrologian.h>
 #include "LivingWorld.h"
 #include "AdventurerLife.h"
 #include "OfflineMode.h"
@@ -37,6 +39,7 @@
 #include "Actor/AreaObject.h"
 #include "Actor/Player.h"
 #include "CompanionCombat.h"
+#include "CompanionCrossClass.h"
 #include "Encounter/Encounter.h"
 #include "CompanionGear.h"
 #include "CompanionNavigation.h"
@@ -262,6 +265,8 @@ namespace Sapphire::World::OfflinePartyDetail
       case Common::ClassJob::Scholar:
       case Common::ClassJob::Arcanist:
       case Common::ClassJob::Summoner:
+      case Common::ClassJob::Blackmage:
+      case Common::ClassJob::Thaumaturge:
         return 190; // Physick
       default:
         return 120; // Cure
@@ -376,14 +381,73 @@ namespace Sapphire::World::OfflinePartyDetail
 
     if( fighting )
     {
+      if( job == ClassJob::Astrologian && caster->getEffectiveLevel() >= 30 &&
+          ( caster->hasStatusEffect( 839 ) || caster->hasStatusEffect( 840 ) ) )
+      {
+        // Only draw or play on an attack turn. Healing, raising and cleansing
+        // have already taken priority. Select from living party members in sight.
+        const auto card = Action::Astrologian::resolve( *caster, 3590 );
+        if( card == 3590 && ready( 3590 ) && Action::Astrologian::canUse( *caster, 3590, caster ) )
+          return { 3590, 0, caster };
+        if( card >= 4401 && card <= 4406 && ready( card ) )
+        {
+          Entity::PlayerPtr best;
+          int priority = -1;
+          anyAlly( 30.f, [&]( const auto& ally ) {
+            if( !Action::Astrologian::canUse( *caster, card, ally ) ) return false;
+            const auto role = ally->getRole();
+            int score = role != Common::Role::Healer && role != Common::Role::Tank ? 2 : 1;
+            if( card == 4402 ) score = role == Common::Role::Tank ? 3 : 1; // Bole
+            if( card == 4405 ) score = ally->getMaxMp() ? 100 - 100 * ally->getMp() / ally->getMaxMp() : 0;
+            if( card == 4406 ) score = OfflineRoster::isCaster( static_cast< int >( ally->getClass() ) )
+                                          ? 0 : 1 + ( 1000 - ally->getTp() ) / 10;
+            if( score > priority )
+            {
+              best = ally;
+              priority = score;
+            }
+            return false;
+          } );
+          if( best ) return { static_cast< uint16_t >( card ), 0, best };
+        }
+      }
+      if( CompanionCombat::borrowedReady( *caster, 175, companion.recasts, tick ) && !pending( 185, 175 ) )
+      {
+        Entity::PlayerPtr tank;
+        anyAlly( 25.f, [&]( const auto& ally ) {
+          if( ally == caster || ally->getRole() != Common::Role::Tank || ally->hasStatusEffect( 185 ) ||
+              ally->getActorIdToHateSlotMap().empty() )
+            return false;
+          tank = ally;
+          return true;
+        } );
+        if( tank ) return { 175, 185, tank }; // Eye for an Eye
+      }
       if( job == ClassJob::Dragoon && ready( 3557 ) && !pending( 786, 3557 ) &&
           nearby( leader, 15.f ) && !owner.hasStatusEffect( 786 ) && !caster->hasStatusEffect( 786 ) )
         return { 3557, 786, caster }; // Battle Litany
-      if( ( job == ClassJob::Pugilist || job == ClassJob::Monk ) && ready( 65 ) && !pending( 102, 65 ) &&
-          !caster->hasStatusEffect( 102 ) && anyAlly( 7.f, []( const auto& ally ) {
-            return getHpPercent( *ally ) < 75 && !ally->hasStatusEffect( 102 );
-          } ) )
-        return { 65, 102, caster }; // Mantra
+      if( ready( 65 ) && Action::AdditionalActions::canUse( *caster, 65 ) &&
+          !pending( 102, 65 ) && !caster->hasStatusEffect( 102 ) )
+      {
+        const auto wounded = []( const auto& ally ) {
+          return getHpPercent( *ally ) < 75 && !ally->hasStatusEffect( 102 );
+        };
+        // A borrowed Mantra grants 5%. Leave the window for a ready
+        // Pugilist or Monk with Enhanced Mantra (20%) in healing range.
+        const auto enhanced = [&]( const Companion& other ) {
+          auto monk = other.pActor;
+          return other.visible && monk && monk != caster && monk->isAlive() && !monk->hasAction() &&
+                 ( monk->getClass() == ClassJob::Monk || monk->getClass() == ClassJob::Pugilist ) &&
+                 monk->getEffectiveLevel() >= 48 && tick >= other.nextAction &&
+                 !monk->hasStatusEffect( 102 ) && CompanionCombat::ready( *monk, 65, other.recasts, tick ) &&
+                 anyAlly( 7.f, [&]( const auto& ally ) {
+                   return wounded( ally ) && inActionRange( *monk, *ally, 7.f, *state.pNavigation );
+                 } );
+        };
+        if( anyAlly( 7.f, wounded ) && ( job == ClassJob::Pugilist || job == ClassJob::Monk ||
+            std::none_of( state.companions.begin(), state.companions.end(), enhanced ) ) )
+          return { 65, 102, caster };
+      }
       return {};
     }
 
@@ -399,7 +463,7 @@ namespace Sapphire::World::OfflinePartyDetail
     }
 
     const bool conjurer = job == ClassJob::Conjurer || job == ClassJob::Whitemage;
-    if( !conjurer && job != ClassJob::Scholar && job != ClassJob::Astrologian )
+    if( !conjurer && !CompanionCombat::borrowedReady( *caster, Action::Protect, companion.recasts, tick ) )
       return {};
     // Leave time and MP for recovery between pulls, especially after a KO.
     if( !ready( Action::Protect ) || !nearby( leader, 15.f ) || getHpPercent( owner ) < 70 )
@@ -418,7 +482,8 @@ namespace Sapphire::World::OfflinePartyDetail
         } ) )
       return { Action::Protect, Action::ProtectCnjStatus, caster };
 
-    if( caster->getMp() * 4 < caster->getMaxMp() * 3 || !ready( stoneskin ) || pending( 151, stoneskin ) || pending( 151, 191 ) )
+    if( ( !conjurer && !Action::AdditionalActions::canUse( *caster, stoneskin ) ) ||
+        caster->getMp() * 4 < caster->getMaxMp() * 3 || !ready( stoneskin ) || pending( 151, stoneskin ) || pending( 151, 191 ) )
       return {};
     Entity::PlayerPtr first;
     const bool multiple = anyAlly( 15.f, [&]( const auto& ally ) {
@@ -442,7 +507,7 @@ namespace Sapphire::World::OfflinePartyDetail
     uint16_t areaHeal = 0;
   };
 
-  HealingTarget selectHealTarget( const Roster& state, Entity::Player& owner, size_t index )
+  HealingTarget selectHealTarget( const Roster& state, Entity::Player& owner, size_t index, uint64_t tick )
   {
     HealingTarget result{ owner.getAsPlayer() };
     const auto& member = state.lineup[ index ];
@@ -454,14 +519,16 @@ namespace Sapphire::World::OfflinePartyDetail
         } ) )
       return result;
 
-    const auto spell = getAreaHeal( pMember->getClass() );
-    auto pSpell = spell ? getExdData().getRow< Excel::Action >( spell ) : nullptr;
-    float radius = 0.f;
-    if( pSpell && pSpell->data().Level <= pMember->getLevel() &&
-        ( pMember->getMp() >= Math::CalcStats::calculateMpCost( *pMember, pSpell->data().CostValue ) ||
-          ( spell == 186 && ( pMember->hasStatusEffect( 166 ) ||
-            ( pMember->getEffectiveLevel() >= 52 && pMember->hasStatusEffect( 304 ) ) ) ) ) )
-      radius = pSpell->data().EffectRange;
+    auto spell = getAreaHeal( pMember->getClass() );
+    const auto ready = [&]( uint16_t action ) {
+      return CompanionCombat::ready( *pMember, action, companion.recasts, tick );
+    };
+    if( pMember->getClass() == Common::ClassJob::Scholar && !pMember->hasStatusEffect( 166 ) && ready( 3583 ) )
+      spell = 3583; // Indomitability does not need Succor's MP or GCD.
+    if( pMember->getClass() == Common::ClassJob::Whitemage && pMember->isInCombat() && ready( 3571 ) )
+      spell = 3571; // Assize restores MP and heals around the caster.
+    auto pSpell = spell && ready( spell ) ? getExdData().getRow< Excel::Action >( spell ) : nullptr;
+    const float radius = pSpell ? pSpell->data().EffectRange : 0.f;
     int wounded = 0;
     auto consider = [ & ]( const Entity::PlayerPtr& pAlly ) {
       const auto hp = getHpPercent( *pAlly );
@@ -488,7 +555,13 @@ namespace Sapphire::World::OfflinePartyDetail
       if( ally.visible && ally.pActor )
         consider( ally.pActor );
     }
-    if( wounded >= 2 && Common::Util::distance( pMember->getPos(), result.pAlly->getPos() ) <= radius )
+    // Keep an instant rescue on a critical ally. Without one, a group cast
+    // still reaches both wounded targets in the time a basic heal would take.
+    const auto rescue = result.hp < 35 ?
+      CompanionCombat::singleHeal( *pMember, *result.pAlly, result.hp, pMember->isInCombat(),
+                                   companion.recasts, tick, 0 ) : 0;
+    const bool instant = rescue == 140 || rescue == 3570 || rescue == 189 || rescue == 3614;
+    if( !instant && wounded >= 2 && Common::Util::distance( pMember->getPos(), result.pAlly->getPos() ) <= radius )
     {
       result.areaHeal = spell;
       result.pAlly = pMember;
@@ -524,6 +597,95 @@ namespace Sapphire::World::OfflinePartyDetail
           return;
 
         encounters.push_back( pEncounter );
+        if( pInstance->getInstanceContentId() == 21 )
+        {
+          if( auto beast = pEncounter->getBNpc( 4600223 ); beast && beast->getCurrentAction() &&
+              beast->getCurrentAction()->getId() == 2099 )
+          {
+            // Reserve the first orb for the leader. Each remaining orb can protect one companion.
+            unsigned slot = 0;
+            for( const auto& member : state.companions )
+            {
+              auto player = member.pActor;
+              if( !player || !player->isAlive() || ++slot > 3 || player->hasStatusEffect( 476 ) )
+                continue;
+              auto orb = pInstance->getEObjByName( "Shadowyorb_" + std::to_string( slot ) );
+              if( orb && !pEncounter->activateDevice( orb->getName(), player.get() ) )
+                regions.push_back( { Region::Rule::StayInside, orb->getPos(), 2.8f, 0, {}, player->getId() } );
+            }
+          }
+        }
+        if( pInstance->getInstanceContentId() == 27 )
+        {
+          for( const auto& member : state.companions )
+            if( member.pActor )
+              if( auto goal = pEncounter->snowcloakGoal( member.pActor->getId() ) )
+                regions.push_back( { Region::Rule::StayInside, *goal, 1.2f, 0, {}, member.pActor->getId() } );
+          const bool boss = pEncounter->getBNpc( 70002743 ) || pEncounter->getBNpc( 70002727 ) || pEncounter->getBNpc( 70002712 );
+          const float radius = pEncounter->getBNpc( 70002712 ) ? 11.f : boss ? 16.f : 10.f;
+          regions.push_back( { Region::Rule::StayInside, pEncounter->getPos(), radius } );
+        }
+        if( pInstance->getInstanceContentId() == 25 && pEncounter->getBNpc( 9250003 ) )
+          regions.push_back( { Region::Rule::StayInside, pEncounter->getPos(), 16.f } );
+        if( pInstance->getInstanceContentId() == 25 && pEncounter->getBNpc( 9250001 ) )
+          regions.push_back( { Region::Rule::StayInside, pEncounter->getPos(), 14.f } );
+        if( pInstance->getInstanceContentId() == 25 && pEncounter->getBNpc( 9250002 ) )
+        {
+          // Leave the near-left gun for the owner. Never shoot into Diamondback.
+          unsigned slot = 0;
+          for( const auto& member : state.companions )
+          {
+            if( !member.pActor || ++slot > 3 )
+              continue;
+            if( auto gun = pEncounter->getBNpc( 9250030 + slot ) )
+            {
+              regions.push_back( { Region::Rule::StayInside, gun->getPos(), 3.f, 0, {}, member.pActor->getId() } );
+              if( !pEncounter->getBNpc( 9250002 )->hasStatusEffect( 529 ) )
+                pEncounter->fireBertha( slot, *member.pActor );
+            }
+          }
+        }
+        if( pInstance->getInstanceContentId() == 24 )
+        {
+          for( const auto& member : state.companions )
+            if( member.pActor )
+              if( auto goal = pEncounter->tamTaraDestination( member.pActor->getId() ) )
+                regions.push_back( { Region::Rule::StayInside, *goal, 1.6f, 0, {}, member.pActor->getId() } );
+          if( auto paiyo = pEncounter->getBNpc( 4752989 ) )
+            regions.push_back( { Region::Rule::StayInside, paiyo->getPos(), 18.f } );
+          if( pEncounter->getBNpc( 4746722 ) )
+            regions.push_back( { Region::Rule::StayInside, pEncounter->getPos(), 21.f } );
+          if( auto cloud = pEncounter->cloudcover() )
+            regions.push_back( { Region::Rule::StayOutside, *cloud, 6.4f } );
+          if( auto edda = pEncounter->getBNpc( 4753365 ) )
+          {
+            // The long Desolation lanes extend into the entrance corridor.
+            // Dodge between the portals without dragging Avere out of the arena.
+            regions.push_back( { Region::Rule::StayInside, edda->getPos(), 16.f } );
+            regions.push_back( { Region::Rule::StayOutside, edda->getPos(), 3.8f } );
+          }
+        }
+        if( pInstance->getInstanceContentId() == 23 && pEncounter->getBNpc( 4685199 ) )
+        {
+          if( !pEncounter->hullbreakerShelter( 0 ) )
+            for( auto layout : { 4725425, 70002302, 70002303, 70002304 } )
+              if( auto bubble = pEncounter->getBNpc( layout ); bubble && !bubble->hasFlag( Entity::Invisible ) )
+                regions.push_back( { Region::Rule::StayOutside, bubble->getPos(), 2.4f } );
+          unsigned slot = 0;
+          for( const auto& member : state.companions )
+          {
+            auto shelter = pEncounter->hullbreakerShelter( ++slot );
+            if( shelter && member.pActor && !member.pActor->hasStatusEffect( 486 ) )
+              regions.push_back( { Region::Rule::StayInside, *shelter, 1.4f, 0, {}, member.pActor->getId() } );
+          }
+        }
+        if( pInstance->getInstanceContentId() == 22 )
+        {
+          if( auto pool = pEncounter->getBNpc( 4618278 ); pool && !pool->hasFlag( Entity::Invisible ) )
+            regions.push_back( { Region::Rule::StayOutside, pool->getPos(), 6.2f } );
+          if( auto orb = pEncounter->getBNpc( 4617314 ); orb && !pEncounter->getAvailableDevice() )
+            regions.push_back( { Region::Rule::StayOutside, orb->getPos(), 8.2f } );
+        }
         // The Waymaker's fixed splash is not a cast bar. Stay beyond its
         // six-yalm radius while the fuse burns without leaving the arena.
         if( pInstance->getInstanceContentId() == 18 )
@@ -550,7 +712,9 @@ namespace Sapphire::World::OfflinePartyDetail
             } } );
 
         auto pObject = pEncounter->getAvailableDevice();
-        if( !pDevice && pObject && Common::Util::distance( owner.getPos(), pObject->getPos() ) <= 30.f )
+        if( !pDevice && pObject && ( pInstance->getInstanceContentId() == 21 || pInstance->getInstanceContentId() == 22 ||
+                                    pInstance->getInstanceContentId() == 23 ||
+                                    Common::Util::distance( owner.getPos(), pObject->getPos() ) <= 30.f ) )
         {
           pDeviceEncounter = pEncounter;
           pDevice = pObject;
@@ -663,6 +827,37 @@ namespace Sapphire::World::OfflinePartyDetail
           regions.push_back( { rule, pMarked->getPos(), instruction.radius, target } );
           return;
         }
+      }
+      // Lunar Cry is blocked by the remaining icicle, not ordinary terrain.
+      if( source.getTerritoryTypeId() == 371 && pAction->getId() == 3103 )
+        return;
+      if( source.getTerritoryTypeId() == 361 && ( pAction->getId() == 2210 || pAction->getId() == 2218 ) )
+      {
+        regions.push_back( { Region::Rule::StayInside, source.getPos(), 2.f } );
+        return;
+      }
+      if( source.getTerritoryTypeId() == 363 )
+      {
+        if( pAction->getId() == 1894 )
+        {
+          regions.push_back( { Region::Rule::StayInside, source.getPos(), 4.f } );
+          return;
+        }
+        // Room-wide attacks have no safe destination. Let the runner use the gates.
+        if( pAction->getId() == 1893 || pAction->getId() == 1884 || pAction->getId() == 1902 )
+          return;
+      }
+      if( source.getTerritoryTypeId() == 360 )
+      {
+        if( pAction->getId() == 2075 )
+        {
+          for( const auto& encounter : encounters )
+            if( auto mammet = encounter->getBNpc( 4620352 ) )
+              regions.push_back( { Region::Rule::StayInside, mammet->getPos(), 4.5f } );
+          return;
+        }
+        if( pAction->getId() == 2099 || pAction->getId() == 2127 )
+          return;
       }
       // Only the center is safe during Cadenza. Lunge still uses its line telegraph.
       if( source.getTerritoryTypeId() == 160 && pAction->getId() == 1487 )
@@ -826,47 +1021,64 @@ namespace Sapphire::World::OfflinePartyDetail
            owner.hasSpawnedActor( actor.getId() );
   }
 
+  bool raiseInProgress( const Roster& state, Entity::Player& owner, const Entity::PlayerPtr& target, uint64_t tick,
+                        const Companion* except = nullptr )
+  {
+    const auto casting = [&]( Entity::Player& player ) {
+      auto cast = player.getCurrentAction();
+      return cast && !cast->isInterrupted() && Action::Resurrection::isSpell( cast->getId() ) &&
+             cast->getTargetId() == target->getId();
+    };
+    return casting( owner ) || std::any_of( state.companions.begin(), state.companions.end(), [&]( const auto& other ) {
+      return &other != except && other.pActor && ( casting( *other.pActor ) ||
+             ( tick < other.raisePendingUntil && other.pCastTarget.lock() == target ) );
+    } );
+  }
+
   Entity::PlayerPtr selectRaiseTarget( const Roster& state, Entity::Player& owner, size_t index, uint64_t tickCount )
   {
     const auto& member = state.lineup[ index ];
-    const auto& healer = state.companions[ index ];
-    auto& caster = *healer.pActor;
-    if( !healer.visible || state.travel != TravelMode::Follow || OfflineRoster::effectiveRole( member ) != OfflineRoster::Healer )
+    const auto& companion = state.companions[ index ];
+    auto& caster = *companion.pActor;
+    if( !companion.visible || state.travel != TravelMode::Follow || tickCount < companion.nextAction )
       return nullptr;
-
     const auto spell = Action::Resurrection::getSpell( caster );
-    if( !spell || !CompanionCombat::ready( caster, spell, healer.recasts, tickCount ) )
-      return nullptr;
-    // Resurrection follows the healer's enabled healing rules, including
-    // their permission to act between pulls.
-    const bool enabled = std::any_of( member.rules.begin(), member.rules.end(), [&]( const auto& rule ) {
-      return rule.condition != OfflineRoster::Disabled && ( caster.isInCombat() || rule.outsideCombat ) &&
-             ( rule.action == OfflineRoster::Heal || rule.action == OfflineRoster::HealParty );
-    } );
-    if( !enabled )
+    if( !spell || !CompanionCombat::ready( caster, spell, companion.recasts, tickCount ) )
       return nullptr;
 
     const auto eligible = [ & ]( const Entity::PlayerPtr& pTarget ) {
       if( !pTarget || !caster.canResolveAction( *pTarget, true ) || !Action::Resurrection::canTarget( caster, *pTarget ) ||
           !state.pNavigation->hasLineOfSight( caster.getPos(), pTarget->getPos(), pTarget->getId() ) )
         return false;
-      const auto castingRaise = [&]( Entity::Player& player ) {
-        auto pCast = player.getCurrentAction();
-        return pCast && Action::Resurrection::isSpell( pCast->getId() ) && pCast->getTargetId() == pTarget->getId();
-      };
-      if( castingRaise( owner ) )
-        return false;
-      for( const auto& other : state.companions )
-      {
-        if( other.pActor && ( castingRaise( *other.pActor ) ||
-            ( tickCount < other.raisePendingUntil && other.pCastTarget.lock() == pTarget ) ) )
-          return false;
-      }
-      return true;
+      return !raiseInProgress( state, owner, pTarget, tickCount, &companion );
     };
+
+    // Finish the reserved Swiftcast pair even if the pull ended during
+    // animation lock. Recheck range and any new cast by the player first.
+    if( tickCount < companion.raisePendingUntil )
+    {
+      auto target = companion.pCastTarget.lock();
+      if( target && eligible( target->getAsPlayer() ) )
+        return target->getAsPlayer();
+    }
+
+    // Outside combat Resurrection follows the healer's enabled healing rules,
+    // including permission to act between pulls.
+    if( !caster.isInCombat() )
+    {
+      const bool enabled = std::any_of( member.rules.begin(), member.rules.end(), [&]( const auto& rule ) {
+        return rule.condition != OfflineRoster::Disabled && rule.outsideCombat &&
+               ( rule.action == OfflineRoster::Heal || rule.action == OfflineRoster::HealParty );
+      } );
+      if( OfflineRoster::effectiveRole( member ) != OfflineRoster::Healer || !enabled )
+        return nullptr;
+    }
 
     if( eligible( owner.getAsPlayer() ) )
       return owner.getAsPlayer();
+    // Finish casts already started, but let KO companions Return between pulls.
+    if( !caster.isInCombat() )
+      return nullptr;
     for( auto role : { OfflineRoster::Healer, OfflineRoster::Tank, OfflineRoster::Damage } )
     {
       for( size_t i = 0; i < state.companions.size(); ++i )
@@ -877,6 +1089,51 @@ namespace Sapphire::World::OfflinePartyDetail
       }
     }
     return nullptr;
+  }
+
+  void returnCompanion( Roster& state, Entity::Player& owner, size_t slot, const Common::Vector3& anchor,
+                        const InstanceContentPtr& duty, uint64_t tick )
+  {
+    auto& companion = state.companions[ slot ];
+    auto& member = *companion.pActor;
+    // Allow a just-finished player cast to land through the deferred action task.
+    if( !companion.returnAt || raiseInProgress( state, owner, companion.pActor, tick ) )
+    {
+      companion.returnAt = tick + 500;
+      return;
+    }
+    if( tick < companion.returnAt || member.getStatus() != Common::ActorStatus::Dead ||
+        member.hasCondition( Common::PlayerCondition::BetweenAreas ) )
+      return;
+
+    // Virtual players have no session to acknowledge a warp or separate field home point.
+    auto destination = anchor;
+    auto rotation = owner.getRot();
+    if( duty )
+      std::tie( destination, rotation ) = duty->getEntrancePosition();
+    Common::Vector3 landing{};
+    if( companion.visible && !state.pNavigation->regroup( slot, destination, landing ) &&
+        !( duty && state.pNavigation->regroup( slot, anchor, landing ) ) )
+      return;
+
+    companion.returnAt = 0;
+    member.removeSingleStatusEffectById( Action::Resurrection::PendingRaise );
+    member.setBoundEncounterId( owner.getBoundEncounterId() );
+    member.resetHp();
+    member.resetMp();
+    member.setStatus( Common::ActorStatus::Idle );
+    if( !companion.visible )
+      return; // Normal spawn will place the actor after a territory change.
+
+    constexpr auto type = Common::WARP_TYPE_EXIT_RANGE;
+    member.Chara::setPos( landing, false );
+    member.setRot( rotation );
+    getWorldServer().queueForPlayer( owner.getCharacterId(), ArrivalPackets{
+      makeWarp( member.getId(), type, landing, rotation ),
+      makeActorControl( member.getId(), Network::ActorControl::Appear, arrivalAnimation( type ), 1 ),
+      makeActorControl( member.getId(), Network::ActorControl::SetStatus, static_cast< uint8_t >( member.getStatus() ) ),
+      std::make_shared< HudParamPacket >( member )
+    } );
   }
 
   void enterTerritory( Entity::Player& owner, Roster& state )
@@ -1299,6 +1556,28 @@ void OfflineParty::refreshStats( Entity::Player& member, CompanionGear& gear, bo
   }
 }
 
+void OfflineParty::equipCrossClass( Entity::Player& member )
+{
+  // Only called for virtual members. setLevelForClass would persist a class
+  // and publish player progression events for these sessionless actors.
+  const auto level = member.getEffectiveLevel();
+  member.getBorrowAction().fill( 0 );
+  uint32_t slot = 0;
+  for( const auto id : CompanionCombat::crossClassPriority( member.getClass() ) )
+  {
+    auto action = getExdData().getRow< Excel::Action >( id );
+    if( !action || action->data().Level > level || action->data().UseClassJob <= 0 )
+      continue;
+    auto donor = getExdData().getRow< Excel::ClassJob >( action->data().UseClassJob );
+    if( !donor || donor->data().WorkIndex < 0 || donor->data().WorkIndex >= member.m_classArray.size() )
+      continue;
+    member.m_classArray[ donor->data().WorkIndex ] = level;
+    // The player validator enforces category, rewards, duplicate and slot limits.
+    if( Action::AdditionalActions::update( member, 0, slot, id ) )
+      ++slot;
+  }
+}
+
 void OfflineParty::syncLevels( Entity::Player& owner )
 {
   if( !enabled || !owner.getPartyId() )
@@ -1325,13 +1604,28 @@ void OfflineParty::syncLevels( Entity::Player& owner )
       continue;
 
     if( level < previous )
+    {
       companion.shield = 0;
+      companion.raisePendingUntil = 0;
+    }
     // Sync can change the available pet as well as its stats.
     if( auto cast = pMember->getCurrentAction(); cast && summonSpell( cast->getId() ) )
       companion.cancelCast();
     if( pMember->summon().kind() )
       pMember->summon().dismiss( *pMember );
+    const auto previousSlots = pMember->getBorrowAction();
     pMember->setLevel( level );
+    equipCrossClass( *pMember );
+    const auto lost = [&]( uint32_t action ) {
+      return std::find( previousSlots.begin(), previousSlots.end(), action ) != previousSlots.end() &&
+             !Action::AdditionalActions::canUse( *pMember, action );
+    };
+    if( auto cast = pMember->getCurrentAction(); cast && lost( cast->getId() ) )
+      companion.cancelCast();
+    if( lost( 150 ) )
+      pMember->removeSingleStatusEffectById( 167 );
+    if( level < previous )
+      CompanionCombat::syncStances( *pMember );
     // Re-equip in place so a level change keeps the party slot, hate and cooldowns.
     refreshStats( *pMember, companion.gear, false );
     if( companion.visible && pMember->getTerritoryId() == owner.getTerritoryId() )
@@ -1446,6 +1740,7 @@ void OfflineParty::configureMember( Entity::Player& owner, std::size_t slotIndex
     setAppearance( *pMember, member.name, member.race, slotIndex );
 
   pMember->setLevel( owner.getEffectiveLevel() );
+  equipCrossClass( *pMember );
   refreshStats( *pMember, companion.gear );
   pMember->m_tp = 1000;
   pMember->setConnected( true );
@@ -2051,12 +2346,14 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
   }
 
   std::optional< InstanceContent::StartCircle > start;
+  InstanceContentPtr duty;
   InstanceContentPtr darkhold;
   bool assembling = false;
   if( state.inDuty )
   {
     auto zone = Common::Service< Manager::TerritoryMgr >::ref().getTerritoryByGuId( state.territory );
-    if( auto duty = zone ? zone->getAsInstanceContent() : nullptr )
+    duty = zone ? zone->getAsInstanceContent() : nullptr;
+    if( duty )
     {
       if( duty->getInstanceContentId() == 13 )
         darkhold = duty;
@@ -2108,7 +2405,10 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
       // Let the player select an egg explicitly. Companions can kill the hatchlings.
       const bool egg = owner.getTerritoryTypeId() == 160 &&
                        ( pMob->getBNpcBaseId() == 2295 || pMob->getBNpcBaseId() == 2296 );
-      const bool attackable = !egg && !pMob->hasFlag( Entity::Untargetable | Entity::DeviceCharge ) &&
+      const bool bestMan = owner.getTerritoryTypeId() == 373 && pMob->getBNpcBaseId() == 3048;
+      const bool snow = owner.getTerritoryTypeId() == 371 &&
+                        ( pMob->getBNpcBaseId() == 3340 || pMob->getBNpcBaseId() == 3341 );
+      const bool attackable = !egg && !bestMan && !snow && !pMob->hasFlag( Entity::Untargetable | Entity::DeviceCharge ) &&
                               ( invincibility == Common::InvincibilityNone || invincibility == Common::InvincibilityStayAlive );
       if( attackable && engagedWithParty( state, owner, *pMob ) )
       {
@@ -2117,6 +2417,7 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
         // pillar with enmity. Keep the tank on Garuda while DPS intercept.
         const auto layout = pMob->getLayoutId();
         if( layout != 4246290 && layout != 4246291 &&
+            !( owner.getTerritoryTypeId() == 373 && pMob->getBNpcBaseId() == 3056 ) &&
             Common::Util::distance( owner.getPos(), pMob->getPos() ) < 25.f + pMob->getRadius() )
           tankTargets.enemies.push_back( pMob );
       }
@@ -2136,6 +2437,8 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
         plan.considerCast( state, owner, *pMob, subActor.pAction );
     }
     if( !waiting && !riding && owner.isInCombat() && !pMob->hasFlag( Entity::Untargetable | Entity::DeviceCharge ) &&
+        !( owner.getTerritoryTypeId() == 373 && pMob->getBNpcBaseId() == 3048 ) &&
+        !( owner.getTerritoryTypeId() == 371 && ( pMob->getBNpcBaseId() == 3340 || pMob->getBNpcBaseId() == 3341 ) ) &&
         pMob->getId() == owner.getTargetId() &&
         pMob->getInvincibilityType() != Common::InvincibilityIgnoreDamage &&
         pMob->hateListHasActor( owner.getAsChara() ) &&
@@ -2152,6 +2455,18 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
   state.pNavigation->setRegions( std::move( plan.regions ) );
   state.pNavigation->update( tickCount, std::move( obstacles ), std::move( plan.hazards ) );
 
+  // Hate can briefly disappear between phases of a sealed boss fight.
+  const bool inBattle = owner.isInCombat() ||
+    std::any_of( state.companions.begin(), state.companions.end(), []( const auto& ally ) {
+      return ally.visible && ally.pActor && ally.pActor->isAlive() && !ally.pActor->getActorIdToHateSlotMap().empty();
+    } ) || std::any_of( plan.encounters.begin(), plan.encounters.end(), [&]( const auto& encounter ) {
+      return encounter->getId() == owner.getBoundEncounterId();
+    } );
+  const bool hasFallen = !owner.isAlive() || std::any_of( state.companions.begin(), state.companions.end(), []( const auto& ally ) {
+    return ally.visible && ally.pActor && !ally.pActor->isAlive();
+  } );
+  const bool canReturn = !inBattle && owner.isAlive() &&
+                         ( !state.inDuty || ( duty && duty->getState() != InstanceContentState::DutyReset ) );
   CompanionReactions reactions;
   std::set< uint32_t > cleansing;
   bool refresh = false;
@@ -2166,8 +2481,13 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
     {
       state.pNavigation->stop( i );
       companion.leaveCombat();
+      if( canReturn )
+        returnCompanion( state, owner, i, anchor, duty, tickCount );
+      else
+        companion.returnAt = 0;
       continue;
     }
+    companion.returnAt = 0;
     if( tickCount < companion.knockbackUntil ||
         ( plan.onPlatform && std::any_of( plan.encounters.begin(), plan.encounters.end(),
              [&]( const auto& fight ) { return fight->outsidePlatform( pMember->getPos() ); } ) ) ||
@@ -2258,9 +2578,11 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
     // Virtual players share their owner's combat state while following. Support
     // gambits can run without an enemy target, including between pulls.
     const bool fighting = !waiting && !riding && owner.isAlive() && owner.isInCombat() && pMember->isAlive();
-    if( fighting && !pMember->isInCombat() )
+    // A fallen leader can still be rescued during an active pull.
+    const bool combatCondition = !waiting && !riding && inBattle;
+    if( combatCondition && !pMember->isInCombat() )
       pMember->setCondition( Common::PlayerCondition::InCombat );
-    else if( !fighting && pMember->isInCombat() )
+    else if( !combatCondition && pMember->isInCombat() )
       pMember->removeCondition( Common::PlayerCondition::InCombat );
     const bool tank = fighting && OfflineRoster::effectiveRole( member ) == OfflineRoster::Tank;
     auto assigned = tank ? tankTargets.choose( state, plan, companion, pSelected ) : nullptr;
@@ -2269,6 +2591,12 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
     const bool assisting = tank && !assigned && pEnemy &&
                            ( tankTargets.assigned.count( pEnemy->getId() ) ||
                              activeTank( state, plan, pEnemy->hateListGetHighest() ) );
+    // Give the pull one GCD to settle before committing the off-tank's
+    // weaponskills. An incoming add may need an immediate Lob after Provoke.
+    if( !assisting )
+      companion.assistSince = 0;
+    else if( !companion.assistSince || companion.pAttackTarget.lock() != pEnemy )
+      companion.assistSince = tickCount;
     const bool hasEnemy = fighting && pEnemy && pEnemy->isAlive();
     if( !hasEnemy )
       companion.pAttackTarget.reset();
@@ -2339,10 +2667,13 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
         // Wait for the normal action integrity task before making another decision.
         companion.nextAction = tickCount + 300;
         if( Action::Resurrection::isSpell( pCast->getId() ) )
+        {
           companion.raisePendingUntil = tickCount + 500;
+          companion.nextAction = companion.raisePendingUntil;
+        }
       }
     }
-    const auto heal = riding ? HealingTarget{} : selectHealTarget( state, owner, i );
+    const auto heal = riding ? HealingTarget{} : selectHealTarget( state, owner, i, tickCount );
     const auto pEnemyCast = hasEnemy ? pEnemy->getCurrentAction() : nullptr;
     const OfflineRoster::CombatState combat{
       pMember->getMaxMp() ? static_cast< int >( pMember->getMp() * 100 / pMember->getMaxMp() ) : 100,
@@ -2355,13 +2686,21 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
     if( action == OfflineRoster::Heal || action == OfflineRoster::HealParty )
     {
       const auto pSpell = getExdData().getRow< Excel::Action >( getHealAction( job ) );
-      if( !pSpell || pSpell->data().Level > pMember->getLevel() )
+      if( !pSpell || pSpell->data().Level > pMember->getEffectiveLevel() ||
+          !Action::AdditionalActions::canUse( *pMember, getHealAction( job ) ) )
         action = hasEnemy ? OfflineRoster::Attack : OfflineRoster::Wait;
     }
-    auto pFallen = !riding && !evading && heal.hp >= 35 ? selectRaiseTarget( state, owner, i, tickCount ) : nullptr;
+    auto pFallen = hasFallen && !riding && !evading && heal.hp >= 35 ?
+                     selectRaiseTarget( state, owner, i, tickCount ) : nullptr;
+    // Release a Swiftcast reservation on the first decision after animation
+    // lock, even if the KO moved out of range or triage took priority.
+    if( tickCount >= companion.nextAction )
+      companion.raisePendingUntil = 0;
     // Keep MP for healing through long boss fights and consecutive pulls.
-    if( state.inDuty && combat.mpPercent < 35 && OfflineRoster::effectiveRole( member ) == OfflineRoster::Healer &&
-        ( action == OfflineRoster::Attack || action == OfflineRoster::AutoAttackPartyTarget ) )
+    const bool healingReserve = state.inDuty && combat.mpPercent < 35 &&
+        OfflineRoster::effectiveRole( member ) == OfflineRoster::Healer &&
+        ( action == OfflineRoster::Attack || action == OfflineRoster::AutoAttackPartyTarget );
+    if( healingReserve )
       action = OfflineRoster::Wait;
     const auto cleanse = CompanionCombat::cleanseAction( job );
     Entity::PlayerPtr pCleanse;
@@ -2394,11 +2733,47 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
     PartyBuff buff;
     const bool preparing = !fighting && action == OfflineRoster::Wait && combat.mpPercent >= 50;
     const bool assistingAttack = hasEnemy && ( action == OfflineRoster::AutoAttackPartyTarget || action == OfflineRoster::Attack );
-    if( ( preparing || assistingAttack ) && !pFallen && !evading && !riding && !runningLamp &&
+    // Pair Nocturnal with a regen healer. With a Scholar, leave shielding to
+    // Galvanize. Two Astrologians use party order to agree on opposite sects.
+    const auto wantsBarrier = [&] {
+      if( job != Common::ClassJob::Astrologian ) return false;
+      bool regen = owner.getClass() == Common::ClassJob::Whitemage ||
+                   owner.getClass() == Common::ClassJob::Conjurer || owner.hasStatusEffect( 839 );
+      if( owner.getClass() == Common::ClassJob::Scholar || owner.hasStatusEffect( 840 ) ) return false;
+      for( size_t slot = 0; slot < state.companions.size(); ++slot )
+      {
+        const auto& other = state.companions[ slot ];
+        if( slot == i || !other.pActor || !other.visible ) continue;
+        const auto ally = other.pActor->getClass();
+        if( ally == Common::ClassJob::Scholar ) return false;
+        if( ally == Common::ClassJob::Whitemage || ally == Common::ClassJob::Conjurer ||
+            ( ally == Common::ClassJob::Astrologian && slot < i ) ) regen = true;
+      }
+      return regen;
+    };
+    const bool defending = OfflineRoster::effectiveRole( member ) == OfflineRoster::Tank &&
+                           ( fighting ? !assisting : owner.getRole() != Common::Role::Tank );
+    // Establish the job stance before committing to a borrowed party buff.
+    if( preparing && !pFallen && !waiting && !evading && !riding && companion.visible &&
+        state.travel == TravelMode::Follow && owner.isAlive() && pMember->isAlive() &&
+        tickCount >= companion.nextAction && tickCount >= companion.buffPendingUntil )
+    {
+      const auto skill = CompanionCombat::stance( *pMember, companion.recasts, tickCount, defending, wantsBarrier(), false );
+      if( skill ) buff = { skill, 0, pMember };
+    }
+    if( !buff.action && ( preparing || assistingAttack ) && !pFallen && !evading && !riding && !runningLamp &&
         state.travel == TravelMode::Follow && companion.visible && owner.isAlive() && pMember->isAlive() &&
         tickCount >= companion.nextAction )
       buff = selectPartyBuff( state, owner, i, tickCount, fighting );
-    const bool automatic = !buff.action && !pFallen && action == OfflineRoster::AutoAttackPartyTarget;
+    if( !buff.action && !pFallen && !evading && !runningLamp && fighting && companion.visible &&
+        tickCount >= companion.nextAction && OfflineRoster::effectiveRole( member ) == OfflineRoster::Healer &&
+        ( assistingAttack || ( healingReserve && action == OfflineRoster::Wait ) ) )
+    {
+      const auto skill = CompanionCombat::recoverMana( *pMember, companion.recasts, tickCount );
+      if( skill ) buff = { skill, 0, pMember };
+    }
+    const bool shootingStance = pMember->hasStatusEffect( 865 ) || pMember->hasStatusEffect( 858 );
+    const bool automatic = !buff.action && !pFallen && !shootingStance && action == OfflineRoster::AutoAttackPartyTarget;
     const bool attacking = !buff.action && !pFallen && assistingAttack;
     if( attacking && recovering && !evading )
       tankTargets.assigned.insert( pEnemy->getId() );
@@ -2410,31 +2785,29 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
                  action == OfflineRoster::HealParty ? heal.pAlly : owner.getAsPlayer();
     const bool approachAlly = support && companion.visible && pAlly != pMember &&
                               !inActionRange( *pMember, *pAlly, 25.f, *state.pNavigation );
+    const bool rescue = plan.pDevice && owner.getTerritoryTypeId() == 360 &&
+                        plan.pDevice->getName().find( "Thalsscepter" ) == 0;
     const bool operate = plan.pDevice && ( !plan.lampRoom || runningLamp ) && fighting && !evading && !support && companion.visible &&
-                         !pMember->hasAction() && ( !hasEnemy || action == OfflineRoster::Attack || automatic ) &&
-                         OfflineRoster::effectiveRole( member ) == OfflineRoster::Damage;
+                         !pMember->hasAction() && ( !hasEnemy || assistingAttack ) &&
+                         ( rescue || OfflineRoster::effectiveRole( member ) == OfflineRoster::Damage );
     const bool trackEnemy = hasEnemy && !approachAlly && !operate;
     const bool tanking = trackEnemy && OfflineRoster::effectiveRole( member ) == OfflineRoster::Tank &&
                          pEnemy->hateListGetHighest() == pMember && !pEnemy->hasAction();
     auto focus = operate ? plan.pDevice->getPos() : approachAlly ? pAlly->getPos() : trackEnemy ? pEnemy->getPos() : anchor;
-    const auto range = approachAlly ? 16.f : trackEnemy ? std::min( OfflineRoster::targetDistance( member ), attackReach - 0.5f ) : 0.f;
+    auto range = approachAlly ? 16.f : trackEnemy ? std::min( OfflineRoster::targetDistance( member ), attackReach - 0.5f ) : 0.f;
+    // At mid range an eight-yalm cone can never reach its primary target.
+    // Leave explicit maximum spacing and encounter objectives alone.
+    if( trackEnemy && attacking && !pObjective && !evading && engaged >= 3 && member.targetRange == OfflineRoster::Mid &&
+        pMember->getEffectiveLevel() >= 18 &&
+        ( ( ( job == Common::ClassJob::Archer || job == Common::ClassJob::Bard ) && pMember->getEffectiveLevel() < 50 ) ||
+          ( job == Common::ClassJob::Machinist && pMember->getEffectiveLevel() < 46 ) ) )
+      range = 6.f;
     auto facing = Action::Facing::Any;
     if( attacking && !operate && !evading && !OfflineRoster::isRanged( member.job ) && !pObjective &&
         OfflineRoster::effectiveRole( member ) == OfflineRoster::Damage && pEnemy->hateListGetHighest() != pMember )
-    {
-      // Plan during the recast, without delaying a usable skill if the flank is blocked.
-      const auto next = CompanionCombat::selectAttack( *pMember, *pEnemy, companion.recasts, tickCount + 2500 );
-      if( Action::ActionLut::validEntryExists( next ) )
-      {
-        const auto& entry = Action::ActionLut::getEntry( next );
-        if( entry.rearPotency > entry.potency )
-          facing = Action::Facing::Rear;
-        else if( entry.flankPotency > entry.potency )
-          facing = Action::Facing::Flank;
-      }
-    }
+      facing = CompanionCombat::preferredFacing( *pMember, *pEnemy, companion.recasts, tickCount );
     Common::Vector3 dest{};
-    auto movementAnchor = operate && runningLamp ? focus : anchor;
+    auto movementAnchor = operate && ( runningLamp || owner.getTerritoryTypeId() == 363 || owner.getTerritoryTypeId() == 361 ) ? focus : anchor;
     // Keep Garuda outside the ring of stones, facing away from the party.
     // Leave telegraph dodges and the reduced storm arena to normal navigation.
     if( tanking && !evading && pEnemy->getLayoutId() == 4246177 && !pEnemy->hasFlag( Entity::TurningDisabled ) )
@@ -2508,7 +2881,7 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
     {
       auto pMove = moveCompanion( *pMember, dest, state.pNavigation->getSpeed( i ) );
       if( state.pNavigation->isFalling( i ) )
-        pMove->data().flag2 = Common::MoveState::StartFalling;
+        pMove->data().animationState = Common::MoveState::StartFalling;
       getWorldServer().queueForPlayer( owner.getCharacterId(), pMove );
     }
 
@@ -2537,7 +2910,7 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
         if( plan.lampRoom )
           plan.lampRoom->extinguishLamp( *pMember, *plan.pDevice );
         else
-          plan.pDeviceEncounter->activateDevice( plan.pDevice->getName() );
+          plan.pDeviceEncounter->activateDevice( plan.pDevice->getName(), pMember.get() );
       }
       plan.pDevice.reset();
       continue;
@@ -2562,25 +2935,55 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
       pMember->setRot( std::atan2( delta.x, delta.z ) );
     }
     auto& actionMgr = Common::Service< Manager::ActionMgr >::ref();
-    if( automatic && inReach && !OfflineRoster::isCaster( member.job ) && tickCount >= companion.nextSwing )
+    if( automatic && inReach && !OfflineRoster::isCaster( member.job ) && !pMember->hasStatusEffect( 496 ) &&
+        tickCount >= companion.nextSwing )
     {
       pMember->autoAttack( pTarget );
       companion.nextSwing = tickCount + pWeapon->getDelay();
     }
-    if( ( attacking && assisting ) || tickCount < companion.nextAction ||
+    if( ( attacking && assisting && tickCount < companion.assistSince + 2500 ) ||
+        tickCount < companion.nextAction ||
         ( attacking && !pull && tickCount < companion.nextAttackCheck ) )
       continue;
 
     uint64_t actionTarget = targetId;
     uint16_t actionId = buff.action ? buff.action : stoneskin;
     if( pFallen )
+    {
       actionId = Action::Resurrection::getSpell( *pMember );
+      if( combatCondition && !pMember->hasStatusEffect( 167 ) &&
+          CompanionCombat::borrowedReady( *pMember, 150, companion.recasts, tickCount ) )
+      {
+        actionId = 150; // Swiftcast
+        actionTarget = pMember->getId();
+      }
+    }
     else if( attacking )
     {
-      actionId = pull ? pull : CompanionCombat::interruptAction( *pMember, *pEnemy, companion.recasts, tickCount );
+      actionId = pull ? pull : assisting ? 0 :
+        CompanionCombat::interruptAction( *pMember, *pEnemy, companion.recasts, tickCount );
+      if( !actionId && !recovering && pEnemy->getHp() * 5ull < pEnemy->getMaxHp() &&
+          CompanionCombat::borrowedReady( *pMember, 36, companion.recasts, tickCount ) )
+        actionId = 36; // Mercy Stroke
+      if( !actionId && !recovering && pEnemyCast && !pEnemyCast->isInterrupted() &&
+          !pEnemy->hasStatusEffect( 182 ) && !pEnemy->hasStatusEffect( 183 ) &&
+          CompanionCombat::borrowedReady( *pMember, 169, companion.recasts, tickCount ) )
+        actionId = 169; // Virus before a hostile cast lands
+      if( !actionId && !recovering )
+      {
+        actionId = CompanionCombat::stance( *pMember, companion.recasts, tickCount, defending, wantsBarrier(), true );
+        if( !actionId )
+          actionId = CompanionCombat::supportAction( *pMember, *pEnemy, companion.recasts, tickCount, defending );
+        if( actionId ) actionTarget = pMember->getId();
+      }
+      if( !actionId && job == Common::ClassJob::Ninja )
+      {
+        actionId = CompanionCombat::ninjutsu( *pMember, companion.recasts, tickCount );
+        if( Action::Ninja::sign( actionId ) || actionId == 2269 ) actionTarget = pMember->getId();
+      }
       if( !actionId )
         actionId = selectPetAction( companion, pEnemy, engaged, tickCount, actionTarget );
-      if( !actionId && engaged >= 3 )
+      if( !actionId && !assisting && engaged >= 3 && ( tank || pMember->getRole() != Common::Role::Tank ) )
       {
         // Avoid stealing another tank's pack with a high-enmity area skill.
         if( !tank || std::all_of( tankTargets.enemies.begin(), tankTargets.enemies.end(),
@@ -2588,37 +2991,19 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
           actionId = CompanionCombat::selectAreaAttack( *pMember, *pEnemy, companion.recasts, tickCount, actionTarget );
       }
       if( !actionId )
-        actionId = CompanionCombat::selectAttack( *pMember, *pEnemy, companion.recasts, tickCount );
-      if( actionId == 166 || actionId == 3581 )
+        actionId = pMember->getRole() == Common::Role::Tank
+          ? CompanionCombat::tankAttack( *pMember, *pEnemy, companion.recasts, tickCount, assisting || !tank )
+          : CompanionCombat::selectAttack( *pMember, *pEnemy, companion.recasts, tickCount );
+      if( actionId == 166 || actionId == 3581 || actionId == 149 )
         actionTarget = pMember->getId();
     }
     else if( pCleanse )
       actionId = cleanse;
     else if( healing )
     {
-      actionId = getHealAction( job );
-      if( action == OfflineRoster::HealParty && heal.areaHeal )
-      {
-        actionId = heal.areaHeal;
-        if( job == Common::ClassJob::Scholar && !pMember->hasStatusEffect( 166 ) &&
-            CompanionCombat::ready( *pMember, 3583, companion.recasts, tickCount ) )
-          actionId = 3583; // Indomitability
-      }
-      else if( job == Common::ClassJob::Scholar && getHpPercent( *pAlly ) < 35 &&
-               CompanionCombat::ready( *pMember, 189, companion.recasts, tickCount ) )
-        actionId = 189; // Lustrate
-      else if( job == Common::ClassJob::Scholar && !pAlly->hasStatusEffect( 297 ) &&
-               pMember->getMp() * 2 > pMember->getMaxMp() &&
-               CompanionCombat::ready( *pMember, 185, companion.recasts, tickCount ) )
-        actionId = 185; // Adloquium
-      else if( getHpPercent( *pAlly ) < 35 )
-      {
-        if( ( job == Common::ClassJob::Conjurer || job == Common::ClassJob::Whitemage ) &&
-            CompanionCombat::ready( *pMember, 135, companion.recasts, tickCount ) )
-          actionId = 135;// Cure II
-        else if( job == Common::ClassJob::Astrologian && CompanionCombat::ready( *pMember, 3610, companion.recasts, tickCount ) )
-          actionId = 3610;// Benefic II
-      }
+      actionId = action == OfflineRoster::HealParty && heal.areaHeal ? heal.areaHeal :
+        CompanionCombat::singleHeal( *pMember, *pAlly, getHpPercent( *pAlly ), fighting,
+                                     companion.recasts, tickCount, getHealAction( job ) );
     }
     if( !actionId )
     {
@@ -2660,19 +3045,32 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
       }
     }
     else if( !actionMgr.handleTargetedAction( *pMember, actionId, actionTarget, 0 ) )
+    {
+      // A stale proc or unavailable stance must not starve the whole rotation.
+      // Leave the shared weaponskill/spell recast free on a rejected request.
+      if( ( attacking || actionId == 150 ) && data.RecastGroup != 58 )
+        companion.recasts[ data.RecastGroup ] = tickCount + 1000;
       continue;
+    }
     companion.buffStatus = buff.status;
     companion.buffPendingUntil = buff.action ? tickCount + 500 : 0;
     if( pMember->hasAction() )
     {
       companion.combatCast = fighting;
-      companion.pCastTarget = pTarget;
+      companion.pCastTarget = actionTarget == pMember->getId() ? pMember->getAsChara() : pTarget;
       state.pNavigation->stop( i );
     }
     else
     {
       companion.nextAction = tickCount + 600;
-      if( data.CastTime )
+      if( pFallen )
+      {
+        // Both Swiftcast preparation and an instant raise need a reservation
+        // because neither leaves a current action for other casters to see.
+        companion.pCastTarget = pFallen;
+        companion.raisePendingUntil = tickCount + ( actionId == 150 ? 1200 : 500 );
+      }
+      else if( data.CastTime )
         continue;
     }
     const auto category = static_cast< Common::ActionCategory >( data.Category );
@@ -2776,6 +3174,7 @@ void OfflineParty::resetDuty( Entity::Player& owner )
     companion.visible = false;
     companion.clearEffects();
     companion.raisePendingUntil = 0;
+    companion.returnAt = 0;
     pMember->setBoundEncounterId( 0 );
     pMember->Chara::setPos( owner.getPos(), false );
     pMember->setRot( owner.getRot() );
