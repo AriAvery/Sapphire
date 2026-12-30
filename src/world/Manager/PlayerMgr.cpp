@@ -372,7 +372,7 @@ void PlayerMgr::sendZoneInSetup( Sapphire::Entity::Player& player )
 
   if( player.isLogin() )
   {
-    Network::Util::Packet::sendDailyQuests( player );
+    Network::Util::Packet::sendDailyQuests( player, false );
     Network::Util::Packet::sendQuestRepeatFlags( player );
 
     auto &questMgr = Common::Service< World::Manager::QuestMgr >::ref();

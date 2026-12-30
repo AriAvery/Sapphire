@@ -26,6 +26,7 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
     {
       m_data.CharaId = player.getCharacterId();
       const auto& journal = player.tribalJournal();
+      m_data.DailyQuestLastAcceptTime = static_cast< uint16_t >( journal.day );
       for( size_t i = 0; i < journal.reputation.size(); ++i )
       {
         m_data.BeastReputationRank[ i ] = player.tribalRank( static_cast< uint8_t >( i + 1 ) );

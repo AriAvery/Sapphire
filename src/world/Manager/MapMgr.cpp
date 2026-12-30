@@ -541,9 +541,18 @@ bool MapMgr::isQuestVisible( Entity::Player& player, uint32_t questId, Excel::Qu
     const auto tribe = quest.BeastTribe;
     const auto& journal = player.tribalJournal();
     const bool daily = quest.RepeatCycle == 1;
-    if( !journal.eligible( tribe, player.tribalRank( tribe ), quest.BeastReputationRank, daily ) ||
-        ( daily && !journal.canTake( static_cast< uint16_t >( questId ), Sapphire::World::TribalJournal::today() ) ) )
+    if( !journal.eligible( tribe, player.tribalRank( tribe ), quest.BeastReputationRank, daily ) )
+    {
       return false;
+    }
+    if( daily )
+    {
+      const auto today = Sapphire::World::TribalJournal::today();
+      if( player.hasEarlierDailyQuests( today ) || !journal.canTake( static_cast< uint16_t >( questId ), today ) )
+      {
+        return false;
+      }
+    }
   }
 
   if( quest.House )

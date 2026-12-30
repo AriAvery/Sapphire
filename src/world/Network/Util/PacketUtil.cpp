@@ -408,11 +408,13 @@ void Util::Packet::sendInitZone( Entity::Player& player )
   } );
 }
 
-void Util::Packet::sendDailyQuests( Entity::Player& player )
+void Util::Packet::sendDailyQuests( Entity::Player& player, bool update )
 {
   auto packet = makeZonePacket< FFXIVIpcDailyQuests >( player.getId() );
+  packet->data().update = update;
   const auto& journal = player.tribalJournal();
-  if( journal.day == Sapphire::World::TribalJournal::today() )
+  const auto today = Sapphire::World::TribalJournal::today();
+  if( journal.day == today || player.hasEarlierDailyQuests( today ) )
   {
     for( size_t i = 0; i < journal.accepted.size() && journal.accepted[ i ]; ++i )
     {

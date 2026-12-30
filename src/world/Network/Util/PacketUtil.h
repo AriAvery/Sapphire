@@ -56,7 +56,7 @@ namespace Sapphire::Network::Util::Packet
 
   void sendInitZone( Entity::Player& player );
 
-  void sendDailyQuests( Entity::Player& player );
+  void sendDailyQuests( Entity::Player& player, bool update );
   void sendQuestRepeatFlags( Entity::Player& player );
 
   void sendServerNotice( Entity::Player& player, const std::string& message );

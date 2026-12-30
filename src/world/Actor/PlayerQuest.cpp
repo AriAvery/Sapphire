@@ -1,3 +1,4 @@
+#include <Network/CommonActorControl.h>
 #include <Network/PacketDef/Zone/ServerZoneDef.h>
 #include <Exd/ExdData.h>
 #include <Service.h>
@@ -143,7 +144,7 @@ void Player::removeQuest( uint16_t questId, bool completing )
     updateQuestsCompleted( questId );
   if( daily )
   {
-    Network::Util::Packet::sendDailyQuests( *this );
+    afterCommit( [this] { Network::Util::Packet::sendDailyQuests( *this, true ); } );
     // A daily clears its journal slot without setting a permanent quest bit.
     if( completing )
       Common::Service< WorldServer >::ref().playerEvents().questCompletionUpdated.publish( { *this, questId, true } );
@@ -170,6 +171,20 @@ void Player::removeQuest( uint16_t questId, bool completing )
 void Player::removeQuestTracking( int8_t idx )
 {
   m_questTracking.remove( idx );
+}
+
+bool Player::hasEarlierDailyQuests( uint32_t today ) const
+{
+  if( m_tribalJournal.day >= today )
+  {
+    return false;
+  }
+
+  const auto& daily = m_tribalJournal.accepted;
+  return std::any_of( m_quests.begin(), m_quests.end(), [&]( const auto& quest )
+  {
+    return quest.getId() && std::find( daily.begin(), daily.end(), quest.getId() ) != daily.end();
+  } );
 }
 
 bool Player::hasQuest( uint32_t questId )
@@ -225,25 +240,45 @@ bool Player::addQuest( const World::Quest& quest )
     return false;
   auto row = Common::Service< Data::ExdData >::ref().getRow< Excel::Quest >( fullId );
   const bool daily = row && TribalJournal::supported( row->data().BeastTribe ) && row->data().RepeatCycle == 1;
+  const auto previousDay = m_tribalJournal.day;
   if( row && TribalJournal::supported( row->data().BeastTribe ) )
   {
     const auto& data = row->data();
     if( !m_tribalJournal.eligible( data.BeastTribe, tribalRank( data.BeastTribe ), data.BeastReputationRank, daily ) )
       return false;
-    if( daily && !m_tribalJournal.accept( quest.getId(), TribalJournal::today() ) )
-      return false;
+    if( daily )
+    {
+      const auto today = TribalJournal::today();
+      if( hasEarlierDailyQuests( today ) || !m_tribalJournal.accept( quest.getId(), today ) )
+      {
+        return false;
+      }
+    }
   }
 
   m_quests[ idx ] = quest;
   if( daily )
   {
     saveTribalJournal();
-    Network::Util::Packet::sendDailyQuests( *this );
   }
 
   m_dutyProgress.onQuest( *this, quest );
   insertDbQuest( quest, idx );
   addQuestTracking( idx );
+
+  if( daily )
+  {
+    afterCommit( [this, previousDay]
+    {
+      if( previousDay != m_tribalJournal.day )
+      {
+        // Refresh quest markers once, after the new list is in place.
+        Network::Util::Packet::sendActorControlSelf( *this, getId(), Network::ActorControl::SetDailyQuestLastAcceptTime,
+                                                     static_cast< uint16_t >( m_tribalJournal.day ), 0 );
+      }
+      Network::Util::Packet::sendDailyQuests( *this, true );
+    } );
+  }
 
   Common::Service< WorldServer >::ref().playerEvents().activeQuestChanged.publish(
     { *this, quest.getId(), static_cast< uint8_t >( idx ), Notifications::ActiveQuestChanged::Kind::Added } );

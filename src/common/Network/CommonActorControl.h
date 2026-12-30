@@ -140,6 +140,7 @@ namespace Sapphire::Network::ActorControl
     MoveType = 0x8E,
     SetImmediateActionPacket = 0x8F,
 
+    SetDailyQuestLastAcceptTime = 0x91,
     DailyQuestSeed = 0x90, // param1 = the daily quest seed
 
     SetFateProgress = 0x9B,

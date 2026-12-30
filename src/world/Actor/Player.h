@@ -117,6 +117,7 @@ namespace Sapphire::Entity
 
     /*! return true if quest is currently active */
     bool hasQuest( uint32_t questId );
+    bool hasEarlierDailyQuests( uint32_t today ) const;
 
     std::optional< World::Quest > getQuest( uint32_t questId );
 
