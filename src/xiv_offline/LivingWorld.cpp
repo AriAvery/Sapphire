@@ -1709,9 +1709,9 @@ void LivingWorld::simulate( Entity::Player& owner, uint64_t tickCount, const Vis
         t.nextJump = tickCount + 16000 + state.random() % 24000;
       }
       if( navigation.isFalling( i ) )
-        packet->data().flag2 = Common::MoveState::StartFalling;
+        packet->data().animationState = Common::MoveState::StartFalling;
       else if( t.jumpUntil > tickCount )
-        packet->data().flag |= Common::MoveType::Jumping;
+        packet->data().animationType |= Common::MoveType::Jumping;
       server.queueForPlayer( owner.getCharacterId(), packet );
     }
 
