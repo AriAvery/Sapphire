@@ -100,6 +100,7 @@ namespace Sapphire::World
       float rotation;
       uint32_t id{ 0 };
       bool opened{ false };
+      uint64_t removeAt{ 0 };
     };
 
     void beginStep();
