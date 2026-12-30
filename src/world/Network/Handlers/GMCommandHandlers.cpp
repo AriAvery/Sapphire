@@ -323,24 +323,49 @@ void Sapphire::Network::GameConnection::gmCommandHandler( const Packets::FFXIVAR
     }
     case GmCommand::Orchestrion:
     {
-      if( param1 == 1 )
+      enum RollCommand : uint32_t
       {
-        if( param2 == 0 )
-        {
-          for( uint8_t i = 0; i < 255; i++ )
-          {
-            playerMgr().onSongLearned( *targetPlayer, i, 0 );
-          }
+        Unlock = 1,
+        Remove = 2
+      };
 
-          PlayerMgr::sendServerNotice( player, "All Songs for {0} were turned on.", targetPlayer->getName() );
-        }
-        else
-        {
-          targetPlayer->learnSong( static_cast< uint8_t >( param2 ), 0 );
-          PlayerMgr::sendServerNotice( player, "Song {0} for {1} was turned on.", param2, targetPlayer->getName() );
-        }
+      if( !targetPlayer || player.getGmRank() < 7 || ( param1 != Unlock && param1 != Remove ) ||
+          param2 > MAX_ORCHESTRION_ROLL_ID )
+      {
+        return;
       }
 
+      // Only grant rolls with an item. The unlock message needs its catalog ID.
+      unsigned changed = 0;
+      for( const auto& [ itemId, item ] : exdData.getRows< Excel::Item >() )
+      {
+        if( !item->data().Action )
+        {
+          continue;
+        }
+
+        const auto action = exdData.getRow< Excel::ItemAction >( item->data().Action );
+        if( !action || action->data().Action != ItemActionSong )
+        {
+          continue;
+        }
+
+        const auto songId = action->data().Calcu0Arg[ 0 ];
+        if( param2 && param2 != songId )
+        {
+          continue;
+        }
+
+        if( targetPlayer->setOrchestrionRoll( songId, param1 == Unlock, itemId ) )
+        {
+          ++changed;
+        }
+        if( param2 )
+        {
+          break;
+        }
+      }
+      PlayerMgr::sendServerNotice( player, "Updated {0} Orchestrion rolls.", changed );
       break;
     }
     case GmCommand::Item:

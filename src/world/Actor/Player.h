@@ -505,8 +505,8 @@ namespace Sapphire::Entity
     bool allocateAttribute( uint32_t job, uint32_t index, uint32_t amount );
     bool resetAttributes();
 
-    /*! learn a song / update the unlock bitmask. */
-    void learnSong( uint8_t songId, uint32_t itemId );
+    /*! Update one Orchestrion roll and notify its owner if it changed. */
+    bool setOrchestrionRoll( uint32_t songId, bool unlocked, uint32_t itemId );
 
     /*! check if an action is already unlocked in the bitmask. */
     bool hasReward( Common::UnlockEntry unlockId ) const;

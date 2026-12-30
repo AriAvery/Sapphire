@@ -260,7 +260,10 @@ void ItemAction::execute()
       return;
 
     case Common::ItemActionSong:
-      handleSongItem();
+      if( !pPlayer->setOrchestrionRoll( m_itemAction->data().Calcu0Arg[ 0 ], true, m_itemKey ) )
+      {
+        return;
+      }
       break;
 
     default:
@@ -466,11 +469,4 @@ void ItemAction::handleMountItem()
   auto player = getSourceChara()->getAsPlayer();
 
   player->unlockMount( m_itemAction->data().Calcu0Arg[ 0 ] );
-}
-
-void ItemAction::handleSongItem()
-{
-  auto player = getSourceChara()->getAsPlayer();
-
-  playerMgr().onSongLearned( *player, m_itemAction->data().Calcu0Arg[ 0 ], m_id );
 }
