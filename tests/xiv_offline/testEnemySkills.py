@@ -128,6 +128,7 @@ class EnemySkillTests(unittest.TestCase):
             1870: (873, {100, 113}),
             1871: (0, {969, 120}),
             1878: (870, {510, 511}),
+            1879: (870, {1433, 1434}),
             2248: (0, {1431, 1432}),
             2249: (870, {1425, 1426, 1427}),
             2250: (870, {607, 608, 609}),
@@ -144,6 +145,8 @@ class EnemySkillTests(unittest.TestCase):
             self.assertEqual((row["autoAttackId"], {s["actionId"] for s in row["skills"]}), expected[base])
             seen.add(base)
         self.assertEqual(seen, set(expected))
+        self.assertEqual({lid for lid, _ in groups[217, 269, 1879]},
+                         {4249441, 4249467, 4249469, 4296218})
         self.assertEqual(len(groups[217, 2120, 1867]), 4)
         self.assertEqual(len(groups[217, 2206, 1885]), 8)
         perimeter = mapper.read(mapper.DATA / "encounterTimelines/dungeons/castrumMeridianum/Searchlights.json")
