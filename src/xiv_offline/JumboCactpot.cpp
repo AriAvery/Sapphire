@@ -27,7 +27,6 @@ namespace Sapphire::World::JumboCactpot
   {
     std::mutex ticketMutex;
     constexpr uint16_t TerritoryId = 144;
-    constexpr uint16_t SetJumboDrawTime = 0x390;
     constexpr uint32_t MgpCap = 9999999;
     static constexpr uint32_t BrokerLayoutId = 4981824;
     static constexpr uint32_t CashierLayoutId = 5420014;
@@ -532,13 +531,6 @@ namespace Sapphire::World::JumboCactpot
 
     const auto now = std::time( nullptr );
     const auto upcoming = Ticket::nextDraw( now );
-
-    // Gold Saucer global time: 0x390 param1 drives the payout/purchase clock.
-    // Send the next draw time before the scene so both dialogs share it.
-    Common::Service< World::WorldServer >::ref().queueForPlayer(
-        player.getCharacterId(),
-        Network::Packets::WorldPackets::Server::makeActorControlSelf(
-            player.getId(), SetJumboDrawTime, static_cast< uint32_t >( Ticket::drawTime( upcoming ) ) ) );
 
     Ticket ticket;
     if( !load( player, ticket, eventId == BrokerId ? upcoming : upcoming - 1 ) )
