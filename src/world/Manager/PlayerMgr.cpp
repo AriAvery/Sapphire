@@ -363,6 +363,8 @@ void PlayerMgr::sendZoneInSetup( Sapphire::Entity::Player& player )
     Network::Util::Packet::sendContentAttainFlags( player );
     player.clearSoldItems();
   }
+  player.battleBuddy().sendStatus( player, true );
+  player.summon().hotbar( player );
 
   Network::Util::Packet::sendActorControlSelf( player, player.getId(), SetMountFlightPermission,
                                                player.aetherCurrents().permitsFlight( player.getTerritoryTypeId() ) );

@@ -306,7 +306,7 @@ void Util::Packet::sendMount( Entity::Player& player )
       {
         if( viewer != player.getCharacterId() && inRangePlayerIds.count( viewer ) )
         {
-          server().queueForPlayer( viewer, makeActorControl( buddy->getId(), ActorFateOut1 ) );
+          server().queueForPlayer( viewer, makeActorControl( buddy->getId(), FadeOutCharacterWithoutHide ) );
         }
       }
     }
