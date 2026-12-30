@@ -399,6 +399,8 @@ namespace Sapphire::Network::ActorControl
      */
     HousingStoreroomStatus = 0x419,
 
+    SetTripleTriadCardFlag = 0x4B4,
+
     // PvP Duel
     SetPvPState = 0x5E0, // param3 must be 6 to engage a duel (hardcoded in the client)
     EndDuelSession = 0x5E1, // because someone went oob?

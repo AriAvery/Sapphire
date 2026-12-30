@@ -34,7 +34,8 @@ namespace Sapphire::World::Action
 
     void execute() override;
 
-    void interrupt() override;
+    void onStart() override;
+    uint32_t getActionKey() const override { return m_itemKey; }
 
   private:
     bool resolveSource( Entity::Player& player );
@@ -42,6 +43,7 @@ namespace Sapphire::World::Action
     void handleRecovery( Entity::Player& player );
     bool handleBonus( Entity::Player& player );
     void handleVFXItem();
+    void handleCard( Entity::Player& player );
 
     void handleCompanionItem();
 
@@ -53,6 +55,7 @@ namespace Sapphire::World::Action
     std::shared_ptr< Excel::ExcelStruct< Excel::ItemAction > > m_itemAction;
 
     uint32_t m_itemKey;
+    uint64_t m_sourceUid{};
     bool m_isHq;
     uint16_t m_itemSourceSlot;
     uint16_t m_itemSourceContainer;

@@ -40,6 +40,20 @@
 
 #include <Service.h>
 
+namespace Excel
+{
+  struct TripleTriadCardResident
+  {
+    uint16_t OwnershipBit;
+    uint16_t SaleMgp;
+    uint8_t Ranks[4];
+    uint8_t Rarity;
+    uint8_t Type;
+    uint8_t SortKey;
+    uint8_t padding;
+  };
+}
+
 using namespace Sapphire;
 using namespace Sapphire::Entity;
 using namespace Sapphire::World;
@@ -315,6 +329,36 @@ void Player::unequipSoulCrystal()
   auto currentClassJob = exdData.getRow< Excel::ClassJob >( static_cast< uint32_t >( getClass() ) );
   auto parentClass = static_cast< ClassJob >( currentClassJob->data().MainClass );
   playerMgr().onClassJobChanged( *this, parentClass );
+}
+
+bool Player::claimTripleTriadCard( Db::Transaction& tx, uint16_t cardId )
+{
+  const auto card = Service< Data::ExdData >::ref().getRow< Excel::TripleTriadCardResident >( cardId );
+  if( !card || card->data().OwnershipBit >= m_tripleTriadCards.size() * 8 )
+  {
+    return false;
+  }
+
+  auto cards = m_tripleTriadCards;
+  const auto bit = card->data().OwnershipBit;
+  const auto mask = static_cast< uint8_t >( 1u << ( bit % 8 ) );
+  if( cards[ bit / 8 ] & mask )
+  {
+    return false;
+  }
+
+  cards[ bit / 8 ] |= mask;
+  if( tx.execute( Db::CHARA_UP_TRIPLE_TRIAD_CARDS, std::vector< uint8_t >( cards.begin(), cards.end() ), getCharacterId() ) != 1 )
+  {
+    return false;
+  }
+
+  afterCommit( [this, cards, cardId]
+  {
+    m_tripleTriadCards = cards;
+    Network::Util::Packet::sendActorControlSelf( *this, getId(), SetTripleTriadCardFlag, cardId, 1 );
+  } );
+  return true;
 }
 
 uint32_t Player::currencyTypeToItem( Common::CurrencyType type ) const

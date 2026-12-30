@@ -157,6 +157,7 @@ bool Player::loadFromDb( uint64_t characterId, bool forLogin )
   Db::readCharacterFlags( *res, "Minions", m_minionGuide, 40 );
   Db::readCharacterFlags( *res, "Mounts", m_mountGuide, 17 );
   res->readBlob( "TitleList", m_titleList );
+  res->readBlob( "TripleTriadCards", m_tripleTriadCards );
   res->readBlob( "Orchestrion", m_orchestrion );
   res->readBlob( "GrandCompanyRank", m_gcRank );
 

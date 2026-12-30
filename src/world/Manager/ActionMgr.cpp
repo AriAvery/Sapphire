@@ -96,8 +96,12 @@ bool ActionMgr::handleTargetedAction( Entity::Chara& src, uint32_t actionId, uin
 void ActionMgr::handleItemAction( Entity::Player& player, uint32_t itemKey, uint16_t itemSourceSlot,
                                   uint16_t itemSourceContainer, uint32_t requestId )
 {
-  Action::ItemAction action( player.getAsChara(), itemKey, itemSourceSlot, itemSourceContainer, requestId );
-  action.start();
+  auto action = Action::make_ItemAction( player.getAsChara(), itemKey, itemSourceSlot, itemSourceContainer, requestId );
+  action->start();
+  if( action->hasCastTime() )
+  {
+    player.setCurrentAction( action );
+  }
 }
 
 void ActionMgr::handleEventItemAction( Sapphire::Entity::Player& player, uint32_t itemId,
