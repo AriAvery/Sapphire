@@ -557,7 +557,20 @@ uint32_t PlayerMgr::onGainExp( Entity::Player& player, uint32_t exp, ExpSource s
     exp -= neededExpToLevel;
     level += 1;
 
-    onLevelChanged( player, level );
+    if( player.changing() )
+    {
+      // Persist the awarded level now, but do not publish level effects, stats
+      // or achievement events until the turn-in commits.
+      const auto previous = player.getLevel();
+      player.setLevel( level );
+      player.afterCommit( [this, &player, previous, level]
+      {
+        player.setLevel( previous );
+        onLevelChanged( player, level );
+      } );
+    }
+    else
+      onLevelChanged( player, level );
     if( level >= Common::MAX_PLAYER_LEVEL )
     {
       exp = 0;
@@ -804,7 +817,12 @@ void PlayerMgr::onClassJobChanged( Entity::Player& player, Common::ClassJob clas
 {
   const auto previousClassJob = player.getClass();
   if( previousClassJob != classJob )
+  {
+    if( player.getCharacterId() && !OfflineParty::isCompanion( player.getId() ) &&
+        player.getLevelForClass( previousClassJob ) )
+      player.updateDbClass();
     player.expChain() = {};
+  }
   player.setClassJob( classJob );
   if( player.getHp() > player.getMaxHp() )
     player.setHp( player.getMaxHp() );
