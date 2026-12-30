@@ -26,7 +26,7 @@ void Sapphire::Db::ZoneDbConnection::prepareStatements( Session& session )
                     "ModelEquip, EmoteModeType, FirstLoginTime, Language, IsNewGame, "
                     "IsNewAdventurer, TerritoryType, TerritoryId, PosX, PosY, PosZ, PosR, "
                     "OTerritoryType, OTerritoryId, OPosX, OPosY, OPosZ, OPosR, GuardianDeity, "
-                    "BirthDay, BirthMonth, Class, Status, TotalPlayTime, FirstClass, HomePoint, "
+                    "BirthDay, BirthMonth, Class, Status, TotalPlayTime, Commendations, FirstClass, HomePoint, "
                     "FavoritePoint, RestPoint, StartTown, ActiveTitle, TitleList, "
                     "Aetheryte, HowTo, Minions, Mounts, Orchestrion, EquippedMannequin, ConfigFlags, "
                     "QuestCompleteFlags, OpeningSequence, QuestTracking, GrandCompany, "
@@ -107,6 +107,9 @@ void Sapphire::Db::ZoneDbConnection::prepareStatements( Session& session )
   prepareStatement( CHARA_UP_HOMEPOINT, "UPDATE charainfo SET Homepoint = ? WHERE CharacterId = ?;", CONNECTION_ASYNC );
   prepareStatement( CHARA_UP_FAVOPOINT, "UPDATE charainfo SET FavoritePoint = ? WHERE CharacterId = ?;",
                     CONNECTION_ASYNC );
+  prepareStatement( CHARA_UP_COMMENDATIONS,
+                    "UPDATE charainfo SET Commendations = Commendations + 1 WHERE CharacterId = ? AND Commendations = ?;",
+                    CONNECTION_SYNC );
   prepareStatement( CHARA_UP_TITLE, "UPDATE charainfo SET ActiveTitle = ? WHERE CharacterId = ?;", CONNECTION_ASYNC );
   prepareStatement( CHARA_UP_TITLELIST, "UPDATE charainfo SET TitleList = ? WHERE CharacterId = ?;", CONNECTION_ASYNC );
   prepareStatement( CHARA_UP_AETHERYTE, "UPDATE charainfo SET Aetheryte = ? WHERE CharacterId = ?;", CONNECTION_ASYNC );

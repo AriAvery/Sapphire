@@ -25,6 +25,7 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
     void initialize( Entity::Player& player )
     {
       m_data.CharaId = player.getCharacterId();
+      m_data.MVPPoint = player.getCommendations();
       const auto& journal = player.tribalJournal();
       for( size_t i = 0; i < journal.reputation.size(); ++i )
       {

@@ -70,6 +70,7 @@ bool Player::loadFromDb( uint64_t characterId, bool forLogin )
 
   // Minimal info
 
+  m_commendations = res->get< uint16_t >( "Commendations" );
   m_guardianDeity = res->get< uint8_t >( "GuardianDeity" );
   m_birthDay = res->get< uint8_t >( "BirthDay" );
   m_birthMonth = res->get< uint8_t >( "BirthMonth" );
@@ -201,6 +202,31 @@ bool Player::loadFromDb( uint64_t characterId, bool forLogin )
     m_status = ActorStatus::Dead;
 
   return syncLastDBWrite();
+}
+
+bool Player::addCommendation()
+{
+  if( m_commendations == UINT16_MAX )
+  {
+    return false;
+  }
+
+  auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
+  try
+  {
+    if( db.execute( Db::CHARA_UP_COMMENDATIONS, getCharacterId(), m_commendations ) != 1 )
+    {
+      return false;
+    }
+  }
+  catch( const Mysql::Error& error )
+  {
+    Logger::error( "Failed to save commendation ({})", error.what() );
+    return false;
+  }
+
+  ++m_commendations;
+  return true;
 }
 
 bool Player::loadTribalJournal()

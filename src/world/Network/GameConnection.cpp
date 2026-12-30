@@ -140,6 +140,7 @@ GameConnection::GameConnection( Sapphire::Network::HivePtr pHive, Sapphire::Netw
   setZoneHandler( FindContentAsRandom, "FindContentAsRandom", &GameConnection::findContentAsRandom );
   setZoneHandler( CancelFindContent, "CancelFindContent", &GameConnection::cancelFindContent );
   setZoneHandler( AcceptContent, "AcceptContent", &GameConnection::acceptContent );
+  setZoneHandler( MVPRequest, "MVPRequest", &GameConnection::mvpRequest, sizeof( FFXIVIpcMvpRequest ) );
 
   setZoneHandler( ClientZoneIpcType::Config, "Config", &GameConnection::configHandler );
 

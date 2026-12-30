@@ -721,6 +721,9 @@ namespace Sapphire::Entity
 
     // Content Finder handling
     //////////////////////////////////////////////////////////////////////////////////////////////////////
+    uint16_t getCommendations() const { return m_commendations; }
+    bool addCommendation();
+
     World::DutyProgress& getDutyProgress();
     World::LeveJournal& getLeveJournal() { return m_leveJournal; }
 
@@ -978,6 +981,7 @@ namespace Sapphire::Entity
 
     AchievementData m_achievementData{};
     
+    uint16_t m_commendations{};
     uint16_t m_activeTitle{};
     TitleList m_titleList{};
     HowToList m_howTo{};

@@ -378,6 +378,13 @@ struct FFXIVIpcAcceptContent : FFXIVIpcBasePacket< AcceptContent >
   uint8_t accept;
 };
 
+struct FFXIVIpcMvpRequest : FFXIVIpcBasePacket< MVPRequest >
+{
+  uint32_t directorId;
+  uint32_t padding;
+  uint64_t characterId;
+};
+
 struct FFXIVIpcCancelFindContent : FFXIVIpcBasePacket< CancelFindContent >
 {
   uint8_t cause;

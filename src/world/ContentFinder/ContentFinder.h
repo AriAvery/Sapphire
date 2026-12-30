@@ -59,6 +59,7 @@ namespace Sapphire::World
 
   private:
     uint64_t m_characterId;
+    uint64_t m_originalPartyId;
     uint32_t m_entityId;
     uint32_t m_classJob;
     Common::Role m_role;

@@ -298,8 +298,13 @@ void Sapphire::InstanceContent::onLeaveTerritory( Entity::Player& player )
   // A wipe reloads the same territory. Keep the original reservation for that transfer.
   const bool resetting = m_state == InstanceContentState::DutyReset && player.getTerritoryId() == getGuId() &&
                          player.isConnected() && !m_exitingPlayers.count( player.getId() );
+  uint8_t received = 0;
   if( !resetting )
   {
+    if( auto member = m_boundPlayers.find( player.getId() ); member != m_boundPlayers.end() )
+    {
+      received = member->second.received;
+    }
     if( auto gauge = getLimitBreak( player ) )
     {
       Common::Service< World::WorldServer >::ref().queueForPlayer( player.getCharacterId(),
@@ -322,6 +327,17 @@ void Sapphire::InstanceContent::onLeaveTerritory( Entity::Player& player )
   }
 
   clearDirector( player );
+  if( received && player.isConnected() )
+  {
+    auto& server = Common::Service< World::WorldServer >::ref();
+    // Each commendation updates the total before its own notification.
+    const auto previous = player.getCommendations() - received;
+    for( uint8_t i = 0; i < received; ++i )
+    {
+      Network::Util::Packet::sendActorControlSelf( player, player.getId(), SetMvpPoint, previous + i + 1 );
+      server.queueForPlayer( player.getCharacterId(), makeEventLogMessage( player.getId(), getDirectorId(), 926, {} ) );
+    }
+  }
   if( !resetting )
     Common::Service< World::WorldServer >::ref().instanceEvents().playerRemoved.publish( { *this, player } );
 }
@@ -335,12 +351,12 @@ void Sapphire::InstanceContent::updateState( uint64_t tickCount )
       if( !getInstancePlayerCount() )
         return;
 
-      if( m_spawnedPlayers.size() != m_boundPlayerIds.size() )
+      if( m_spawnedPlayers.size() != m_boundPlayers.size() )
       {
         return;
       }
 
-      for( auto playerId : m_boundPlayerIds )
+      for( const auto& [ playerId, member ] : m_boundPlayers )
       {
         auto it = m_playerMap.find( playerId );
         if( it == m_playerMap.end() )
@@ -497,7 +513,7 @@ void Sapphire::InstanceContent::updateState( uint64_t tickCount )
       if( Common::isOfflineSession() && m_instanceContentId == 50001 )
       {
         bool playerActive = false;
-        for( auto id : m_boundPlayerIds )
+        for( const auto& [ id, member ] : m_boundPlayers )
         {
           auto it = m_playerMap.find( id );
           if( it == m_playerMap.end() || !it->second->isConnected() ||
@@ -549,7 +565,7 @@ void Sapphire::InstanceContent::updateState( uint64_t tickCount )
       // Companions have no session in m_playerMap. Allow time for a Raise cast
       // and leave the choice to the player while a resurrection offer is active.
       bool wiped = m_exitingPlayers.empty();
-      for( auto id : m_boundPlayerIds )
+      for( const auto& [ id, member ] : m_boundPlayers )
       {
         auto it = m_playerMap.find( id );
         if( it == m_playerMap.end() || !it->second->isLoadingComplete() || it->second->isAlive() ||
@@ -614,7 +630,7 @@ void Sapphire::InstanceContent::updateState( uint64_t tickCount )
     {
       if( tickCount >= m_instanceTerminateTime + 3000 )
       {
-        for( auto playerId : m_boundPlayerIds )
+        for( const auto& [ playerId, member ] : m_boundPlayers )
         {
           if( auto it = m_playerMap.find( playerId ); it != m_playerMap.end() )
             playerMgr().onExitInstance( *it->second );
@@ -998,6 +1014,66 @@ void Sapphire::InstanceContent::updateDutyClock( uint64_t now, bool restart )
     m_nextTimerSync = ( remaining - 1 ) / 300 * 300;
 }
 
+void Sapphire::InstanceContent::sendCommendationChoices( Entity::Player& player )
+{
+  auto& voter = m_boundPlayers.at( player.getId() );
+  if( voter.originalParty )
+  {
+    size_t count = 0;
+    for( const auto& [ id, member ] : m_boundPlayers )
+    {
+      if( id == player.getId() || !member.originalParty || m_exitingPlayers.count( id ) ||
+          ( *voter.originalParty && member.originalParty == voter.originalParty ) )
+      {
+        continue;
+      }
+
+      if( auto candidate = getPlayer( id ); candidate && candidate->isConnected() )
+      {
+        voter.choices[ count++ ] = candidate->getCharacterId();
+        if( count == voter.choices.size() )
+        {
+          break;
+        }
+      }
+    }
+  }
+
+  auto packet = makeZonePacket< FFXIVIpcMIPMemberList >( player.getId() );
+  std::copy( voter.choices.begin(), voter.choices.end(), packet->data().ContentIds );
+  Common::Service< World::WorldServer >::ref().queueForPlayer( player.getCharacterId(), packet );
+}
+
+void Sapphire::InstanceContent::submitCommendation( Entity::Player& player, uint64_t characterId )
+{
+  auto voter = m_boundPlayers.find( player.getId() );
+  if( !characterId || voter == m_boundPlayers.end() || m_exitingPlayers.count( player.getId() ) )
+  {
+    return;
+  }
+
+  auto& choices = voter->second.choices;
+  if( std::find( choices.begin(), choices.end(), characterId ) == choices.end() )
+  {
+    return;
+  }
+
+  // An offered player can leave before the selection arrives.
+  for( auto& [ id, member ] : m_boundPlayers )
+  {
+    auto recipient = getPlayer( id );
+    if( recipient && recipient->getCharacterId() == characterId && recipient->isConnected() && !m_exitingPlayers.count( id ) )
+    {
+      if( recipient->addCommendation() )
+      {
+        ++member.received;
+        choices.fill( 0 );
+      }
+      return;
+    }
+  }
+}
+
 void Sapphire::InstanceContent::sendDutyComplete()
 {
   if( m_completionSent || m_state != InstanceContentState::DutyFinished )
@@ -1039,8 +1115,7 @@ void Sapphire::InstanceContent::sendDutyComplete()
     const bool firstClear = !offlinePalaceFloorOne && progress.complete( *player, m_instanceContentId );
     for( uint32_t index : { 0u, 1u } )
       Network::Util::Packet::sendActorControlSelf( *player, id, DirectorUpdate, getDirectorId(), DutyAvailability, index, 0 );
-    // The seven commendation slots are content IDs. Offline allies have no eligible account.
-    server.queueForPlayer( player->getCharacterId(), makeZonePacket< FFXIVIpcMIPMemberList >( id ) );
+    sendCommendationChoices( *player );
     Network::Util::Packet::sendActorControlSelf( *player, id, DirectorUpdate, getDirectorId(), SyncDutyTimer,
                                                 offlinePalaceFloorOne ? 9 : 599 );
     // The local client clears objectives on 03. It needs 02 separately
@@ -1467,7 +1542,7 @@ bool Sapphire::InstanceContent::getVoteState() const
   return m_voteState;
 }
 
-bool Sapphire::InstanceContent::bindPlayer( uint32_t playerId, uint8_t partySize )
+bool Sapphire::InstanceContent::bindPlayer( uint32_t playerId, uint8_t partySize, std::optional< uint64_t > originalParty )
 {
   if( !playerId || !partySize || m_instanceTerminate || isPlayerBound( playerId ) ||
       m_state == InstanceContentState::DutyFinished || m_state == InstanceContentState::Terminate )
@@ -1479,14 +1554,15 @@ bool Sapphire::InstanceContent::bindPlayer( uint32_t playerId, uint8_t partySize
     return false;
 
   size_t occupied = partySize;
-  for( const auto& entry : m_partySizes )
-    occupied += entry.second;
+  for( const auto& [ id, member ] : m_boundPlayers )
+  {
+    occupied += member.partySize;
+  }
   if( occupied > m_contentMemberType->data().PartyMemberCount )
     return false;
 
   // Companions reserve places but have no client to acknowledge director initialization.
-  m_partySizes[ playerId ] = partySize;
-  m_boundPlayerIds.insert( playerId );
+  m_boundPlayers.emplace( playerId, DutyMember{ partySize, originalParty } );
   return true;
 }
 
@@ -1503,16 +1579,15 @@ bool Sapphire::InstanceContent::requestExit( uint32_t playerId )
 
 bool Sapphire::InstanceContent::isPlayerBound( uint32_t playerId ) const
 {
-  return m_boundPlayerIds.count( playerId ) > 0;
+  return m_boundPlayers.count( playerId ) > 0;
 }
 
 void Sapphire::InstanceContent::unbindPlayer( uint32_t playerId )
 {
   m_exitingPlayers.erase( playerId );
-  m_boundPlayerIds.erase( playerId );
+  m_boundPlayers.erase( playerId );
   m_spawnedPlayers.erase( playerId );
-  m_partySizes.erase( playerId );
-  if( m_boundPlayerIds.empty() )
+  if( m_boundPlayers.empty() )
     m_instanceTerminate = true;
 }
 
@@ -1575,7 +1650,7 @@ void Sapphire::InstanceContent::clearEncounters()
 
 bool Sapphire::InstanceContent::isTerminationReady() const
 {
-  return m_instanceTerminate && m_boundPlayerIds.empty();
+  return m_instanceTerminate && m_boundPlayers.empty();
 }
 
 void Sapphire::InstanceContent::sendDutyFailed( bool force )
@@ -1602,7 +1677,7 @@ void Sapphire::InstanceContent::setExpireValue( uint32_t value )
 
 size_t Sapphire::InstanceContent::getInstancePlayerCount() const
 {
-  return m_boundPlayerIds.size();
+  return m_boundPlayers.size();
 }
 
 std::set< uint32_t > Sapphire::InstanceContent::getSpawnedPlayerIds() const

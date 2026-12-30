@@ -462,10 +462,14 @@ void World::ContentFinder::enterInstance( QueuedContent& content )
     cancel( content, "The duty could not be created." );
     return;
   }
+
+  const auto size = Common::isOfflineSession() ? content.m_partyMemberCount : 1;
+  const bool matched = !Common::isOfflineSession() && !( content.m_flags & Undersized );
   for( const auto& pQueued : content.m_players )
   {
     auto pPlayer = playerMgr().findPlayer( pQueued->getEntityId() );
-    if( !pPlayer || !pInstance->bindPlayer( pQueued->getEntityId(), Common::isOfflineSession() ? content.m_partyMemberCount : 1 ) ||
+    const auto originalParty = matched ? std::optional{ pQueued->m_originalPartyId } : std::nullopt;
+    if( !pPlayer || !pInstance->bindPlayer( pQueued->getEntityId(), size, originalParty ) ||
         !OfflineParty::beginDuty( *pPlayer, content.m_companionSlots ) )
     {
       mgr.removeTerritoryInstance( pInstance->getGuId() );
@@ -603,6 +607,7 @@ void World::QueuedContent::setState( World::QueuedContentState state )
 World::QueuedPlayer::QueuedPlayer( const Entity::Player& player, uint32_t registerId )
 {
   m_characterId = player.getCharacterId();
+  m_originalPartyId = player.getPartyId();
   m_classJob = static_cast< uint32_t >( player.getClass() );
   m_level = player.getLevel();
   m_activeRegisterId = registerId;

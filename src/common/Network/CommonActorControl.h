@@ -325,6 +325,7 @@ namespace Sapphire::Network::ActorControl
 
     SetFestival = 0x386, // param1: festival.exd index
 
+    SetMvpPoint = 0x38A, // Total commendations.
     SetCycleTimes = 0x38B,
     SetPublicInstanceIndex = 0x38D,
     SetGsWeeklyLotOffsetTime = 0x390,

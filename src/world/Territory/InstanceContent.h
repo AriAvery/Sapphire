@@ -8,6 +8,7 @@
 #include "Event/Director.h"
 #include <ForwardsCommon.h>
 #include <Exd/Structs.h>
+#include <array>
 #include <memory>
 #include <optional>
 
@@ -195,7 +196,8 @@ namespace Sapphire
     Entity::EventObjectPtr getEObjById( uint32_t eobjId );
 
     /*! binds a player to the instance */
-    bool bindPlayer( uint32_t playerId, uint8_t partySize = 1 );
+    bool bindPlayer( uint32_t playerId, uint8_t partySize = 1, std::optional< uint64_t > originalParty = std::nullopt );
+    void submitCommendation( Entity::Player& player, uint64_t characterId );
     bool requestExit( uint32_t playerId );
 
     /*! removes bind of player from the instance */
@@ -249,6 +251,7 @@ namespace Sapphire
 
   private:
     void sendDutyVictoryMovie();
+    void sendCommendationChoices( Entity::Player& player );
     void updateDutyClock( uint64_t now, bool restart = false );
     uint32_t m_nextTimerSync{};
     uint8_t m_dutyAvailability{};
@@ -279,10 +282,17 @@ namespace Sapphire
     std::unordered_map< uint32_t, Entity::EventObjectPtr > m_eventIdToObjectMap;
     std::set< uint32_t > m_spawnedPlayers;
 
-    // the players which are bound to the instance, regardless of inside or offline
-    std::set< uint32_t > m_boundPlayerIds;
+    struct DutyMember
+    {
+      uint8_t partySize;
+      // Only finder matches participate. Zero means this player registered solo.
+      std::optional< uint64_t > originalParty;
+      std::array< uint64_t, 7 > choices{};
+      uint8_t received{};
+    };
+
+    std::map< uint32_t, DutyMember > m_boundPlayers;
     std::set< uint32_t > m_exitingPlayers;
-    std::map< uint32_t, uint8_t > m_partySizes;
     bool m_completionSent{ false };
     std::set< uint32_t > m_dutyVictoryMovieViewers;
     World::Frontline::Match m_frontline;

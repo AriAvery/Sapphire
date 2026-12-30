@@ -240,6 +240,7 @@ namespace Sapphire::Network
 
     DECLARE_HANDLER( cancelFindContent );
     DECLARE_HANDLER( acceptContent );
+    DECLARE_HANDLER( mvpRequest );
 
     DECLARE_HANDLER( inviteHandler );
     DECLARE_HANDLER( inviteReplyHandler );

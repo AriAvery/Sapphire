@@ -95,3 +95,14 @@ void Sapphire::Network::GameConnection::acceptContent( const Packets::FFXIVARR_P
   else
     contentFinder.withdraw( player );
 }
+
+void Sapphire::Network::GameConnection::mvpRequest( const Packets::FFXIVARR_PACKET_RAW& inPacket, Entity::Player& player )
+{
+  const auto packet = ZoneChannelPacket< Client::FFXIVIpcMvpRequest >( inPacket );
+  const auto zone = Service< TerritoryMgr >::ref().getTerritoryByGuId( player.getTerritoryId() );
+  const auto duty = zone ? zone->getAsInstanceContent() : nullptr;
+  if( duty && packet.data().directorId == duty->getDirectorId() )
+  {
+    duty->submitCommendation( player, packet.data().characterId );
+  }
+}
