@@ -148,6 +148,7 @@ namespace Sapphire::Network::ActorControl
 
     UnlockAetherCurrentMsg = 0xA4,
 
+    SetMasterpieceSupplyDutySeed = 0xA6,
     RemoveName = 0xA8,
 
     ScreenFadeOut = 0xAA,

@@ -33,6 +33,8 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
                                            ? 0 : journal.reputation[ i ];
       }
 
+      const auto& cycles = player.getCycleTimes();
+      std::copy( cycles.begin(), cycles.end(), m_data.CycleTime );
       m_data.RestPoint = player.getRestPoint();
       m_data.EntityId = player.getId();
       m_data.Race = player.getLookAt( Common::CharaLook::Race );

@@ -52,6 +52,7 @@ namespace Sapphire::Entity
     using HowToList = std::array< uint8_t, Common::ARRSIZE_HOWTO >;
     using MinionList = std::array< uint8_t, Common::ARRSIZE_MINIONS >;
     using MountList = std::array< uint8_t, Common::ARRSIZE_MOUNTS >;
+    using CycleTimes = std::array< uint16_t, 5 >;
     using QuestComplete = std::array< uint8_t, Common::ARRSIZE_QUESTCOMPLETE >;
     using Discovery = std::array< uint8_t, Common::ARRSIZE_DISCOVERY >;
     using AetheryteList = std::array< uint8_t, Common::ARRSIZE_AETHERYTES >;
@@ -140,6 +141,9 @@ namespace Sapphire::Entity
 
     bool isQuestCompleted( uint32_t questId );
     uint8_t tribalRank( uint8_t tribe );
+    const CycleTimes& getCycleTimes() const { return m_cycleTimes; }
+    void updateCycleTimes( uint32_t now, bool login );
+
     const World::TribalJournal& tribalJournal() const { return m_tribalJournal; }
 
     /*! add a quest to the completed quests mask */
@@ -984,6 +988,8 @@ namespace Sapphire::Entity
     MinionList m_minionGuide{};
     MountList m_mountGuide{};
     QuestComplete m_questCompleteFlags{};
+    CycleTimes m_cycleTimes{};
+    uint64_t m_nextCycleReset{};
     World::TribalJournal m_tribalJournal{};
     bool loadTribalJournal();
     void saveTribalJournal() const;

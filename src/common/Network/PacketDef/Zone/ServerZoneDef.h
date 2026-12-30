@@ -1003,7 +1003,6 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
     uint8_t IsSpotVisited[25];
     uint16_t ListFishId[18];
     uint16_t ListFishSize[18];
-    uint8_t __padding6;
     uint32_t PvPPoint[3];
     uint8_t PvPRank[3];
     uint8_t PvPSkillPoint[3];
@@ -1011,16 +1010,13 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
     uint8_t __padding10;
     uint32_t PvPAction[10];
     uint8_t BeastReputationRank[8];
-    uint8_t __padding11;
     uint16_t BeastReputationValue[8];
     uint8_t RandomContentRewardCounter[9];
-    uint16_t CycleTime[2];
+    uint16_t CycleTime[5];
     uint8_t PoseEmoteType[5];
-    uint8_t __padding_;
-    uint8_t Unknown;
-    uint8_t ContentsNoteComplete[6];
-    uint8_t SecretRecipeAcquireFlags[4];
     uint8_t SystemFlag[2];
+    uint8_t ContentsNoteComplete[6];
+    uint8_t SecretRecipeAcquireFlags[6];
 
     uint8_t GuildOrderClassClearFlags[28];
     uint8_t Unknown2[5];

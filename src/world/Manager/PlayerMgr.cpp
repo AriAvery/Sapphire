@@ -349,7 +349,10 @@ void PlayerMgr::sendZoneInSetup( Sapphire::Entity::Player& player )
   Network::Util::Packet::sendHuntingLog( player );
 
   if( player.isLogin() )
+  {
+    player.updateCycleTimes( Common::Util::getTimeSeconds(), true );
     Network::Util::Packet::sendPlayerSetup( player );
+  }
 
   Network::Util::Packet::sendRecastGroups( player );
   player.resetEnemyLetters();
@@ -402,6 +405,7 @@ void PlayerMgr::onUpdate( Entity::Player& player, uint64_t tickCount )
   auto& rested = player.restedExp();
   const auto now = Common::Util::getTimeSeconds();
   player.updateFcBonuses( now );
+  player.updateCycleTimes( now, false );
   if( now > rested.checkedAt && rested.update( now, inSanctuary( player ) ) )
     Network::Util::Packet::sendActorControlSelf( player, player.getId(), UpdateRestedExp, rested.seconds );
 

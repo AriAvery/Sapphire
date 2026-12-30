@@ -1,3 +1,4 @@
+#include <Network/CommonActorControl.h>
 #include <Network/PacketDef/Zone/ServerZoneDef.h>
 #include <Exd/ExdData.h>
 #include <Service.h>
@@ -18,6 +19,59 @@ using namespace Sapphire::Entity;
 using namespace Sapphire::World;
 using namespace Sapphire::Network::Packets;
 using namespace Sapphire::Network::Packets::WorldPackets::Server;
+
+void Player::updateCycleTimes( uint32_t now, bool login )
+{
+  if( !login && ( !m_nextCycleReset || now < m_nextCycleReset ) )
+  {
+    return;
+  }
+
+  auto& exd = Service< Data::ExdData >::ref();
+  CycleTimes current{};
+  uint64_t nextReset = UINT64_MAX;
+  for( size_t i = 0; i < current.size(); ++i )
+  {
+    const auto row = exd.getRow< Excel::CycleTime >( i + 1 );
+    if( !row || !row->data().Cycle || now < row->data().FirstCycleOffset )
+    {
+      Logger::error( "Invalid CycleTime row {}", i + 1 );
+      m_nextCycleReset = static_cast< uint64_t >( now ) + 60;
+      return;
+    }
+
+    const auto elapsed = now - row->data().FirstCycleOffset;
+    const auto period = row->data().Cycle;
+    current[ i ] = static_cast< uint16_t >( elapsed / period );
+    nextReset = std::min( nextReset, static_cast< uint64_t >( now ) + period - elapsed % period );
+  }
+
+  using namespace Sapphire::Network::ActorControl;
+  enum Cycle : size_t
+  {
+    AppraiserDay = 4
+  };
+  for( size_t i = 0; i < current.size(); ++i )
+  {
+    if( !login && m_cycleTimes[ i ] == current[ i ] )
+    {
+      continue;
+    }
+    const auto key = i + 1;
+    if( !login )
+    {
+      Network::Util::Packet::sendActorControlSelf( *this, getId(), SetCycleTimes, key, current[ i ] );
+    }
+    if( key == AppraiserDay )
+    {
+      // Use the same seed for everyone until the next appraiser reset.
+      const auto seed = static_cast< uint8_t >( current[ i ] );
+      Network::Util::Packet::sendActorControlSelf( *this, getId(), SetMasterpieceSupplyDutySeed, seed );
+    }
+  }
+  m_cycleTimes = current;
+  m_nextCycleReset = nextReset;
+}
 
 DutyProgress& Player::getDutyProgress()
 {
