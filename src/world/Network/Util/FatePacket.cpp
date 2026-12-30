@@ -14,12 +14,13 @@ using namespace Sapphire::Network::Packets::WorldPackets::Server;
 
 namespace Sapphire::Network::Util::Packet
 {
-  void sendFateProgress( Entity::Player& player, uint16_t fateId, uint8_t progress )
+  void sendFateProgress( Entity::Player& player, const Sapphire::World::Fate& fate )
   {
     // Control 155 updates the cached percentage. The 3.3 client refreshes
     // the active duty objective when it receives the context work packet.
-    sendActorControlSelf( player, player.getId(), SetFateProgress, fateId, progress );
-    auto pPacket = std::make_shared< FateContextWorkPacket >( player.getId(), fateId, progress );
+    const auto fateId = fate.config().id;
+    sendActorControlSelf( player, player.getId(), SetFateProgress, fateId, fate.progress );
+    auto pPacket = std::make_shared< FateContextWorkPacket >( player.getId(), fateId, fate.progress, fate.defenseTotal, fate.defenseRemaining );
     server().queueForPlayer( player.getCharacterId(), pPacket );
   }
 
@@ -134,7 +135,7 @@ namespace Sapphire::Network::Util::Packet
       return;
     }
 
-    sendFateProgress( player, id, fate.progress );
+    sendFateProgress( player, fate );
     if( fate.config().collection )
     {
       sendFateInventory( player, id, fate.participants.at( player.getId() ).itemCount );

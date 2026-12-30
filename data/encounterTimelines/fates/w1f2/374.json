@@ -29,7 +29,7 @@
       "binding": {"source": "definition", "activation": "initial"},
       "layoutId": 4184469,
       "onDefeat": [{"type": "failFate"}],
-      "hp": 1400,
+      "hp": 595,
       "flags": ["NoRoam"],
       "completionRole": "supporting",
       "friendly": true,
@@ -79,7 +79,7 @@
                   "spawnActor": "QiqirnShellsweeper",
                   "count": 3,
                   "maxCount": 3,
-                  "positions": [[-72.11, -12.768, -41.74], [-81.11, -12.768, -36.74], [-81.11, -12.768, -46.74]]
+                  "positions": [[-109, -6.46236, -11], [-106, -7.28054, -11], [-103, -8.09872, -11]]
                 }
               }
             ],

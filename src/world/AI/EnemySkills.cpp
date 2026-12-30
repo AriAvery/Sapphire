@@ -55,6 +55,34 @@ namespace Sapphire::World::AI
              !actor.getBoundEncounterId() && actor.getEnemyType() && actor.getBNpcType() == Common::BNpcType::Enemy;
     }
 
+    Entity::BNpcPtr castrumCureTarget( Entity::BNpc& actor, Sapphire::Territory& zone, float range )
+    {
+      auto nav = zone.getNaviProvider();
+      auto threats = actor.getHateList();
+      Entity::BNpcPtr wounded;
+      for( const auto& object : actor.getInRangeActors( true ) )
+      {
+        auto ally = object->getAsBNpc();
+        if( !ally || !ally->isAlive() || ally->getHp() >= ally->getMaxHp() ||
+            !ordinarySpawn( *ally ) || ally->hasFlag( Entity::PassiveObject ) ||
+            ally->getTerritoryId() != actor.getTerritoryId() )
+          continue;
+        if( ally.get() != &actor &&
+            ( !actor.isFriendly( *ally ) || ally->getState() != Entity::BNpcState::Combat ||
+              std::none_of( threats.begin(), threats.end(), [&]( const auto& enemy ) {
+                return enemy && ally->hateListHasActor( enemy );
+              } ) ) )
+          continue;
+        if( Common::Util::distance( actor.getPos(), ally->getPos() ) > range + actor.getRadius() + ally->getRadius() ||
+            ( nav && !nav->visible( actor.getPos(), ally->getPos(), ally->getId() ) ) )
+          continue;
+        if( !wounded || ally->getHpPercent() < wounded->getHpPercent() ||
+            ( ally->getHpPercent() == wounded->getHpPercent() && ally->getId() < wounded->getId() ) )
+          wounded = ally;
+      }
+      return wounded;
+    }
+
     const Profile* findProfile( uint32_t territory, uint32_t name, uint32_t base, uint32_t layout, uint8_t level )
     {
       for( auto id : { layout, 0u } )
@@ -330,7 +358,7 @@ namespace Sapphire::World::AI
       actor.setFlag( Entity::Immobile | Entity::NoRoam );
   }
 
-  const EnemySkill* EnemySkills::ready( uint64_t now, float hp, float distance )
+  const EnemySkill* EnemySkills::ready( uint64_t now, float hp, float distance, bool woundedAllyInRange )
   {
     if( !m_rules || now < m_nextCheck )
       return nullptr;
@@ -345,9 +373,11 @@ namespace Sapphire::World::AI
     for( size_t i = 0; i < m_rules->size(); ++i )
     {
       const auto& s = ( *m_rules )[ i ];
-      if( now < m_due[ i ] || hp < s.minHp || hp > s.maxHp || distance < s.minRange || distance > s.range )
+      if( now < m_due[ i ] || hp < s.minHp || hp > s.maxHp )
         continue;
-      if( s.effects.curePotency && hp >= 100.f )
+      // An allied Cure has already been range-checked against its recipient.
+      if( !( s.effects.curePotency && woundedAllyInRange ) &&
+          ( distance < s.minRange || distance > s.range || ( s.effects.curePotency && hp >= 100.f ) ) )
         continue;
       if( selected == m_rules->size() || m_due[ i ] < m_due[ selected ] )
         selected = i;
@@ -371,9 +401,17 @@ namespace Sapphire::World::AI
   {
     if( !m_rules || now < m_nextCheck )
       return false;
-    const auto* skill = ready( now, actor.getHpPercent(), std::max( 0.f, distance - target.getRadius() - actor.getRadius() ) );
+    Entity::BNpcPtr cureTarget;
+    if( actor.getTerritoryTypeId() == 217 && actor.getBNpcBaseId() == 1871 && actor.getBNpcNameId() == 2111 )
+      for( size_t i = 0; i < m_due.size(); ++i )
+        if( ( *m_rules )[ i ].id == 120 && now >= m_due[ i ] )
+          cureTarget = castrumCureTarget( actor, zone, ( *m_rules )[ i ].range );
+
+    const auto* skill = ready( now, actor.getHpPercent(),
+                               std::max( 0.f, distance - target.getRadius() - actor.getRadius() ), !!cureTarget );
     if( !skill )
       return false;
+    const bool medicusCure = cureTarget && skill->id == 120;
 
     auto blocked = [&]( const char* reason ) {
       if( reason != m_lastBlock )
@@ -398,13 +436,14 @@ namespace Sapphire::World::AI
         return blocked( "controller" );
 
     auto nav = zone.getNaviProvider();
-    if( nav && !nav->visible( actor.getPos(), target.getPos(), target.getId() ) )
+    Entity::Chara& actionTarget = medicusCure ? static_cast< Entity::Chara& >( *cureTarget ) : target;
+    if( nav && !nav->visible( actor.getPos(), actionTarget.getPos(), actionTarget.getId() ) )
       return blocked( "line of sight" );
 
-    actor.face( target.getPos() );
+    actor.face( actionTarget.getPos() );
     actor.sendPositionUpdate( now );
     // Action::init snapshots the selected victim's ground position for NPC ground spells.
-    const auto targetId = skill->self ? actor.getId() : target.getId();
+    const auto targetId = medicusCure ? cureTarget->getId() : skill->self ? actor.getId() : target.getId();
     auto& actions = Common::Service< Manager::ActionMgr >::ref();
     if( !actions.handleTargetedAction( actor, skill->id, targetId, 0, 0, &skill->effects ) )
     {

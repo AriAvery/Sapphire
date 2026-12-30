@@ -168,12 +168,6 @@ void EventObject::setState( uint8_t state )
   Network::Util::Packet::sendActorControl( getInRangePlayerIds(), getId(), SetSharedGroupTimelineState, state, getId() );
 }
 
-void EventObject::playSharedGroupTimeline( uint32_t flag, uint32_t animationFlag )
-{
-  Network::Util::Packet::sendActorControl( getInRangePlayerIds(), getId(), PlaySharedGroupTimeline, flag,
-                                           animationFlag );
-}
-
 void EventObject::setHousingLink( uint32_t housingLink )
 {
   m_housingLink = housingLink;
@@ -210,11 +204,15 @@ void EventObject::spawn( PlayerPtr pTarget )
   eobjStatePacket->data().FATE = m_fateId;
   if( m_fateId )
     eobjStatePacket->data().ContentId = Common::FATE_DIRECTOR_ID;
-  eobjStatePacket->data().BindLayoutId = getBoundInstanceId();
-  if( getBoundInstanceId() && ( m_state == eDoorState::Open || m_state == eDoorState::Closed ||
-                                 ( getBaseId() == 2005058 && getInstanceId() == 5571069 ) ||
-                                 ( getBaseId() == 2005059 && getInstanceId() >= 5674998 && getInstanceId() <= 5675001 ) ) )
-    eobjStatePacket->data().SharedGroupTimelineState = m_state;
+  const auto boundId = getBoundInstanceId();
+  const bool pumpGroup = boundId == 3149745 || boundId == 3149747 || boundId == 4065604 || boundId == 4065628;
+  const bool panelGroup = boundId == 3956106 || boundId == 3956104;
+  eobjStatePacket->data().BindLayoutId = boundId;
+  if( boundId && ( m_state == eDoorState::Open || m_state == eDoorState::Closed ||
+                   ( getBaseId() == 2005058 && getInstanceId() == 5571069 ) ||
+                   ( getBaseId() == 2005059 && getInstanceId() >= 5674998 && getInstanceId() <= 5675001 ) ||
+                   pumpGroup || panelGroup || ( boundId == 3642033 && m_state == 10 ) ) )
+    eobjStatePacket->data().SharedGroupTimelineState = panelGroup && m_state == 5 ? 11 : m_state;
   eobjStatePacket->data().OwnerId = getOwnerId();
   eobjStatePacket->data().Pos = getPos();
   eobjStatePacket->data().Scale = getScale();
@@ -227,6 +225,11 @@ void EventObject::spawn( PlayerPtr pTarget )
   eobjStatePacket->data().Args3 = getHousingLink();
 
   server.queueForPlayer( pTarget->getCharacterId(), eobjStatePacket );
+  // A player may be beyond object range when a Castrum door opens.
+  // CreateObject supplies the pose, the transition releases client collision.
+  if( ( ( boundId == 4265914 || boundId == 3642010 ) && m_state == 7 ) ||
+      ( boundId == 3642033 && m_state == 10 ) )
+    Network::Util::Packet::sendActorControl( *pTarget, getId(), SetSharedGroupTimelineState, m_state, getId() );
   if( m_nameHidden )
     Network::Util::Packet::sendActorControl( *pTarget, getId(), ToggleNameHidden, 0 );
 }
@@ -408,8 +411,10 @@ const std::vector< EventObjectCollision >& EventObject::getCollisionData() const
 void EventObject::setAnimation( uint32_t animation )
 {
   m_animation = animation;
-  // todo: first parameter doesn't seem to affect anything?
-  playSharedGroupTimeline( 0, animation );
+
+  // Keep the stored mask consistent with Args2 on CreateObject for later arrivals.
+  const auto mask = static_cast< uint16_t >( animation );
+  Network::Util::Packet::sendActorControl( getInRangePlayerIds(), getId(), SynchronizeSharedGroupTimelines, mask, mask );
 }
 
 uint32_t EventObject::getAnimation() const

@@ -53,6 +53,9 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
       strcpy( reinterpret_cast< char* >( m_data.Name ), player.getName().c_str() );
 
       memcpy( m_data.Aetheryte, player.getAetheryteArray().data(), sizeof( m_data.Aetheryte ) );
+      const auto& currents = player.aetherCurrents();
+      m_data.AetherCurrentCompFlags = currents.completedAreas();
+      std::copy( currents.flags().begin(), currents.flags().end(), m_data.AetherCurrentFlags );
       memcpy( m_data.ChocoboTaxiStand, player.getChocoboTaxiStands().data(), sizeof( m_data.ChocoboTaxiStand ) );
       const auto& buddyName = player.getBuddyName();
       const auto& progress = player.battleBuddy().progress();
@@ -78,11 +81,14 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
         m_data.GCSupplyClassLevel[ i ] = player.getLevelForClass(
           static_cast< Common::ClassJob >( static_cast< uint8_t >( Common::ClassJob::Carpenter ) + i ) );
 
-    //  memcpy( m_data.orchestrionMask, player.getOrchestrionBitmask(), sizeof( m_data.orchestrionMask ) );
+      std::copy_n( player.getOrchestrionBitmask().begin(), std::size( m_data.OrchestrionRolls ), m_data.OrchestrionRolls );
 
       memcpy( m_data.Companion, player.getMinionGuideBitmask().data(), sizeof( m_data.Companion ) );
 
       memcpy( m_data.MountList, player.getMountGuideBitmask().data(), sizeof( m_data.MountList ) );
+
+      const auto& cards = player.getTripleTriadCards();
+      std::copy( cards.begin(), cards.end(), m_data.TripleTriadAcquireFlags );
 
       memcpy( m_data.Reward, player.getUnlockBitmask().data(), sizeof( m_data.Reward ) );
 

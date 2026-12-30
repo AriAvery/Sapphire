@@ -61,9 +61,16 @@ ShopMgr::ExchangeResult ShopMgr::exchangeSeals( Entity::Player& player, uint32_t
   if( Inventory::uniqueItemConflict( player, itemId, item->data(), quantity ) )
     return ExchangeResult::AlreadyOwned;
 
-  if( !player.canReceiveItems( { { itemId, quantity } } ) || !player.addItem( itemId, quantity ) )
+  if( !player.canReceiveItems( { { itemId, quantity } } ) )
     return ExchangeResult::InventoryFull;
-  player.removeCurrency( currency, total );
+  if( !player.commitChange( [&]( Db::Transaction& )
+  {
+    if( !player.addItem( itemId, quantity ) )
+      return false;
+    player.removeCurrency( currency, total );
+    return true;
+  } ) )
+    return ExchangeResult::InventoryFull;
   receipt( player, shopId, 1783, itemId, quantity, total );
   return ExchangeResult::Success;
 }
@@ -94,9 +101,14 @@ bool ShopMgr::promote( Entity::Player& player ) const
   const auto currency = static_cast< Common::CurrencyType >( Common::StormSeal + gc - 1 );
   if( player.getCurrency( currency ) < current->data().NextCS )
     return false;
-  player.removeCurrency( currency, current->data().NextCS );
-  player.setGrandCompanyRankAt( gc - 1, rank + 1 );
-  return true;
+  return player.commitChange( [&]( Db::Transaction& )
+  {
+    player.removeCurrency( currency, current->data().NextCS );
+    player.setGrandCompanyRankAt( gc - 1, rank + 1 );
+    if( player.getCharacterId() )
+      player.updateDbChara();
+    return true;
+  } );
 }
 
 std::vector< uint32_t > ShopMgr::getGilShopList( Entity::Player& player, uint32_t shopId ) const
@@ -189,10 +201,14 @@ bool ShopMgr::purchaseGilShopItem( Entity::Player& player, uint32_t shopId, uint
       return false;
   }
 
-  if( !player.addItem( itemId, quantity, isHq ) )
+  if( !player.commitChange( [&]( Db::Transaction& )
+  {
+    if( !player.addItem( itemId, quantity, isHq ) )
+      return false;
+    player.removeCurrency( Common::CurrencyType::Gil, static_cast< uint32_t >( price ) );
+    return true;
+  } ) )
     return false;
-
-  player.removeCurrency( Common::CurrencyType::Gil, static_cast< uint32_t >( price ) );
   receipt( player, shopId, 1687, itemId, quantity, static_cast< uint32_t >( price ) );
   return true;
 }
@@ -221,17 +237,22 @@ bool ShopMgr::sellGilShopItem( Entity::Player& player, uint32_t shopId, uint32_t
   if( !payback || payback > UINT32_MAX - player.getCurrency( Common::CurrencyType::Gil ) )
     return false;
 
-  if( quantity == pInventoryItem->getStackSize() )
-    player.discardItem( bag, fromSlot );
-  else
+  const auto balance = player.getCurrency( Common::CurrencyType::Gil );
+  if( !player.commitChange( [&]( Db::Transaction& )
   {
-    pInventoryItem->setStackSize( pInventoryItem->getStackSize() - quantity );
-    player.insertInventoryItem( bag, fromSlot, pInventoryItem );
-    player.writeItem( pInventoryItem );
-  }
-
+    if( quantity == pInventoryItem->getStackSize() )
+      player.discardItem( bag, fromSlot );
+    else
+    {
+      player.changeStack( pInventoryItem, pInventoryItem->getStackSize() - quantity );
+      player.insertInventoryItem( bag, fromSlot, pInventoryItem );
+      player.writeItem( pInventoryItem );
+    }
+    player.addCurrency( Common::CurrencyType::Gil, static_cast< uint32_t >( payback ) );
+    return player.getCurrency( Common::CurrencyType::Gil ) == balance + payback;
+  } ) )
+    return false;
   player.addSoldItem( { pInventoryItem, quantity, unitPrice, shopId } );
-  player.addCurrency( Common::CurrencyType::Gil, static_cast< uint32_t >( payback ) );
   receipt( player, shopId, 1688, itemId, quantity, static_cast< uint32_t >( payback ) );
   return true;
 }
@@ -251,9 +272,14 @@ bool ShopMgr::buyBackItem( Entity::Player& player, uint32_t index, uint32_t quan
       !player.canReceiveItems( { { id, quantity } } ) )
     return false;
 
-  if( !player.addItem( id, quantity, false, false, true, sale.item.get() ) )
+  if( !player.commitChange( [&]( Db::Transaction& )
+  {
+    if( !player.addItem( id, quantity, false, false, true, sale.item.get() ) )
+      return false;
+    player.removeCurrency( Common::CurrencyType::Gil, static_cast< uint32_t >( total ) );
+    return true;
+  } ) )
     return false;
-  player.removeCurrency( Common::CurrencyType::Gil, static_cast< uint32_t >( total ) );
   sale.quantity -= quantity;
   if( !sale.quantity )
     sales.erase( sales.begin() + index );

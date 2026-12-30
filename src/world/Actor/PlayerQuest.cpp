@@ -9,6 +9,7 @@
 #include "Quest/Relic.h"
 
 #include "Player.h"
+#include "PlayerChange.h"
 #include "WorldServer.h"
 
 using namespace Sapphire;
@@ -52,13 +53,34 @@ void Player::finishQuest( uint16_t questId, uint32_t optionalChoice )
   }
 
   auto& questMgr = Common::Service< Manager::QuestMgr >::ref();
-  if( !questMgr.giveQuestRewards( *this, questId, optionalChoice ) )
-    return;
+  if( !commitChange( [&]( Db::Transaction& )
+  {
+    // The slot and completion bit must be committed with inventory, gil and EXP.
+    m_change->remember( m_classArray );
+    m_change->remember( m_expArray );
+    if( !questMgr.giveQuestRewards( *this, questId, optionalChoice ) )
+      return false;
 
-  if( active )
-    removeQuest( questId, true );
-  else
-    updateQuestsCompleted( questId );
+    m_change->remember( m_questCompleteFlags );
+    m_change->remember( m_aetherCurrents );
+    m_change->remember( m_unlocks );
+    if( active )
+    {
+      m_change->remember( m_quests[ getQuestIndex( questId ) ] );
+      m_change->remember( m_questTracking );
+      m_change->remember( m_tribalJournal );
+      removeQuest( questId, true );
+    }
+    else
+      updateQuestsCompleted( questId );
+    if( m_characterId )
+    {
+      updateDbChara();
+      updateDbClass();
+    }
+    return true;
+  } ) )
+    return;
   questMgr.onCompleteQuest( *this, questId );
   Common::Service< WorldServer >::ref().playerEvents().questCompleted.publish( { *this, questId } );
 }
@@ -137,9 +159,12 @@ void Player::removeQuest( uint16_t questId, bool completing )
         rank, m_tribalJournal.reputation[ tribe - 1 ], TribalJournal::thresholds[ rank ] );
   }
 
-  Common::Service< WorldServer >::ref().playerEvents().activeQuestChanged.publish(
-    { *this, questId, static_cast< uint8_t >( idx ), completing ? Notifications::ActiveQuestChanged::Kind::Completed
-                                                            : Notifications::ActiveQuestChanged::Kind::Removed } );
+  afterCommit( [this, questId, idx, completing]
+  {
+    Common::Service< WorldServer >::ref().playerEvents().activeQuestChanged.publish(
+      { *this, questId, static_cast< uint8_t >( idx ), completing ? Notifications::ActiveQuestChanged::Kind::Completed
+                                                               : Notifications::ActiveQuestChanged::Kind::Removed } );
+  } );
 
 }
 
@@ -279,6 +304,7 @@ void Player::updateQuestsCompleted( uint32_t questId )
     }
   }
 
+  m_aetherCurrents.onQuest( *this, static_cast< uint16_t >( questId ), true );
   Common::Service< WorldServer >::ref().playerEvents().questCompletionUpdated.publish( { *this, questId, true } );
 }
 
@@ -308,6 +334,7 @@ void Player::removeQuestsCompleted( uint32_t questId )
 
   m_questCompleteFlags[ index ] &= static_cast< uint8_t >( ~value );
 
+  m_aetherCurrents.onQuest( *this, static_cast< uint16_t >( questId ), false );
   Common::Service< WorldServer >::ref().playerEvents().questCompletionUpdated.publish( { *this, questId, false } );
 }
 

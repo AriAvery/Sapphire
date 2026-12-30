@@ -29,13 +29,47 @@
       "onDefeat": [{"type": "advanceFate", "data": {"amount": 1}}],
       "hp": 91,
       "hpScaling": "group",
-      "flags": ["NoRoam"],
+      "flags": ["NoRoam", "NoDeaggro"],
       "completionRole": "supporting",
       "phases": [],
       "subactors": [],
       "level": 6,
       "baseId": 771,
       "nameId": 266
+    },
+    {
+      "id": 2,
+      "name": "BrassBlade",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial", "position": [-141, -0.287, 15]},
+      "layoutId": 4104388,
+      "hp": 235,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "friendly": true,
+      "combatAlly": true,
+      "phases": [],
+      "subactors": [],
+      "level": 6,
+      "baseId": 1200,
+      "nameId": 1277
+    },
+    {
+      "id": 3,
+      "name": "BrassBlade2",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial", "position": [-132, -0.360, 15]},
+      "layoutId": 4106014,
+      "hp": 235,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "friendly": true,
+      "combatAlly": true,
+      "phases": [],
+      "subactors": [],
+      "level": 6,
+      "baseId": 1200,
+      "nameId": 1277
     }
   ],
   "director": {
@@ -64,10 +98,10 @@
                   "count": 4,
                   "maxCount": 4,
                   "positions": [
-                    [-144.545, 8.164, -26.941],
-                    [-123.346, 11.133, -62.877],
-                    [-120.06, 11.096, -65.333],
-                    [-142.871, -0.212, -0.012]
+                    [-144, 10.168, -90],
+                    [-135, 9.286, -90],
+                    [-138, 9.568, -90],
+                    [-129, 8.724, -90]
                   ]
                 }
               }

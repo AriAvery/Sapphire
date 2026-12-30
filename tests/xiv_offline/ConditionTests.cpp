@@ -32,7 +32,8 @@ namespace Sapphire::World::Tests
     player.setCondition( Flag::InCombat );
     ConditionPacket packet( player );
     const auto& data = packet.data();
-    if( data.flags[ 2 ] != 0x0c || data.flags[ 3 ] != 0x04 || data.flags[ 4 ] != 0x20 || data.padding )
+    if( data.conditionFlags[ 2 ] != 0x0c || data.conditionFlags[ 3 ] != 0x04 ||
+        data.conditionFlags[ 4 ] != 0x20 || data.__padding1 )
       return false;
     player.removeCondition( Flag::InCombat );
     player.removeCondition( Flag::BetweenAreas );

@@ -34,7 +34,7 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
       const bool instance = territory.getAsInstanceContent() || territory.getAsQuestBattle();
       m_data.Flag = player.isLogin() ? Login : instance ? DutyTransfer : 0;
       m_data.FestivalEid0 = territory.getCurrentFestival().first;
-      m_data.FestivalPid0 = territory.getCurrentFestival().second;
+      m_data.FestivalEid1 = territory.getCurrentFestival().second;
       m_data.LayerSetId = World::QuestRequirements::storyLayerSet( player, m_data.TerritoryType );
       m_data.Pos[ 0 ] = player.getPos().x;
       m_data.Pos[ 1 ] = player.getPos().y;

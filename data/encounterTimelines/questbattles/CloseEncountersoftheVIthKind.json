@@ -258,7 +258,7 @@
             "paramData": {"actors": ["BOSS", "ZAKO_KEN", "ZAKO_YARI", "ZAKO_JU", "ZAKO_YUMI", "ADD_KEN", "ADD_YARI"]},
             "action": {
               "type": "fireTimepoint",
-              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"scene": 0, "protect": []}}}
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"scene": 9, "protect": []}}}
             }
           }
         ]

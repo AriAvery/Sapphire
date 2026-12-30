@@ -16,9 +16,9 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
   public:
     explicit ConditionPacket( const Entity::Player& player ) : ZoneChannelPacket< FFXIVIpcCondition >( player.getId(), player.getId() )
     {
-      static_assert( sizeof( m_data.flags ) == Common::ARRSIZE_CONDITION );
-      memcpy( m_data.flags, player.getConditions().data(), sizeof( m_data.flags ) );
-      m_data.padding = 0;
+      static_assert( sizeof( m_data.conditionFlags ) == Common::ARRSIZE_CONDITION );
+      memcpy( m_data.conditionFlags, player.getConditions().data(), sizeof( m_data.conditionFlags ) );
+      m_data.__padding1 = 0;
     }
   };
 

@@ -260,6 +260,20 @@ bool Sapphire::Scripting::ScriptMgr::onTalk( Entity::Player& player, uint64_t ac
         if( name.rfind( "GaiUse", 0 ) == 0 || name.rfind( "GaiUsx", 0 ) == 0 || eventId == 67116 ||
             World::QuestRequirements::isTribalQuest( eventId, row.BeastTribe ) || World::Relic::isQuest( eventId ) )
           return false;
+        const bool introduction = row.Header == static_cast< uint16_t >( Common::UnlockEntry::GearSets );
+        if( introduction && !player.hasReward( Common::UnlockEntry::GearSets ) )
+        {
+          if( row.Client != actor || player.isQuestCompleted( eventId ) )
+            return false;
+          // The client returns a positive answer even when explaining the level 10 requirement.
+          // Play the explanation without binding the callback that completes the introduction.
+          pEventMgr.playQuestScene( player, eventId, 0, HIDE_HOTBAR | DISABLE_SKIP );
+          return true;
+        }
+        // The introductions hide their map icons even after the player qualifies.
+        if( ( introduction || World::QuestRequirements::isGuildEnrollment( row ) ) &&
+            ( row.Client != actor || !maps.canAcceptQuest( player, eventId, row ) ) )
+          return false;
       }
       if( offer == Event::EventHandler::QuestAvailability::Locked )
       {

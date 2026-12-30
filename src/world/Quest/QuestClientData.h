@@ -29,6 +29,19 @@ namespace Sapphire::World
 
     switch( key )
     {
+      case stage( 65792, 6 ): // Kicking the Hornet's Nest
+        // Legacy saves may have a stale emote flag or a lost ambush.
+        // Only a credited kill hides a sack. BL counts goods, AL/BH the two enemies.
+        data.c.UI8F = !v.UI8AH ? 0 : done( 1 ) || !done( 2 ) ? 0x80 : 0x40;
+        v.UI8AL = data.c.UI8F == 0x80;
+        v.UI8BH = data.c.UI8F == 0x40;
+        v.UI8BL = v.UI8AH;
+        break;
+
+      case stage( 65856, 2 ): // Way Down in the Hole, including older saves still holding all four.
+        v.UI8CL = remaining( 4, v.UI8AH );
+        break;
+
       // The stage itself proves ownership of these event items. NPC trade
       // scenes read the quantities even for saves made by older routes.
       case stage( 65610, 255 ): // First Blood

@@ -20,9 +20,12 @@ namespace Sapphire::World
   public:
     explicit Dungeon( InstanceContent& instance );
     void load( const std::string& name );
+    bool startCastrumGun( Entity::Player& player, uint32_t entityId );
+    bool fireCastrumGun( Entity::Player& player, const Common::Vector3& pos, uint32_t requestId );
     void meetPathfinder( Entity::Player& player );
     void update( uint64_t tickCount );
     bool finalEncounterActive() const;
+    bool watchingBossIntro( const Entity::BNpc& actor ) const;
     void interact( Entity::Player& player, Entity::EventObject& object );
     std::string startBossTest( Entity::Player& player, const std::string& choice );
     bool isCurrentObjective( const std::string& name ) const;
@@ -54,11 +57,47 @@ namespace Sapphire::World
     const Common::Vector3* missileWarning() const { return m_westwind.strikeAt ? &m_westwind.strikePos : nullptr; }
     const std::optional< Common::Vector3 >& sandPillar() const { return m_worm.pillar; }
     const std::optional< Common::Vector3 >& earthbreak() const { return m_worm.breach; }
+    void slithyAction( uint32_t action, Entity::CharaPtr caster, Entity::CharaPtr target );
+    const auto& standards() const { return m_standards.actors; }
+    const auto& standardEffects() const { return m_standards.effects; }
+    float wildCardRadius() const { return m_card.radius; }
     const auto& ultimaOrbs() const { return m_ultima.orbs; }
     uint64_t ultimaMoveAt() const { return m_ultima.moveAt; }
+    unsigned ultimaWave() const { return m_ultima.wave; }
     bool ultimaDone() const { return m_ultima.done; }
 
   private:
+    struct Castrum {
+      uint64_t clock{};
+      std::array< uint64_t, 2 > pumpAt{};
+      Entity::BNpcPtr cid, wall, generator, craft;
+      std::array< Entity::BNpcPtr, 12 > formation{};
+      bool batteryStarted{};
+      std::set< uint32_t > shipViewers, pendingCrashViewers;
+      std::vector< Common::Vector3 > path;
+      size_t segment{}, point{};
+      uint64_t last{}, nextShot{}, nextCast{}, crash{};
+      unsigned shots{}, hits{};
+      Common::Vector3 origin{};
+    } m_castrum;
+    void updateCastrum( uint64_t now );
+    void fireCastrumBattery( Entity::Player& player, Entity::EventObject& object );
+    struct Artillery {
+      uint64_t now{};
+      uint32_t armorId{};
+      struct Loader {
+        uint32_t destination{};
+        uint64_t arrival{}, home{};
+        Common::Vector3 start{};
+      };
+      std::map< uint32_t, uint32_t > aims;
+      std::array< Loader, 2 > loaders{};
+      std::array< bool, 4 > loaded{};
+      std::array< uint64_t, 6 > restore{};
+    } m_artillery;
+    void updateCastrumArtillery( uint64_t now );
+    void loadCastrumMissile( Entity::Player& player, size_t side );
+
     struct Lift {
       struct Landing {
         Entity::EventObjectPtr gate, call, lever;
@@ -100,10 +139,12 @@ namespace Sapphire::World
       float rotation;
       uint32_t id{ 0 };
       bool opened{ false };
+      uint64_t removeAt{ 0 };
     };
 
     void beginStep();
     void finishStep();
+    void updateBossIntro( const std::string& key );
     struct ValeFruit
     {
       Entity::EventObjectPtr object;
@@ -164,15 +205,38 @@ namespace Sapphire::World
       Common::Vector3 strikePos{}, firePos{};
       std::deque< Pool > fires;
     } m_westwind;
+    void ultimaAirships( unsigned wave, uint8_t timeline, Entity::BNpcPtr boss );
+    void updateStandards();
+    void clearStandards();
+    struct Standards
+    {
+      uint32_t bossId{};
+      std::array< unsigned, 4 > effects{ 14, 61, 439, 621 };
+      std::array< Entity::BNpcPtr, 4 > actors{};
+      std::vector< std::weak_ptr< Entity::Chara > > recipients;
+    } m_standards;
+    void updateFerdiad( uint64_t now );
+    struct WildCard
+    {
+      uint32_t bossId{};
+      uint64_t start{};
+      unsigned wave{}, ringSize{};
+      float radius{};
+      bool frozen{};
+      Entity::AreaObjectPtr ring;
+    } m_card;
     void updateUltima( uint64_t now );
     struct Ultima
     {
       uint32_t bossId{ 0 };
       bool started{ false }, done{ false };
       uint64_t moveAt{ 0 };
-      std::array< Entity::BNpcPtr, 4 > orbs;
-      std::array< Common::Vector3, 4 > from{}, pos{};
-      std::array< bool, 2 > consumed{ false, false };
+      unsigned wave{ 1 }, pairCount{ 2 };
+      uint64_t nextAt{ 0 };
+      enum class Phase { Orbs, Approach, Falling, Impact, Recovery } phase{ Phase::Orbs };
+      std::array< Entity::BNpcPtr, 8 > orbs;
+      std::array< Common::Vector3, 8 > from{}, pos{};
+      std::array< bool, 4 > consumed{ false, false, false, false };
     } m_ultima;
     struct HowlingEye {
       enum class Phase { Ground, Depart, Return, Casting, Recover };
@@ -333,6 +397,8 @@ namespace Sapphire::World
       int companionRoll{ 0 };
       std::weak_ptr< Entity::Player > winner;
     };
+    bool m_bossIntroTriggered{ false };
+    std::set< uint32_t > m_bossIntroSent;
     uint64_t m_tickCount{ 0 };
     uint32_t m_nextOrder{ 0 };
     std::deque< Drop > m_drops;

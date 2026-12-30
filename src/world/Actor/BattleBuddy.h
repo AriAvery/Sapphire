@@ -30,6 +30,7 @@ namespace Sapphire::Entity
     void onKill( Player& player, const BNpc& enemy, uint32_t baseExp, uint32_t chainBonus = 0 );
     bool train( Player& player, uint32_t line );
     bool feed( Player& player, uint32_t item );
+    void sendStatus( Player& player, bool refreshTimer ) const;
     bool summon( Player& player );
     void handleCommand( Player& player, uint32_t command );
     void update( Player& player, uint64_t now );
@@ -40,7 +41,6 @@ namespace Sapphire::Entity
     Command stance() const { return m_stance; }
 
   private:
-    void sync( Player& player, bool change ) const;
     void syncSkills( Player& player ) const;
     void applyTraits( Player& player, BNpc& bird ) const;
     bool trySkill( Player& player, BNpc& bird, const BNpcPtr& target, uint64_t now );
@@ -52,6 +52,7 @@ namespace Sapphire::Entity
     uint32_t m_actorId{ Common::INVALID_GAME_OBJECT_ID };
     Command m_stance{ Withdraw };
     uint64_t m_expiresAt{ 0 };
+    uint64_t m_pausedAt{ 0 };
     uint64_t m_nextUpdate{ 0 };
     uint64_t m_nextAttack{ 0 };
   };

@@ -14,6 +14,7 @@
 
 #include "Session.h"
 #include "Player.h"
+#include "PlayerChange.h"
 #include "BNpc.h"
 
 #include "Manager/TerritoryMgr.h"
@@ -176,6 +177,8 @@ Player::~Player() = default;
 
 void Player::unload()
 {
+  // Cached players must not carry a shop or dialogue into the next session.
+  m_eventHandlerMap.clear();
   // do one last update to db
   updateSql();
   // Cached players survive logout. Stop the meal clock after saving it.
@@ -187,8 +190,6 @@ void Player::unload()
   setLoadingComplete( false );
   // unset player for removal
   setMarkedForRemoval( false );
-
-  syncLastDBWrite();
 }
 
 // TODO: add a proper calculation based on race / job / level / gear
@@ -786,13 +787,33 @@ bool Player::resetAttributes()
   return true;
 }
 
-void Player::learnSong( uint8_t songId, uint32_t itemId )
+bool Player::setOrchestrionRoll( uint32_t songId, bool unlocked, uint32_t itemId )
 {
-  uint16_t index;
-  uint8_t value;
-  Util::valueToFlagByteIndexValue( songId, value, index );
+  if( !songId || songId > Common::MAX_ORCHESTRION_ROLL_ID )
+  {
+    return false;
+  }
 
-  m_orchestrion[ index ] |= value;
+  uint16_t index;
+  uint8_t mask;
+  Util::valueToFlagByteIndexValue( songId, mask, index );
+  auto& flags = m_orchestrion[ index ];
+  if( ( ( flags & mask ) != 0 ) == unlocked )
+  {
+    return false;
+  }
+
+  if( unlocked )
+  {
+    flags |= mask;
+  }
+  else
+  {
+    flags &= ~mask;
+  }
+
+  Network::Util::Packet::sendActorControlSelf( *this, getId(), SetOrchestrionRoll, songId, unlocked, unlocked ? itemId : 0 );
+  return true;
 }
 
 bool Player::hasReward( Common::UnlockEntry unlockId ) const
@@ -1003,6 +1024,8 @@ void Player::setGrandCompany( uint8_t gc )
 
 void Player::setGrandCompanyRankAt( uint8_t index, uint8_t rank )
 {
+  if( m_change )
+    m_change->remember( m_gcRank[ index ] );
   m_gcRank[ index ] = rank;
   Network::Util::Packet::sendGrandCompany( *this );
 }
@@ -1242,7 +1265,7 @@ void Player::unlockCompanion( uint32_t companionId )
 
   m_minionGuide[ index ] |= value;
 
-  Network::Util::Packet::sendActorControlSelf( *this, getId(), LearnCompanion, companionId, 1 );
+  Network::Util::Packet::sendActorControlSelf( *this, getId(), SetCompanionFlag, companionId, 1 );
 }
 
 Player::MinionList& Player::getMinionGuideBitmask()
@@ -1567,7 +1590,7 @@ void Player::setCompanion( uint8_t id )
 
   m_companionId = id;
 
-  Network::Util::Packet::sendActorControl( getInRangePlayerIds( true ), getId(), ToggleCompanion, id );
+  Network::Util::Packet::sendActorControl( getInRangePlayerIds( true ), getId(), SetCompanion, id );
 }
 
 uint8_t Player::getCurrentCompanion() const
@@ -2032,18 +2055,29 @@ void Player::setPartyId( uint64_t partyId )
       enemy->sendQuestClaim();
 }
 
+void Player::sendTargetMark( uint32_t sender, uint32_t slot )
+{
+  const auto actor = m_targetMarks[ slot ];
+  Network::Util::Packet::sendActorControlTarget( *this, getId(), ReceiveMarking, slot, sender,
+                                                 0, 0, actor ? actor : INVALID_GAME_OBJECT_ID );
+}
+
 void Player::applyTargetMark( uint32_t sender, uint32_t index, uint32_t target )
 {
-  auto send = [ & ]( uint32_t slot, uint32_t actor, uint32_t marker ) {
-    m_targetMarks[ slot ] = actor;
-    Network::Util::Packet::sendActorControlTarget( *this, getId(), TargetMark, slot, marker,
-                                                   0, 0, actor ? actor : INVALID_GAME_OBJECT_ID );
-  };
   if( target )
+  {
     for( uint32_t slot = 0; slot < m_targetMarks.size(); ++slot )
+    {
       if( slot != index && m_targetMarks[ slot ] == target )
-        send( slot, 0, INVALID_GAME_OBJECT_ID );
-  send( index, target, sender );
+      {
+        m_targetMarks[ slot ] = 0;
+        sendTargetMark( INVALID_GAME_OBJECT_ID, slot );
+      }
+    }
+  }
+
+  m_targetMarks[ index ] = target;
+  sendTargetMark( sender, index );
 }
 
 bool Player::markTarget( uint32_t index, uint64_t target )
@@ -2053,6 +2087,26 @@ bool Player::markTarget( uint32_t index, uint64_t target )
   const auto actor = target == INVALID_GAME_OBJECT_ID ? 0u : static_cast< uint32_t >( target );
   if( !target || ( actor && !lookupTargetById( actor, true ) ) )
     return false;
+
+  if( getPartyId() )
+  {
+    auto party = Common::Service< PartyMgr >::ref().getParty( getPartyId() );
+    auto leader = party ? Common::Service< PlayerMgr >::ref().findPlayer( party->LeaderId ) : nullptr;
+    if( leader && leader->getTerritoryId() != getTerritoryId() )
+    {
+      // The client has already moved the sign. Restore the affected slots without announcing a new mark.
+      for( uint32_t slot = 0; slot < m_targetMarks.size(); ++slot )
+      {
+        if( slot == index || ( actor && m_targetMarks[ slot ] == actor ) )
+        {
+          sendTargetMark( INVALID_GAME_OBJECT_ID, slot );
+        }
+      }
+      Network::Util::Packet::sendActorControlSelf( *this, getId(), ReceiveMarkingError );
+      return false;
+    }
+  }
+
   applyTargetMark( getId(), index, actor );
   if( getPartyId() )
   {

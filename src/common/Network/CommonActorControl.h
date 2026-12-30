@@ -40,7 +40,6 @@ namespace Sapphire::Network::ActorControl
     SetPhysicalBonus = 0x1D,
     SetPartState = 0x1E,
     SetBNpcState = 0x1F,
-    TargetMark = 0x1F6,
     ActionCost = 0x0D,
     DeathAnimation = 0x0E,
     CastInterrupt = 0x0F,
@@ -77,6 +76,7 @@ namespace Sapphire::Network::ActorControl
 
     CombatIndicationShow = 0x22,
 
+    PlaySpawnTimeline = 0x24,
     SpawnEffect = 0x25,
     ToggleInvisible = 0x26,
     DeadFadeOut = 0x27,
@@ -142,12 +142,14 @@ namespace Sapphire::Network::ActorControl
     SetImmediateActionPacket = 0x8F,
 
     DailyQuestSeed = 0x90, // param1 = the daily quest seed
+    CreateVfxOnGameObjects = 0x94,
 
     SetFateProgress = 0x9B,
 
     SetBGM = 0xA1,
 
-    UnlockAetherCurrentMsg = 0xA4,
+    SetAetherCurrentAttunement = 0xA4,
+    SetMountFlightPermission = 0xA5,
 
     RemoveName = 0xA8,
 
@@ -166,24 +168,34 @@ namespace Sapphire::Network::ActorControl
     InstanceSelectDlg = 0xD2,
     ActorDespawnEffect = 0xD4,
 
-    CompanionUnlock = 0xFD,
-    ObtainBarding = 0xFE,
-    EquipBarding = 0xFF,
+    LogExperienceGain = 0xFB,
+    LogCompanionRankUp = 0xFC,
+    UpdateBuddyStatus = 0xFD,
+    SetBuddyPossession = 0xFE,
+    SetBuddyEquip = 0xFF,
+    SetEquipModel = 0x100,
+    SetPartyMemberEntity = 0x101,
 
-    CompanionMsg1 = 0x102,
-    CompanionMsg2 = 0x103,
-    ShowPetHotbar = 0x104,
-    BuddyCommand = 0x108,
+    WithdrawFromBattle = 0x102,
+    LogCompanionWithdrawal = 0x103,
+    SetPet = 0x104,
+    SetBuddyRankCap = 0x105,
+    SetBuddySkillLine = 0x106,
+    SetPetEntityId = 0x107,
+    ReceiveBuddyCommand = 0x108,
+    LearnBuddySkill = 0x109,
 
-    ActionLearnMsg = 0x109,
-    ActorFadeOut = 0x10A,
-    ActorFadeIn = 0x10B,
-    WithdrawMsg = 0x10C,
-    OrderCompanion = 0x10D,
-    ToggleCompanion = 0x10E,
-    LearnCompanion = 0x10F,
-    ActorFateOut1 = 0x110,
+    FadeOutCharacter = 0x10A,
+    FadeInCharacter = 0x10B,
+    LogPetWithdrawal = 0x10C,
+    LogPetCommand = 0x10D,
+
+    SetCompanion = 0x10E,
+    SetCompanionFlag = 0x10F,
+    FadeOutCharacterWithoutHide = 0x110,
+    SetBuddyFavoriteFeed = 0x111,
     SetBuddyStain = 0x112,
+    UpdateBuddyTraining = 0x113,
 
     Emote = 0x122,
     EmoteInterrupt = 0x123,
@@ -237,21 +249,26 @@ namespace Sapphire::Network::ActorControl
      */ 
     AetherReductionDlg = 0x17D,
 
-    PlayActionTimeline = 0x197,
-    /*!
-     * param1 = state
-     * param2 = actorid
-     */
-    SetSharedGroupTimelineState = 0x199,
-    Unk6 = 0x19C,
-    PlaySharedGroupTimeline = 0x19D,
+    PlayCharacterActionTimeline = 0x197,
+    WarpEventResultAlias = 0x198, // Same exit result and landing index as 0xD0.
+
+    SetSharedGroupTimelineState = 0x199, // Timeline mask. A stand uses the third and fourth fields for its selector and layout ID.
+    PlaySharedGroupTimeline = 0x19A, // Timeline slot and seek time in milliseconds.
+    EndActionTimeline = 0x19B,
+    PlayActionTimeline = 0x19C,
+    SynchronizeSharedGroupTimelines = 0x19D, // Stored state and playback mask.
+
+    SetShow = 0x19E,
+    SetHide = 0x19F,
+    SetEventObjectUserData = 0x1A0,
 
     SetTitle = 0x1F4,
     TitleGained = 0x1F5,
-
+    ReceiveMarking = 0x1F6,
     SetHateLetter = 0x1F7,
     SetStatusIcon = 0x1F8,
     LimitBreakGauge = 0x1F9, // Max level, amount, build type (chop sound), lb type(0=pve lb 1=pvp lb)
+    ReceiveMarkingError = 0x1FA,
     SetHomepoint = 0x1FB,
     SetFavorite = 0x1FC,
     LearnTeleport = 0x1FD,
@@ -302,12 +319,11 @@ namespace Sapphire::Network::ActorControl
 
     GilTrailMsg = 0x211,
 
-    HuntingLogRankUnlock = 0x21D,
-    HuntingLogEntryUpdate = 0x21E,
-    HuntingLogSectionFinish = 0x21F,
-    HuntingLogRankFinish = 0x220,
-
-
+    UnlockHuntingLogRank = 0x21D, // Base class ID and displayed rank.
+    UpdateHuntingLogEntry = 0x21E, // MonsterNote row, target slot and cumulative kill count.
+    CompleteHuntingLogEntry = 0x21F, // MonsterNote row and base class or Grand Company ID.
+    CompleteHuntingLogRank = 0x220, // Log category and zero-based rank.
+    UnlockGrandCompanyHuntingLogRank = 0x221, // Grand Company ID and displayed rank.
 
     SetConfigFlags = 0x260,
     ToggleWireframeRendering = 0x261,
@@ -320,13 +336,13 @@ namespace Sapphire::Network::ActorControl
 
     SetBait = 0x325, // param1: bait ID
 
-    SetFestival = 0x386, // param1: festival.exd index
+    SetFestival = 0x386, // event 1, phase 1, event 2, phase 2
 
     SetCycleTimes = 0x38B,
-    ReceiveDismountResult = 0x393,
-
     SetPublicInstanceIndex = 0x38D,
-    ToggleOrchestrionUnlock = 0x396,
+    SetGsWeeklyLotOffsetTime = 0x390,
+    ReceiveDismountResult = 0x393,
+    SetOrchestrionRoll = 0x396,
 
     EventBattleDialog = 0x39C,
 
@@ -395,6 +411,8 @@ namespace Sapphire::Network::ActorControl
      *          u16 1 - indoor furnishings limit
      */
     HousingStoreroomStatus = 0x419,
+
+    SetTripleTriadCardFlag = 0x4B4,
 
     // PvP Duel
     SetPvPState = 0x5E0, // param3 must be 6 to engage a duel (hardcoded in the client)

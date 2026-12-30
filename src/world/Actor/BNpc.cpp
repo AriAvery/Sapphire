@@ -13,6 +13,8 @@
 #include "Action/NpcTiming.h"
 
 #include "Territory/Territory.h"
+#include "Territory/Dungeon.h"
+#include "Territory/InstanceContent.h"
 
 #include "Network/GameConnection.h"
 #include "Network/PacketWrappers/ActorControlPacket.h"
@@ -517,6 +519,7 @@ void BNpc::setModelPartState( uint8_t index, PartState state, uint32_t target )
 static bool usesEncounterVisibility( const BNpc& mob )
 {
   return mob.getBNpcNameId() == 1801 ||
+         ( mob.getTerritoryTypeId() == 367 && mob.getLayoutId() == 4893332 ) ||
          ( mob.getTerritoryTypeId() == 167 && mob.getLayoutId() == 3995259 ) ||
          ( mob.getTerritoryTypeId() == 160 && mob.getLayoutId() == 4378135 );
 }
@@ -686,7 +689,12 @@ void BNpc::sendPositionUpdate( uint64_t tickCount )
   if( ( tickCount - m_lastPosUpdate ) <= 333 )
     return;
 
+  // The first position update has no previous sample; treat it as a stop.
+  const uint64_t previousPosUpdate = m_lastPosUpdate;
   m_lastPosUpdate = tickCount;
+  const uint64_t elapsedMs = previousPosUpdate && tickCount > previousPosUpdate ?
+                            tickCount - previousPosUpdate : 0;
+  const bool magitekRider = isCastrumMagitekRider( *this );
 
   uint8_t animationType = 2;
 
@@ -704,13 +712,33 @@ void BNpc::sendPositionUpdate( uint64_t tickCount )
       return;
     }
 
-    // not 100% certain of this range, but with limited samples i tested, it looked somewhat correct
-    float s1 = mapSpeedToRange( getCurrentSpeed(), 0, 25.5f );
-    uint8_t dirS1 = Common::Util::floatToUInt8Rot( s1 );
+    uint16_t animationSpeed = 0;
+    if( magitekRider )
+    {
+      // Mounted magitek riders use actual displacement over the elapsed tick,
+      // in tenths of a yalm per second, instead of encoding speed as a rotation.
+      const auto displacement = Common::Util::distance( m_lastPos, m_pos );
+      if( displacement > 0.0001f && elapsedMs > 0 )
+      {
+        const double velocity = static_cast< double >( displacement ) * 10000.0 /
+                                static_cast< double >( elapsedMs );
+        animationType = velocity > static_cast< double >( Common::MoveSpeed::Walk ) ?
+                        static_cast< uint8_t >( Common::MoveType::Running ) :
+                        static_cast< uint8_t >( Common::MoveType::Walking );
+        animationSpeed = static_cast< uint16_t >( std::min( 255.0, velocity + 0.5 ) );
+      }
+      // First update, idle and turning carry no travel speed.
+    }
+    else
+    {
+      // not 100% certain of this range, but with limited samples i tested, it looked somewhat correct
+      float s1 = mapSpeedToRange( getCurrentSpeed(), 0, 25.5f );
+      animationSpeed = Common::Util::floatToUInt8Rot( s1 );
+    }
 
     const auto nav = pZone->getNaviProvider();
     const auto state = nav && nav->isFalling( getAgentId() ) ? Common::MoveState::StartFalling : Common::MoveState::No;
-    auto movePacket = std::make_shared< MoveActorPacket >( *this, 0x3A, animationType, state, dirS1 );
+    auto movePacket = std::make_shared< MoveActorPacket >( *this, 0x3A, animationType, state, animationSpeed );
     server().queueForPlayers( getInRangePlayerIds(), movePacket );
   }
   m_lastPos = m_pos;
@@ -1268,7 +1296,13 @@ void BNpc::checkAggro()
 
   auto pNavi = pTeri->getNaviProvider();
 
-  const bool isInstance = pTeri->getAsInstanceContent() != nullptr;
+  // Do not pull the idle boss by proximity while its introduction is
+  // playing. This leaves other enemies and explicit attacks alone.
+  const auto instance = pTeri->getAsInstanceContent();
+  if( instance )
+    if( auto dungeon = instance->getActiveDungeon(); dungeon && dungeon->watchingBossIntro( *this ) )
+      return;
+  const bool isInstance = instance != nullptr;
   auto calculateAdjustedRange = [ this, isInstance ]( float baseRange, const CharaPtr& target ) -> float {
     if( isInstance || target->getEffectiveLevel() <= getLevel() )
       return baseRange;
@@ -1584,7 +1618,10 @@ void BNpc::resetFlags( uint32_t flags )
 
   const auto changed = m_flags ^ flags;
   m_flags = flags;
-  if( ( changed & Invisible ) && hasFlag( Invisible ) && getTerritoryTypeId() == 160 && getLayoutId() == 4378135 )
+  // Remove the broken Adjudicator until it reforms after the crawler wave.
+  if( ( changed & Invisible ) && hasFlag( Invisible ) &&
+      ( ( getTerritoryTypeId() == 160 && getLayoutId() == 4378135 ) ||
+        ( getTerritoryTypeId() == 367 && getLayoutId() == 4893332 ) ) )
     for( const auto& viewer : m_inRangePlayers )
       if( viewer->hasSpawnedActor( getId() ) )
         despawn( viewer );

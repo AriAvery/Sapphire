@@ -202,6 +202,9 @@ namespace Sapphire
     void unbindPlayer( uint32_t playerId );
 
     /*! return true if the player is bound to the instance */
+    bool canViewDutyMovie( Entity::Player& player ) const;
+    void playDutyMovie( Entity::Player& player, uint32_t movie, uint32_t music, bool intro );
+
     bool isPlayerBound( uint32_t playerId ) const;
 
     /*! number of milliseconds after all players are ready for the instance to commence (spawn circle removed) */
@@ -245,6 +248,7 @@ namespace Sapphire
     const World::Dungeon* getActiveDungeon() const { return m_pDungeon.get(); }
 
   private:
+    void sendDutyVictoryMovie();
     void updateDutyClock( uint64_t now, bool restart = false );
     uint32_t m_nextTimerSync{};
     uint8_t m_dutyAvailability{};
@@ -280,6 +284,7 @@ namespace Sapphire
     std::set< uint32_t > m_exitingPlayers;
     std::map< uint32_t, uint8_t > m_partySizes;
     bool m_completionSent{ false };
+    std::set< uint32_t > m_dutyVictoryMovieViewers;
     World::Frontline::Match m_frontline;
 
     World::Encounter::EncounterPtr m_pControllerEncounter;

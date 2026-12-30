@@ -4,8 +4,6 @@
 
 namespace Sapphire::Db
 {
-  class DbConnectionInfo;
-
   enum ZoneDbStatements : uint32_t
   {
     CHARA_SEL,
@@ -42,6 +40,7 @@ namespace Sapphire::Db
     CHARA_UP_HOWTO,
     CHARA_UP_MINIONS,
     CHARA_UP_MOUNTS,
+    CHARA_UP_TRIPLE_TRIAD_CARDS,
     CHARA_UP_GEARSET,
     CHARA_UP_CONFIGFLAGS,
     CHARA_UP_QUESTCOMPLETE,
@@ -103,6 +102,7 @@ namespace Sapphire::Db
     LAND_UP,
     LANDSET_SEL,
     HOUSING_HOUSE_INS,
+    HOUSING_LINK,
     HOUSING_HOUSE_UP,
     HOUSING_HOUSE_DEL,
 
@@ -111,6 +111,8 @@ namespace Sapphire::Db
     LAND_INV_DEL,
     LAND_INV_UP,
     LAND_INV_UP_ITEMPOS,
+    LAND_INV_MOVE,
+    LAND_INV_OWNER,
     LAND_INV_DEL_ITEMPOS,
 
     LINKSHELL_SEL_ALL,
@@ -147,7 +149,10 @@ namespace Sapphire::Db
     ACCOUNT_INS,
     CHARA_SEL_BY_ACCOUNT_ID,
     CHARA_SEL_BY_NAME,
+    CHARA_LOCK_FOR_DELETE,
+    CHARA_CAN_DELETE,
 
+    CHARA_STARTING_GEAR_INS,
     MAX_STATEMENTS
   };
 
@@ -156,14 +161,10 @@ namespace Sapphire::Db
   public:
     using Statements = ZoneDbStatements;
 
-    ZoneDbConnection( ConnectionInfo& connInfo );
+    using DbConnection::DbConnection;
 
-    ZoneDbConnection( Common::Util::LockedWaitQueue< std::shared_ptr< Operation > >* q, ConnectionInfo& connInfo );
-
-    ~ZoneDbConnection();
-
-    void doPrepareStatements() override;
-
+  private:
+    void prepareStatements( Session& session ) override;
   };
 
 }

@@ -74,7 +74,6 @@
       "actionId": 3219,
       "cooldownMs": 22000,
       "range": 40,
-      "fallbackPotency": 125,
       "initialDelayMs": 16000,
       "target": "randomPlayer"
     },
@@ -83,7 +82,6 @@
       "actionId": 3220,
       "cooldownMs": 29000,
       "range": 40,
-      "fallbackPotency": 1,
       "initialDelayMs": 6000,
       "targetSelf": true
     },
@@ -92,7 +90,6 @@
       "actionId": 3221,
       "cooldownMs": 29000,
       "range": 40,
-      "fallbackPotency": 1,
       "initialDelayMs": 22000,
       "targetSelf": true
     }

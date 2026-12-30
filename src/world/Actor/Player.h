@@ -6,11 +6,13 @@
 #include <Util/SpawnIndexAllocator.h>
 #include <spdlog/fmt/fmt.h>
 #include <optional>
+#include <functional>
 
 #include "Chara.h"
 #include "BattleBuddy.h"
 #include "SummonedPet.h"
 #include "ContentFinder/DutyProgress.h"
+#include "Quest/AetherCurrents.h"
 #include "Quest/Quest.h"
 #include "Quest/QuestNotices.h"
 #include "Quest/LeveJournal.h"
@@ -30,6 +32,9 @@ namespace Sapphire::World
   class OfflinePartyTest;
   namespace Spiritbond { enum class Activity; }
 }
+
+namespace Sapphire::Db { class Transaction; }
+namespace Sapphire::Entity { struct PlayerChange; }
 
 namespace Sapphire::Entity
 {
@@ -51,6 +56,7 @@ namespace Sapphire::Entity
     using QuestComplete = std::array< uint8_t, Common::ARRSIZE_QUESTCOMPLETE >;
     using Discovery = std::array< uint8_t, Common::ARRSIZE_DISCOVERY >;
     using AetheryteList = std::array< uint8_t, Common::ARRSIZE_AETHERYTES >;
+    using TripleTriadCards = std::array< uint8_t, 20 >;
     using ChocoboTaxiStandList = std::array< uint8_t, 8 >;
     using UnlockList = std::array< uint8_t, Common::ARRSIZE_UNLOCKS >;
     using OrchestrionList = std::array< uint8_t, Common::ARRSIZE_ORCHESTRION >;
@@ -457,6 +463,8 @@ namespace Sapphire::Entity
     /*! return a pointer to the aetheryte unlock bitmask array */
     AetheryteList& getAetheryteArray();
 
+    World::AetherCurrents& aetherCurrents() { return m_aetherCurrents; }
+
     bool registerChocoboTaxiStand( uint16_t standId );
     const ChocoboTaxiStandList& getChocoboTaxiStands() const;
     const std::string& getBuddyName() const { return m_buddyName; }
@@ -497,8 +505,8 @@ namespace Sapphire::Entity
     bool allocateAttribute( uint32_t job, uint32_t index, uint32_t amount );
     bool resetAttributes();
 
-    /*! learn a song / update the unlock bitmask. */
-    void learnSong( uint8_t songId, uint32_t itemId );
+    /*! Update one Orchestrion roll and notify its owner if it changed. */
+    bool setOrchestrionRoll( uint32_t songId, bool unlocked, uint32_t itemId );
 
     /*! check if an action is already unlocked in the bitmask. */
     bool hasReward( Common::UnlockEntry unlockId ) const;
@@ -514,6 +522,9 @@ namespace Sapphire::Entity
 
     /*! set orchestrion bitmask array */
     void setOrchestrionBitmask( const OrchestrionList& orchestrion );
+
+    const TripleTriadCards& getTripleTriadCards() const { return m_tripleTriadCards; }
+    bool claimTripleTriadCard( Db::Transaction& tx, uint16_t cardId );
 
     /*! unlock a mount */
     void unlockMount( uint32_t mountId );
@@ -595,6 +606,13 @@ namespace Sapphire::Entity
     //////////////////////////////////////////////////////////////////////////////////////////////////////
     /*! generate the update sql based on update flags */
     void updateSql();
+
+    // A logical player operation has one commit point, including nested item grants.
+    bool commitChange( const std::function< bool( Db::Transaction& ) >& work );
+    bool changing() const { return m_change != nullptr; }
+    void afterCommit( std::function< void() > publish );
+    void changeStack( const ItemPtr& item, uint32_t quantity );
+    void changeSlot( const ItemContainerPtr& container, uint16_t slot, const ItemPtr& item );
 
     /*! initialize player data from db, by character id */
     bool loadFromDb( uint64_t characterId, bool forLogin );
@@ -896,6 +914,10 @@ namespace Sapphire::Entity
     void setPos( float x, float y, float z, bool broadcastUpdate = true, bool sendPacketToSelf = false ) override;
 
   private:
+    bool changeMainHand( uint16_t tab, uint16_t index, bool preferArmory );
+    bool applyEquipment( std::optional< uint32_t > gearSetContext, const uint16_t ( &storage )[ Common::SoulCrystal + 1 ],
+                         const int16_t ( &indices )[ Common::SoulCrystal + 1 ], bool preferArmory );
+
     using InventoryMap = std::map< uint16_t, ItemContainerPtr >;
 
     void applyConditions( const Condition& next );
@@ -930,6 +952,10 @@ namespace Sapphire::Entity
     std::array< uint64_t, 80 > m_recastEnd{};
     std::array< float, 80 > m_recastMax{};
 
+    PlayerChange* m_change = nullptr;
+    void flushInventory( Common::InventoryType type );
+    ItemPtr grantItem( uint32_t catalogId, uint32_t quantity, bool isHq, bool silent, bool canMerge, const Item* soldEquipment );
+    bool takeItem( uint32_t catalogId, uint32_t quantity, bool isHq );
     InventoryMap m_storageMap;
 
     Common::Vector3 m_prevPos{};
@@ -967,6 +993,7 @@ namespace Sapphire::Entity
     TitleList m_titleList{};
     HowToList m_howTo{};
     MinionList m_minionGuide{};
+    TripleTriadCards m_tripleTriadCards{};
     MountList m_mountGuide{};
     QuestComplete m_questCompleteFlags{};
     World::TribalJournal m_tribalJournal{};
@@ -976,6 +1003,7 @@ namespace Sapphire::Entity
     World::LeveJournal m_leveJournal;
     Discovery m_discovery{};
     AetheryteList m_aetheryte{};
+    World::AetherCurrents m_aetherCurrents;
     UnlockList m_unlocks{};
     OrchestrionList m_orchestrion{};
     ClassList m_classArray{};
@@ -1081,6 +1109,7 @@ namespace Sapphire::Entity
     std::array< PhysicalBonus, Common::ARRSIZE_CLASSJOB > m_physicalBonuses{};
     void refreshAttributes();
     std::array< uint32_t, 14 > m_targetMarks{};
+    void sendTargetMark( uint32_t sender, uint32_t slot );
     void applyTargetMark( uint32_t sender, uint32_t index, uint32_t target );
 
     FriendListIDVec m_friendList{};

@@ -292,6 +292,11 @@ namespace Sapphire::World
       return;
 
     progress = percent;
+    sendProgress();
+  }
+
+  void Fate::sendProgress() const
+  {
     for( const auto& [ id, pPlayer ] : pEncounter->getTeriPtr()->getPlayers() )
     {
       if( !isInitialized( id ) )
@@ -300,7 +305,7 @@ namespace Sapphire::World
       {
         sendFateTransition( *pPlayer, *this );
       }
-      sendFateProgress( *pPlayer, config().id, progress );
+      sendFateProgress( *pPlayer, *this );
     }
   }
 
@@ -314,7 +319,13 @@ namespace Sapphire::World
     const auto effect = pEncounter->onParticipantDefeated( npc );
     if( effect.type == Outcome::Fail )
     {
-      failed = true;
+      // Defense losses change the remaining count independently of kill progress.
+      if( defenseRemaining )
+      {
+        --defenseRemaining;
+        sendProgress();
+      }
+      failed = defenseRemaining == 0;
       return;
     }
     if( status != Common::FateStatus::Active || effect.type == Outcome::None )

@@ -177,11 +177,15 @@ class ClsGla050 : public Sapphire::ScriptAPI::QuestScript
       }
       case Eobject1.id:
       {
+        if( !needsSack( quest, Enemy0 ) )
+          break;
         eventMgr().eventActionStart( player, getId(), EventActionGatherShort, [ & ]( Entity::Player& player, uint32_t eventId, uint64_t additional ) { Scene00032( quest, player ); }, nullptr, 0 );
         break;
       }
       case Eobject2.id:
       {
+        if( !needsSack( quest, Enemy1 ) )
+          break;
         eventMgr().eventActionStart( player, getId(), EventActionGatherShort, [ & ]( Entity::Player& player, uint32_t eventId, uint64_t additional ) { Scene00034( quest, player ); }, nullptr, 0 );
         break;
       }
@@ -190,19 +194,21 @@ class ClsGla050 : public Sapphire::ScriptAPI::QuestScript
 
   void onBNpcKill( World::Quest& quest, Entity::BNpc& bnpc, Entity::Player& player ) override
   {
-    switch( bnpc.getBNpcNameId() )
-    {
-      case Bnpc0:
-      {
-        checkQuestCompletion( quest, player );
-        break;
-      }
-      case Bnpc1:
-      {
-        checkQuestCompletion( quest, player );
-        break;
-      }
-    }
+    const auto layout = bnpc.getLayoutId();
+    if( ( layout != Enemy0 && layout != Enemy1 ) || bnpc.getTriggerOwnerId() != player.getId() ||
+        !needsSack( quest, layout ) )
+      return;
+
+    const auto total = quest.getUI8AH() + 1;
+    quest.setUI8AH( total );
+    quest.setUI8BL( total );
+    quest.setBitFlag8( 1, total == 1 && layout == Enemy0 );
+    quest.setBitFlag8( 2, total == 1 && layout == Enemy1 );
+    quest.setUI8AL( total == 1 && layout == Enemy0 );
+    quest.setUI8BH( total == 2 ? 2 : layout == Enemy1 );
+    eventMgr().sendEventNotice( player, getId(), 5, 3, total, 2 );
+    if( total == 2 )
+      quest.setSeq( Seq7 );
   }
 
   void onEmote(World::Quest& quest, uint64_t actorId, uint32_t emoteId, Sapphire::Entity::Player& player) override
@@ -232,49 +238,47 @@ class ClsGla050 : public Sapphire::ScriptAPI::QuestScript
   }
 
   private:
-    void checkQuestCompletion( World::Quest& quest, Entity::Player& player )
+  // The intimidation step uses the same flags as the sacks. Clear them
+  // after counting the last emote, regardless of which thug was last.
+  void intimidate( World::Quest& quest, Entity::Player& player, uint8_t site )
+  {
+    if( quest.getSeq() != Seq1 || quest.getBitFlag8( site ) )
+      return;
+    quest.setBitFlag8( site, true );
+    const auto count = quest.getUI8AL() + 1;
+    quest.setUI8AL( count );
+    eventMgr().sendEventNotice( player, getId(), 0, 2, count, 4 );
+    if( count == 4 )
     {
-      switch( quest.getSeq() )
-      {
-        case Seq1:
-        {
-          auto currentCC0 = quest.getUI8AL() + 1;
-          if( currentCC0 <= 4 )
-          {
-            quest.setUI8AL( currentCC0 );
-            eventMgr().sendEventNotice( player, getId(), 0, 2, currentCC0, 4 );
-            if( currentCC0 == 4 )
-            {
-              quest.setUI8AL( 0 );
-              quest.setBitFlag8( 1, false );
-              quest.setBitFlag8( 2, false );
-              quest.setBitFlag8( 3, false );
-              quest.setBitFlag8( 4, false );
-              quest.setSeq( Seq2 );
-            }
-          }
-          break;
-        }
-        case Seq6:
-        {
-          auto currentCC1 = quest.getUI8AH() + 1;
-          if( currentCC1 <= 2 )
-          {
-            quest.setUI8AH( currentCC1 );
-            quest.setUI8BL( currentCC1 );
-            quest.setUI8BH( currentCC1 );
-            eventMgr().sendEventNotice( player, getId(), 5, 3, currentCC1, 2 );
-            if( currentCC1 == 2 )
-            {
-              quest.setBitFlag8( 1, false );
-              quest.setBitFlag8( 2, false );
-              quest.setSeq( Seq7 );
-            }
-          }
-          break;
-        }
-      }
+      quest.setUI8AL( 0 );
+      quest.setUI8F( 0 );
+      quest.setSeq( Seq2 );
     }
+  }
+
+  bool needsSack( World::Quest& quest, uint32_t layout )
+  {
+    if( quest.getSeq() != Seq6 || quest.getUI8AH() >= 2 )
+      return false;
+    if( !quest.getUI8AH() )
+      return true;
+    // Old saves could mark both sites on interaction before a single kill.
+    const bool firstDone = quest.getBitFlag8( 1 ) || !quest.getBitFlag8( 2 );
+    return firstDone ? layout == Enemy1 : layout == Enemy0;
+  }
+
+  void ambush( World::Quest& quest, Entity::Player& player, uint32_t layout )
+  {
+    auto zone = teriMgr().getTerritoryByGuId( player.getTerritoryId() );
+    if( !zone || !needsSack( quest, layout ) )
+      return;
+    auto enemy = zone->getActiveBNpcByLayoutIdAndTriggerOwner( layout, player.getId() );
+    if( !enemy )
+      enemy = zone->createBNpcFromLayoutId( layout, 1220, Common::BNpcType::Enemy, player.getId() );
+    if( enemy && enemy->isAlive() && !enemy->hateListHasActor( player.getAsPlayer() ) )
+      enemy->aggro( player.getAsPlayer() );
+  }
+
   //////////////////////////////////////////////////////////////////////
   // Available Scenes in this quest, not necessarly all are used
   //////////////////////////////////////////////////////////////////////
@@ -318,8 +322,7 @@ class ClsGla050 : public Sapphire::ScriptAPI::QuestScript
 
   void Scene00002Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
-    checkQuestCompletion( quest, player );
-    quest.setBitFlag8( 1, true );
+    intimidate( quest, player, 1 );
   }
 
   //////////////////////////////////////////////////////////////////////
@@ -358,8 +361,7 @@ class ClsGla050 : public Sapphire::ScriptAPI::QuestScript
 
   void Scene00005Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
-    checkQuestCompletion( quest, player );
-    quest.setBitFlag8( 2, true );
+    intimidate( quest, player, 2 );
   }
 
   //////////////////////////////////////////////////////////////////////
@@ -398,8 +400,7 @@ class ClsGla050 : public Sapphire::ScriptAPI::QuestScript
 
   void Scene00008Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
-    checkQuestCompletion( quest, player );
-    quest.setBitFlag8( 3, true );
+    intimidate( quest, player, 3 );
   }
 
   //////////////////////////////////////////////////////////////////////
@@ -438,8 +439,7 @@ class ClsGla050 : public Sapphire::ScriptAPI::QuestScript
 
   void Scene00011Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
-    checkQuestCompletion( quest, player );
-    quest.setBitFlag8( 4, true );
+    intimidate( quest, player, 4 );
   }
 
   //////////////////////////////////////////////////////////////////////
@@ -655,6 +655,7 @@ class ClsGla050 : public Sapphire::ScriptAPI::QuestScript
   void Scene00028Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
     eventMgr().sendEventNotice( player, getId(), 4, 0, 0, 0 );
+    quest.setUI8F( 0 );
     quest.setSeq( Seq6 );
   }
 
@@ -703,6 +704,8 @@ class ClsGla050 : public Sapphire::ScriptAPI::QuestScript
 
   void Scene00032Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
+    if( result.errorCode != Common::EVENT_SCENE_SUCCESS )
+      return;
     Scene00033( quest, player );
   }
 
@@ -716,10 +719,9 @@ class ClsGla050 : public Sapphire::ScriptAPI::QuestScript
 
   void Scene00033Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
-    quest.setBitFlag8( 1, true );
-    auto instance = teriMgr().getTerritoryByGuId( player.getTerritoryId() );
-    auto enemy = instance->createBNpcFromLayoutId( Enemy0, 1220 /*Find the right value*/, Common::BNpcType::Enemy, player.getId() );
-    enemy->hateListAdd( player.getAsPlayer(), 1 );
+    if( result.errorCode != Common::EVENT_SCENE_SUCCESS )
+      return;
+    ambush( quest, player, Enemy0 );
   }
 
   //////////////////////////////////////////////////////////////////////
@@ -731,6 +733,8 @@ class ClsGla050 : public Sapphire::ScriptAPI::QuestScript
 
   void Scene00034Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
+    if( result.errorCode != Common::EVENT_SCENE_SUCCESS )
+      return;
     Scene00035( quest, player );
   }
 
@@ -744,10 +748,9 @@ class ClsGla050 : public Sapphire::ScriptAPI::QuestScript
 
   void Scene00035Return( World::Quest& quest, Entity::Player& player, const Event::SceneResult& result )
   {
-    quest.setBitFlag8( 2, true );
-    auto instance = teriMgr().getTerritoryByGuId( player.getTerritoryId() );
-    auto enemy = instance->createBNpcFromLayoutId( Enemy1, 1220 /*Find the right value*/, Common::BNpcType::Enemy, player.getId() );
-    enemy->hateListAdd( player.getAsPlayer(), 1 );
+    if( result.errorCode != Common::EVENT_SCENE_SUCCESS )
+      return;
+    ambush( quest, player, Enemy1 );
   }
 
   //////////////////////////////////////////////////////////////////////

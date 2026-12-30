@@ -290,6 +290,7 @@ namespace
     if( count )
       localLevel /= count;
 
+    const auto type = owner.getTerritoryTypeId();
     std::vector< size_t > candidates;
     for( size_t i = 0; i < profiles.size(); ++i )
     {
@@ -299,11 +300,17 @@ namespace
         continue;
       candidates.push_back( i );
     }
+
+    // Shuffle the full roster first so guild eligibility does not change
+    // the random stream used to place the visitor on a nearby route.
+    std::shuffle( candidates.begin(), candidates.end(), state.random );
+    if( !state.town )
+      candidates.erase( std::remove_if( candidates.begin(), candidates.end(), [&]( size_t i ) {
+        const auto level = profiles[ i ].level + state.journeys[ i ] / journeysPerLevel;
+        return !canRoam( type, profiles[ i ].job, level, localLevel );
+      } ), candidates.end() );
     if( candidates.empty() )
       return rosterSize;
-
-    std::shuffle( candidates.begin(), candidates.end(), state.random );
-    const auto type = owner.getTerritoryTypeId();
     const auto hour = static_cast< unsigned >( state.now / 3600 % 24 );
     auto score = [ & ]( size_t i ) {
       const auto& p = profiles[ i ];
@@ -403,6 +410,16 @@ namespace
     return fate && fate->inRange( visitor ) && visitor.getEffectiveLevel() <= fate->config().syncLevel;
   }
 
+  // Area attacks can reach visitors fighting a different enemy in this FATE.
+  bool incomingFateEnemy( const Population& state, Entity::Player& owner, const Traveller& t,
+                          const Entity::BNpcPtr& pMob )
+  {
+    if( !t.pActor || t.departureUntil || !pMob || !pMob->getFateId() ||
+        t.pActor->getFateId() != pMob->getFateId() )
+      return false;
+    return canFight( state, owner, *t.pActor, pMob );
+  }
+
   void ride( Entity::Player& actor, bool mounted )
   {
     if( !!actor.getCurrentMount() == mounted )
@@ -430,7 +447,7 @@ namespace
 
   void timeline( Entity::Player& owner, Traveller& t, uint16_t motion )
   {
-    Network::Util::Packet::sendActorControl( owner, t.pActor->getId(), Network::ActorControl::PlayActionTimeline, motion );
+    Network::Util::Packet::sendActorControl( owner, t.pActor->getId(), Network::ActorControl::PlayCharacterActionTimeline, motion );
   }
 
   void endPause( Entity::Player& owner, Traveller& t )
@@ -1375,25 +1392,30 @@ void LivingWorld::addActionTargets( Entity::Chara& source, std::set< Entity::Gam
 {
   if( !source.isBattleNpc() && !source.isPlayer() )
     return;
+  const auto pSource = source.getAsBNpc();
   for( const auto& [ id, state ] : populations )
   {
     if( source.getTerritoryId() != state.territory )
       continue;
+    auto pOwner = state.observer.lock();
     for( const auto& t : state.travellers )
     {
       auto pEnemy = t.enemy.lock();
       if( !t.pActor || t.departureUntil )
         continue;
-      if( state.observer.lock().get() == &source && source.getTargetId() == t.pActor->getId() )
+      if( pOwner.get() == &source && source.getTargetId() == t.pActor->getId() )
         targets.insert( t.pActor );
       if( t.pActor.get() == &source )
+      {
         if( auto ally = t.pCastTarget.lock() )
           targets.insert( ally );
-      if( !pEnemy )
-        continue;
-      if( t.pActor.get() == &source )
-        targets.insert( pEnemy );
+        if( pEnemy )
+          targets.insert( pEnemy );
+      }
       else if( pEnemy.get() == &source && pEnemy->hateListHasActor( t.pActor ) )
+        targets.insert( t.pActor );
+      else if( pSource && pOwner && pOwner->getTerritoryId() == state.territory &&
+               incomingFateEnemy( state, *pOwner, t, pSource ) )
         targets.insert( t.pActor );
     }
   }
@@ -1401,6 +1423,7 @@ void LivingWorld::addActionTargets( Entity::Chara& source, std::set< Entity::Gam
 
 bool LivingWorld::canResolveAction( Entity::Chara& source, Entity::Chara& target )
 {
+  const auto pSource = source.getAsBNpc();
   for( const auto& [ id, state ] : populations )
   {
     auto pOwner = state.observer.lock();
@@ -1428,8 +1451,10 @@ bool LivingWorld::canResolveAction( Entity::Chara& source, Entity::Chara& target
       auto pEnemy = t.enemy.lock();
       if( &source == &target && t.pCastTarget.lock() == t.pActor )
         return source.isAlive();
-      return canFight( state, *pOwner, *t.pActor, pEnemy ) &&
-             ( &source == &target || pEnemy.get() == &target || pEnemy.get() == &source );
+      if( canFight( state, *pOwner, *t.pActor, pEnemy ) &&
+          ( &source == &target || pEnemy.get() == &target || pEnemy.get() == &source ) )
+        return true;
+      return t.pActor.get() == &target && incomingFateEnemy( state, *pOwner, t, pSource );
     }
   }
   return false;
@@ -1709,9 +1734,9 @@ void LivingWorld::simulate( Entity::Player& owner, uint64_t tickCount, const Vis
         t.nextJump = tickCount + 16000 + state.random() % 24000;
       }
       if( navigation.isFalling( i ) )
-        packet->data().flag2 = Common::MoveState::StartFalling;
+        packet->data().animationState = Common::MoveState::StartFalling;
       else if( t.jumpUntil > tickCount )
-        packet->data().flag |= Common::MoveType::Jumping;
+        packet->data().animationType |= Common::MoveType::Jumping;
       server.queueForPlayer( owner.getCharacterId(), packet );
     }
 

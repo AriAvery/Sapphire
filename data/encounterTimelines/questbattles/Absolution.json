@@ -644,7 +644,7 @@
             "paramData": {"actors": ["P1_YSTRIDE"]},
             "action": {
               "type": "fireTimepoint",
-              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"scene": 0, "protect": ["RIELLE"]}}}
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"scene": 13, "protect": ["RIELLE"]}}}
             }
           }
         ]

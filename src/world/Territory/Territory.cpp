@@ -158,7 +158,6 @@ Territory::Territory( uint16_t territoryTypeId, uint32_t guId, const std::string
   m_currentWeather( Common::Weather::FairSkies ),
   m_nextEObjId( START_EOBJ_ID ),
   m_nextActorId( START_GAMEOBJECT_ID ),
-  m_lastUpdate( 0 ),
   m_lastActivityTime( Common::Util::getTimeMs() ),
   m_inRangeDistance( 80.f )
 {
@@ -276,7 +275,7 @@ void Territory::setCurrentFestival( uint16_t festivalId, uint16_t additionalFest
   {
     auto player = playerEntry.second;
 
-    auto enableFestival = makeActorControlSelf( player->getId(), SetFestival, festivalId, additionalFestivalId );
+    auto enableFestival = makeActorControlSelf( player->getId(), SetFestival, festivalId, 0, additionalFestivalId, 0 );
     server.queueForPlayer( playerEntry.second->getCharacterId(), enableFestival );
   }
 }
@@ -382,8 +381,8 @@ void Territory::pushActor( const Entity::GameObjectPtr& pActor )
       pBNpc->setPathingActive( false );
     }
 
+    // Spawning the initial population must not mark every cell as player-active.
     m_bNpcMap[ pBNpc->getId() ] = pBNpc;
-    updateCellActivity( cx, cy, 1 );
   }
   else if( pActor->isEventObj() )
   {
@@ -570,9 +569,6 @@ bool Territory::checkWeather()
 
 void Territory::updateBNpcs( uint64_t tickCount )
 {
-  //if( ( tickCount - m_lastMobUpdate ) <= 250 )
-  //  return;
-
   m_lastMobUpdate = tickCount;
   uint64_t currTime = Common::Util::getTimeSeconds();
 
@@ -642,11 +638,13 @@ bool Territory::update( uint64_t tickCount )
   //TODO: this should be moved to a updateWeather call and pulled out of updateSessions
   bool changedWeather = checkWeather();
 
-  auto dt = static_cast< float >( std::difftime( tickCount, m_lastUpdate ) / 1000.f );
-
-  if( m_pNaviProvider )
+  // Integrate active crowds at 20 Hz. Do not replay idle time when a player enters.
+  if( m_playerMap.empty() || !m_lastNaviUpdate || tickCount < m_lastNaviUpdate )
+    m_lastNaviUpdate = tickCount;
+  else if( m_pNaviProvider && tickCount - m_lastNaviUpdate >= 50 )
   {
-    m_pNaviProvider->update( dt );
+    m_pNaviProvider->update( static_cast< float >( tickCount - m_lastNaviUpdate ) / 1000.f );
+    m_lastNaviUpdate = tickCount;
     // A pet can enter follow range or a combat controller can stop steering
     // mid-drop. Continue publishing the descent through the landing tick.
     for( const auto& [ id, actor ] : m_bNpcMap )
@@ -815,8 +813,6 @@ bool Territory::update( uint64_t tickCount )
     }
     m_mapRangeInsideMap = newMap;
   }
-
-  m_lastUpdate = tickCount;
 
   return true;
 }
@@ -1077,7 +1073,9 @@ void Territory::onUpdate( uint64_t tickCount )
   if( m_pFateMgr )
     m_pFateMgr->update( tickCount );
   updateSpawnPoints();
-  updateBNpcs( tickCount );
+  // Only pace the open-world grid scan. Duties drive combat on their own clock.
+  if( tickCount - m_lastMobUpdate >= 250 )
+    updateBNpcs( tickCount );
 }
 
 void Territory::onFinishLoading( Entity::Player& player )
@@ -1207,7 +1205,13 @@ void Territory::updateSpawnPoints()
 
 uint32_t Territory::getNextActionResultId()
 {
-  return m_effectCounter++;
+  // Zero marks a free result slot. Immediate effects use UINT32_MAX.
+  ++m_effectCounter;
+  if( m_effectCounter == 0 || m_effectCounter == UINT32_MAX )
+  {
+    m_effectCounter = 1;
+  }
+  return m_effectCounter;
 }
 
 uint32_t Territory::getNextEncounterId()

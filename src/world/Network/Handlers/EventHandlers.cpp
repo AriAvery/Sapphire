@@ -42,6 +42,14 @@ void Sapphire::Network::GameConnection::eventHandlerTalk( const Packets::FFXIVAR
   const auto actorId = packet.data().actorId;
   const auto eventId = packet.data().eventId;
 
+  // A target selection can start a pickup just before its Talk packet arrives.
+  // Do not replace the event that owns the running action.
+  if( eventId == FATE_DIRECTOR_ID )
+  {
+    if( auto current = player.getEvent( eventId ); current && current->isEventAction() )
+      return;
+  }
+
   std::string eventName = "onTalk";
   std::string objName = eventMgr.getEventName( eventId );
 
@@ -61,7 +69,11 @@ void Sapphire::Network::GameConnection::eventHandlerTalk( const Packets::FFXIVAR
     eventMgr.checkEvent( player, eventId );
     return;
   }
-  if( eventId == FATE_DIRECTOR_ID && pZone->getFateMgr() )
+  if( ( eventId >> 16 ) == Event::EventHandler::AetherCurrent )
+  {
+    player.aetherCurrents().onTalk( player, actorId, eventId );
+  }
+  else if( eventId == FATE_DIRECTOR_ID && pZone->getFateMgr() )
     pZone->getFateMgr()->onTalk( player, static_cast< uint32_t >( actorId ) );
   else if( auto battle = pZone->getAsQuestBattle(); battle && eventId == battle->getDirectorId() )
     battle->onTalk( player, eventId, actorId );

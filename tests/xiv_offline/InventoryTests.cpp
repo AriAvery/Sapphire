@@ -1,8 +1,6 @@
 #include "TestSuites.h"
 
 #include <Actor/Player.h>
-#include <thread>
-#include <chrono>
 #include <Action/AdditionalActions.h>
 #include <Action/ActionResultBuilder.h>
 #include <Action/ItemAction.h>
@@ -41,6 +39,54 @@ namespace Sapphire::World::Tests
 {
   namespace
   {
+    bool checkStackSplit( Entity::Player& player )
+    {
+      auto stack = player.addItem( 4552, 5 );
+      if( !stack || player.getItemAt( Bag0, 0 ) != stack )
+        return false;
+
+      player.splitItem( Bag0, 0, Bag0, 4, 5 );
+      if( player.getItemAt( Bag0, 0 ) != stack || player.getItemAt( Bag0, 4 ) )
+        return false;
+
+      // An aborted purchase must revert the split and debit together, both in
+      // the live inventory and on a fresh load. Reading balances must not mint items.
+      auto& db = Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
+      if( db.queryOne( "SELECT 1 FROM charaitemcurrency WHERE CharacterId = 0" ) )
+        return false;
+      db.execute( Db::CHARA_CURRENCYINV_INS, 0 );
+      player.addCurrency( CurrencyType::Gil, 100 );
+      const bool committed = player.commitChange( [&]( Db::Transaction& )
+      {
+        player.splitItem( Bag0, 0, Bag0, 4, 2 );
+        player.removeCurrency( CurrencyType::Gil, 60 );
+        return false;
+      } );
+      auto restored = Entity::make_Player();
+      restored->initInventory();
+      auto saved = restored->getItemAt( Bag0, 0 );
+      auto count = db.queryOne( "SELECT COUNT(*) FROM charaglobalitem WHERE CharacterId = 0" );
+      db.execute( "DELETE FROM charaitemcurrency WHERE CharacterId = 0" );
+      if( committed || !saved || saved->getStackSize() != 5 || restored->getItemAt( Bag0, 4 ) ||
+          stack->getStackSize() != 5 || player.getItemAt( Bag0, 4 ) ||
+          player.getCurrency( CurrencyType::Gil ) != 100 || restored->getCurrency( CurrencyType::Gil ) != 100 ||
+          count->get< uint64_t >( 1 ) != 1 )
+        return false;
+
+      player.splitItem( Bag0, 0, Bag0, 4, 2 );
+      auto loaded = Entity::make_Player();
+      loaded->initInventory();
+      auto source = loaded->getItemAt( Bag0, 0 );
+      auto split = loaded->getItemAt( Bag0, 4 );
+      if( !source || !split || source->getUId() == split->getUId() || source->getStackSize() != 3 ||
+          split->getStackSize() != 2 || loaded->getItemAt( Bag0, 1 ) )
+        return false;
+
+      player.discardItem( Bag0, 4 );
+      player.discardItem( Bag0, 0 );
+      return true;
+    }
+
     bool checkOfflineServices()
     {
       using namespace Network::Packets::WorldPackets::Server;
@@ -405,11 +451,10 @@ namespace Sapphire::World::Tests
       const auto index = Service< Data::ExdData >::ref().getRow< Excel::ClassJob >(
         static_cast< uint8_t >( player.getClass() ) )->data().WorkIndex;
       const auto where = " WHERE CharacterId = 0 AND ClassIdx = " + std::to_string( index );
-      auto rows = db.query( "SELECT COUNT(*) FROM characlass" + where );
-      if( player.getCharacterId() || !rows || !rows->next() || rows->getUInt( 1 ) )
+      auto row = db.queryOne( "SELECT COUNT(*) FROM characlass" + where );
+      if( player.getCharacterId() || !row || row->get< uint64_t >( 1 ) )
         return false;
 
-      rows.reset();
       player.insertDbClass( index, player.getLevel() );
       const auto saved = player.getBorrowAction();
       player.initInventory();
@@ -418,24 +463,11 @@ namespace Sapphire::World::Tests
       const bool allocated = player.allocateAttribute( static_cast< uint32_t >( ClassJob::Lancer ), 0, 7 );
       player.updateDbClass();
       player.getBorrowAction().fill( 0 );
-      // Class updates use the async pool. Load a fresh actor once the write is visible.
       auto fresh = Entity::make_Player();
       fresh->setClassJob( ClassJob::Dragoon );
-      const auto waitStart = std::chrono::steady_clock::now();
-      const auto deadline = waitStart + std::chrono::seconds( 15 );
-      bool loaded = false;
-      while( !loaded && std::chrono::steady_clock::now() < deadline )
-      {
-        loaded = fresh->loadClassData() && fresh->getPhysicalBonus()[ 0 ] == 7;
-        if( !loaded )
-          std::this_thread::sleep_for( std::chrono::milliseconds( 10 ) );
-      }
-      const auto waited = std::chrono::steady_clock::now() - waitStart;
-      if( waited > std::chrono::seconds( 1 ) )
-        Logger::info( "Class reload wait {} ms",
-          std::chrono::duration_cast< std::chrono::milliseconds >( waited ).count() );
+      const bool loaded = fresh->loadClassData() && fresh->getPhysicalBonus()[ 0 ] == 7;
       const bool restored = player.loadClassData();
-      db.directExecute( "DELETE FROM characlass" + where );
+      db.execute( "DELETE FROM characlass" + where );
       const bool borrowRestored = player.getBorrowAction() == saved;
       const bool updated = update( player, 0, 9, 0 );
       const bool canUseBorrow = canUse( player, 59 );
@@ -848,14 +880,14 @@ namespace Sapphire::World::Tests
       if( !extra )
         return false;
       auto& db = Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-      db.directExecute( fmt::format( "UPDATE charaiteminventory SET container_1 = {}, container_2 = {} "
-                                     "WHERE CharacterId = 0 AND storageId = 3207", gorget->getUId(), extra->getUId() ) );
-      db.directExecute( fmt::format( "UPDATE charaiteminventory SET container_1 = {} "
-                                     "WHERE CharacterId = 0 AND storageId = 3208", earrings->getUId() ) );
-      db.directExecute( fmt::format( "UPDATE charaiteminventory SET container_1 = {} "
-                                     "WHERE CharacterId = 0 AND storageId = 3209", ring->getUId() ) );
-      db.directExecute( fmt::format( "UPDATE charaiteminventory SET container_1 = {} "
-                                     "WHERE CharacterId = 0 AND storageId = 3300", wristlets->getUId() ) );
+      db.execute( fmt::format( "UPDATE charaiteminventory SET container_1 = {}, container_2 = {} "
+                              "WHERE CharacterId = 0 AND storageId = 3207", gorget->getUId(), extra->getUId() ) );
+      db.execute( fmt::format( "UPDATE charaiteminventory SET container_1 = {} "
+                              "WHERE CharacterId = 0 AND storageId = 3208", earrings->getUId() ) );
+      db.execute( fmt::format( "UPDATE charaiteminventory SET container_1 = {} "
+                              "WHERE CharacterId = 0 AND storageId = 3209", ring->getUId() ) );
+      db.execute( fmt::format( "UPDATE charaiteminventory SET container_1 = {} "
+                              "WHERE CharacterId = 0 AND storageId = 3300", wristlets->getUId() ) );
       for( int login = 0; login < 2; ++login )
       {
         auto loaded = Entity::make_Player();
@@ -944,6 +976,76 @@ namespace Sapphire::World::Tests
     player->updateContainer( GearSet0, Ring1, ring );
     player->updateContainer( GearSet0, Ring2, other );
     player->updateContainer( ArmoryMain, 8, hora );
+
+    auto manualFailure = []( int line ) {
+      Logger::error( "Main hand appearance failed at line {}", line );
+      return false;
+    };
+    // A direct swap must displace an incompatible shield and show both
+    // paired weapons on the first update, without stripping compatible rings.
+    const auto ringModel = player->getModelForSlot( ModelRing1 );
+    if( player->swapItem( ArmoryMain, 8, GearSet0, MainHand ).second != 8 )
+      return manualFailure( __LINE__ );
+    Server::ModelEquipPacket first( *player );
+    if( player->getClass() != ClassJob::Pugilist || player->getEquippedWeapon() != hora ||
+        player->getItemAt( ArmoryMain, 8 ) != sword || player->getItemAt( ArmoryOff, 0 ) != shield ||
+        player->getItemAt( GearSet0, OffHand ) || first.data().MainWeapon != 0x10009012dULL ||
+        first.data().SubWeapon != 0x10009015fULL || player->getItemAt( GearSet0, Ring1 ) != ring ||
+        !ringModel || first.data().Equipment[ ModelRing1 ] != ringModel )
+      return manualFailure( __LINE__ );
+    if( player->swapItem( GearSet0, MainHand, ArmoryMain, 8 ).second < 0 )
+      return manualFailure( __LINE__ );
+    player->moveItem( ArmoryOff, 0, GearSet0, OffHand );
+    auto otherSword = player->createItem( 1602 );
+    if( !otherSword )
+      return manualFailure( __LINE__ );
+    player->updateContainer( ArmoryMain, 9, otherSword );
+    if( player->swapItem( ArmoryMain, 9, GearSet0, MainHand ).second < 0 ||
+        player->getEquippedWeapon() != otherSword || player->getModelMainWeapon() != otherSword->getModelId1() ||
+        player->getItemAt( GearSet0, OffHand ) != shield || player->getModelSubWeapon() != shield->getModelId1() ||
+        player->swapItem( ArmoryMain, 9, GearSet0, MainHand ).second < 0 )
+      return manualFailure( __LINE__ );
+    // A lower-level gathering class cannot retain either ring. Dragging
+    // the equipped weapon to a bag slot should put it in that exact slot.
+    auto robe = player->createItem( 3018 ); // Hempen Robe, level 12
+    const auto bodySlot = player->getFreeContainerSlot( ArmoryBody );
+    if( !robe || bodySlot.second < 0 )
+      return manualFailure( __LINE__ );
+    player->updateContainer( GearSet0, Body, robe );
+    if( !player->getModelForSlot( ModelBody ) )
+      return manualFailure( __LINE__ );
+    auto rod = player->createItem( 2571 );
+    const auto bag = player->getFreeBagSlot();
+    if( !rod || bag.second < 0 )
+      return manualFailure( __LINE__ );
+    player->setClassJob( ClassJob::Fisher );
+    player->setLevel( 1 );
+    player->setClassJob( ClassJob::Gladiator );
+    player->updateContainer( bag.first, bag.second, rod );
+    if( player->swapItem( GearSet0, MainHand, bag.first, bag.second ).second < 0 )
+      return manualFailure( __LINE__ );
+    Server::ModelEquipPacket tool( *player );
+    if( player->getClass() != ClassJob::Fisher || player->getItemAt( bag.first, bag.second ) != sword ||
+        tool.data().MainWeapon != rod->getModelId1() || tool.data().SubWeapon != rod->getModelId2() ||
+        player->getItemAt( GearSet0, Body ) || player->getItemAt( ArmoryBody, bodySlot.second ) != robe ||
+        tool.data().Equipment[ ModelBody ] ||
+        tool.data().Equipment[ ModelRing1 ] || tool.data().Equipment[ ModelRing2 ] ||
+        player->getItemAt( GearSet0, Ring1 ) || player->getItemAt( GearSet0, Ring2 ) )
+      return manualFailure( __LINE__ );
+    if( player->swapItem( GearSet0, MainHand, bag.first, bag.second ).second < 0 )
+      return manualFailure( __LINE__ );
+    player->moveItem( ArmoryOff, 0, GearSet0, OffHand );
+    for( auto piece : { ring, other } )
+    {
+      auto slots = player->getSlotsOfItemsInInventory( piece->getId() );
+      auto found = std::find_if( slots.begin(), slots.end(), [&]( const auto& location ) {
+        return player->getItemAt( location.first, location.second ) == piece;
+      } );
+      if( found == slots.end() )
+        return manualFailure( __LINE__ );
+      player->moveItem( found->first, found->second, GearSet0, piece == ring ? Ring1 : Ring2 );
+    }
+    Logger::info( "Direct weapon and tool changes, shield storage, paired models, cleared robe and rings, and same-class swap passed" );
 
     Network::GameConnection connection( std::make_shared< Network::Hive >(), nullptr );
     Client::FFXIVIpcGearSetEquip set{};
@@ -1129,13 +1231,13 @@ namespace Sapphire::World::Tests
 
       // Two icons for one Fire Crystal stack, a separate Ice Crystal stack,
       // and a different Fire Shard stack whose destination is already occupied.
-      db.directExecute( fmt::format( "UPDATE charaglobalitem SET stack = IF(itemId = {}, 126, 165) "
-                                     "WHERE CharacterId = 0 AND itemId IN ({}, {})", fire, fire, ice ) );
-      db.directExecute( "UPDATE charaiteminventory SET container_6 = 0, container_7 = 0 "
-                        "WHERE CharacterId = 0 AND storageId = 2001" );
-      db.directExecute( fmt::format( "UPDATE charaiteminventory SET container_3 = {}, container_4 = {}, "
-                                     "container_5 = {}, container_6 = {} WHERE CharacterId = 0 AND storageId = 0",
-                                     fire, fire, ice, pOther->getUId() ) );
+      db.execute( fmt::format( "UPDATE charaglobalitem SET stack = IF(itemId = {}, 126, 165) "
+                              "WHERE CharacterId = 0 AND itemId IN ({}, {})", fire, fire, ice ) );
+      db.execute( "UPDATE charaiteminventory SET container_6 = 0, container_7 = 0 "
+                  "WHERE CharacterId = 0 AND storageId = 2001" );
+      db.execute( fmt::format( "UPDATE charaiteminventory SET container_3 = {}, container_4 = {}, "
+                              "container_5 = {}, container_6 = {} WHERE CharacterId = 0 AND storageId = 0",
+                              fire, fire, ice, pOther->getUId() ) );
       for( int login = 0; login < 2; ++login )
       {
         auto pLoaded = Entity::make_Player();
@@ -1149,9 +1251,9 @@ namespace Sapphire::World::Tests
           return false;
       }
 
-      auto rows = db.query( "SELECT container_3, container_4, container_5 FROM charaiteminventory "
-                            "WHERE CharacterId = 0 AND storageId = 0" );
-      return rows && rows->next() && !rows->getUInt64( 1 ) && !rows->getUInt64( 2 ) && !rows->getUInt64( 3 );
+      auto row = db.queryOne( "SELECT container_3, container_4, container_5 FROM charaiteminventory "
+                              "WHERE CharacterId = 0 AND storageId = 0" );
+      return row && !row->get< uint64_t >( 1 ) && !row->get< uint64_t >( 2 ) && !row->get< uint64_t >( 3 );
     }
   }// namespace
 
@@ -1172,18 +1274,20 @@ namespace Sapphire::World::Tests
 
     // Reserve the unassigned character ID for this fixture only when it is unused.
     auto& db = Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-    auto pRows = db.query( "SELECT (SELECT COUNT(*) FROM charaglobalitem WHERE CharacterId = 0) + "
-                           "(SELECT COUNT(*) FROM charaitemgearset WHERE CharacterId = 0) + "
-                         "(SELECT COUNT(*) FROM charaiteminventory WHERE CharacterId = 0)" );
-    if( pPlayer->getCharacterId() || !pRows || !pRows->next() || pRows->getUInt( 1 ) )
+    auto row = db.queryOne( "SELECT (SELECT COUNT(*) FROM charaglobalitem WHERE CharacterId = 0) + "
+                            "(SELECT COUNT(*) FROM charaitemgearset WHERE CharacterId = 0) + "
+                          "(SELECT COUNT(*) FROM charaiteminventory WHERE CharacterId = 0)" );
+    if( pPlayer->getCharacterId() || !row || row->get< uint64_t >( 1 ) )
       return false;
 
-    pRows.reset();
-
-    db.directExecute( "INSERT INTO charaiteminventory (CharacterId, storageId) "
-                      "VALUES (0, 0), (0, 2001), (0, 3207), (0, 3208), (0, 3209), (0, 3300), (0, 3500)" );
+    db.execute( "INSERT INTO charaiteminventory (CharacterId, storageId) "
+                "VALUES (0, 0), (0, 2001), (0, 3207), (0, 3208), (0, 3209), (0, 3300), (0, 3500)" );
     pPlayer->initInventory();
-    bool passed = checkAwards( *pPlayer );
+    bool passed = checkStackSplit( *pPlayer );
+    if( !passed )
+      Logger::error( "Stack split, currency reload or transaction rollback failed" );
+    pPlayer->initInventory();
+    passed = passed && checkAwards( *pPlayer );
     if( passed && !checkAccessoryTabs( *pPlayer ) )
     {
       Logger::error( "Accessory armoury routing or login repair failed" );
@@ -1254,15 +1358,15 @@ namespace Sapphire::World::Tests
     }
     if( passed )
     {
-      db.directExecute( "INSERT INTO charaitemgearset (CharacterId, storageId) VALUES (0, 1000)" );
-      db.directExecute( "INSERT INTO charaiteminventory (CharacterId, storageId) VALUES (0, 3200), (0, 3400)" );
+      db.execute( "INSERT INTO charaitemgearset (CharacterId, storageId) VALUES (0, 1000)" );
+      db.execute( "INSERT INTO charaiteminventory (CharacterId, storageId) VALUES (0, 3200), (0, 3400)" );
       passed = checkGearSets();
       if( !passed )
         Logger::error( "Gearset switch, empty slots, paired weapon models or equipment reload failed" );
-      db.directExecute( "DELETE FROM charaitemgearset WHERE CharacterId = 0 AND storageId = 1000" );
+      db.execute( "DELETE FROM charaitemgearset WHERE CharacterId = 0 AND storageId = 1000" );
     }
-    db.directExecute( "DELETE FROM charaiteminventory WHERE CharacterId = 0 AND storageId IN (0, 2001, 3200, 3207, 3208, 3209, 3300, 3400, 3500)" );
-    db.directExecute( "DELETE FROM charaglobalitem WHERE CharacterId = 0" );
+    db.execute( "DELETE FROM charaiteminventory WHERE CharacterId = 0 AND storageId IN (0, 2001, 3200, 3207, 3208, 3209, 3300, 3400, 3500)" );
+    db.execute( "DELETE FROM charaglobalitem WHERE CharacterId = 0" );
     if( passed )
       Logger::info( "Crystal stacks, legacy bag recovery, armoury categories, opt-out, overflow and inventory reload passed" );
     return passed;

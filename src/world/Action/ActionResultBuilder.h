@@ -14,6 +14,7 @@ namespace Sapphire::World::Action
     ActionResultBuilder( Entity::CharaPtr source, uint32_t actionId, float aggroModifier, uint32_t resultId, uint32_t requestId );
     void setItemKey( uint32_t key ) { m_itemKey = key; }
     void setMainTarget( uint32_t target ) { m_mainTarget = target; }
+    void setBallistaId( uint32_t actorId ) { m_ballistaId = actorId; }
     void setCastActorId( uint32_t actorId ) { m_castActorId = actorId; }
     void setCastPosition( const Common::Vector3& pos, uint16_t rotation )
     {
@@ -72,6 +73,7 @@ namespace Sapphire::World::Action
     bool m_applyStatusAggro { true };
     Entity::CharaPtr m_sourceChara;
     std::optional< uint32_t > m_castActorId;
+    std::optional< uint32_t > m_ballistaId;
     std::optional< Common::Vector3 > m_castPosition;
     std::optional< uint32_t > m_mainTarget;
     uint16_t m_castRotation{};

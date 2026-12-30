@@ -12,7 +12,7 @@ struct MapRangeEntry;
 struct ExitRangeEntry;
 class TreasureEntry;
 struct PopRangeEntry;
-struct EventObjectEntry;
+class EventObjectEntry;
 struct EventNPCEntry;
 struct EventRangeEntry;
 struct SharedGroupEntry;

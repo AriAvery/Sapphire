@@ -15,6 +15,7 @@ public:
     // The alternate quest uses prompt 7 (sheet battle 49). Both variants
     // enter territory 253, which registers battle 19 in the 3.3 client.
     step( 4, Trigger::Talk, 2001756, { prompt( 7 ) } ).interact( 12 ).challenge( 19 );
+    step( 4, Trigger::Talk, 1003945, { dialogue( 8 ) } ).withoutProgress();
     step( 5, Trigger::Talk, 1003945, { dialogue( 9 ) } );
     step( SeqFinish, Trigger::Talk, 1001739, { rewards( 10 ) } );
   }

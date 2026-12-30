@@ -14,6 +14,29 @@
 namespace Sapphire::Network::Packets::WorldPackets::Server
 {
 
+  // Castrum Meridianum's reapers, Livia's first phase and Black Eft are
+  // human riders in 3.3 BNpcBase rows with Model 0, shown on magitek mounts.
+  // Livia uses mount 16, the others use the black magitek mount 14.
+  inline uint8_t castrumMagitekMountId( const Entity::BNpc& bnpc )
+  {
+    if( bnpc.getTerritoryTypeId() != 217 )
+      return 0;
+    const auto baseId = bnpc.getBNpcBaseId();
+    const auto nameId = bnpc.getBNpcNameId();
+    if( baseId == 2027 && nameId == 2118 )
+      return 16;
+    if( ( ( baseId == 2248 || baseId == 2254 ) && nameId == 2092 ) ||
+        ( baseId == 1995 && nameId == 1486 ) ||
+        ( baseId == 1882 && nameId == 557 ) )
+      return 14;
+    return 0;
+  }
+
+  inline bool isCastrumMagitekRider( const Entity::BNpc& bnpc )
+  {
+    return castrumMagitekMountId( bnpc ) != 0;
+  }
+
   /**
   * @brief The packet sent to spawn a player.
   */
@@ -99,7 +122,12 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
 
       //m_data.u23 = 0x04;
       //m_data.u24 = 256;
+      const bool castrumMagitekRider = !pSubActor && isCastrumMagitekRider( bnpc );
       m_data.Mode = static_cast< uint8_t >( bnpc.getStatus() );
+      // Living Castrum riders spawn in the same mounted mode a player uses.
+      // Death and other statuses keep their own Mode.
+      if( castrumMagitekRider && bnpc.isAlive() && bnpc.getStatus() == Common::ActorStatus::Idle )
+        m_data.Mode = static_cast< uint8_t >( Common::ActorStatus::Mounted );
       m_data.ObjKind = bnpc.getObjKind();
       m_data.ObjType = 5;
       // The 3.3 Create packet uses byte 0x27f for the part slot on a
@@ -131,9 +159,11 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
 
       m_data.NpcId = bnpc.getBNpcBaseId();
       m_data.NameId = bnpc.getBNpcNameId();
-      if( !pSubActor && m_data.FATE >= 196 && m_data.FATE <= 207 &&
+      if( !pSubActor && ( ( m_data.FATE >= 196 && m_data.FATE <= 207 ) || bnpc.getLayoutId() == 72002701 ) &&
           m_data.NpcId == 882 && m_data.NameId == 887 )
         m_data.Mount.Id = 42; // Sleipnir in the 3.3 Mount sheet.
+      if( castrumMagitekRider )
+        m_data.Mount.Id = castrumMagitekMountId( bnpc );
 
       // todo: map out flags
       if( bnpc.hasFlag( Entity::BNpcFlag::Untargetable ) )

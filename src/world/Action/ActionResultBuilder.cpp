@@ -273,6 +273,10 @@ void ActionResultBuilder::damage( Entity::CharaPtr& effectTarget, Entity::CharaP
     if( auto foe = recipient->getStatusEffectById( 140 ) )
       amount = amount * ( 100 + foe->getParam() ) / 100;
 
+  if( m_actionId == 3217 && m_sourceChara->isBattleNpc() )
+    if( auto fire = recipient->getStatusEffectById( 621 ); fire && fire->getSrcActorId() == m_sourceChara->getId() )
+      amount = amount * ( 100 + 20 * fire->getParam() ) / 100;
+
   // Repeat only the primary damage result. The script, TP cost and
   // secondary effects are evaluated once, including for Iron Jaws.
   unsigned strikes = 1;
@@ -461,6 +465,8 @@ std::shared_ptr< FFXIVPacketBase > ActionResultBuilder::createActionResultPacket
     actionResult->setResultId( m_resultId );
     auto pos = m_castPosition.value_or( m_sourceChara->getPos() );
     actionResult->setTargetPosition( pos );
+    if( m_ballistaId )
+      actionResult->data().BallistaEntityId = *m_ballistaId;
 
 
     const bool hitsCaster = std::find( targetList.begin(), targetList.end(), m_sourceChara ) != targetList.end();

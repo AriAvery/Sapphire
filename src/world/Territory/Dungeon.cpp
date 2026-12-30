@@ -1,10 +1,13 @@
 #include "Dungeon.h"
 #include "InstanceContent.h"
 #include "InstanceObjectCache.h"
+#include "DutyIntro.h"
 
 #include <DatCategories/InstanceObjectParser.h>
 
+#include <Actor/BNpc.h>
 #include <Actor/EventObject.h>
+#include <Event/EventHandler.h>
 #include <Actor/Player.h>
 #include <Encounter/Encounter.h>
 #include <Exd/ExdData.h>
@@ -125,6 +128,8 @@ namespace Sapphire::World
       for( const auto& key : step.open )
       {
         auto pGate = object( key );
+        if( m_instance.getInstanceContentId() == 15 && key.find( "sgvf_" ) == 0 )
+          pGate->setState( 3 );
         pGate->setPermissionInvisibility( 0 );
         pGate->setCollisionEnabled( true );
       }
@@ -212,6 +217,20 @@ namespace Sapphire::World
       // Stone Vigil hides every row until its visibility mask is sent.
       if( m_instance.getInstanceContentId() == 11 )
         m_instance.setVar( 1, 1 );
+      // Castrum keeps the route sequence in byte 0 and reveals its first row in byte 1.
+      if( m_instance.getInstanceContentId() == 15 )
+      {
+        m_instance.setVar( 1, 1 );
+        m_instance.getEObjByName( "unknown_17" )->setBarrier( true );
+        for( auto rack : { "Magitekmissile", "Magitekmissile_1" } )
+          m_instance.getEObjByName( rack )->setHidden( true );
+        for( auto pump : { "unknown_9", "unknown_12" } )
+          if( auto pPump = m_instance.getEObjByName( pump ) )
+            pPump->setState( 9 );
+        for( auto flow : { "unknown_10", "unknown_11" } )
+          if( auto pFlow = m_instance.getEObjByName( flow ) )
+            pFlow->setState( 4 );
+      }
       initObjectives();
       for( auto& lift : m_lifts )
         setLiftControls( lift );
@@ -242,13 +261,30 @@ namespace Sapphire::World
     }
     for( const auto& key : step.optional )
     {
+      if( m_instance.getInstanceContentId() == 15 && key == "Colossus" )
+      {
+        // Remove the courtyard ranks before either door guard is pushed.
+        m_castrum.batteryStarted = true;
+        for( auto& actor : m_castrum.formation )
+        {
+          if( actor )
+            m_instance.removeActor( actor );
+          actor.reset();
+        }
+      }
       m_optional.insert( key );
       m_instance.getEncounter( key )->init();
     }
     if( !m_visibleObjectives )
       for( const auto& key : step.objects )
         if( auto object = m_instance.getEObjByName( key ) )
+        {
+          if( m_instance.getInstanceContentId() == 15 &&
+              ( ( key == "Searchlightterminal_3" && m_castrum.segment < 4 ) ||
+                ( key == "Imperialidentificationkey" && m_instance.getDirectorVar( 7 ) < 2 ) ) )
+            continue;
           object->setPermissionInvisibility( 0 );
+        }
     for( const auto& key : step.encounters )
       m_instance.getEncounter( key )->init();
   }
@@ -257,6 +293,36 @@ namespace Sapphire::World
   {
     auto& step = m_steps[ m_step ];
     m_partyDestination.reset();
+    if( m_instance.getInstanceContentId() == 15 && !step.encounters.empty() )
+    {
+      const auto& key = step.encounters.front();
+      // The 3.3 client keeps the original CreateObject position for these
+      // pickups even if a hidden object receives MoveActor before reveal.
+      // Spawn once at the carrier's final position, including after a kite.
+      const auto drop = [&]( uint32_t carrierLayout, const char* name, uint32_t base, uint32_t layout,
+                             Common::Vector3 fallback, float scale = 1.f, float rotation = 0.f ) {
+        auto carrier = m_instance.getEncounter( key )->getBNpc( carrierLayout );
+        m_instance.addEObj( name, base, 0, layout, 4, carrier ? carrier->getPos() : fallback, scale, rotation, 1 );
+      };
+      if( key == "WestSupply" )
+        drop( 4324134, "Incendiary#37", 2000570, 4248547, { -22.314f, 74.004f, 102.629f }, 0.991760f, 0.000048f );
+      else if( key == "EastSupply" )
+        drop( 4324108, "Incendiary#37_1", 2001113, 4323049, { 46.586f, 67.124f, 85.313f } );
+      else if( key == "Vanguard" )
+        drop( 4248840, "Imperialidentificationkey_1", 2000869, 4323067, { -7.280443f, 69.781212f, 27.170691f } );
+      else if( key == "Rubricatus" )
+        drop( 4249473, "Imperialidentificationkey", 2000870, 4323068, { -90.863f, 85.283f, -260.675f } );
+      if( !m_instance.getPlayers().empty() )
+      {
+        auto& viewer = *m_instance.getPlayers().begin()->second;
+        if( key == "Vanguard" || key == "Rubricatus" )
+          m_instance.sendEventLogMessage( viewer, m_instance, 2137 );
+        else if( key == "Searchlights" )
+          m_instance.sendEventLogMessage( viewer, m_instance, 2134 );
+        else if( key == "WestSupply" || key == "EastSupply" )
+          m_instance.sendEventLogMessage( viewer, m_instance, 2138 );
+      }
+    }
     if( m_instance.getInstanceContentId() == 30 && !step.encounters.empty() )
     {
       // The fleeing and captive tonberries have independent HUD counters.
@@ -294,18 +360,40 @@ namespace Sapphire::World
         pShortcut->setPermissionInvisibility( 0 );
     }
     // An encounter can end on a different floor from the next fight.
-    // Object destinations remain individual, repeatable interactions.
+    // Individual passages such as the disposal chute remain repeatable.
     if( step.destination && !step.encounters.empty() )
       for( const auto& [ id, player ] : m_instance.getPlayers() )
         if( m_instance.isPlayerBound( id ) && player->isAlive() )
           Common::Service< Manager::WarpMgr >::ref().requestWarp( *player, Common::WARP_TYPE_NORMAL_POS,
                                                                   *step.destination, player->getRot() );
+    m_bossIntroTriggered = false;
+    m_bossIntroSent.clear();
     ++m_step;
     beginStep();
   }
 
   void Dungeon::update( uint64_t tickCount )
   {
+    if( m_instance.getInstanceContentId() == 15 )
+    {
+      m_castrum.clock = tickCount;
+      if( m_instance.getState() == InstanceContentState::DutyInProgress )
+      {
+        updateCastrum( tickCount );
+        for( unsigned i = 0; i < 2; ++i )
+        {
+          if( !m_castrum.pumpAt[ i ] || tickCount < m_castrum.pumpAt[ i ] )
+            continue;
+          m_castrum.pumpAt[ i ] = 0;
+          if( auto pPanel = m_instance.getEObjByName( i == 0 ? "Unstablepaneling" : "Unstablepaneling_1" ) )
+            pPanel->setState( 5 );
+          if( auto pPump = m_instance.getEObjByName( i == 0 ? "unknown_9" : "unknown_12" ) )
+            pPump->setState( 8 );
+          if( auto pFlow = m_instance.getEObjByName( i == 0 ? "unknown_10" : "unknown_11" ) )
+            pFlow->setState( 12 );
+        }
+      }
+    }
     updateLoot( tickCount );
     updateLifts( tickCount );
     if( !m_valePods.empty() && m_instance.getState() == InstanceContentState::DutyInProgress )
@@ -338,13 +426,21 @@ namespace Sapphire::World
       {
         auto pEncounter = m_instance.getEncounter( key );
         updateObjectives( key, tickCount );
+        if( m_steps[ m_step ].encounters.size() == 1 )
+          updateBossIntro( key );
         pEncounter->update( tickCount );
+        if( m_instance.getInstanceContentId() == 15 && key == "MagitekArmor" )
+          updateCastrumArtillery( tickCount );
         if( m_instance.getInstanceContentId() == 5 )
           updateVale( key, tickCount );
         if( m_instance.getInstanceContentId() == 20003 && key == "Garuda" )
           updateGaruda( tickCount );
         if( m_instance.getInstanceContentId() == 20007 && key == "Rhitahtyn" )
           updateWestwind( tickCount );
+        if( m_instance.getInstanceContentId() == 29 && key == "Ferdiad" )
+          updateFerdiad( tickCount );
+        if( m_instance.getInstanceContentId() == 30 && key == "SlithyZoloolJa" )
+          updateStandards();
         if( m_instance.getInstanceContentId() == 20013 && key == "UltimaWeapon" )
           updateUltima( tickCount );
         if( m_instance.getInstanceContentId() == 37 && key == "Tioman" )
@@ -375,6 +471,63 @@ namespace Sapphire::World
     if( m_doomDeadline )
       updateDoom( tickCount );
     unlockTreasure();
+  }
+
+  void Dungeon::updateBossIntro( const std::string& key )
+  {
+    const auto intro = dutyBossIntro( m_instance.getInstanceContentId(), key, m_step + 1 == m_steps.size() );
+    if( !intro.movie || m_instance.getState() != InstanceContentState::DutyInProgress )
+      return;
+    auto fight = m_instance.getEncounter( key );
+    if( !fight || fight->getStatus() != Encounter::EncounterStatus::IDLE )
+    {
+      // A late viewer must reach the arena again after a wipe. Keep
+      // the viewer IDs so nobody who already watched gets a replay.
+      m_bossIntroTriggered = false;
+      return;
+    }
+
+    // One arrival starts the party scene. Retry unavailable viewers while idle.
+    const auto& players = m_instance.getPlayers();
+    if( !m_bossIntroTriggered )
+      m_bossIntroTriggered = std::any_of( players.begin(), players.end(), [&]( const auto& entry ) {
+        const auto& player = entry.second;
+        return player && player->isAlive() && !player->isInCombat() &&
+               fight->isPositionInside( player->getPos() ) && m_instance.canViewDutyMovie( *player );
+      } );
+    if( !m_bossIntroTriggered )
+      return;
+
+    for( const auto& [ id, viewer ] : players )
+    {
+      if( !viewer || m_bossIntroSent.count( id ) || !viewer->isAlive() || viewer->isInCombat() ||
+          !m_instance.canViewDutyMovie( *viewer ) )
+        continue;
+
+      m_bossIntroSent.insert( id );
+      m_instance.playDutyMovie( *viewer, intro.movie, intro.music, true );
+    }
+  }
+
+  bool Dungeon::watchingBossIntro( const Entity::BNpc& actor ) const
+  {
+    if( !m_bossIntroTriggered || m_step >= m_steps.size() || m_instance.getState() != InstanceContentState::DutyInProgress )
+      return false;
+    const auto& keys = m_steps[ m_step ].encounters;
+    auto fight = keys.size() == 1 ? m_instance.getEncounter( keys.front() ) : nullptr;
+    if( !fight || fight->getStatus() != Encounter::EncounterStatus::IDLE || fight->getBNpc( actor.getLayoutId() ).get() != &actor )
+      return false;
+
+    for( auto id : m_bossIntroSent )
+    {
+      auto viewer = m_instance.getPlayer( id );
+      if( !viewer || !m_instance.isPlayerBound( id ) )
+        continue;
+      auto event = viewer->getEvent( m_instance.getDirectorId() );
+      if( event && event->isCutscene() && event->acceptsReturn( 3 ) )
+        return true;
+    }
+    return false;
   }
 
   void Dungeon::setLiftControls( Lift& lift )
@@ -528,6 +681,8 @@ namespace Sapphire::World
     }
     auto move = [ & ]( const Common::Vector3& target ) {
       Common::Service< Manager::WarpMgr >::ref().requestWarp( player, Common::WARP_TYPE_NORMAL_POS, target, player.getRot() );
+      if( m_instance.getInstanceContentId() == 15 )
+        OfflineParty::rideLift( player, target );
     };
     if( name == "Shortcut" && m_checkpoint && !player.isInCombat() )
     {
@@ -549,6 +704,11 @@ namespace Sapphire::World
       return;
     if( !step.encounters.empty() )
     {
+      if( m_instance.getInstanceContentId() == 15 && ( name == "Magitekmissile" || name == "Magitekmissile_1" ) )
+      {
+        loadCastrumMissile( player, name == "Magitekmissile" ? 0 : 1 );
+        return;
+      }
       for( const auto& key : step.encounters )
         if( m_instance.getEncounter( key )->activateDevice( name, &player ) )
           break;
@@ -556,10 +716,112 @@ namespace Sapphire::World
     }
     if( !isCurrentObjective( name ) )
       return;
+    if( m_instance.getInstanceContentId() == 15 )
+    {
+      const auto announce = [&]( uint32_t message ) { m_instance.sendEventLogMessage( player, m_instance, message ); };
+      // Director mapping: byte 1 is the cumulative row reveal mask, byte 2 holds
+      // terminal bits, bytes 4/5/6/8/9 are counters and byte 7 is the generator stage.
+      const auto reveal = [ & ]( uint8_t mask ) {
+        m_instance.setVar( 1, static_cast< uint8_t >( m_instance.getDirectorVar( 1 ) | mask ) );
+      };
+      const auto increment = [ & ]( uint8_t byte ) {
+        m_instance.setVar( byte, static_cast< uint8_t >( m_instance.getDirectorVar( byte ) + 1 ) );
+      };
+      if( name.find( "MarkXLIIIantiaircraftcannon" ) == 0 )
+      {
+        fireCastrumBattery( player, object );
+        return;
+      }
+      if( ( name == "Searchlightterminal_3" && m_castrum.segment < 4 ) ||
+          ( name == "Imperialidentificationkey" && m_instance.getDirectorVar( 7 ) < 2 ) )
+        return;
+      if( name.find( "Searchlightterminal" ) == 0 )
+      {
+        announce( 2135 );
+        if( name == "Searchlightterminal_2" )
+        {
+          m_instance.setVar( 2, static_cast< uint8_t >( m_instance.getDirectorVar( 2 ) | 1 ) );
+          reveal( 7 );
+        }
+        else if( name == "Searchlightterminal_3" )
+        {
+          m_instance.setVar( 2, static_cast< uint8_t >( m_instance.getDirectorVar( 2 ) | 2 ) );
+        }
+        else if( name == "Searchlightterminal_4" || name == "Searchlightterminal_5" )
+        {
+          increment( 9 );
+        }
+        else
+        {
+          increment( 4 );
+          if( m_instance.getDirectorVar( 4 ) == 2 )
+            reveal( 3 );
+        }
+        if( m_used.size() + 1 == step.objects.size() )
+        {
+          announce( 2136 );
+          const char* beam = name == "Searchlightterminal_3" ? "sgbg_w_emp_015_01a_1" :
+                             name == "Searchlightterminal_4" || name == "Searchlightterminal_5" ? "sgbg_w_emp_015_01a_2" :
+                             name == "Searchlightterminal_2" ? nullptr : "sgbg_w_emp_015_01a";
+          if( beam )
+            if( auto light = m_instance.getEObjByName( beam ) )
+              light->setState( 7 ); // light_off
+          if( name == "Searchlightterminal_4" || name == "Searchlightterminal_5" )
+            announce( 2144 );
+        }
+      }
+      if( name.find( "Imperialidentificationkey" ) == 0 )
+      {
+        announce( 2139 );
+        if( name == "Imperialidentificationkey" )
+        {
+          m_instance.setVar( 8, 2 );
+          reveal( 255 );
+        }
+        else
+        {
+          m_instance.setVar( 8, 1 );
+          reveal( 127 );
+        }
+      }
+      if( name.find( "Incendiary#37" ) == 0 )
+      {
+        increment( 5 );
+        reveal( 15 );
+        announce( 2140 );
+      }
+      // Each distinct panel consumes one charge from the shared supply.
+      if( name == "Unstablepaneling" || name == "Unstablepaneling_1" )
+      {
+        const auto charges = m_instance.getDirectorVar( 5 );
+        const auto spent = m_used.count( "Unstablepaneling" ) + m_used.count( "Unstablepaneling_1" );
+        if( spent >= charges )
+        {
+          announce( 2159 );
+          return;
+        }
+        increment( 6 );
+        reveal( 31 );
+        if( m_instance.getDirectorVar( 6 ) == 2 )
+        {
+          m_instance.setVar( 7, 1 );
+          reveal( 63 );
+        }
+        announce( 2141 );
+        if( spent == 1 )
+        {
+          announce( 2142 );
+          announce( 2143 );
+        }
+        object.setState( 6 );
+        m_castrum.pumpAt[ name == "Unstablepaneling_1" ? 1 : 0 ] = m_castrum.clock + 1500;
+      }
+    }
     m_used.insert( name );
     if( m_instance.getInstanceContentId() == 30 && ( name == "Asylumcell" || name == "Asylumcell_1" ) )
       m_instance.setVar( 3, static_cast< uint8_t >( m_used.size() ) );
-    if( !step.destination || step.objects.size() != 1 )
+    if( ( !step.destination || step.objects.size() != 1 ) &&
+        !( m_instance.getInstanceContentId() == 15 && name.find( "Unstablepaneling" ) == 0 ) )
       object.setHidden( true );
     if( m_used.size() == step.objects.size() )
     {

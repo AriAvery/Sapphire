@@ -1,3 +1,4 @@
+#include <charconv>
 #include <cinttypes>
 
 #include <Common.h>
@@ -326,10 +327,21 @@ void DebugCommandMgr::set( char* data, Entity::Player& player, std::shared_ptr< 
   }
   else if( subCommand == "festival" )
   {
-    uint16_t festivalId;
-    uint16_t additionalId;
+    std::string first, second;
+    splitSubCommand( params, first, second );
+    const auto parseId = []( const std::string& value, uint16_t& id )
+    {
+      const auto end = value.data() + value.size();
+      const auto result = std::from_chars( value.data(), end, id );
+      return result.ec == std::errc{} && result.ptr == end;
+    };
 
-    sscanf( params.c_str(), "%hu %hu", &festivalId, &additionalId );
+    uint16_t festivalId = 0;
+    uint16_t additionalId = 0;
+    if( !parseId( first, festivalId ) || ( !second.empty() && !parseId( second, additionalId ) ) )
+    {
+      return;
+    }
 
     terriMgr.setCurrentFestival( festivalId, additionalId );
   }
@@ -618,9 +630,9 @@ void DebugCommandMgr::add( char* data, Entity::Player& player, std::shared_ptr< 
     {
       actorMovePacket->data().dir = pTarget->getRotUInt8();
       actorMovePacket->data().dirBeforeSlip = pTarget->getRotUInt8();
-      actorMovePacket->data().flag = animationType;
-      actorMovePacket->data().flag2 = animationState;
-      actorMovePacket->data().speed = speed;
+      actorMovePacket->data().animationType = animationType;
+      actorMovePacket->data().animationState = animationState;
+      actorMovePacket->data().animationSpeed = speed;
       actorMovePacket->data().pos[ 0 ] = Common::Util::floatToUInt16( x );
       actorMovePacket->data().pos[ 1 ] = Common::Util::floatToUInt16( y );
       actorMovePacket->data().pos[ 2 ] = Common::Util::floatToUInt16( z );
@@ -1369,7 +1381,6 @@ void DebugCommandMgr::instance( char* data, Entity::Player& player, std::shared_
     }
 
     obj->setAnimation( state2 );
-    //obj->playSharedGroupTimeline( state1, state2 );
   }
   else if( subCommand == "objstate" )
   {
@@ -1584,7 +1595,6 @@ void DebugCommandMgr::questBattle( char* data, Entity::Player& player, std::shar
     }
 
     obj->setAnimation( state2 );
-    //obj->playSharedGroupTimeline( state1, state2 );
   }
   else if( subCommand == "seq" )
   {

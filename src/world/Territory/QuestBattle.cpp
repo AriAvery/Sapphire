@@ -208,7 +208,6 @@ void Sapphire::QuestBattle::onUpdate( uint64_t tickCount )
       break;
     }
   }
-  m_lastUpdate = tickCount;
 }
 
 void Sapphire::QuestBattle::onFinishLoading( Entity::Player& player )
@@ -451,22 +450,30 @@ void Sapphire::QuestBattle::success( uint16_t scene )
   stopTimeline();
   auto& eventMgr = Common::Service< World::Manager::EventMgr >::ref();
   eventMgr.eventStart( *m_pPlayer, m_pPlayer->getId(), getDirectorId(), Event::EventHandler::GameProgress, 1, 0 );
-  eventMgr.playScene( *m_pPlayer, getDirectorId(), 60001, 0x40000,
-    [ this, scene, &eventMgr ]( Entity::Player& player, const Event::SceneResult& result )
+  // The player can leave while the banner or the ending scene is playing.
+  // Never start the next scene or advance the quest for a departed player.
+  const std::weak_ptr< QuestBattle > battle = getAsQuestBattle();
+  const auto director = getDirectorId();
+  eventMgr.playScene( *m_pPlayer, director, 60001, 0x40000,
+    [ battle, director, scene, &eventMgr ]( Entity::Player& player, const Event::SceneResult& )
     {
-      eventMgr.eventFinish( player, getDirectorId(), 1 );
+      eventMgr.eventFinish( player, director, 1 );
+      const auto instance = battle.lock();
+      if( !instance || instance->m_state != DutyFinished || instance->m_pPlayer.get() != &player )
+        return;
       if( !scene )
       {
-        completeDuty( player );
+        instance->completeDuty( player );
         return;
       }
 
-      eventMgr.eventStart( player, player.getId(), getDirectorId(), Event::EventHandler::GameProgress, 1, 0 );
-      eventMgr.playScene( player, getDirectorId(), scene, HIDE_HOTBAR | NO_DEFAULT_CAMERA,
-        [ this, &eventMgr ]( Entity::Player& player, const Event::SceneResult& result )
+      eventMgr.eventStart( player, player.getId(), director, Event::EventHandler::GameProgress, 1, 0 );
+      eventMgr.playScene( player, director, scene, HIDE_HOTBAR | NO_DEFAULT_CAMERA,
+        [ battle, director, &eventMgr ]( Entity::Player& player, const Event::SceneResult& )
         {
-          eventMgr.eventFinish( player, getDirectorId(), 1 );
-          completeDuty( player );
+          eventMgr.eventFinish( player, director, 1 );
+          if( auto current = battle.lock() )
+            current->completeDuty( player );
         } );
     } );
 }

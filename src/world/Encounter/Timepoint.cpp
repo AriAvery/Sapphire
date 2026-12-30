@@ -20,6 +20,7 @@
 #include <Event/Director.h>
 
 #include <Manager/ActionMgr.h>
+#include <Manager/FateMgr.h>
 #include <Manager/PlayerMgr.h>
 #include <Manager/MgrUtil.h>
 
@@ -935,7 +936,7 @@ namespace Sapphire::World::Encounter
         if( pBNpc )
         {
           Network::Util::Packet::sendActorControl( pBNpc->getInRangePlayerIds(), pBNpc->getId(),
-                                                   Network::ActorControl::PlayActionTimeline, action );
+                                                   Network::ActorControl::PlayCharacterActionTimeline, action );
         }
       }
       break;
@@ -1133,6 +1134,13 @@ namespace Sapphire::World::Encounter
         if( pActor && !pSpawnData->m_engageActor.empty() )
           if( auto pTarget = pack.getBNpcByRef( pSpawnData->m_engageActor, pEncounter ); pTarget && pTarget->isAlive() )
           {
+            // Direct boss spawns use the same low initial enmity as defense waves.
+            if( pActor->getFateId() && pTeri->getFateMgr() && pTarget->getFateId() == pActor->getFateId() )
+            {
+              auto fate = pTeri->getFateMgr()->activeFate( pActor->getFateId() );
+              if( fate && fate->defenseTotal )
+                pActor->hateListAdd( pTarget, 1 );
+            }
             pActor->aggro( pTarget );
             pTarget->aggro( pActor );
           }

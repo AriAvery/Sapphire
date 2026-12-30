@@ -1,0 +1,39 @@
+{
+  "version": 31,
+  "key": "QarnGuardian",
+  "name": "QarnGuardian",
+  "arena": {
+    "type": "cylinder",
+    "center": [
+      40,
+      -19,
+      3
+    ],
+    "radius": 30,
+    "height": 23
+  },
+  "completion": {
+    "type": "allRequiredDefeated"
+  },
+  "linkParticipants": true,
+  "lockout": {
+    "enabled": false,
+    "delayMs": 15000,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {"id": 1, "name": "Enemy1", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002662, "hp": 24111, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []}
+  ],
+  "actions": [
+    {"nameId": 3058, "baseId": 3252, "actionId": 482, "initialDelayMs": 12000, "cooldownMs": 10300, "range": 6, "fallbackPotency": 145, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 3058, "baseId": 3252, "autoAttackId": 872, "intervalMs": 3000, "range": 3}
+  ]
+}

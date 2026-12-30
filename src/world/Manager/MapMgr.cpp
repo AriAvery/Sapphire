@@ -488,6 +488,10 @@ bool MapMgr::isQuestVisible( Entity::Player& player, uint32_t questId, Excel::Qu
   if( quest.Header != 0 && !player.hasReward( static_cast< Common::UnlockEntry >( quest.Header ) ) )
     return false;
 
+  // Older saves can have the introductory conversation marked complete too early.
+  if( !player.hasReward( Common::UnlockEntry::GearSets ) && QuestRequirements::isGuildEnrollment( quest ) )
+    return false;
+
   if( !QuestRequirements::matches( quest.PrevQuest, quest.PrevQuestOperator, [ & ]( uint32_t id ) {
         return player.isQuestCompleted( id );
       } ) )

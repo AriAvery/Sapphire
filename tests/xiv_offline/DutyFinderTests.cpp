@@ -1,4 +1,6 @@
 #include "TestSuites.h"
+#include <Script/ScriptMgr.h>
+#include <Territory/InstanceObjectCache.h>
 #include <fstream>
 #include <Inventory/Item.h>
 
@@ -199,6 +201,148 @@ namespace
     return true;
   }
 
+  bool checkHousingTravel()
+  {
+    auto& events = Common::Service< Manager::EventMgr >::ref();
+    auto& scripts = Common::Service< Scripting::ScriptMgr >::ref();
+    auto& warps = Common::Service< Manager::WarpMgr >::ref();
+    auto& territories = Common::Service< Manager::TerritoryMgr >::ref();
+    auto& objects = Common::Service< InstanceObjectCache >::ref();
+    auto player = Entity::make_Player();
+    player->initInventory();
+    player->setId( 0x10000009 );
+    player->setClassJob( Common::ClassJob::Gladiator );
+    player->setLevel( 50 );
+    player->setConnected( true );
+    player->setIsLogin( false );
+    player->setLoadingComplete( true );
+    player->setHp( 100 );
+    auto wallet = make_Item( 1, 1 );
+    wallet->setStackSize( 999 );
+    player->updateContainer( Common::Currency, 0, wallet );
+
+    auto enter = [&]( uint32_t district ) {
+      auto zone = territories.getTerritoryByGuId( ( district << 16 ) | 5u );
+      if( !zone || zone->getTerritoryTypeId() != district )
+        return false;
+      player->setTerritoryTypeId( district );
+      player->setTerritoryId( zone->getGuId() );
+      return true;
+    };
+    auto talk = [&]( uint32_t actor, uint32_t handler, uint16_t scene ) {
+      events.eventStart( *player, actor, handler, Event::EventHandler::Talk, 0, 0 );
+      if( !scripts.onTalk( *player, actor, handler ) )
+        return false;
+      events.checkEvent( *player, handler );
+      auto event = player->getEvent( handler );
+      return event && event->acceptsReturn( scene );
+    };
+    auto fail = []( int line ) {
+      Logger::error( "Housing travel failed at line {}", line );
+      return false;
+    };
+    constexpr uint32_t goblet = 66749;
+    constexpr uint32_t recruit = 4575558;
+    auto speak = [&]( uint16_t scene ) {
+      if( !talk( recruit, goblet, scene ) )
+        return false;
+      events.handleReturnEventScene( *player, goblet, scene, 0, 1, { 0 } );
+      return !player->getEventCount() && !player->isOccupiedByEvent();
+    };
+    if( !enter( 341 ) || !speak( 7 ) || player->hasQuest( goblet ) )
+      return fail( __LINE__ );
+    auto& quest = player->getQuestByIndex( 0 );
+    quest = World::Quest( static_cast< uint16_t >( goblet ), 1, 0 );
+    if( !speak( 7 ) || quest.getSeq() != 1 )
+      return fail( __LINE__ );
+    auto thanalan = territories.getTerritoryByTypeId( 140 );
+    if( !thanalan )
+      return fail( __LINE__ );
+    player->setTerritoryTypeId( 140 );
+    player->setTerritoryId( thanalan->getGuId() );
+    if( !talk( 4505908, goblet, 2 ) )
+      return fail( __LINE__ );
+    events.handleReturnEventScene( *player, goblet, 2, 0, 1, { 0 } );
+    if( quest.getSeq() != 2 || !talk( 4505908, goblet, 4 ) )
+      return fail( __LINE__ );
+    events.handleReturnEventScene( *player, goblet, 4, 0, 1, { 0 } );
+    if( quest.getSeq() != 2 || !enter( 341 ) )
+      return fail( __LINE__ );
+    events.eventStart( *player, player->getId(), goblet, Event::EventHandler::EnterTerritory, 0, 341 );
+    scripts.onEnterTerritory( *player, goblet, 0, 0 );
+    auto arrival = player->getEvent( goblet );
+    if( !arrival || !arrival->acceptsReturn( 3 ) || quest.getSeq() != 2 )
+      return fail( __LINE__ );
+    events.handleReturnEventScene( *player, goblet, 3, 0, 1, { 0 } );
+    if( quest.getSeq() != 3 || !speak( 5 ) || quest.getSeq() != 255 ||
+        !speak( 7 ) || quest.getSeq() != 255 || player->isQuestCompleted( goblet ) )
+      return fail( __LINE__ );
+    quest.setSeq( 2 );
+    if( !talk( recruit, goblet, 5 ) || quest.getSeq() != 3 )
+      return fail( __LINE__ );
+    events.handleReturnEventScene( *player, goblet, 5, 1, 0, {} );
+    if( quest.getSeq() != 3 || !speak( 5 ) || quest.getSeq() != 255 )
+      return fail( __LINE__ );
+    quest = World::Quest( 0, 0, 0 );
+    player->updateQuestsCompleted( goblet );
+    if( !speak( 7 ) || player->hasQuest( goblet ) || !player->isQuestCompleted( goblet ) )
+      return fail( __LINE__ );
+
+    auto choose = [&]( const std::vector< uint32_t >& result, uint8_t error, bool stale = false ) {
+      const auto district = player->getTerritoryTypeId();
+      const uint32_t shard = district == 339 ? 0x001E0001 : district == 340 ? 0x001E0006 : 0x001E000B;
+      const uint32_t actor = district == 339 ? 4573391 : district == 340 ? 4573433 : 4573498;
+      if( !talk( actor, shard, 0 ) )
+        return false;
+      if( stale )
+        player->setTerritoryId( player->getTerritoryId() + 1 );
+      events.handleReturnEventScene( *player, shard, 0, error, static_cast< uint8_t >( result.size() ), result );
+      return !player->getEventCount() && !player->isOccupiedByEvent();
+    };
+    auto reject = [&]( const std::vector< uint32_t >& result, uint8_t error = 0, bool stale = false ) {
+      const auto pos = player->getPos();
+      if( !choose( result, error, stale ) )
+        return false;
+      move();
+      move();
+      return !warps.acknowledgeWarp( *player ) && Common::Util::distance( player->getPos(), pos ) < 0.01f;
+    };
+    if( !reject( {} ) || !reject( { 0 } ) || !reject( { 0, 12 } ) || !reject( { 1, 12 }, 1 ) ||
+        !reject( { 1 } ) || !reject( { 43 } ) || !reject( { UINT32_MAX } ) || !reject( { 12 }, 0, true ) )
+      return fail( __LINE__ );
+
+    // Aethernet EXD order, including both halves of all three districts.
+    const uint32_t landings[] = {
+      4573387, 4573396, 4573404, 4573408, 4573416, 4573435, 4573443,
+      4573451, 4573456, 4573473, 4573499, 4573636, 4573640, 4573647,
+      4573656, 4656718, 4656721, 4660260, 4660263, 4656726, 4656730,
+      5347562, 5347565, 5347567, 5347569, 5347571, 5347573, 5347575,
+      5362858, 5362859, 5362861, 5362863, 5362865, 5362867, 5362869,
+      5364262, 5364264, 5364266, 5364268, 5364270, 5364272, 5364274
+    };
+    for( uint32_t index = 1; index <= std::size( landings ); ++index )
+    {
+      auto landing = objects.getPopRangeInfo( landings[ index - 1 ] );
+      if( !landing || !enter( landing->m_territoryTypeId ) )
+        return fail( __LINE__ );
+      const auto ward = player->getTerritoryId();
+      const auto pos = player->getPos();
+      player->setLoadingComplete( true );
+      if( !( index % 2 ? choose( { index }, 0 ) : choose( { 1, index }, 0 ) ) )
+        return fail( __LINE__ );
+      move();
+      if( warps.acknowledgeWarp( *player ) || Common::Util::distance( player->getPos(), pos ) > 0.01f )
+        return fail( __LINE__ );
+      move();
+      if( !warps.acknowledgeWarp( *player ) || !warps.finishWarp( *player ) ||
+          player->getTerritoryId() != ward || player->getTerritoryTypeId() != landing->m_territoryTypeId ||
+          Common::Util::distance( player->getPos(), landing->m_pos ) > 0.01f || wallet->getStackSize() != 999 )
+        return fail( __LINE__ );
+    }
+    Logger::info( "Goblet recruit scenes, 42 housing landings, ward retention, free travel and cancellation passed" );
+    return true;
+  }
+
   bool checkProgress()
   {
     auto pPlayer = Entity::make_Player();
@@ -302,10 +446,15 @@ namespace
   }
 }// namespace
 
+bool Tests::testTravel()
+{
+  return checkCapturedPackets() && checkTeleportFare() && checkHousingTravel();
+}
+
 bool Tests::testDutyFinder( Entity::Player& player )
 {
   using namespace OfflinePartyDetail;
-  if( !checkCapturedPackets() || !checkTeleportFare() || !checkProgress() )
+  if( !testTravel() || !checkProgress() )
     return false;
 
   auto& mgr = Common::Service< Manager::TerritoryMgr >::ref();

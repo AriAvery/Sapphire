@@ -1,0 +1,25 @@
+{
+  "version": 31,
+  "key": "Secutor",
+  "name": "Secutor",
+  "arena": {"type": "cylinder", "center": [14, 74, -108], "radius": 52, "height": 22},
+  "completion": {"type": "allRequiredDefeated"},
+  "linkParticipants": true,
+  "useEnemySkills": false,
+  "lockout": {"enabled": false, "delayMs": 15000, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {"id": 1, "name": "Npc4249191", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 4249191, "hp": 8611, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []}
+  ],
+  "eobjs": [],
+  "actions": [
+    {"nameId": 2108, "baseId": 1868, "actionId": 55, "initialDelayMs": 1200, "cooldownMs": 90000, "range": 40, "targetSelf": true},
+    {"nameId": 2108, "baseId": 1868, "actionId": 475, "initialDelayMs": 2500, "cooldownMs": 8600, "range": 4}
+  ],
+  "selectors": [],
+  "mechanics": {},
+  "combatProfiles": [
+    {"nameId": 2108, "baseId": 1868, "autoAttackId": 872, "intervalMs": 3000, "range": 3}
+  ]
+}

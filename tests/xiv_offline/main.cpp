@@ -26,6 +26,14 @@ namespace
     };
 
     {
+      Quest quest( static_cast< uint16_t >( 65856 - 65536 ), 2, 0 );
+      quest.setUI8CL( 4 );
+      quest.setUI8AH( 2 );
+      if( quest.getClientQuestData().b.UI8CL != 2 || quest.getUI8CL() != 4 )
+        return fail( "Way Down in the Hole legacy cookie count" );
+    }
+
+    {
       Quest quest( static_cast< uint16_t >( 66606 - 65536 ), 255, 0 );
       quest.setUI8BL( 1 );
       const auto client = quest.getClientQuestData();
@@ -80,6 +88,18 @@ namespace
   bool runTests()
   {
     using namespace Sapphire::World::Tests;
+
+    if( std::getenv( "XIV_TRAVEL_TEST_ONLY" ) )
+      return testTravel();
+
+    if( std::getenv( "XIV_ARR_LATE_TEST_ONLY" ) )
+      return testEncounterInstances();
+
+    if( std::getenv( "XIV_CASTRUM_TEST_ONLY" ) || std::getenv( "XIV_SASTASHA_HARD_TEST_ONLY" ) || std::getenv( "XIV_QARN_HARD_TEST_ONLY" ) )
+      return testEncounterInstances() && testParty( {} );
+
+    if( std::getenv( "XIV_INVENTORY_TEST_ONLY" ) )
+      return testInventory();
 
     if( std::getenv( "XIV_FATE_TEST_ONLY" ) )
     {

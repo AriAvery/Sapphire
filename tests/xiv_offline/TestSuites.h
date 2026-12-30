@@ -26,6 +26,7 @@ namespace Sapphire::World::Tests
   bool testStoryLayerSets();
   bool testJobUnlocks();
   bool testNavigation( Common::Vector3& start );
+  bool testTravel();
   bool testDutyFinder( Entity::Player& player );
   bool testParty( const Common::Vector3& start );
 }// namespace Sapphire::World::Tests

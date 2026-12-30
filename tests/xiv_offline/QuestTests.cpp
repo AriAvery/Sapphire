@@ -1,5 +1,6 @@
 #include "TestSuites.h"
 #include <Quest/BattleLeve.h>
+#include "SimulationClock.h"
 #include <Database/DatabaseDef.h>
 #include <Inventory/Item.h>
 #include <AI/Controller/Controller.h>
@@ -28,6 +29,7 @@
 #include <Actor/EventObject.h>
 #include <Encounter/Encounter.h>
 #include <Event/EventDefs.h>
+#include <Event/SceneFlags.h>
 #include <Manager/EventMgr.h>
 #include <Manager/PlayerMgr.h>
 #include <Manager/MapMgr.h>
@@ -122,7 +124,20 @@ namespace Sapphire::World::Tests
       events.handleReturnEventScene( *pPlayer, director, id, 0, 0, {} );
     };
     const bool classBattle = battleId == 17 || battleId == 54 || battleId == 56 || battleId == 75;
-    const bool recordedIntro = classBattle || battleId == 16 || battleId == 76 || battleId == 107 || battleId == 109 ||
+    if( battleId == 18 )
+    {
+      auto intro = pPlayer->getEvent( director );
+      if( !intro || !intro->isCutscene() || !intro->acceptsReturn( 1 ) || pBattle->getEObjByBaseId( 2001851 ) )
+        return failed( __LINE__ );
+      if( !( Event::sceneFlags( director, 1, 0 ) & INVIS_EOBJ ) ||
+          !( Event::sceneFlags( director, 10, 0 ) & INVIS_EOBJ ) ||
+          ( Event::sceneFlags( questId, 17, 0 ) & INVIS_EOBJ ) )
+        return failed( __LINE__ );
+      scene( 10 ); // a late ending cannot consume the opening
+      if( !intro->acceptsReturn( 1 ) )
+        return failed( __LINE__ );
+    }
+    const bool recordedIntro = classBattle || battleId == 18 || battleId == 16 || battleId == 76 || battleId == 107 || battleId == 109 ||
                                battleId == 112 || battleId == 114 || battleId == 115 || battleId == 134;
     if( gladiator || ( !waves.empty() && !recordedIntro ) )
       events.checkEvent( *pPlayer, director );
@@ -202,6 +217,73 @@ namespace Sapphire::World::Tests
       return true;
     };
     advance();
+    if( battleId == 18 && !wipe )
+    {
+      auto boss = actor( 3872242 );
+      if( !boss )
+        return failed( __LINE__ );
+      const auto origin = boss->getPos();
+      const Common::Vector3 forward{ 0.f, 0.f, 3.f };
+      pPlayer->setPos( origin + forward, false );
+      pBattle->pushActor( pPlayer );
+      pPlayer->addInRangeActor( boss );
+      boss->addInRangeActor( pPlayer );
+      SimulationClock::Scope clock( now );
+      auto& tasks = Common::Service< Manager::TaskMgr >::ref();
+      uint64_t previousStart = 0;
+      for( unsigned turn = 0; turn < 5; ++turn )
+      {
+        const auto id = turn % 2 ? 482u : 445u;
+        pPlayer->setPos( origin + forward, false );
+        for( int tick = 0; tick < 32 && !boss->hasAction(); ++tick )
+        {
+          clock.advance( 500 );
+          advance( 500 );
+        }
+        if( previousStart && now < previousStart + 10000 )
+          return failed( __LINE__ );
+        previousStart = now;
+        auto cast = boss->getCurrentAction();
+        if( !cast || cast->isInterrupted() || cast->getId() != id || !cast->getCastTime() )
+          return failed( __LINE__ );
+        auto hits = [&]( Common::Vector3 position ) {
+          pPlayer->setPos( position, false );
+          std::vector< Entity::CharaPtr > affected;
+          cast->snapshotAffectedActors( affected );
+          return std::find( affected.begin(), affected.end(), pPlayer ) != affected.end();
+        };
+        if( hits( origin + Common::Vector3{ 0.f, 0.f, 15.f } ) ||
+            hits( origin - forward ) != ( id == 482 ) || !hits( origin + forward ) )
+          return failed( __LINE__ );
+        // Stand in the first circle and dodge the second. Both must
+        // finish through the actual action clock and free the next cleave.
+        const bool dodge = turn == 3;
+        if( dodge )
+          pPlayer->setPos( origin + Common::Vector3{ 0.f, 0.f, 15.f }, false );
+        const auto hp = pPlayer->getHp();
+        const auto displayed = cast->getDisplayedCastTime();
+        if( !displayed || displayed >= cast->getCastTime() )
+          return failed( __LINE__ );
+        clock.advance( displayed );
+        now += displayed;
+        boss->processActions();
+        if( !boss->hasAction() || cast->isInterrupted() )
+          return failed( __LINE__ );
+        const auto remaining = cast->getCastTime() - displayed + 1;
+        clock.advance( remaining );
+        now += remaining;
+        boss->processActions();
+        tasks.update( now );
+        clock.advance( 2000 );
+        now += 2000;
+        tasks.update( now );
+        if( boss->hasAction() || boss->isFacingLocked() || cast->isInterrupted() ||
+            ( dodge ? pPlayer->getHp() != hp : pPlayer->getHp() >= hp ) )
+          return failed( __LINE__ );
+        pPlayer->setHp( 100 );
+      }
+      Logger::info( "Clay golem opening, three True Grit hits, Plaincracker hit, dodge and recovery passed" );
+    }
     // Heavensward fixtures alternate layout groups with objective (0) and HP (1) gates.
     if( battleId == 102 || battleId == 103 || battleId == 110 || battleId == 113 ||
         ( battleId >= 116 && battleId <= 133 ) || ( battleId >= 135 && battleId <= 147 ) || battleId == 150 )
@@ -836,6 +918,7 @@ namespace Sapphire::World::Tests
       auto pBruce = actor( 3977801 );
       auto pEnemy = actor( 3977803 );
       if( !pBruce || !pEnemy || pEnemy->getMaxHp() != 160 || pEnemy->hateListGetHighest() != pPlayer ||
+          pBruce->hasFlag( Entity::AutoAttackDisabled ) || !pBruce->hateListHasActor( pEnemy ) ||
           actor( 3977807 ) || actor( 3983981 ) )
         return failed( __LINE__ );
       pPlayer->setHp( 40 );
@@ -855,12 +938,90 @@ namespace Sapphire::World::Tests
             !defeat( { 3977803, 3977804, 3977805 } ) )
           return failed( __LINE__ );
         advance();
-        if( actor( 3983981 ) || !defeat( { 3977807, 3977808, 3977809 } ) )
+        if( actor( 3983981 ) || !actor( 3977807 ) || !pBruce->hateListHasActor( actor( 3977807 ) ) ||
+            !defeat( { 3977807, 3977808, 3977809 } ) )
           return failed( __LINE__ );
         advance();
-        if( !actor( 3983981 ) || actor( 3983981 )->getMaxHp() != 780 || !defeat( { 3983981 } ) )
+        auto captain = actor( 3983981 );
+        if( !captain || captain->getMaxHp() != 780 || !pBruce->hateListHasActor( captain ) )
           return failed( __LINE__ );
+        pPlayer->setHp( 100 );
+        const auto origin = captain->getPos();
+        const Common::Vector3 forward{ 2.f, 0.f, 0.f };
+        pPlayer->setPos( origin + forward, false );
+        pBattle->pushActor( pPlayer );
+        pPlayer->addInRangeActor( captain );
+        captain->addInRangeActor( pPlayer );
+        SimulationClock::Scope clock( now );
+        auto& tasks = Common::Service< Manager::TaskMgr >::ref();
+        for( unsigned turn = 0; turn < 3; ++turn )
+        {
+          pPlayer->setPos( origin + forward, false );
+          for( int tick = 0; tick < 32 && !captain->hasAction(); ++tick )
+          {
+            clock.advance( 500 );
+            advance( 500 );
+          }
+          auto cast = captain->getCurrentAction();
+          if( !cast || cast->getId() != 866 || !cast->getCastTime() ||
+              !cast->coversPosition( origin + forward ) || cast->coversPosition( origin - forward ) )
+            return failed( __LINE__ );
+          if( turn == 1 )
+            pPlayer->setPos( origin - forward, false );
+          const auto hp = pPlayer->getHp();
+          for( auto delta : { cast->getDisplayedCastTime(), cast->getCastTime() - cast->getDisplayedCastTime() + 1u } )
+          {
+            clock.advance( delta );
+            now += delta;
+            captain->processActions();
+          }
+          tasks.update( now );
+          clock.advance( 2000 );
+          now += 2000;
+          tasks.update( now );
+          if( captain->hasAction() || captain->isFacingLocked() || cast->isInterrupted() ||
+              ( turn == 1 ? pPlayer->getHp() != hp : pPlayer->getHp() >= hp ) )
+            return failed( __LINE__ );
+          pPlayer->setHp( 100 );
+        }
+        // Step real AI after the last hit. Moving just outside the box
+        // should draw a pursuit, followed by ordinary melee from both sides.
+        auto nav = pBattle->getNaviProvider();
+        if( !nav )
+          return failed( __LINE__ );
+        pBruce->setCurrentAction( nullptr );
+        captain->addInRangeActor( pBruce );
+        pBruce->addInRangeActor( captain );
+        const auto hp = pPlayer->getHp();
+        const auto enemyHp = captain->getHp();
+        pPlayer->setPos( origin + Common::Vector3{ 0.f, 0.f, 3.25f + captain->getRadius() }, false );
+        for( unsigned tick = 0; tick < 120; ++tick )
+        {
+          clock.advance( 100 );
+          now += 100;
+          nav->update( 0.1f );
+          captain->update( now );
+          pBruce->update( now );
+          tasks.update( now );
+          if( pPlayer->getHp() < hp && captain->getHp() < enemyHp &&
+              Common::Util::distance( captain->getPos(), pPlayer->getPos() ) <= captain->getRadius() + 3.f )
+            break;
+        }
+        Logger::info( "Bruce and captain melee: player {} to {}, captain {} to {}, distance {}, Bruce distance {}",
+                      hp, pPlayer->getHp(), enemyHp, captain->getHp(),
+                      Common::Util::distance( captain->getPos(), pPlayer->getPos() ),
+                      Common::Util::distance( pBruce->getPos(), captain->getPos() ) );
+        if( pPlayer->getHp() >= hp || captain->getHp() >= enemyHp ||
+            Common::Util::distance( captain->getPos(), pPlayer->getPos() ) > captain->getRadius() + 3.f )
+          return failed( __LINE__ );
+        captain->setHp( 0 );
         advance();
+        advance(); // First tick of the victory schedule.
+        advance( 2000 );
+        if( pBattle->getState() != Event::Director::DutyInProgress || captain->isAlive() )
+          return failed( __LINE__ );
+        advance( 600 );
+        Logger::info( "Bruce wave engagement and Cure, Heartstopper hit/dodge/recast and captain KO delay passed" );
       }
     }
     else if( spirithold )
@@ -1181,8 +1342,31 @@ namespace Sapphire::World::Tests
     {
       if( pBattle->getState() != Event::Director::DutyFinished || !pPlayer->getEvent( director ) )
         return failed( __LINE__ );
-      if( ( waves.empty() && !recordedIntro ) || classBattle || battleId == 16 || battleId == 107 || battleId == 114 || battleId == 134 )
+      // Check both rendered endings and dialogue scenes. The banner must
+      // return first, and the quest must wait for the ending to finish.
+      uint16_t ending = 0;
+      switch( battleId )
+      {
+        case 15: ending = 9; break; // Spirithold Broken
+        case 18: ending = 10; break; // Way Down in the Hole
+        case 44: ending = 5; break; // Into a Copper Hell
+        case 45: ending = 7; break; // Lord of the Inferno
+        case 51: ending = 5; break; // Over the Rails
+        case 71: ending = 10; break; // Five Easy Pieces
+        case 85: ending = 13; break; // The Beast Within
+        case 110: ending = 9; break; // Close Encounters of the VIth Kind
+        case 146: ending = 5; break; // Our Answer
+      }
+      if( !pPlayer->getEvent( director )->acceptsReturn( 60001 ) )
+        return failed( __LINE__ );
+      if( ending || ( waves.empty() && !recordedIntro ) || classBattle || battleId == 16 || battleId == 107 || battleId == 114 || battleId == 134 )
         scene( 60001 );
+      if( ending )
+      {
+        auto event = pPlayer->getEvent( director );
+        if( !event || !event->acceptsReturn( ending ) || !event->isCutscene() || quest.getSeq() != entry )
+          return failed( __LINE__ );
+      }
       // Exercise the completion callback without queuing a world transfer for the test player.
       if( !pPlayer->getEvent( director ) || !scripts.onDutyComplete( *pBattle, *pPlayer ) || quest.getSeq() != ( expectedSequence ? expectedSequence : entry + 1 ) )
         return failed( __LINE__ );
@@ -1190,7 +1374,7 @@ namespace Sapphire::World::Tests
         return failed( __LINE__ );
       events.eventFinish( *pPlayer, director, 1 );
     }
-    if( ( battleId == 61 || battleId == 71 ) && !wipe )
+    if( ( battleId == 18 || battleId == 61 || battleId == 71 ) && !wipe )
       pBattle->removeActor( pPlayer );
     else
       pBattle->onLeaveTerritory( *pPlayer );
@@ -1871,6 +2055,220 @@ namespace Sapphire::World::Tests
       return true;
     };
     {
+      struct Reception { uint32_t intro, layout; };
+      const Reception guilds[] = {
+        { 65637, 5013509 }, { 65713, 3279279 }, { 65714, 2360563 }, { 65715, 1673096 },
+        { 65716, 1141271 }, { 65717, 1141208 }, { 65718, 1161195 }, { 65719, 3642535 },
+        { 65720, 1141127 }, { 65721, 1673109 }, { 65722, 1673110 }, { 65723, 3643124 },
+        { 65724, 1143829 }, { 65725, 3643128 }, { 65726, 3643126 }, { 65727, 1673086 },
+        { 65728, 3643127 }, { 65729, 1143529 }, { 65987, 1673275 }, { 66670, 2470138 }
+      };
+      auto player = Entity::make_Player();
+      player->setId( 0x1000000f );
+      player->setClassJob( Common::ClassJob::Gladiator );
+      player->setLevel( 9 );
+      player->initInventory();
+      player->setLoadingComplete( true );
+      for( auto [ intro, layout ] : guilds )
+      {
+        if( !enter( *player, layout ) )
+          return false;
+        for( int attempt = 0; attempt < 2; ++attempt )
+          if( !talk( *player, layout, intro ) || !answer( *player, intro, 0, 1 ) ||
+              player->isQuestCompleted( intro ) || player->hasQuest( intro ) || player->getEventCount() )
+          {
+            Logger::error( "Guild introduction {} bypassed or missed locked dialogue", intro );
+            return false;
+          }
+      }
+
+      // A stale completion on an old save must not unlock enrollment either.
+      player->setLevel( 10 );
+      for( auto [ id, layout ] : { Reception{ 66144, 3643124 }, Reception{ 66133, 3643127 }, Reception{ 66070, 3643128 } } )
+      {
+        auto row = exd.getRow< Excel::Quest >( id );
+        if( !row || !enter( *player, layout ) )
+          return false;
+        player->updateQuestsCompleted( row->data().PrevQuest[ 0 ] );
+        if( maps.canAcceptQuest( *player, id, row->data() ) || talk( *player, layout, id ) || player->hasQuest( id ) )
+          return false;
+      }
+      player->updateQuestsCompleted( 65797 ); // Ul'dah's Most Wanted, starting Gladiator route.
+      if( !player->hasReward( Common::UnlockEntry::GearSets ) ||
+          !enter( *player, 3643126 ) || !talk( *player, 3643126, 65726 ) ||
+          !answer( *player, 65726, 0, 1 ) || !player->isQuestCompleted( 65726 ) )
+      {
+        Logger::error( "Guild introduction failed after the level 10 Gladiator quest, Gear Sets = {}",
+                       player->hasReward( Common::UnlockEntry::GearSets ) );
+        return false;
+      }
+      if( !enter( *player, 3643124 ) || !talk( *player, 3643124, 66144 ) ||
+          !answer( *player, 66144, 0, 1 ) || !player->hasQuest( 66144 ) )
+      {
+        Logger::error( "Goldsmith enrollment failed after unlocking Gear Sets" );
+        return false;
+      }
+      player->removeQuest( static_cast< uint16_t >( 66144 ) );
+      Logger::info( "20 locked guild conversations, stale enrollment and Gear Sets unlock passed" );
+    }
+    for( uint32_t id : { 65797u, 65824u } )
+    {
+      auto player = Entity::make_Player();
+      player->setId( 0x1000000f );
+      player->setClassJob( Common::ClassJob::Gladiator );
+      player->setLevel( 10 );
+      player->initInventory();
+      player->setLoadingComplete( true );
+      auto& quest = player->getQuestByIndex( 0 );
+      quest = Quest( static_cast< uint16_t >( id ), 4, 0 );
+      constexpr uint32_t bruce = 3978717;
+      const uint16_t scene = id == 65797 ? 7 : 8;
+      if( !enter( *player, bruce ) )
+        return false;
+      for( int attempt = 0; attempt < 2; ++attempt )
+        if( !talk( *player, bruce, id ) || !answer( *player, id, scene, 0 ) ||
+            quest.getSeq() != 4 || player->getEvent( id ) )
+        {
+          Logger::error( "Bruce optional dialogue failed on quest {}", id );
+          return false;
+        }
+      quest.setSeq( 5 );
+      if( !talk( *player, bruce, id ) || !answer( *player, id, scene + 1, 0 ) || quest.getSeq() != 255 )
+        return false;
+      Logger::info( "Bruce optional and post-battle dialogue passed for {}", id );
+    }
+    for( unsigned first : { 0u, 1u } )
+    {
+      constexpr uint32_t id = 65792, merchant = 3968832;
+      constexpr uint32_t sacks[] = { 3972501, 3972503 }, actors[] = { 3968834, 4148249 };
+      auto player = Entity::make_Player();
+      player->setId( 0x1000000f );
+      player->setClassJob( Common::ClassJob::Gladiator );
+      player->setLevel( 5 );
+      player->initInventory();
+      player->setLoadingComplete( true );
+      auto& quest = player->getQuestByIndex( 0 );
+      quest = Quest( static_cast< uint16_t >( id ), 5, 0 );
+      auto failed = [&]( int line ) {
+        Logger::error( "Caravan Sack order {} seq {} failed at {}", first, quest.getSeq(), line );
+        return false;
+      };
+      quest.setBitFlag8( first + 1, true );
+      if( !enter( *player, merchant ) || !talk( *player, merchant, id ) ||
+          !answer( *player, id, 28, 0 ) || quest.getSeq() != 6 || quest.getUI8F() )
+        return failed( __LINE__ );
+      auto zone = territories.getTerritoryByGuId( player->getTerritoryId() );
+      // A saved emote bit or abandoned ambush must not hide an unearned sack.
+      quest.setBitFlag8( first + 1, true );
+      if( quest.getClientQuestData().c.UI8F )
+        return failed( __LINE__ );
+      for( unsigned site : { first, 1u - first } )
+      {
+        const auto layout = sacks[ site ];
+        const auto scene = 32 + site * 2;
+        if( !enter( *player, layout ) )
+          return failed( __LINE__ );
+        auto gather = [&]( bool cancel = false ) {
+          if( !talk( *player, layout, id ) || !player->getCurrentAction() || player->getCurrentAction()->getId() != 6 )
+            return false;
+          player->getCurrentAction()->execute();
+          player->setCurrentAction( nullptr );
+          events.checkEvent( *player, id );
+          if( !answer( *player, id, scene, 0 ) )
+            return false;
+          if( !cancel )
+            return answer( *player, id, scene + 1, 0 );
+          events.handleReturnEventScene( *player, id, scene + 1, Common::EVENT_SCENE_ERROR_USER_CANCEL, 0, {} );
+          return !player->getEvent( id );
+        };
+        auto enemy = [&] { return zone->getActiveBNpcByLayoutIdAndTriggerOwner( actors[ site ], player->getId() ); };
+        if( !gather( true ) || enemy() || !gather() || !enemy() )
+          return failed( __LINE__ );
+        auto mob = enemy();
+        if( site == first )
+        {
+          if( !gather() || enemy() != mob || quest.getClientQuestData().c.UI8F )
+            return failed( __LINE__ );
+          mob->hateListClear();
+          zone->removeActor( mob );
+          if( !gather() || !enemy() || enemy() == mob )
+            return failed( __LINE__ );
+          mob = enemy();
+        }
+        scripts.onBNpcKill( { *player, *mob } );
+        scripts.onBNpcKill( { *player, *mob } );
+        mob->hateListClear();
+        zone->removeActor( mob );
+        if( site == first )
+        {
+          const auto client = quest.getClientQuestData();
+          if( quest.getSeq() != 6 || client.b.UI8AH != 1 || client.b.UI8BL != 1 ||
+              client.c.UI8F != ( 0x80 >> site ) || talk( *player, layout, id ) )
+            return failed( __LINE__ );
+          if( !first )
+          {
+            // Old code wrote both interaction bits and the total to BH.
+            quest.setBitFlag8( 2, true );
+            quest.setUI8BH( 1 );
+            if( quest.getClientQuestData().c.UI8F != 0x80 || quest.getClientQuestData().b.UI8BH )
+              return failed( __LINE__ );
+          }
+        }
+      }
+      if( quest.getSeq() != 7 || quest.getClientQuestData().b.UI8BH != 2 || !enter( *player, merchant ) ||
+          !talk( *player, merchant, id ) || !answer( *player, id, 40, 1 ) ||
+          !answer( *player, id, 41, 0 ) || quest.getSeq() != 255 )
+        return failed( __LINE__ );
+      Logger::info( "Caravan Sack order {} passed retry, unique kills and merchant turn-in", first );
+    }
+    {
+      constexpr uint32_t id = 65856, wystan = 3815997;
+      auto player = Entity::make_Player();
+      player->setId( 0x1000000f );
+      player->setClassJob( Common::ClassJob::Gladiator );
+      player->setLevel( 9 );
+      player->setLoadingComplete( true );
+      player->initInventory();
+      auto& quest = player->getQuestByIndex( 0 );
+      quest = Quest( static_cast< uint16_t >( id ), 1, 0 );
+      auto failed = [&]( int line ) {
+        Logger::error( "Way Down in the Hole sequence {} failed at {}", quest.getSeq(), line );
+        return false;
+      };
+      if( !enter( *player, wystan ) || !talk( *player, wystan, id ) || !answer( *player, id, 2, 0 ) ||
+          quest.getSeq() != 2 || quest.getUI8CL() != 4 )
+        return failed( __LINE__ );
+      if( !talk( *player, 3841641, id ) || !answer( *player, id, 6, 0 ) || quest.getUI8CL() != 4 ||
+          player->getEventCount() )
+        return failed( __LINE__ );
+      struct Delivery { uint32_t layout; uint16_t scene; };
+      uint8_t left = 4;
+      for( auto [ layout, scene ] : { Delivery{ 3841641, 6 }, Delivery{ 3841645, 12 },
+                                     Delivery{ 3841638, 3 }, Delivery{ 3841642, 9 } } )
+      {
+        if( !talk( *player, layout, id ) || !answer( *player, id, scene, 1 ) ||
+            !answer( *player, id, scene + 1, 0 ) || quest.getUI8CL() != --left ||
+            quest.getClientQuestData().b.UI8CL != left || quest.getSeq() != ( left ? 2 : 3 ) || talk( *player, layout, id ) )
+          return failed( __LINE__ );
+        if( left && ( !talk( *player, wystan, id ) || !answer( *player, id, 15, 0 ) ||
+                     quest.getSeq() != 2 || quest.getUI8CL() != left ) )
+          return failed( __LINE__ );
+      }
+      if( !talk( *player, wystan, id ) || !answer( *player, id, 16, 0 ) || quest.getSeq() != 4 ||
+          !talk( *player, 3817007, id ) || !answer( *player, id, 17, 0 ) || quest.getSeq() != 4 )
+        return failed( __LINE__ );
+      quest.setSeq( 6 );
+      if( !talk( *player, wystan, id ) )
+        return failed( __LINE__ );
+      auto cue = player->getEvent( 66636 );
+      if( !cue || cue->getActorId() != wystan || !cue->acceptsReturn( 22 ) ||
+          answer( *player, id, 27, 0 ) || !answer( *player, 66636, 22, 0 ) ||
+          player->getEvent( 66636 ) || quest.getSeq() != 6 || player->hasQuest( static_cast< uint16_t >( 66636 ) ) ||
+          !answer( *player, id, 27, 0 ) || quest.getSeq() != 255 || player->getEventCount() )
+        return failed( __LINE__ );
+      Logger::info( "Way Down in the Hole passed cookie trades, cancellation, reminder, ruins and Wystan turn before rescue dialogue" );
+    }
+    {
       constexpr uint32_t id = 66079, monument = 4081044;
       auto player = Entity::make_Player();
       player->setId( 0x1000000f );
@@ -2299,8 +2697,8 @@ namespace Sapphire::World::Tests
     // Unlocking jobs on fresh in-memory players must not create any more.
     auto transientClassCount = []() -> int {
       auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-      auto rows = db.query( "SELECT COUNT(*) FROM characlass WHERE CharacterId = 0" );
-      return rows && rows->next() ? static_cast< int >( rows->getUInt( 1 ) ) : -1;
+      auto row = db.queryOne( "SELECT COUNT(*) FROM characlass WHERE CharacterId = 0" );
+      return row ? static_cast< int >( row->get< uint32_t >( 1 ) ) : -1;
     };
     const auto initialClasses = transientClassCount();
     if( initialClasses < 0 )
@@ -3843,7 +4241,7 @@ namespace Sapphire::World::Tests
     warps.finishWarp( *pPlayer );
     pPlayer->setIsLogin( false );
     Network::Packets::WorldPackets::Server::ConditionPacket snapshot( *pPlayer );
-    if( pPlayer->hasCondition( Flag::BetweenAreas ) || ( snapshot.data().flags[ 4 ] & 0x20 ) )
+    if( pPlayer->hasCondition( Flag::BetweenAreas ) || ( snapshot.data().conditionFlags[ 4 ] & 0x20 ) )
     {
       Logger::error( "FINISH_LOADING left condition 37 set after SetLanguage during login" );
       return false;
@@ -4011,7 +4409,7 @@ namespace Sapphire::World::Tests
         player->getCurrency( Common::CurrencyType::Gil ) == gilAfter;
     // Keep the unassigned test inventory empty for subsequent shop fixtures.
     auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-    std::vector< ItemPtr > created{ sword, legs, player->getItemAt( Common::Currency, 0 ) };
+    std::vector< ItemPtr > created{ sword, legs };
     for( const auto& [ slot, item ] : starter )
       created.push_back( item );
     bool stored = true;
@@ -4022,8 +4420,8 @@ namespace Sapphire::World::Tests
         return false;
       auto saved = items.loadItem( item->getUId() );
       stored &= saved && saved->getId() == item->getId();
-      db.directExecute( "DELETE FROM charaglobalitem WHERE CharacterId = 0 AND catalogId = " +
-                        std::to_string( item->getId() ) + " AND itemId = " + std::to_string( item->getUId() ) );
+      db.execute( "DELETE FROM charaglobalitem WHERE CharacterId = 0 AND catalogId = " +
+                  std::to_string( item->getId() ) + " AND itemId = " + std::to_string( item->getUId() ) );
     }
     return passed && stored;
   }
@@ -4107,20 +4505,19 @@ namespace Sapphire::World::Tests
     events.handleReturnEventScene( *player, id, 3, 0, 2, { 1, 5824 } );
     auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
     // Sapphire retires consumed items with a soft delete.
-    auto traded = db.query( "SELECT deleted FROM charaglobalitem WHERE CharacterId = 0 AND catalogId = 4552 AND itemId = " +
-                            std::to_string( handUid ) );
+    auto traded = db.queryOne( "SELECT deleted FROM charaglobalitem WHERE CharacterId = 0 AND catalogId = 4552 AND itemId = " +
+                                std::to_string( handUid ) );
     const bool passed = consumed && player->isQuestCompleted( id ) && !player->hasQuest( id ) &&
         !player->getEventCount() && !player->getItemAt( Common::HandIn, 0 ) && bagStacks() == 1 &&
         bagAfter->getUId() == bagUid && bagAfter->getStackSize() == 1 &&
         player->getCurrentExp() == xpAfter && xpAfter == xp + OfflineRules::scale( 892, OfflineRules::get().questExp ) &&
         player->getCurrency( Common::CurrencyType::Gil ) == gil && reward &&
         shards && shards->getId() == 2 && shards->getStackSize() == 19 &&
-        traded && traded->next() && traded->getUInt( 1 ) == 1;
-    traded.reset();
+        traded && traded->get< uint32_t >( 1 ) == 1;
     for( auto item : { bagAfter, handItem, shards, reward } )
       if( item )
-        db.directExecute( "DELETE FROM charaglobalitem WHERE CharacterId = 0 AND catalogId = " +
-                          std::to_string( item->getId() ) + " AND itemId = " + std::to_string( item->getUId() ) );
+        db.execute( "DELETE FROM charaglobalitem WHERE CharacterId = 0 AND catalogId = " +
+                    std::to_string( item->getId() ) + " AND itemId = " + std::to_string( item->getUId() ) );
     return passed;
   }
 
@@ -4513,15 +4910,6 @@ namespace Sapphire::World::Tests
         break;
       }
     }
-    // The test player has no persistent inventory. Remove the gil item
-    // created by addCurrency so the next inventory fixture starts empty.
-    if( auto gil = player->getItemAt( Common::Currency, 0 ) )
-    {
-      // deleteItemDb only marks a row deleted. Shop tests require zero rows.
-      auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-      db.directExecute( "DELETE FROM charaglobalitem WHERE CharacterId = 0 AND catalogId = 1 AND itemId = " +
-                        std::to_string( gil->getUId() ) );
-    }
     if( !passed )
       return false;
     Logger::info( "Gridania and Limsa quest EXP matched adjusted reward levels at {}%", rate );
@@ -4572,8 +4960,8 @@ namespace Sapphire::World::Tests
     if( !ring || ring->getId() != 4423 )
       return false;
     auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-    db.directExecute( "DELETE FROM charaglobalitem WHERE CharacterId = 0 AND catalogId = 4423 AND itemId = " +
-                      std::to_string( ring->getUId() ) );
+    db.execute( "DELETE FROM charaglobalitem WHERE CharacterId = 0 AND catalogId = 4423 AND itemId = " +
+                std::to_string( ring->getUId() ) );
     if( !answer( opening, 1, false ) ||
         actor->isOccupiedByEvent() || actor->getOpeningSequence() != 1 ||
         !enter() || !answer( opening, 40, false ) || actor->getEventCount() )
