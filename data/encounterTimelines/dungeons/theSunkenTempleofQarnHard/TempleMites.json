@@ -1,0 +1,43 @@
+{
+  "version": 31,
+  "key": "TempleMites",
+  "name": "TempleMites",
+  "arena": {
+    "type": "cylinder",
+    "center": [
+      63,
+      -41,
+      -55
+    ],
+    "radius": 30,
+    "height": 23
+  },
+  "completion": {
+    "type": "allRequiredDefeated"
+  },
+  "linkParticipants": true,
+  "lockout": {
+    "enabled": false,
+    "delayMs": 15000,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {"id": 1, "name": "Enemy1", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002642, "hp": 10419, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 2, "name": "Enemy2", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002643, "hp": 10419, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 3, "name": "Enemy3", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002644, "hp": 12744, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []}
+  ],
+  "actions": [
+    {"nameId": 3054, "baseId": 3246, "actionId": 3256, "initialDelayMs": 12400, "cooldownMs": 16400, "range": 3, "fallbackPotency": 115},
+    {"nameId": 3055, "baseId": 3247, "actionId": 410, "initialDelayMs": 12200, "cooldownMs": 30100, "range": 25, "fallbackPotency": 60}
+  ],
+  "combatProfiles": [
+    {"nameId": 3054, "baseId": 3246, "autoAttackId": 870, "intervalMs": 3000, "range": 3},
+    {"nameId": 3055, "baseId": 3247, "autoAttackId": 870, "intervalMs": 3000, "range": 3}
+  ]
+}

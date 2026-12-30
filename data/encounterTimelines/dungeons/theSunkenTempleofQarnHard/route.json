@@ -1,8 +1,46 @@
 {
   "steps": [
     {
-      "objects": [
-        "Shortcut"
+      "encounter": "BelahdianKnights",
+      "destination": [
+        -90,
+        -12,
+        -59
+      ],
+      "checkpoint": [
+        -90,
+        -12,
+        -59
+      ]
+    },
+    {
+      "encounter": "CrackedFacer",
+      "open": [
+        "unknown_0",
+        "Lockeddoor"
+      ],
+      "destination": [
+        -46,
+        -18,
+        0
+      ],
+      "checkpoint": [
+        -46,
+        -18,
+        0
+      ]
+    },
+    {
+      "encounter": "TempleFoxes",
+      "open": [
+        "unknown_1"
+      ]
+    },
+    {
+      "encounter": "Camptotaur",
+      "open": [
+        "unknown_2",
+        "sgvf_w_lvd_b0118"
       ],
       "destination": [
         -33,
@@ -18,6 +56,72 @@
     {
       "encounter": "DamagedAdjudicator",
       "sequence": 1,
+      "open": [
+        "sgvf_w_lvd_b0118_1"
+      ],
+      "destination": [
+        52,
+        -41,
+        -57
+      ],
+      "checkpoint": [
+        52,
+        -41,
+        -57
+      ]
+    },
+    {
+      "encounter": "TempleMites",
+      "destination": [
+        48,
+        -50,
+        -9
+      ],
+      "checkpoint": [
+        48,
+        -50,
+        -9
+      ]
+    },
+    {
+      "encounter": "FirstHead",
+      "open": [
+        "sgvf_w1d8_b0492"
+      ],
+      "destination": [
+        55,
+        -39,
+        58
+      ],
+      "checkpoint": [
+        55,
+        -39,
+        58
+      ]
+    },
+    {
+      "encounter": "DesertVipers",
+      "open": [
+        "Lockeddoor_1"
+      ],
+      "destination": [
+        183,
+        -45,
+        0
+      ],
+      "checkpoint": [
+        183,
+        -45,
+        0
+      ]
+    },
+    {
+      "encounter": "SecondHead",
+      "open": [
+        "sgvf_w1d8_b0492_1",
+        "unknown_5",
+        "sgvf_w_lvd_b0118_3"
+      ],
       "destination": [
         229,
         -4,
@@ -32,6 +136,122 @@
     {
       "encounter": "SabotenderEmperatriz",
       "sequence": 2,
+      "open": [
+        "sgvf_w_lvd_b0118_2"
+      ],
+      "destination": [
+        197,
+        -4,
+        -74
+      ],
+      "checkpoint": [
+        197,
+        -4,
+        -74
+      ]
+    },
+    {
+      "encounter": "TombRaiders",
+      "open": [
+        "unknown_7"
+      ],
+      "destination": [
+        -41,
+        -19,
+        -55
+      ],
+      "checkpoint": [
+        -41,
+        -19,
+        -55
+      ]
+    },
+    {
+      "encounter": "TempleMummies",
+      "open": [
+        "unknown_8",
+        "unknown_9"
+      ],
+      "destination": [
+        0,
+        -19,
+        -38
+      ],
+      "checkpoint": [
+        0,
+        -19,
+        -38
+      ]
+    },
+    {
+      "encounter": "BurialChamber",
+      "open": [
+        "unknown_10",
+        "unknown_11"
+      ],
+      "destination": [
+        33,
+        -19,
+        2
+      ],
+      "checkpoint": [
+        33,
+        -19,
+        2
+      ]
+    },
+    {
+      "encounter": "QarnGuardian"
+    },
+    {
+      "objects": [
+        "Magickedpedestal"
+      ],
+      "open": [
+        "unknown_13"
+      ],
+      "destination": [
+        70,
+        -18,
+        30
+      ],
+      "checkpoint": [
+        70,
+        -18,
+        30
+      ]
+    },
+    {
+      "encounter": "SouthKnights"
+    },
+    {
+      "objects": [
+        "Magickedpedestal_2"
+      ],
+      "open": [
+        "unknown_12"
+      ],
+      "destination": [
+        70,
+        -18,
+        -30
+      ],
+      "checkpoint": [
+        70,
+        -18,
+        -30
+      ]
+    },
+    {
+      "encounter": "NorthKnights"
+    },
+    {
+      "objects": [
+        "Magickedpedestal_1"
+      ],
+      "open": [
+        "sgpl_w1d8_b0118_boss_wall"
+      ],
       "destination": [
         105,
         -4,

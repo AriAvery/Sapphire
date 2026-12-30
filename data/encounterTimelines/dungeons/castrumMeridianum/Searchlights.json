@@ -48,18 +48,39 @@
       "triggers": [],
       "phases": [],
       "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "Npc4248336",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 4248336,
+      "hp": 8611,
+      "flags": ["NoRoam"],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
     }
   ],
   "eobjs": [],
   "actions": [
     {"nameId": 2107, "baseId": 1867, "actionId": 722, "initialDelayMs": 2500, "cooldownMs": 6500, "range": 4, "fallbackPotency": 85},
     {"nameId": 2105, "baseId": 1865, "actionId": 717, "initialDelayMs": 2500, "cooldownMs": 6500, "range": 4, "fallbackPotency": 85},
-    {"nameId": 2105, "baseId": 1865, "actionId": 10, "initialDelayMs": 1200, "cooldownMs": 90000, "range": 40, "targetSelf": true}
+    {"nameId": 2105, "baseId": 1865, "actionId": 10, "initialDelayMs": 1200, "cooldownMs": 90000, "range": 40, "targetSelf": true},
+    {"nameId": 2114, "baseId": 1881, "actionId": 717, "initialDelayMs": 2500, "cooldownMs": 6900, "range": 4},
+    {"nameId": 2114, "baseId": 1881, "actionId": 718, "initialDelayMs": 6000, "cooldownMs": 8300, "range": 4},
+    {"nameId": 2114, "baseId": 1881, "actionId": 10, "initialDelayMs": 1200, "cooldownMs": 90000, "range": 40, "targetSelf": true},
+    {"nameId": 2114, "baseId": 1881, "actionId": 17, "initialDelayMs": 9000, "cooldownMs": 90000, "range": 40, "targetSelf": true},
+    {"nameId": 2114, "baseId": 1881, "actionId": 20, "initialDelayMs": 14000, "cooldownMs": 90000, "range": 40, "targetSelf": true},
+    {"nameId": 2114, "baseId": 1881, "actionId": 403, "initialDelayMs": 19000, "cooldownMs": 90000, "range": 40, "targetSelf": true},
+    {"nameId": 2114, "baseId": 1881, "actionId": 404, "initialDelayMs": 24000, "cooldownMs": 90000, "range": 40, "targetSelf": true}
   ],
   "selectors": [],
   "mechanics": {},
   "combatProfiles": [
     {"nameId": 2107, "baseId": 1867, "autoAttackId": 871, "intervalMs": 3000, "range": 3},
-    {"nameId": 2105, "baseId": 1865, "autoAttackId": 870, "intervalMs": 3000, "range": 3}
+    {"nameId": 2105, "baseId": 1865, "autoAttackId": 870, "intervalMs": 3000, "range": 3},
+    {"nameId": 2114, "baseId": 1881, "autoAttackId": 870, "intervalMs": 3000, "range": 3}
   ]
 }

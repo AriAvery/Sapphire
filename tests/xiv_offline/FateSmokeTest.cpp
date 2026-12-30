@@ -265,7 +265,57 @@ namespace Sapphire::World::Manager
           {
             gatherer->setPos( node->second->getPos(), false );
             const auto time = now + n * collection->reuseSeconds * 1000ULL;
-            fate.collect( *gatherer, node->first, time );
+            if( id == 346 && n == 0 )
+            {
+              const auto& participant = fate.participants.at( gatherer->getId() );
+              const auto pos = node->second->getPos();
+              auto away = pos;
+              away.x += 8.f;
+              auto select = [&]( uint64_t target ) {
+                gatherer->changeTarget( target );
+                pRotation->updatePlayer( fate, *gatherer );
+                return gatherer->getCurrentAction();
+              };
+              auto idle = [&] {
+                return !gatherer->getCurrentAction() && !gatherer->getEventCount() && !gatherer->isOccupiedByEvent();
+              };
+
+              gatherer->setPos( away, false );
+              if( select( node->first ) || !idle() )
+                return false;
+              gatherer->setPos( pos, false );
+              auto action = select( node->first );
+              if( !action || action->getId() != 6 || action->getCastTime() != 2000 || participant.itemCount ||
+                  select( node->first ) != action )
+                return false;
+              action->interrupt();
+              gatherer->setCurrentAction( nullptr );
+              if( !idle() || select( node->first ) || participant.itemCount )
+                return false;
+
+              select( Common::INVALID_GAME_OBJECT_ID );
+              action = select( ( 1ULL << 32 ) | node->second->getInstanceId() );
+              if( !action )
+                return false;
+              gatherer->setPos( away, false );
+              action->execute();
+              gatherer->setCurrentAction( nullptr );
+              if( !idle() || participant.itemCount )
+                return false;
+
+              gatherer->setPos( pos, false );
+              select( Common::INVALID_GAME_OBJECT_ID );
+              action = select( node->first );
+              if( !action || participant.itemCount )
+                return false;
+              action->execute();
+              gatherer->setCurrentAction( nullptr );
+              if( !idle() || select( node->first ) || participant.itemCount != 1 || fate.progress )
+                return false;
+              Logger::info( "The Cores (346) ground pickup, interruption, distance recheck and retry passed" );
+            }
+            else
+              fate.collect( *gatherer, node->first, time );
             if( collection->reuseSeconds )
             {
               fate.collect( *gatherer, node->first, time + collection->reuseSeconds * 1000ULL - 1 );
@@ -1544,13 +1594,19 @@ namespace Sapphire::World::Manager
 
       const auto pNode = fate.objects.begin()->second;
       pPlayer->setPos( pNode->getPos(), false );
-      if( !talk( pNode->getId(), 4 ) )
+      eventMgr.eventStart( *pPlayer, pNode->getId(), Common::FATE_DIRECTOR_ID, Event::EventHandler::Talk, 0, 0 );
+      pMgr->onTalk( *pPlayer, pNode->getId() );
+      eventMgr.checkEvent( *pPlayer, Common::FATE_DIRECTOR_ID );
+      auto pAction = pPlayer->getCurrentAction();
+      auto pickup = pPlayer->getEvent( Common::FATE_DIRECTOR_ID );
+      if( !pickup || !pickup->isEventAction() || pickup->getActorId() != pNode->getId() ||
+          !pAction || pAction->getId() != 6 || pAction->getCastTime() != 2000 )
       {
         Logger::error( "Collection FATE {} smoke test failed at line {}", id, __LINE__ );
         return false;
       }
-      close( 4 );
-      pMgr->onCollect( *pPlayer, pNode->getId() );
+      pAction->execute();
+      pPlayer->setCurrentAction( nullptr );
       auto& participant = fate.participants.at( pPlayer->getId() );
       if( participant.itemCount != 1 || fate.progress )
       {

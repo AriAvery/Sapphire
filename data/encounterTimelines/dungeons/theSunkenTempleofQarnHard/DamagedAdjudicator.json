@@ -1,15 +1,15 @@
 {
   "version": 31,
   "key": "DamagedAdjudicator",
-  "name": "damaged adjudicator",
+  "name": "DamagedAdjudicator",
   "arena": {
     "type": "cylinder",
     "center": [
-      -45.3,
-      -51.01,
-      -1.24
+      -45,
+      -51,
+      -1
     ],
-    "radius": 37,
+    "radius": 35,
     "height": 23
   },
   "completion": {
@@ -28,24 +28,19 @@
   "selectors": [],
   "mechanics": {},
   "actors": [
-    {
-      "id": 1,
-      "name": "DamagedAdjudicator1",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 4893332,
-      "hp": 15000,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    }
+    {"id": 1, "name": "Enemy1", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 4893332, "hp": 339166, "flags": ["NoRoam", "Immobile"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 2, "name": "Enemy2", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002601, "hp": 10667, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 3, "name": "Enemy3", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002602, "hp": 10667, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 4, "name": "Enemy4", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002603, "hp": 10667, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 5, "name": "Enemy5", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002604, "hp": 2666, "flags": ["NoRoam"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true},
+    {"id": 6, "name": "Enemy6", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002605, "hp": 2666, "flags": ["NoRoam"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true},
+    {"id": 7, "name": "Enemy7", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002606, "hp": 2666, "flags": ["NoRoam"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true},
+    {"id": 8, "name": "Enemy8", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002607, "hp": 2666, "flags": ["NoRoam"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true},
+    {"id": 9, "name": "Enemy9", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 70002608, "hp": 2778, "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Untargetable", "Invincible"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []}
   ],
-  "actions": []
+  "actions": [],
+  "combatProfiles": [
+    {"nameId": 3065, "baseId": 3284, "autoAttackId": 872, "intervalMs": 3000, "range": 3},
+    {"nameId": 3070, "baseId": 3325, "autoAttackId": 870, "intervalMs": 3000, "range": 3}
+  ]
 }

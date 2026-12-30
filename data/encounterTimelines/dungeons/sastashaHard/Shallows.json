@@ -1,0 +1,44 @@
+{
+  "version": 31,
+  "key": "Shallows",
+  "name": "Shallows",
+  "arena": {
+    "type": "cylinder",
+    "center": [
+      318,
+      44,
+      -197
+    ],
+    "radius": 34,
+    "height": 23
+  },
+  "completion": {
+    "type": "allRequiredDefeated"
+  },
+  "linkParticipants": true,
+  "lockout": {
+    "enabled": false,
+    "delayMs": 15000,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {"id": 1, "name": "Enemy1", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002850, "hp": 12744, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 2, "name": "Enemy2", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002851, "hp": 12744, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 3, "name": "Enemy3", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002852, "hp": 10419, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []}
+  ],
+  "actions": [
+    {"nameId": 2997, "baseId": 3267, "actionId": 2481, "initialDelayMs": 11000, "cooldownMs": 15000, "range": 6, "fallbackPotency": 120, "targetSelf": true},
+    {"nameId": 2997, "baseId": 3267, "actionId": 2480, "initialDelayMs": 6500, "cooldownMs": 8900, "range": 4, "fallbackPotency": 125},
+    {"nameId": 2998, "baseId": 3268, "actionId": 381, "initialDelayMs": 18000, "cooldownMs": 18000, "range": 4, "fallbackPotency": 120, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 2997, "baseId": 3267, "autoAttackId": 870, "intervalMs": 3000, "range": 3},
+    {"nameId": 2998, "baseId": 3268, "autoAttackId": 872, "intervalMs": 3000, "range": 3}
+  ]
+}

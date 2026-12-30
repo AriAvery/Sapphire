@@ -1,0 +1,38 @@
+{
+  "version": 31,
+  "key": "Colossus",
+  "name": "The final defenses",
+  "arena": {"type": "cylinder", "center": [-57, 68, -41], "radius": 50, "height": 20},
+  "completion": {"type": "allRequiredDefeated"},
+  "linkParticipants": true,
+  "useEnemySkills": false,
+  "lockout": {"enabled": false, "delayMs": 15000, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "Npc4249646",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 4249646,
+      "hp": 25835,
+      "flags": ["NoRoam"],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "actions": [
+    {"nameId": 297, "baseId": 2249, "actionId": 1425, "initialDelayMs": 5600, "cooldownMs": 13400, "range": 6, "fallbackPotency": 135},
+    {"nameId": 297, "baseId": 2249, "actionId": 1426, "initialDelayMs": 9300, "cooldownMs": 11700, "range": 25, "fallbackPotency": 130, "target": "randomPlayer"},
+    {"nameId": 297, "baseId": 2249, "actionId": 1427, "initialDelayMs": 14900, "cooldownMs": 15200, "range": 30, "fallbackPotency": 145, "target": "randomPlayer"}
+  ],
+  "selectors": [],
+  "mechanics": {},
+  "combatProfiles": [
+    {"nameId": 297, "baseId": 2249, "autoAttackId": 870, "intervalMs": 3000, "range": 3}
+  ]
+}

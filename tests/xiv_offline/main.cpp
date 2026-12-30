@@ -81,6 +81,15 @@ namespace
   {
     using namespace Sapphire::World::Tests;
 
+    if( std::getenv( "XIV_TRAVEL_TEST_ONLY" ) )
+      return testTravel();
+
+    if( std::getenv( "XIV_ARR_LATE_TEST_ONLY" ) )
+      return testEncounterInstances();
+
+    if( std::getenv( "XIV_CASTRUM_TEST_ONLY" ) || std::getenv( "XIV_SASTASHA_HARD_TEST_ONLY" ) || std::getenv( "XIV_QARN_HARD_TEST_ONLY" ) )
+      return testEncounterInstances() && testParty( {} );
+
     if( std::getenv( "XIV_FATE_TEST_ONLY" ) )
     {
       auto shroud = Common::Service< Manager::TerritoryMgr >::ref().getTerritoryByTypeId( 148 );

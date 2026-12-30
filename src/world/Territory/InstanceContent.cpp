@@ -25,6 +25,7 @@
 #include "Event/EventHandler.h"
 
 #include "InstanceContent.h"
+#include "DutyVictory.h"
 #include "Dungeon.h"
 #include "Manager/PartyMgr.h"
 #include "ContentFinder/GuildhestRewards.h"
@@ -602,7 +603,10 @@ void Sapphire::InstanceContent::updateState( uint64_t tickCount )
             playerMgr().onExitInstance( *player );
       }
       else
+      {
+        sendDutyVictoryMovie();
         updateDutyClock( tickCount );
+      }
       break;
     }
 
@@ -1069,6 +1073,38 @@ void Sapphire::InstanceContent::sendDutyComplete()
         server.queueForPlayer( player->getCharacterId(), makeEventLogMessage( id, getDirectorId(), 2163,
                                { reward.BeginnerBonusExp, reward.BeginnerBonusGil } ) );
     }
+  }
+}
+
+bool Sapphire::InstanceContent::canViewDutyMovie( Entity::Player& player ) const
+{
+  const auto id = player.getId();
+  return isPlayerBound( id ) && !m_exitingPlayers.count( id ) && player.getTerritoryId() == getGuId() &&
+         player.isLoadingComplete() && !player.hasCondition( Common::PlayerCondition::BetweenAreas ) &&
+         !player.isOccupiedByEvent() && !player.getCurrentAction() && !player.getEventCount();
+}
+
+void Sapphire::InstanceContent::playDutyMovie( Entity::Player& player, uint32_t movie, uint32_t music, bool intro )
+{
+  auto& eventMgr = Common::Service< World::Manager::EventMgr >::ref();
+  eventMgr.eventStart( player, player.getId(), getDirectorId(), Event::EventHandler::GameProgress, 1, 1 );
+  eventMgr.playScene( player, getDirectorId(), 3, 0x08502403, { movie, 1, music, intro ? 1u : 0u } );
+}
+
+void Sapphire::InstanceContent::sendDutyVictoryMovie()
+{
+  // DutyComplete and the loot timer precede scene 3. Retry occupied viewers
+  // on subsequent ticks without replaying the ending for the rest of the party.
+  const auto movieId = World::dutyVictoryMovie( m_instanceContentId );
+  if( !movieId )
+    return;
+
+  for( const auto& [ id, player ] : m_playerMap )
+  {
+    if( !player || m_dutyVictoryMovieViewers.count( id ) || !canViewDutyMovie( *player ) )
+      continue;
+    m_dutyVictoryMovieViewers.insert( id );
+    playDutyMovie( *player, movieId, m_instanceConfiguration->data().ClearMusic, false );
   }
 }
 

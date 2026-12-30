@@ -81,7 +81,7 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
         m_data.GCSupplyClassLevel[ i ] = player.getLevelForClass(
           static_cast< Common::ClassJob >( static_cast< uint8_t >( Common::ClassJob::Carpenter ) + i ) );
 
-    //  memcpy( m_data.orchestrionMask, player.getOrchestrionBitmask(), sizeof( m_data.orchestrionMask ) );
+      std::copy_n( player.getOrchestrionBitmask().begin(), std::size( m_data.OrchestrionRolls ), m_data.OrchestrionRolls );
 
       memcpy( m_data.Companion, player.getMinionGuideBitmask().data(), sizeof( m_data.Companion ) );
 

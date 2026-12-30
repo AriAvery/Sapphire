@@ -1,0 +1,41 @@
+{
+  "version": 31,
+  "key": "Piranu",
+  "name": "Piranu",
+  "arena": {
+    "type": "cylinder",
+    "center": [
+      105,
+      14,
+      -68
+    ],
+    "radius": 34,
+    "height": 23
+  },
+  "completion": {
+    "type": "allRequiredDefeated"
+  },
+  "linkParticipants": true,
+  "lockout": {
+    "enabled": false,
+    "delayMs": 15000,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {"id": 1, "name": "Enemy1", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002861, "hp": 12744, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 2, "name": "Enemy2", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002862, "hp": 12744, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 3, "name": "Enemy3", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002863, "hp": 12744, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []}
+  ],
+  "actions": [
+    {"nameId": 3009, "baseId": 3279, "actionId": 2479, "initialDelayMs": 8500, "cooldownMs": 15500, "range": 4, "fallbackPotency": 120, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 3009, "baseId": 3279, "autoAttackId": 870, "intervalMs": 3000, "range": 3}
+  ]
+}

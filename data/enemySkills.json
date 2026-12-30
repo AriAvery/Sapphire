@@ -51,6 +51,16 @@
     "4812": {"name": "Dead or Alive", "potency": 105}
   },
   "effects": {
+    "607": {"name": "Defensive Maneuvers", "potency": 0, "statuses": [{"id": 151, "duration": 1800000, "caster": true, "modifiers": [{"modifier": "DamageBarrier", "value": 10}]}]},
+    "608": {"name": "Shred", "potency": 100, "statuses": [{"id": 2, "duration": 2000, "lock": true}]},
+    "609": {"name": "the Hand", "potency": 125},
+    "1425": {"name": "Grand Sword", "potency": 135},
+    "1426": {"name": "Magitek Ray", "potency": 130},
+    "1427": {"name": "Exhaust", "potency": 145},
+    "1431": {"name": "Photon Stream", "potency": 65},
+    "1432": {"name": "Magitek Cannon", "potency": 120},
+    "1440": {"name": "Dark Blizzard III", "potency": 85},
+    "1441": {"name": "Dark Fire III", "potency": 90},
     "2622": {"name": "Ram", "potency": 100},
     "2625": {"name": "Pungent Pirouette", "potency": 0, "statuses": [{"id": 18, "duration": 9000, "modifiers": [{"modifier": "TickDamage", "value": 25}]}]},
     "2627": {"name": "Pollen", "potency": 0, "statuses": [{"id": 19, "duration": 9000, "modifiers": [{"modifier": "TickDamage", "value": 30}]}]},
@@ -64,6 +74,7 @@
     "326": {"name": "Thunderstorm", "potency": 65, "statuses": [{"id": 17, "duration": 6000}]},
     "416": {"name": "Golden Tongue", "potency": 0, "statuses": [{"id": 57, "duration": 15000, "caster": true, "modifiers": [{"modifier": "DamageDealtPercent", "value": 10}]}]},
     "423": {"name": "Coming Storm", "potency": 0, "statuses": [{"id": 8, "duration": 15000, "caster": true, "modifiers": [{"modifier": "Haste", "value": 10}]}]},
+    "404": {"name": "Celeris", "potency": 0, "statuses": [{"id": 8, "duration": 15000, "caster": true, "modifiers": [{"modifier": "Haste", "value": 10}]}]},
     "477": {"name": "Gut Rip", "potency": 0, "statuses": [{"id": 65, "duration": 10000, "caster": true, "modifiers": [{"modifier": "CriticalHitPercent", "value": 20}]}]},
     "509": {"name": "Howl", "potency": 0, "statuses": [{"id": 53, "duration": 15000, "caster": true, "modifiers": [{"modifier": "DamageDealtPercent", "value": 10}]}]},
     "538": {"name": "Overheat", "potency": 0, "statuses": [{"id": 203, "duration": 10000, "caster": true, "modifiers": [{"modifier": "DamageDealtPercent", "value": 10}]}]},
@@ -891,6 +902,17 @@
     {"territory": 180, "nameId": 2521, "baseId": 757, "enemy": "elite bedesman", "minLevel": 49, "maxLevel": 49, "skills": [{"actionId": 554, "range": 25, "initialDelayMs": 4000, "cooldownMs": 15000}]},
     {"territory": 180, "nameId": 2522, "baseId": 2838, "enemy": "U'Ghamaro golem", "minLevel": 49, "maxLevel": 49, "skills": [{"actionId": 483, "range": 8, "initialDelayMs": 3000, "cooldownMs": 18000}, {"actionId": 444, "range": 6, "initialDelayMs": 8000, "cooldownMs": 18000}, {"actionId": 482, "range": 6, "initialDelayMs": 13000, "cooldownMs": 22000}]},
     {"territory": 180, "nameId": 2528, "baseId": 2833, "enemy": "bomb incubator", "minLevel": 44, "maxLevel": 44, "autoAttackId": 0, "combatRange": 35, "stationary": true, "skills": [{"actionId": 2137, "range": 40, "initialDelayMs": 1500, "cooldownMs": 16000}]},
-    {"territory": 180, "nameId": 2529, "baseId": 2834, "enemy": "prototype bomb incubator", "minLevel": 48, "maxLevel": 48, "autoAttackId": 0, "combatRange": 35, "stationary": true, "skills": [{"actionId": 2137, "range": 40, "initialDelayMs": 1500, "cooldownMs": 16000}]}
+    {"territory": 180, "nameId": 2529, "baseId": 2834, "enemy": "prototype bomb incubator", "minLevel": 48, "maxLevel": 48, "autoAttackId": 0, "combatRange": 35, "stationary": true, "skills": [{"actionId": 2137, "range": 40, "initialDelayMs": 1500, "cooldownMs": 16000}]},
+    {"territory": 217, "nameId": 2105, "baseId": 1865, "enemy": "8th cohort hoplomachus", "minLevel": 50, "maxLevel": 50, "autoAttackId": 870, "combatRange": 3, "skills": [{"actionId": 717, "range": 4, "initialDelayMs": 2500, "cooldownMs": 6600}, {"actionId": 10, "range": 40, "initialDelayMs": 1200, "cooldownMs": 90000}]},
+    {"territory": 217, "nameId": 2106, "baseId": 1866, "enemy": "8th cohort laquearius", "minLevel": 50, "maxLevel": 50, "autoAttackId": 870, "combatRange": 3, "skills": [{"actionId": 720, "range": 6, "initialDelayMs": 3500, "cooldownMs": 6500}]},
+    {"territory": 217, "nameId": 2107, "baseId": 1867, "enemy": "8th cohort eques", "minLevel": 50, "maxLevel": 50, "autoAttackId": 871, "combatRange": 3, "skills": [{"actionId": 722, "range": 4, "initialDelayMs": 2500, "cooldownMs": 6600}]},
+    {"territory": 217, "nameId": 2120, "baseId": 1867, "enemy": "7th cohort eques", "minLevel": 50, "maxLevel": 50, "autoAttackId": 871, "combatRange": 3, "skills": [{"actionId": 722, "range": 4, "initialDelayMs": 2500, "cooldownMs": 6600}]},
+    {"territory": 217, "nameId": 2109, "baseId": 1869, "enemy": "8th cohort signifer", "minLevel": 50, "maxLevel": 50, "autoAttackId": 0, "combatRange": 18, "skills": [{"actionId": 968, "range": 25, "initialDelayMs": 1000, "cooldownMs": 3500}, {"actionId": 1441, "range": 25, "initialDelayMs": 7800, "cooldownMs": 20000}, {"actionId": 1440, "range": 25, "initialDelayMs": 14300, "cooldownMs": 23000}]},
+    {"territory": 217, "nameId": 2110, "baseId": 1870, "enemy": "8th cohort sagittarius", "minLevel": 50, "maxLevel": 50, "autoAttackId": 873, "combatRange": 18, "skills": [{"actionId": 100, "range": 25, "initialDelayMs": 3500, "cooldownMs": 8600}, {"actionId": 113, "range": 25, "initialDelayMs": 1100, "cooldownMs": 7200}]},
+    {"territory": 217, "nameId": 2111, "baseId": 1871, "enemy": "8th cohort medicus", "minLevel": 50, "maxLevel": 50, "autoAttackId": 0, "combatRange": 18, "skills": [{"actionId": 969, "range": 25, "initialDelayMs": 1000, "cooldownMs": 3300}, {"actionId": 120, "range": 30, "initialDelayMs": 2200, "cooldownMs": 4600}]},
+    {"territory": 217, "nameId": 2113, "baseId": 1878, "enemy": "imperial war hound", "minLevel": 50, "maxLevel": 50, "autoAttackId": 870, "combatRange": 3, "skills": [{"actionId": 510, "range": 4, "initialDelayMs": 4900, "cooldownMs": 6500}, {"actionId": 511, "range": 4, "initialDelayMs": 1800, "cooldownMs": 6800}]},
+    {"territory": 217, "nameId": 2092, "baseId": 2248, "enemy": "magitek reaper", "minLevel": 50, "maxLevel": 50, "autoAttackId": 0, "combatRange": 10, "skills": [{"actionId": 1431, "range": 10, "initialDelayMs": 1100, "cooldownMs": 3900}, {"actionId": 1432, "range": 40, "initialDelayMs": 8600, "cooldownMs": 12000}]},
+    {"territory": 217, "nameId": 297, "baseId": 2249, "enemy": "magitek colossus", "minLevel": 50, "maxLevel": 50, "autoAttackId": 870, "combatRange": 3, "skills": [{"actionId": 1425, "range": 6, "initialDelayMs": 5600, "cooldownMs": 13300}, {"actionId": 1426, "range": 25, "initialDelayMs": 9300, "cooldownMs": 14900}, {"actionId": 1427, "range": 30, "initialDelayMs": 14900, "cooldownMs": 14000}]},
+    {"territory": 217, "nameId": 2121, "baseId": 2250, "enemy": "magitek death claw", "minLevel": 50, "maxLevel": 50, "autoAttackId": 870, "combatRange": 3, "skills": [{"actionId": 607, "range": 40, "initialDelayMs": 1300, "cooldownMs": 15000}, {"actionId": 608, "range": 4, "initialDelayMs": 4600, "cooldownMs": 6100}, {"actionId": 609, "range": 12, "initialDelayMs": 7700, "cooldownMs": 7500}]}
   ]
 }

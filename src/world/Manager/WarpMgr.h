@@ -73,6 +73,14 @@ namespace Sapphire::World::Manager
     void requestWarp( Entity::Player& player, Common::WarpType warpType, Common::Vector3 targetPos, float targetRot );
 
     /// <summary>
+    /// handle a same-territory aethernet warp, including the departure effect
+    /// </summary>
+    /// <param name="player"></param>
+    /// <param name="pos"></param>
+    /// <param name="rot"></param>
+    void requestLocalAethernet( Entity::Player& player, Common::Vector3 pos, float rot );
+
+    /// <summary>
     /// handle player state post-warp after client is done loading
     /// </summary>
     /// <param name="player"></param>

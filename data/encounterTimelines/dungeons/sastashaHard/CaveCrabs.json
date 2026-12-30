@@ -1,0 +1,44 @@
+{
+  "version": 31,
+  "key": "CaveCrabs",
+  "name": "CaveCrabs",
+  "arena": {
+    "type": "cylinder",
+    "center": [
+      67,
+      17,
+      -87
+    ],
+    "radius": 34,
+    "height": 23
+  },
+  "completion": {
+    "type": "allRequiredDefeated"
+  },
+  "linkParticipants": true,
+  "lockout": {
+    "enabled": false,
+    "delayMs": 15000,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {"id": 1, "name": "Enemy1", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002864, "hp": 10419, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 2, "name": "Enemy2", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002865, "hp": 10419, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 3, "name": "Enemy3", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002866, "hp": 12744, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []}
+  ],
+  "actions": [
+    {"nameId": 3008, "baseId": 3278, "actionId": 569, "initialDelayMs": 4300, "cooldownMs": 17200, "range": 6, "fallbackPotency": 175, "targetSelf": true},
+    {"nameId": 3008, "baseId": 3278, "actionId": 566, "initialDelayMs": 9300, "cooldownMs": 17500, "range": 6, "fallbackPotency": 115, "targetSelf": true},
+    {"nameId": 3007, "baseId": 3277, "actionId": 566, "initialDelayMs": 11600, "cooldownMs": 15100, "range": 6, "fallbackPotency": 115, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 3007, "baseId": 3277, "autoAttackId": 870, "intervalMs": 3000, "range": 3},
+    {"nameId": 3008, "baseId": 3278, "autoAttackId": 870, "intervalMs": 3000, "range": 3}
+  ]
+}

@@ -470,6 +470,9 @@ namespace Sapphire::World::Encounter
     uint64_t m_odinWarnAt{ 0 };
     uint64_t m_odinNextAt{ 0 };
     std::vector< std::weak_ptr< Entity::Chara > > m_odinTargets;
+    std::vector< uint32_t > m_odinMarkerIds;
+    void odinMarker( uint32_t targetId, uint32_t icon );
+    void clearOdinMarkers();
     uint64_t m_waveDeadline{ 0 };
     uint64_t m_nextConsume{ 0 };
     uint32_t m_consumingLayout{ 0 };
@@ -502,6 +505,16 @@ namespace Sapphire::World::Encounter
     } m_halatali;
     void updateHalataliHard( uint64_t now );
     void releaseStandstill();
+    struct QarnHard;
+    std::shared_ptr< QarnHard > m_qarnHard;
+    void updateQarnHard( uint64_t now );
+    void resetQarnHard();
+    bool qarnPriority( const Entity::BNpc& actor ) const;
+    struct SastashaHard;
+    std::shared_ptr< SastashaHard > m_sastashaHard;
+    void updateSastashaHard( uint64_t now );
+    void resetSastashaHard();
+
     struct Snowcloak;
     std::shared_ptr< Snowcloak > m_snow;
     void updateSnowcloak( uint64_t now );

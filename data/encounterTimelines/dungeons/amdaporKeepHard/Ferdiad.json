@@ -198,15 +198,6 @@
     },
     {
       "nameId": 3280,
-      "actionId": 3183,
-      "cooldownMs": 35000,
-      "range": 40,
-      "fallbackPotency": 200,
-      "initialDelayMs": 15000,
-      "targetSelf": true
-    },
-    {
-      "nameId": 3280,
       "actionId": 3186,
       "cooldownMs": 25000,
       "range": 40,

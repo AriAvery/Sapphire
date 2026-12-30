@@ -615,6 +615,42 @@ namespace Sapphire::World::OfflinePartyDetail
             }
           }
         }
+        if( pInstance->getInstanceContentId() == 26 )
+        {
+          if( auto sand = pEncounter->getBNpc( 70002608 ) )
+            regions.push_back( { Region::Rule::StayOutside, sand->getPos(), 8.6f } );
+          if( pEncounter->getBNpc( 4893332 ) || pEncounter->getBNpc( 4893336 ) || pEncounter->getBNpc( 4893337 ) )
+            regions.push_back( { Region::Rule::StayInside, pEncounter->getPos(), 15.f } );
+          for( unsigned i = 0; i < 3; ++i )
+            if( auto mummy = pEncounter->getBNpc( 70002620 + i ) )
+              regions.push_back( { Region::Rule::StayOutside, mummy->getPos(), 3.f } );
+        }
+        if( pInstance->getInstanceContentId() == 28 )
+        {
+          // Keep the two ranged companions within Esuna range of each
+          // other, even when they take opposite sides of the boss.
+          if( auto lobster = pEncounter->getBNpc( 4887906 ) )
+          {
+            regions.push_back( { Region::Rule::StayInside, lobster->getPos(), 11.f } );
+            // Spread ranged players so overlapping five-yalm Aqua Balls
+            // do not stack multiple Slime effects on the same ally.
+            for( const auto& member : state.companions )
+            {
+              auto player = member.pActor;
+              if( !member.visible || !player || !player->isAlive() ||
+                  !OfflineRoster::isRanged( static_cast< int >( player->getClass() ) ) )
+                continue;
+              regions.push_back( { Region::Rule::StayOutside, owner.getPos(), 5.6f, 0, {}, player->getId() } );
+              for( const auto& ally : state.companions )
+                if( ally.visible && ally.pActor && ally.pActor->isAlive() && ally.pActor != player )
+                  regions.push_back( { Region::Rule::StayOutside, ally.pActor->getPos(), 5.6f, 0, {}, player->getId() } );
+            }
+          }
+          else if( pEncounter->getBNpc( 4888017 ) )
+            // Scuttle moves Madison. Anchor the party to the room so a
+            // sequence of charges cannot lead the tank into the corridor.
+            regions.push_back( { Region::Rule::StayInside, pEncounter->getPos(), 12.f } );
+        }
         if( pInstance->getInstanceContentId() == 27 )
         {
           for( const auto& member : state.companions )
@@ -865,6 +901,9 @@ namespace Sapphire::World::OfflinePartyDetail
         regions.push_back( { Region::Rule::StayInside, source.getPos(), 4.f } );
         return;
       }
+      // 100,000 Needles must be broken by damage. There is no safe spot.
+      if( source.getTerritoryTypeId() == 367 && pAction->getId() == 3105 )
+        return;
       // Geocrush covers the entire platform. Its centre is dangerous, but
       // treating the whole cast as forbidden leaves no path off the rim.
       if( pAction->getId() == 651 )
@@ -2697,15 +2736,18 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
     if( tickCount >= companion.nextAction )
       companion.raisePendingUntil = 0;
     // Keep MP for healing through long boss fights and consecutive pulls.
-    const bool healingReserve = state.inDuty && combat.mpPercent < 35 &&
+    const bool karlabos = pEnemy && pEnemy->getTerritoryTypeId() == 387 && pEnemy->getBNpcBaseId() == 3258;
+    const bool healingReserve = state.inDuty && combat.mpPercent < ( karlabos ? 85 : 35 ) &&
         OfflineRoster::effectiveRole( member ) == OfflineRoster::Healer &&
         ( action == OfflineRoster::Attack || action == OfflineRoster::AutoAttackPartyTarget );
     if( healingReserve )
       action = OfflineRoster::Wait;
     const auto cleanse = CompanionCombat::cleanseAction( job );
     Entity::PlayerPtr pCleanse;
-    if( cleanse && !pFallen && !waiting && !evading && fighting && heal.hp >= 65 &&
-        tickCount >= companion.nextAction && action != OfflineRoster::Wait &&
+    // In Sastasha Hard a single remaining Slime tick can kill the
+    // recipient of Tail Screw. Keep Esuna available while conserving MP.
+    if( cleanse && !pFallen && !waiting && !evading && fighting && heal.hp >= ( karlabos ? 40 : 65 ) &&
+        tickCount >= companion.nextAction && ( action != OfflineRoster::Wait || ( karlabos && healingReserve ) ) &&
         OfflineRoster::effectiveRole( member ) == OfflineRoster::Healer &&
         CompanionCombat::ready( *pMember, cleanse, companion.recasts, tickCount ) )
     {
@@ -2715,6 +2757,13 @@ void OfflineParty::update( Entity::Player& owner, uint64_t tickCount )
             inActionRange( *pMember, *pTarget, 25.f, *state.pNavigation ) )
           pCleanse = pTarget;
       };
+      if( karlabos )
+        if( auto cast = pEnemy->getCurrentAction(); cast && cast->getId() == 3060 )
+        {
+          auto victim = cast->getTargetChara();
+          if( victim && victim->hasStatusEffect( 569 ) )
+            consider( victim->getAsPlayer() );
+        }
       consider( owner.getAsPlayer() );
       for( const auto& ally : state.companions )
         if( ally.visible )

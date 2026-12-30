@@ -58,7 +58,7 @@
             "paramData": {"actors": ["P1_CURIOUS_01"]},
             "action": {
               "type": "fireTimepoint",
-              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"scene": 0, "protect": []}}}
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"scene": 6, "protect": []}}}
             }
           }
         ]

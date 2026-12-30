@@ -242,7 +242,7 @@
             "paramData": {"actors": ["P1_RINGDRAGON_01"]},
             "action": {
               "type": "fireTimepoint",
-              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"scene": 0, "protect": []}}}
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"scene": 7, "protect": []}}}
             }
           }
         ]

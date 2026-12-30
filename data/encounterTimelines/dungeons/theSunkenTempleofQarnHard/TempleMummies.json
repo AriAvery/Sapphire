@@ -1,0 +1,40 @@
+{
+  "version": 31,
+  "key": "TempleMummies",
+  "name": "TempleMummies",
+  "arena": {
+    "type": "cylinder",
+    "center": [
+      -33,
+      -19,
+      -49
+    ],
+    "radius": 30,
+    "height": 23
+  },
+  "completion": {
+    "type": "allRequiredDefeated"
+  },
+  "linkParticipants": true,
+  "lockout": {
+    "enabled": false,
+    "delayMs": 15000,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {"id": 1, "name": "Enemy1", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002657, "hp": 13776, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 2, "name": "Enemy2", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002658, "hp": 13776, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []}
+  ],
+  "actions": [
+    {"nameId": 3051, "baseId": 3243, "actionId": 2895, "initialDelayMs": 8000, "cooldownMs": 20000, "range": 4, "fallbackPotency": 125, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 3051, "baseId": 3243, "autoAttackId": 872, "intervalMs": 3000, "range": 3}
+  ]
+}

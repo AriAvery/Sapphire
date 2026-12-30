@@ -12,11 +12,11 @@ using namespace Sapphire;
 class TheTamTaraDeepcroft : public Sapphire::ScriptAPI::InstanceContentScript
 {
   enum Objective : uint8_t { Remaining, Rosary, Barrier, OrbCount, Checkpoints };
-  enum LocalState : uint32_t { IntroPlayed, EndingPlayed, LastSoulcounter };
+  enum LocalState : uint32_t { IntroPlayed, LastSoulcounter = 2 };
 
-  void playScene( InstanceContent& instance, LocalState key, std::vector< uint32_t > args )
+  void playIntro( InstanceContent& instance )
   {
-    const uint64_t bit = 1ull << key;
+    const uint64_t bit = 1ull << IntroPlayed;
     for( const auto& [ id, player ] : instance.getPlayers() )
     {
       auto played = instance.getCustomVar( id );
@@ -25,7 +25,7 @@ class TheTamTaraDeepcroft : public Sapphire::ScriptAPI::InstanceContentScript
         continue;
       instance.setCustomVar( id, played | bit );
       eventMgr().eventStart( *player, player->getId(), instance.getDirectorId(), Event::EventHandler::GameProgress, 1, 1 );
-      eventMgr().playScene( *player, instance.getDirectorId(), 3, 0x08502403, args );
+      eventMgr().playScene( *player, instance.getDirectorId(), 3, 0x08502403, { 26, 1, 38, 1 } );
     }
   }
 
@@ -135,14 +135,13 @@ public:
       auto boundary = instance.getEObjByName( "unknown_1" );
       if( !boundary->getPermissionInvisibility() )
         boundary->setHidden( true );
-      playScene( instance, EndingPlayed, { 27, 1, 18, 0 } );
       return;
     }
     if( instance.getState() != InstanceContentState::DutyInProgress )
       return;
     instance.getEncounter( "Deepcroft" )->update( tickCount );
     if( instance.getDirectorVar( OrbCount ) == 4 )
-      playScene( instance, IntroPlayed, { 26, 1, 38, 1 } );
+      playIntro( instance );
 
     struct Ritual { const char* key; const char* boundary; uint32_t soulcounter; };
     static constexpr Ritual rituals[] = {

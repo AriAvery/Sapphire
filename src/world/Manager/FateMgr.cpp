@@ -8,6 +8,7 @@
 
 #include <AI/Controller/Controller.h>
 #include <Action/Action.h>
+#include <Actor/EventObject.h>
 #include <Actor/Player.h>
 #include <Event/EventDefs.h>
 #include <Exd/ExdData.h>
@@ -27,6 +28,16 @@ namespace Sapphire::World::Manager
 {
   namespace
   {
+    // A client layout handle and the spawned entity must use the same pickup history.
+    uint32_t resolveFateTarget( const Fate& fate, uint32_t target )
+    {
+      if( !fate.objects.empty() && target && target < 0x40000000 )
+        for( const auto& [ id, object ] : fate.objects )
+          if( object->getInstanceId() == target )
+            return id;
+      return target;
+    }
+
     constexpr uint64_t UpdateIntervalMs = 250;
     constexpr uint64_t ResultDelayMs = 1000;
     struct FollowUp
@@ -515,12 +526,23 @@ namespace Sapphire::World::Manager
     else if( !player.getFateId() && player.getLevel() <= fate.config().syncLevel && fate.inRange( player ) )
       setParticipation( player, id, 0 );
 
+    auto& participant = fate.participants.at( player.getId() );
+    const auto target = player.getTargetObjectId();
+    const auto targetId = ( target >> 32 ) <= 1 ? resolveFateTarget( fate, static_cast< uint32_t >( target ) )
+                                               : Common::INVALID_GAME_OBJECT_ID;
+    if( participant.pickupTarget != targetId )
+      participant.pickupTarget = 0;
+
+    // Some clients only select a ground object. Start at most once per selection.
+    if( !fate.objects.empty() && targetId != participant.pickupTarget && !player.getEventCount() &&
+        !player.getCurrentAction() && fate.canCollect( player, targetId, Common::Util::getTimeMs() ) )
+      fate.openDialogue( player, targetId );
+
     // The 3.3 FATE talk check skips battle NPCs. Handle a nearby player
     // targeting the actual starter even if no EventHandlerTalk arrives.
     // Never auto-accept the prompt, or reopen it every tick on refusal.
     if( !fate.config().startLayout || !fate.pEncounter )
       return;
-    auto& participant = fate.participants.at( player.getId() );
     const auto starter = fate.getStarter( player );
     if( !starter || player.getTargetId() != starter->getId() )
     {
@@ -616,7 +638,7 @@ namespace Sapphire::World::Manager
       id = pNpc->getFateId();
     }
     if( auto it = m_fates.find( id ); it != m_fates.end() )
-      it->second.onTalk( player, actorId );
+      it->second.onTalk( player, resolveFateTarget( it->second, actorId ) );
   }
 
   void FateMgr::onCollect( Entity::Player& player, uint32_t actorId )
