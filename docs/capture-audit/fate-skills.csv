@@ -438,7 +438,7 @@ fate,title,zone,territory,name_id,base_id,npc,auto_attack,new_skills,existing_sk
 913,The Sarong Song,s1f3,137,1522,2151,Scarface Bugaal Ja,870,474 720,,,,,,,,,,,,,,,,
 914,The Belle of the Beach,s1f3,137,4498,348,crazed corsair,870,,,,,,,,,,,,,,,,,
 915,Sparking Up the Wrong Beach,s1f3,137,4505,348,cocksure corsair,870,,,,,,,,,,,,,,,,,
-916,It Came from Beneath the Deep,s1f3,137,4502,26,trained Thing from the Deep,,347 976 1006,,,,,,,,,,347 976 1006,,,,shared base 26,,
+916,It Came from Beneath the Deep,s1f3,137,4502,26,trained Thing from the Deep,870,4545 4546,,,,,,,,,,,,,,,,
 917,Life's a Beach,s1f3,137,4505,348,cocksure corsair,870,10 20 717 718,,,,,,,,,,10 20 717 718 870,,,,shared base 348,,
 918,Feeling Groggy,s1f3,137,4498,348,crazed corsair,870,10 20 717 718,,,,,,,,,,10 20 717 718 870,,,,shared base 348,,
 932,Our Favorite Pastime,s1f3,137,4667,326,robber crab,,907,,,,,,,,907,,907,,,,,,
