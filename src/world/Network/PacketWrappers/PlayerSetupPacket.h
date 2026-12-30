@@ -87,6 +87,9 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
 
       memcpy( m_data.MountList, player.getMountGuideBitmask().data(), sizeof( m_data.MountList ) );
 
+      const auto& cards = player.getTripleTriadCards();
+      std::copy( cards.begin(), cards.end(), m_data.TripleTriadAcquireFlags );
+
       memcpy( m_data.Reward, player.getUnlockBitmask().data(), sizeof( m_data.Reward ) );
 
       memcpy( m_data.Discovery16, player.getDiscoveryBitmask().data(), sizeof( m_data.Discovery16 ) + sizeof( m_data.Discovery32 ) );

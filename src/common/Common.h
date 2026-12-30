@@ -1125,6 +1125,7 @@ namespace Sapphire::Common
     ItemActionVFX2 = 944,
     ItemActionResetAttributes = 1054,
     ItemActionMount = 1322,
+    ItemActionTripleTriadCard = 3357,
     ItemActionSong = 5845,
   };
 

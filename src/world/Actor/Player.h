@@ -56,6 +56,7 @@ namespace Sapphire::Entity
     using QuestComplete = std::array< uint8_t, Common::ARRSIZE_QUESTCOMPLETE >;
     using Discovery = std::array< uint8_t, Common::ARRSIZE_DISCOVERY >;
     using AetheryteList = std::array< uint8_t, Common::ARRSIZE_AETHERYTES >;
+    using TripleTriadCards = std::array< uint8_t, 20 >;
     using ChocoboTaxiStandList = std::array< uint8_t, 8 >;
     using UnlockList = std::array< uint8_t, Common::ARRSIZE_UNLOCKS >;
     using OrchestrionList = std::array< uint8_t, Common::ARRSIZE_ORCHESTRION >;
@@ -522,6 +523,9 @@ namespace Sapphire::Entity
     /*! set orchestrion bitmask array */
     void setOrchestrionBitmask( const OrchestrionList& orchestrion );
 
+    const TripleTriadCards& getTripleTriadCards() const { return m_tripleTriadCards; }
+    bool claimTripleTriadCard( Db::Transaction& tx, uint16_t cardId );
+
     /*! unlock a mount */
     void unlockMount( uint32_t mountId );
 
@@ -985,6 +989,7 @@ namespace Sapphire::Entity
     TitleList m_titleList{};
     HowToList m_howTo{};
     MinionList m_minionGuide{};
+    TripleTriadCards m_tripleTriadCards{};
     MountList m_mountGuide{};
     QuestComplete m_questCompleteFlags{};
     World::TribalJournal m_tribalJournal{};

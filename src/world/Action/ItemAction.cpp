@@ -150,7 +150,7 @@ void ItemAction::consumeItem( Entity::Player& player )
     return;
   }
 
-  pItem->setStackSize( pItem->getStackSize() - 1 );
+  player.changeStack( pItem, pItem->getStackSize() - 1 );
   player.insertInventoryItem( static_cast< Common::InventoryType >( m_itemSourceContainer ), m_itemSourceSlot, pItem );
   player.writeItem( pItem );
 }
@@ -186,6 +186,19 @@ void ItemAction::start()
     return;
 
   m_resultId = pZone->getNextActionResultId();
+  if( m_itemAction->data().Action == Common::ItemActionTripleTriadCard && pItem->data().CastTime )
+  {
+    m_actionData = pAction;
+    m_id = m_itemAction->data().Action;
+    m_category = Common::ActionCategory::Item;
+    m_castType = Common::CastType::SingleTarget;
+    setTargetId( pPlayer->getId() );
+    setPos( pPlayer->getPos() );
+    setRot( pPlayer->getRot() );
+    setCastTime( pItem->data().CastTime * 1000u );
+    Action::start();
+    return;
+  }
   execute();
 }
 
@@ -242,6 +255,10 @@ void ItemAction::execute()
       handleCompanionItem();
       break;
 
+    case Common::ItemActionTripleTriadCard:
+      handleCard( *pPlayer );
+      return;
+
     case Common::ItemActionSong:
       handleSongItem();
       break;
@@ -260,8 +277,44 @@ void ItemAction::execute()
   }
 }
 
-void ItemAction::interrupt()
+void ItemAction::onStart()
 {
+  m_sourceUid = m_pSource->getAsPlayer()->getItemAt( m_itemSourceContainer, m_itemSourceSlot )->getUId();
+}
+
+void ItemAction::handleCard( Entity::Player& player )
+{
+  const auto item = player.getItemAt( m_itemSourceContainer, m_itemSourceSlot );
+  if( !player.isAlive() || !item || item->getUId() != m_sourceUid || !item->getStackSize() )
+  {
+    interrupt();
+    return;
+  }
+
+  const auto cardId = m_itemAction->data().Calcu0Arg[ 0 ];
+  const auto claimed = player.commitChange( [&]( Db::Transaction& tx )
+  {
+    if( !player.claimTripleTriadCard( tx, cardId ) )
+    {
+      return false;
+    }
+    consumeItem( player );
+    return true;
+  } );
+  if( !claimed )
+  {
+    interrupt();
+    return;
+  }
+
+  player.setLastActionTick( 0 );
+  player.removeCondition( Common::PlayerCondition::Casting );
+  auto result = makeEffectPacket1( player.getId(), player.getId(), m_id );
+  result->setItemKey( m_itemKey );
+  result->setRequestId( m_requestId );
+  result->setResultId( m_resultId );
+  result->setRotation( player.getRotUInt16() );
+  server().queueForPlayers( player.getInRangePlayerIds( true ), result );
 }
 
 void ItemAction::handleRecovery( Entity::Player& player )

@@ -32,7 +32,7 @@ void Sapphire::Db::ZoneDbConnection::prepareStatements( Session& session )
                     "QuestCompleteFlags, OpeningSequence, QuestTracking, GrandCompany, "
                     "GrandCompanyRank, Discovery, GMRank, EquipDisplayFlags, Unlocks, CFPenaltyUntil, "
                     "Pose, DutyUnlocks, DutyClears, ChocoboTaxiStands, LeveJournal, LeveHistory, LeveRefresh, LeveAllowances, BuddyName, "
-                    "BuddyExp, BuddyRank, BuddyCap, BuddyDefender, BuddyAttacker, BuddyHealer, MealParam, MealRemainingMs "
+                    "BuddyExp, BuddyRank, BuddyCap, BuddyDefender, BuddyAttacker, BuddyHealer, MealParam, MealRemainingMs, TripleTriadCards "
                     "FROM charainfo WHERE CharacterId = ?;",
                     CONNECTION_SYNC );
 
@@ -113,6 +113,8 @@ void Sapphire::Db::ZoneDbConnection::prepareStatements( Session& session )
   prepareStatement( CHARA_UP_HOWTO, "UPDATE charainfo SET HowTo = ? WHERE CharacterId = ?;", CONNECTION_ASYNC );
   prepareStatement( CHARA_UP_MINIONS, "UPDATE charainfo SET Minions = ? WHERE CharacterId = ?;", CONNECTION_ASYNC );
   prepareStatement( CHARA_UP_MOUNTS, "UPDATE charainfo SET Mounts = ? WHERE CharacterId = ?;", CONNECTION_ASYNC );
+  prepareStatement( CHARA_UP_TRIPLE_TRIAD_CARDS, "UPDATE charainfo SET TripleTriadCards = ? WHERE CharacterId = ?;",
+                    CONNECTION_SYNC );
   prepareStatement( CHARA_UP_GEARSET, "UPDATE charainfo SET EquippedMannequin = ? WHERE CharacterId = ?;",
                     CONNECTION_ASYNC );
   prepareStatement( CHARA_UP_CONFIGFLAGS, "UPDATE charainfo SET ConfigFlags = ? WHERE CharacterId = ?;",
