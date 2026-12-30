@@ -14,6 +14,7 @@
 #include "ContentFinder/DutyProgress.h"
 #include "Quest/Quest.h"
 #include "Quest/QuestNotices.h"
+#include "Quest/HuntBills.h"
 #include "Quest/LeveJournal.h"
 #include "RestedExp.h"
 #include "ExpChain.h"
@@ -304,6 +305,8 @@ namespace Sapphire::Entity
     uint8_t getVoiceId() const;
 
     /*! return the grand company */
+    World::HuntBills& huntBills() { return m_huntBills; }
+
     uint8_t getGc() const;
 
     /*! return the grand company rank */
@@ -1090,6 +1093,7 @@ namespace Sapphire::Entity
     Common::Util::SpawnIndexAllocator< uint8_t > m_objSpawnIndexAllocator;
     Common::Util::SpawnIndexAllocator< uint8_t, uint64_t > m_actorSpawnIndexAllocator;
 
+    World::HuntBills m_huntBills;
     std::array< Common::HuntingLogEntry, Common::ARRSIZE_MONSTERNOTE > m_huntingLogEntries{};
 
     std::array< BorrowAction, Common::ARRSIZE_CLASSJOB > m_borrowActions{};

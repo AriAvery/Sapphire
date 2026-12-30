@@ -23,6 +23,7 @@ void Sapphire::Db::ZoneDbConnection::prepareStatements( Session& session )
   prepareStatement( CHARA_SEL,
                     "SELECT EntityId, Name, Hp, Mp, Tp, Gp, Mode, Mount, InvincibleGM, Voice, "
                     "Customize, ModelMainWeapon, ModelSubWeapon, ModelSystemWeapon, "
+                    "MobHuntOffers, MobHuntAccepted, "
                     "ModelEquip, EmoteModeType, FirstLoginTime, Language, IsNewGame, "
                     "IsNewAdventurer, TerritoryType, TerritoryId, PosX, PosY, PosZ, PosR, "
                     "OTerritoryType, OTerritoryId, OPosX, OPosY, OPosZ, OPosR, GuardianDeity, "
@@ -147,6 +148,11 @@ void Sapphire::Db::ZoneDbConnection::prepareStatements( Session& session )
   prepareStatement( CHARA_SEL_SEARCHINFO, "SELECT * FROM charainfosearch WHERE CharacterId = ?;", CONNECTION_SYNC );
 
   /// QUEST INFO
+  prepareStatement( CHARA_HUNT_OFFERS, "SELECT MobHuntOffers FROM charainfo WHERE CharacterId = ?;", CONNECTION_SYNC );
+  prepareStatement( CHARA_HUNT_ACCEPTED,
+                    "UPDATE charainfo SET MobHuntAccepted = ? WHERE CharacterId = ? AND MobHuntOffers = ? AND MobHuntAccepted = ?;",
+                    CONNECTION_SYNC );
+
   prepareStatement( CHARA_QUEST_INS,
                     "INSERT INTO charaquest ( CharacterId, SlotId, QuestId, Sequence, Flags, Variables_0, "
                     "Variables_1, Variables_2, Variables_3, Variables_4, "

@@ -542,6 +542,7 @@ namespace Sapphire::Common
     Desynth = 95,
     SightseeingLogMenuItem = 97, //Needs another unlock ID to fill it out? Or relog?
     EmoteBombDance = 98,
+    AlliedHunt = 99,
     EmoteHuzzah = 225,
     EmoteEmbrace = 229,
     EmoteMostGentlemanly = 244,

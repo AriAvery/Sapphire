@@ -92,6 +92,32 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
 
       // possibly max level or current level
    //   m_data.maxLevel = Common::MAX_PLAYER_LEVEL;
+      using Bills = World::HuntBills;
+      const auto& offers = player.huntBills().offers();
+      const auto& accepted = player.huntBills().accepted();
+      const auto encodeAccepted = [ &accepted ]( size_t slot ) -> uint8_t
+      {
+        enum Flag : uint8_t
+        {
+          Daily = 0x80,
+          Elite = 0x20
+        };
+        return accepted[ slot ] ? accepted[ slot ] | ( slot < Bills::AlliedElite ? Daily : Elite ) : 0;
+      };
+
+      m_data.AlliedOffer = offers[ Bills::Allied ];
+      m_data.AlliedAccepted = encodeAccepted( Bills::Allied );
+      m_data.AlliedEliteAccepted = encodeAccepted( Bills::AlliedElite );
+      m_data.ClanEliteAccepted = encodeAccepted( Bills::ClanElite );
+      // The bottom two bits hold the elite kill count.
+      m_data.AlliedEliteOfferAndKills = offers[ Bills::AlliedElite ] << 2;
+      m_data.ClanEliteOfferAndKills = offers[ Bills::ClanElite ] << 2;
+      for( size_t i = 0; i < std::size( m_data.ClanBills ); ++i )
+      {
+        m_data.ClanBills[ i ].Accepted = encodeAccepted( Bills::ClanOne + i );
+        m_data.ClanBills[ i ].Offer = offers[ Bills::ClanOne + i ];
+      }
+
       m_data.ExpansionLevel = Common::CURRENT_EXPANSION_ID;
 
     };

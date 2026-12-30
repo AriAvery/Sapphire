@@ -312,6 +312,10 @@ namespace Sapphire::Network::ActorControl
     CompleteHuntingLogRank = 0x220, // Log category and zero-based rank.
     UnlockGrandCompanyHuntingLogRank = 0x221, // Grand Company ID and displayed rank.
 
+    ReceiveMobHuntOrder = 0x244, // Slot and accepted variant.
+    ClearMobHuntOrder = 0x245, // Slot.
+    SetMobHuntOrderVariant = 0x247, // Slot and offered variant.
+
     SetConfigFlags = 0x260,
     ToggleWireframeRendering = 0x261,
 
@@ -583,19 +587,17 @@ namespace Sapphire::Network::ActorControl
       FCCHEST_GIL_DEPOSIT = 0x1A8,
       FCCHEST_GIL_TAKE = 0x1A9,
       FCCHEST_LOAD_LOG = 0x1AA,
-      SET_VANITY_PATTERN = 0x1AB,
-      REQUEST_RETAINER_LIST = 0x1AC,
-      REMOVE_VANITY_PATTERN = 0x1AD,
-      CABINET_REQUEST = 0x1AE,
-      CABINET_STORAGE = 0x1AF,
-      CABINET_TAKEOUT = 0x1B0,
-      SALVAGE = 0x1B1,
-      REQUEST_SALVAGE_SUCCESS_RATE = 0x1B2,
-      MOBHUNT_RECEIPT_ORDER = 0x1B3,
-      MOBHUNT_BREAK_ORDER = 0x1B4,
+      REQUEST_RETAINER_LIST = 0x1AB,
+      CABINET_REQUEST = 0x1AC,
+      CABINET_STORAGE = 0x1AD,
+      CABINET_TAKEOUT = 0x1AE,
+      REQUEST_SALVAGE_SUCCESS_RATE = 0x1AF,
+      MOBHUNT_RECEIPT_ORDER = 0x1B0,
+      MOBHUNT_BREAK_ORDER = 0x1B1,
       DYE_ITEM = 0x1B5,
       GLAMOUR_ITEM = 0x1BA,
       GLAMOUR_DISPEL = 0x1BB,
+      SALVAGE = 0x1BC,
       EMOTE = 0x1F4,
       EMOTE_WITH_WARP = 0x1F5,
       EMOTE_CANCEL = 0x1F6,

@@ -19,6 +19,7 @@ public:
 
   void onTalk( uint32_t eventId, Entity::Player& player, uint64_t actorId ) override
   {
+    player.huntBills().refreshOffers( player );
     Scene00000( player );
   }
 };

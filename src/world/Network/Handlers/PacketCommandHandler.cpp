@@ -179,12 +179,8 @@ const char* packetCommandToString( uint16_t commandId )
       return "FCCHEST_GIL_TAKE";
     case FCCHEST_LOAD_LOG:
       return "FCCHEST_LOAD_LOG";
-    case SET_VANITY_PATTERN:
-      return "SET_VANITY_PATTERN";
     case REQUEST_RETAINER_LIST:
       return "REQUEST_RETAINER_LIST";
-    case REMOVE_VANITY_PATTERN:
-      return "REMOVE_VANITY_PATTERN";
     case CABINET_REQUEST:
       return "CABINET_REQUEST";
     case CABINET_STORAGE:
@@ -444,6 +440,12 @@ void Sapphire::Network::GameConnection::commandHandler( const Packets::FFXIVARR_
     case 0x1B7:
     case PacketCommand::REPAIR_STORAGE_GROUP:
       World::Workshop::repairEquipment( player, data.Id == 0x1B7, data.Arg0, UINT32_MAX, 0 );
+      break;
+    case PacketCommand::MOBHUNT_RECEIPT_ORDER:
+      player.huntBills().accept( player, data.Arg0, data.Arg1 );
+      break;
+    case PacketCommand::MOBHUNT_BREAK_ORDER:
+      player.huntBills().discard( player, data.Arg0, data.Arg1 );
       break;
     case PacketCommand::START_CRAFT:
       World::Workshop::startCraft( player, data.Arg0, data.Arg1, data.Arg2 );

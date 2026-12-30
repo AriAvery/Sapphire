@@ -1029,8 +1029,19 @@ namespace Sapphire::Network::Packets::WorldPackets::Server
     uint8_t AdventureNoteSpotClearFlags[19];
     uint32_t Frontline01RankCount[3];
     uint16_t Frontline01WeeklyRankCount[3];
-    uint8_t MobHuntOrderState[3];
-    uint8_t MobHuntKillsCount[29];
+    uint8_t AlliedOffer;
+    uint8_t AlliedAccepted;
+    uint8_t AlliedEliteAccepted;
+    uint8_t AlliedKills[5];
+    uint8_t AlliedEliteOfferAndKills;
+    struct ClanHuntBill
+    {
+      uint8_t Accepted;
+      uint8_t Offer;
+      uint8_t Kills[5];
+    } ClanBills[3];
+    uint8_t ClanEliteAccepted;
+    uint8_t ClanEliteOfferAndKills;
     uint8_t TripleTriadAcquireFlags[20];
 
 

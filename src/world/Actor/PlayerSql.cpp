@@ -125,6 +125,13 @@ bool Player::loadFromDb( uint64_t characterId, bool forLogin )
   if( stands.size() == m_chocoboTaxiStands.size() )
     std::copy( stands.begin(), stands.end(), m_chocoboTaxiStands.begin() );
 
+  const auto offers = res->blob( "MobHuntOffers" );
+  const auto accepted = res->blob( "MobHuntAccepted" );
+  if( !m_huntBills.restore( { offers.begin(), offers.end() }, { accepted.begin(), accepted.end() } ) )
+  {
+    return false;
+  }
+
   const auto dutyUnlocks = res->blob( "DutyUnlocks" );
   const auto entries = res->blob( "LeveJournal" );
   const auto history = res->blob( "LeveHistory" );
