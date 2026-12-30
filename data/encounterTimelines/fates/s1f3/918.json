@@ -8,7 +8,7 @@
     "count": 12,
     "item": 2001895,
     "graceSeconds": 60,
-    "dialogue": {"intro": 266, "request": 267, "empty": 268, "extra": 270, "complete": 269},
+    "dialogue": {"intro": 267, "request": 268, "empty": 266, "extra": 270, "complete": 269},
     "object": 2006562,
     "nodes": [
       {"layoutId": 6056681, "position": [494.379, 12.5158, 248.526]},
@@ -108,5 +108,14 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 4498, "baseId": 348, "actionId": 717, "initialDelayMs": 3500, "cooldownMs": 9500, "range": 3},
+    {"nameId": 4498, "baseId": 348, "actionId": 718, "initialDelayMs": 8000, "cooldownMs": 16000, "range": 3},
+    {"nameId": 4498, "baseId": 348, "actionId": 10, "initialDelayMs": 10500, "cooldownMs": 90000, "range": 25, "targetSelf": true, "hpMax": 65},
+    {"nameId": 4498, "baseId": 348, "actionId": 20, "initialDelayMs": 12500, "cooldownMs": 90000, "range": 25, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 4498, "baseId": 348, "autoAttackId": 870, "range": 3, "intervalMs": 3000}
+  ]
 }

@@ -26,11 +26,13 @@ namespace Sapphire::World::Manager
     friend class FateSmokeTest;
 
     bool eligible( const Fate& fate, uint64_t time ) const;
+    bool tryStartSequel( uint64_t time, size_t active );
     void roll( uint64_t time, size_t active );
     void activate( Fate& fate, uint64_t time );
     void start( Fate& fate, uint64_t time );
-    void finish( Fate& fate, uint64_t time, bool success );
+    void finish( Fate& fate, uint64_t time, bool success, bool allowFollowUps = true );
     void remove( Fate& fate );
+    void expireRetained();
     static void removeContext( Fate& fate, Entity::Player& player );
     void updatePlayer( Fate& fate, Entity::Player& player );
     void setParticipation( Entity::Player& player, uint16_t id, uint8_t syncLevel );
@@ -49,5 +51,8 @@ namespace Sapphire::World::Manager
     std::set< uint32_t > m_directorPlayers;
     uint64_t m_nextRoll{ 0 };
     uint64_t m_nextUpdate{ 0 };
+    std::map< uint16_t, uint64_t > m_followUps;
+    Encounter::EncounterPtr m_retainedEncounter;
+    uint64_t m_retainedUntil{ 0 };
   };
 }// namespace Sapphire::World::Manager

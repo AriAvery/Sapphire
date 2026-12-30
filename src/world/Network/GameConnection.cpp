@@ -4,6 +4,7 @@
 #include <Logging/Logger.h>
 #include <utility>
 #include <charconv>
+#include <chrono>
 
 #include <Network/Acceptor.h>
 #include <Network/PacketContainer.h>
@@ -222,38 +223,21 @@ void GameConnection::onDisconnect()
 void GameConnection::onRecv( std::vector< uint8_t >& buffer )
 {
   m_packets.insert( std::end( m_packets ), std::begin( buffer ), std::end( buffer ) );
-  // This is assumed packet always start with valid FFXIVARR_PACKET_HEADER for now.
-  Packets::FFXIVARR_PACKET_HEADER packetHeader{};
-  const auto headerResult = Packets::getHeader( m_packets, 0, packetHeader );
 
-  if( headerResult == Incomplete )
-    return;
+  const auto result = Packets::consumeFrames(
+    m_packets,
+    [ this ]( const Packets::FFXIVARR_PACKET_HEADER& packetHeader,
+              const std::vector< Packets::FFXIVARR_PACKET_RAW >& packetList )
+    {
+      if( getSocket().is_open() )
+        handlePackets( packetHeader, packetList );
+    } );
 
-  if( headerResult == Malformed )
-  {
-    Logger::info( "Dropping connection due to malformed packet header." );
-    disconnect();
-    return;
-  }
-
-  // Dissect packet list
-  std::vector< Packets::FFXIVARR_PACKET_RAW > packetList;
-  const auto packetResult = Packets::getPackets( m_packets, sizeof( struct FFXIVARR_PACKET_HEADER ), packetHeader, packetList );
-
-  if( packetResult == Incomplete )
-    return;
-
-  if( packetResult == Malformed )
+  if( result == Malformed && getSocket().is_open() )
   {
     Logger::info( "Dropping connection due to malformed packets." );
     disconnect();
-    return;
   }
-
-  // consider multiple frames in single tcp recv
-  const auto consumed = static_cast< size_t >( packetHeader.size );
-  handlePackets( packetHeader, packetList );
-  m_packets.erase( m_packets.begin(), m_packets.begin() + consumed );
 }
 
 void GameConnection::onError( const asio::error_code& error )
@@ -416,6 +400,18 @@ void GameConnection::processOutQueue()
   if( totalSize > 0 )
     sendPackets( &pRP );
 
+  const auto pending = m_outQueue.size();
+  if( pending >= 256 )
+  {
+    using Clock = std::chrono::steady_clock;
+    static thread_local Clock::time_point nextWarning{};
+    const auto now = Clock::now();
+    if( now >= nextWarning )
+    {
+      Logger::info( "World send queue still contains {} packets after flush", pending );
+      nextWarning = now + std::chrono::seconds( 5 );
+    }
+  }
 }
 
 void GameConnection::sendSinglePacket( Packets::FFXIVPacketBasePtr pPacket )

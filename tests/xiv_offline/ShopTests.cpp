@@ -137,6 +137,9 @@ namespace Sapphire::World::Tests
     pPlayer->addCurrency( gil, 783 );
     if( !open() )
       return false;
+    reply( 40, { 0, 99 } );
+    if( !waitingFor( 40 ) || pPlayer->getCurrency( gil ) != 783 )
+      return false;
     std::vector< uint32_t > buy{ 0, 1, 0, 2, 783, 1, 1824 };
     buy.resize( 255 );
     reply( 40, buy );
@@ -474,12 +477,15 @@ namespace Sapphire::World::Tests
     struct Unlock { uint32_t id, layout, content, scene; };
     for( const auto& [ id, layout, content, scene ] : std::initializer_list< Unlock >{
            { 66300, 4253259, 9, 2 }, { 66457, 4295447, 12, 4 },
-           { 66550, 4323577, 5, 2 }, { 66406, 4260169, 10, 2 } } )
+           { 66550, 4323577, 5, 2 }, { 66406, 4260169, 10, 2 },
+           { 66233, 4155099, 7, 1 } } )
     {
       quest = Quest( static_cast< uint16_t >( id ), 255, 0 );
       auto& duties = player->getDutyProgress();
       duties.onQuest( *player, quest );
-      if( duties.isUnlocked( content ) || !talk( id, layout, scene ) )
+      DutyProgress before;
+      before.restore( *player );
+      if( duties.isUnlocked( content ) || before.isUnlocked( content ) || !talk( id, layout, scene ) )
         return false;
       events.handleReturnEventScene( *player, id, scene, 0, 2, { 1, 0 } );
       DutyProgress restored;
@@ -487,8 +493,10 @@ namespace Sapphire::World::Tests
       if( !player->isQuestCompleted( id ) || !duties.isUnlocked( content ) || duties.isCleared( content ) ||
           !restored.isUnlocked( content ) || restored.isCleared( content ) )
         return false;
+      if( id == 66233 && ( duties.isUnlocked( 21 ) || restored.isUnlocked( 21 ) ) )
+        return false;
     }
-    Logger::info( "Carpenter delivery and four optional dungeon unlocks passed" );
+    Logger::info( "Carpenter delivery and five optional dungeon unlocks passed" );
     return true;
   }
 
@@ -720,11 +728,10 @@ namespace Sapphire::World::Tests
   {
     // Like InventoryTests, only use the unassigned character when the fixture is empty.
     auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-    auto rows = db.query( "SELECT (SELECT COUNT(*) FROM charaglobalitem WHERE CharacterId = 0) + "
-                          "(SELECT COUNT(*) FROM charaiteminventory WHERE CharacterId = 0)" );
-    if( !rows || !rows->next() || rows->getUInt( 1 ) )
+    auto row = db.queryOne( "SELECT (SELECT COUNT(*) FROM charaglobalitem WHERE CharacterId = 0) + "
+                            "(SELECT COUNT(*) FROM charaiteminventory WHERE CharacterId = 0)" );
+    if( !row || row->get< uint32_t >( 1 ) )
       return false;
-    rows.reset();
     // Reclamation's Solar return grants an item, so run the story checks inside the inventory fixture.
     const bool layers = testStoryLayerSets();
     if( layers )
@@ -733,7 +740,7 @@ namespace Sapphire::World::Tests
       Logger::error( "Quest-dependent InitZone layer selection failed" );
     const bool passed = layers && runShopScenes( zone ) && checkRewardConditions( zone ) && testCompanyCounter( zone ) &&
                         testChocoboIssuances( zone ) && testRegionalTurnIns( zone ) && testTurnInMap() && testJobUnlocks();
-    db.directExecute( "DELETE FROM charaglobalitem WHERE CharacterId = 0" );
+    db.execute( "DELETE FROM charaglobalitem WHERE CharacterId = 0" );
     return passed;
   }
 }// namespace Sapphire::World::Tests

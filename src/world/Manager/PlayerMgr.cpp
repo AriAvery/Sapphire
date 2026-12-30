@@ -31,7 +31,6 @@
 
 #include <Database/ZoneDbConnection.h>
 #include <Database/DbWorkerPool.h>
-#include <Database/PreparedStatement.h>
 
 #include <Network/CommonActorControl.h>
 #include <Network/Util/PacketUtil.h>
@@ -181,14 +180,12 @@ std::string PlayerMgr::getPlayerNameFromDb( uint64_t characterId, bool forceDbLo
   }
 
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto res = db.query( "SELECT name FROM charainfo WHERE characterid = " + std::to_string( characterId ) );
+  auto row = db.queryOne( "SELECT name FROM charainfo WHERE characterid = " + std::to_string( characterId ) );
 
-  if( !res || !res->next() )
+  if( !row )
     return "Obtaining Signature";
 
-  std::string playerName = res->getString( 1 );
-
-  return playerName;
+  return row->get< std::string >( 1 );
 }
 
 Sapphire::Entity::PlayerPtr PlayerMgr::addPlayer( uint64_t characterId )
@@ -208,13 +205,11 @@ Sapphire::Entity::PlayerPtr PlayerMgr::addPlayer( uint64_t characterId )
 Sapphire::Entity::PlayerPtr PlayerMgr::loadPlayer( uint32_t entityId )
 {
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto res = db.query( "SELECT CharacterId FROM charainfo WHERE EntityId = " + std::to_string( entityId ) );
-  if( !res || !res->next() )
+  auto row = db.queryOne( "SELECT CharacterId FROM charainfo WHERE EntityId = " + std::to_string( entityId ) );
+  if( !row )
     return nullptr;
 
-  uint64_t characterId = res->getUInt64( 1 );
-
-  return addPlayer( characterId );
+  return addPlayer( row->get< uint64_t >( 1 ) );
 }
 
 Sapphire::Entity::PlayerPtr PlayerMgr::loadPlayer( uint64_t characterId )
@@ -225,32 +220,22 @@ Sapphire::Entity::PlayerPtr PlayerMgr::loadPlayer( uint64_t characterId )
 Sapphire::Entity::PlayerPtr PlayerMgr::loadPlayer( const std::string& playerName )
 {
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto stmt = db.getPreparedStatement( Db::ZoneDbStatements::CHARA_SEL_BY_NAME );
-  stmt->setString( 1, playerName );
-
-  auto res = db.query( stmt );
-  if( !res || !res->next() )
+  auto row = db.queryOne( Db::ZoneDbStatements::CHARA_SEL_BY_NAME, playerName );
+  if( !row )
     return nullptr;
 
-  uint64_t characterId = res->getUInt64( 1 );
-  res.reset();
-
-  return addPlayer( characterId );
+  return addPlayer( row->get< uint64_t >( 1 ) );
 }
 
 bool PlayerMgr::loadPlayers()
 {
   auto& db = Common::Service< Db::DbWorkerPool< Db::ZoneDbConnection > >::ref();
-  auto res = db.query( "SELECT CharacterId FROM charainfo" );
-  if( !res )
-    return false;
-
   // no players or failed
-  while( res->next() )
+  for( auto row : db.query( "SELECT CharacterId FROM charainfo" ) )
   {
-    uint64_t characterId = res->getUInt64( 1 );
+    uint64_t characterId = row.get< uint64_t >( 1 );
     if( !addPlayer( characterId ) )
-      return false;
+      Logger::error( "Skipping incomplete character {} during startup", characterId );
   }
 
   return true;
@@ -258,43 +243,23 @@ bool PlayerMgr::loadPlayers()
 
 Sapphire::Entity::PlayerPtr PlayerMgr::syncPlayer( uint64_t characterId )
 {
-  auto pPlayer = getPlayer( characterId );
-  if( !pPlayer )
+  // Reload into a candidate: incomplete records must not damage the last good cache entry.
+  auto player = Entity::make_Player();
+  if( !player->loadFromDb( characterId, true ) )
     return nullptr;
 
-  // get our cached last db write
-  auto lastCacheSync = pPlayer->getLastDBWrite();
+  player->restedExp().restore( player->getRestPoint(), player->getLastDBWrite(),
+                               Common::Util::getTimeSeconds(), inSanctuary( *player ) );
 
-  // update this player's last db write
-  if( !pPlayer->syncLastDBWrite() )
-    return nullptr;
-
-  // get db last write
-  auto dbSync = pPlayer->getLastDBWrite();
-
-
-  // db was updated and we lost track of it  - update
-  // @todo for now, always reload the player on login.
-  //if( dbSync != lastCacheSync )
+  if( auto previous = findPlayer( characterId ) )
   {
-    // clear current maps
-    m_playerMapById[ pPlayer->getId() ] = nullptr;
-    m_playerMapByName[ pPlayer->getName() ] = nullptr;
-    m_playerMapByCharacterId[ pPlayer->getCharacterId() ] = nullptr;
-
-    if( !pPlayer->loadFromDb( characterId, true ) )
-      return nullptr;
-
-    // Use the saved location before login recovery can move the character.
-    pPlayer->restedExp().restore( pPlayer->getRestPoint(), pPlayer->getLastDBWrite(),
-                                 Common::Util::getTimeSeconds(), inSanctuary( *pPlayer ) );
-
-    m_playerMapById[ pPlayer->getId() ] = pPlayer;
-    m_playerMapByCharacterId[ pPlayer->getCharacterId() ] = pPlayer;
-    m_playerMapByName[ pPlayer->getName() ] = pPlayer;
+    m_playerMapById.erase( previous->getId() );
+    m_playerMapByName.erase( previous->getName() );
   }
-
-  return pPlayer;
+  m_playerMapById[ player->getId() ] = player;
+  m_playerMapByCharacterId[ characterId ] = player;
+  m_playerMapByName[ player->getName() ] = player;
+  return player;
 }
 
 void PlayerMgr::onSkillProc( Entity::Player& player, uint8_t index )
@@ -398,6 +363,8 @@ void PlayerMgr::sendZoneInSetup( Sapphire::Entity::Player& player )
     Network::Util::Packet::sendContentAttainFlags( player );
     player.clearSoldItems();
   }
+  player.battleBuddy().sendStatus( player, true );
+  player.summon().hotbar( player );
 
   // Public zones use a single copy. Clear the previous selection before loading the new zone.
   Network::Util::Packet::sendActorControlSelf( player, player.getId(), SetPublicInstanceIndex, 0 );
@@ -592,7 +559,20 @@ uint32_t PlayerMgr::onGainExp( Entity::Player& player, uint32_t exp, ExpSource s
     exp -= neededExpToLevel;
     level += 1;
 
-    onLevelChanged( player, level );
+    if( player.changing() )
+    {
+      // Persist the awarded level now, but do not publish level effects, stats
+      // or achievement events until the turn-in commits.
+      const auto previous = player.getLevel();
+      player.setLevel( level );
+      player.afterCommit( [this, &player, previous, level]
+      {
+        player.setLevel( previous );
+        onLevelChanged( player, level );
+      } );
+    }
+    else
+      onLevelChanged( player, level );
     if( level >= Common::MAX_PLAYER_LEVEL )
     {
       exp = 0;
@@ -713,7 +693,6 @@ void PlayerMgr::onNpcKillCredited( const Notifications::NpcKillCredited& event )
   const auto id = event.npc.getBNpcNameId();
   auto& pExdData = Common::Service< Data::ExdData >::ref();
 
-  // make sure we get the matching base-class if a job is being used
   auto classJobInfo = pExdData.getRow< Excel::ClassJob >( static_cast< uint8_t >( player.getClass() ) );
   if( !classJobInfo )
     return;
@@ -726,6 +705,7 @@ void PlayerMgr::onNpcKillCredited( const Notifications::NpcKillCredited& event )
     if( logEntry.rank >= ( company ? 3 : 5 ) )
       return false;
 
+    const auto classOrCompany = company ? company : classJobInfo->data().MainClass;
     auto reward = [&]( uint32_t amount ) {
       if( !company )
         onGainExp( player, OfflineRules::scale( amount, OfflineRules::get().huntingLogExp ) );
@@ -768,7 +748,7 @@ void PlayerMgr::onNpcKillCredited( const Notifications::NpcKillCredited& event )
         if( note1->data().Monster == id && logEntry.entries[ i - 1 ][ x ] < note->data().NeededKills[ x ] )
         {
           logEntry.entries[ i - 1 ][ x ]++;
-          Network::Util::Packet::sendActorControlSelf( player, player.getId(), HuntingLogEntryUpdate, monsterNoteId, x, logEntry.entries[ i - 1 ][ x ] );
+          Network::Util::Packet::sendActorControlSelf( player, player.getId(), UpdateHuntingLogEntry, monsterNoteId, x, logEntry.entries[ i - 1 ][ x ] );
           logChanged = true;
           sectionChanged = true;
         }
@@ -777,7 +757,8 @@ void PlayerMgr::onNpcKillCredited( const Notifications::NpcKillCredited& event )
       }
       if( logChanged && sectionComplete && sectionChanged )
       {
-        Network::Util::Packet::sendActorControlSelf( player, player.getId(), HuntingLogSectionFinish, monsterNoteId, i, 0 );
+        Network::Util::Packet::sendActorControlSelf( player, player.getId(), CompleteHuntingLogEntry,
+                                                     monsterNoteId, classOrCompany );
         reward( note->data().RewardExp );
       }
       if( !sectionComplete )
@@ -787,7 +768,7 @@ void PlayerMgr::onNpcKillCredited( const Notifications::NpcKillCredited& event )
     }
     if( logChanged && allSectionsComplete )
     {
-      Network::Util::Packet::sendActorControlSelf( player, player.getId(), HuntingLogRankFinish, category );
+      Network::Util::Packet::sendActorControlSelf( player, player.getId(), CompleteHuntingLogRank, category, logEntry.rank );
       constexpr uint32_t rankRewards[] = { 2500, 10000, 20000, 30000, 40000 };
       if( !company )
         reward( rankRewards[ logEntry.rank ] );
@@ -795,7 +776,9 @@ void PlayerMgr::onNpcKillCredited( const Notifications::NpcKillCredited& event )
       {
         logEntry.rank++;
         memset( logEntry.entries, 0, sizeof( logEntry.entries ) );
-        Network::Util::Packet::sendActorControlSelf( player, player.getId(), HuntingLogRankUnlock, category, logEntry.rank + 1, 0 );
+        Network::Util::Packet::sendActorControlSelf( player, player.getId(),
+                                                     company ? UnlockGrandCompanyHuntingLogRank : UnlockHuntingLogRank,
+                                                     classOrCompany, logEntry.rank + 1 );
       }
     }
 
@@ -839,7 +822,12 @@ void PlayerMgr::onClassJobChanged( Entity::Player& player, Common::ClassJob clas
 {
   const auto previousClassJob = player.getClass();
   if( previousClassJob != classJob )
+  {
+    if( player.getCharacterId() && !OfflineParty::isCompanion( player.getId() ) &&
+        player.getLevelForClass( previousClassJob ) )
+      player.updateDbClass();
     player.expChain() = {};
+  }
   player.setClassJob( classJob );
   if( player.getHp() > player.getMaxHp() )
     player.setHp( player.getMaxHp() );

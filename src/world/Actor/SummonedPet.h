@@ -27,16 +27,16 @@ namespace Sapphire::Entity
     void update( Player& owner, uint64_t now );
     void leave( Player& owner, Territory& zone );
     void dismiss( Player& owner );
+    void hotbar( Player& owner ) const;
 
   private:
     void spawn( Player& owner, Territory& zone );
     void updateTurret( Player& owner, BNpc& pet, uint64_t now );
-    void hotbar( Player& owner ) const;
     bool use( Player& owner, BNpc& pet, Chara& target, uint8_t key, uint64_t now );
     Kind m_kind{ None };
     uint32_t m_actor{ Common::INVALID_GAME_OBJECT_ID };
     uint16_t m_spell{};
-    uint8_t m_motion{ Heel }, m_response{ Guard }, m_tactics{ Sic };
+    uint8_t m_motion{}, m_response{}, m_tactics{ Sic };
     Common::Vector3 m_destination{};
     uint64_t m_target{ Common::INVALID_GAME_OBJECT_ID64 };
     uint8_t m_pending{};

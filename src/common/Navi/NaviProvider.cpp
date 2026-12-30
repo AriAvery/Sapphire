@@ -8,6 +8,7 @@
 #include "NaviProvider.h"
 #include "../../xiv_offline/GroundMesh.h"
 #include <algorithm>
+#include <limits>
 
 #include <recastnavigation/Detour/Include/DetourNavMesh.h>
 #include <recastnavigation/Detour/Include/DetourNavMeshQuery.h>
@@ -784,6 +785,9 @@ bool Sapphire::Common::Navi::NaviProvider::initCrowd( dtCrowd& crowd, int maxAge
 
 int32_t Sapphire::Common::Navi::NaviProvider::addAgent( const Common::Vector3& pos, float radius, float speed, bool ignoreAgentCollision, bool passThroughObstacles )
 {
+  if( !m_pCrowd )
+    return -1;
+
   dtCrowdAgentParams params{};
   std::memset( &params, 0, sizeof( params ) );
   params.height = 2.f;
@@ -798,14 +802,58 @@ int32_t Sapphire::Common::Navi::NaviProvider::addAgent( const Common::Vector3& p
   params.separationWeight = 0.f;
   params.queryFilterType = static_cast< uint8_t >( passThroughObstacles ? CrowdFilterIndex::IgnoreObstacles : CrowdFilterIndex::Default );
   float position[] = { pos.x, pos.y, pos.z };
-  const auto id = m_pCrowd->addAgent( position, &params );
-  if( id != -1 )
+  // Detour's broad placement search can choose the far side of a wall,
+  // another floor, or even an active slot without a valid polygon.
+  auto safe = [&]( const float* point ) {
+    const float horizontalSq = dtVdist2DSqr( position, point );
+    const float vertical = std::abs( point[ 1 ] - position[ 1 ] );
+    return horizontalSq <= 9.f && vertical <= 2.f &&
+           ( ( horizontalSq <= 0.01f && vertical <= 0.6f ) ||
+             visible( pos, { point[ 0 ], point[ 1 ], point[ 2 ] } ) );
+  };
+  auto id = m_pCrowd->addAgent( position, &params );
+  if( id == -1 )
+    return -1;
+  if( !isAgentNavigable( id ) || !safe( m_pCrowd->getAgent( id )->npos ) )
   {
-    auto& layer = m_layers[ id ];
-    layer = { static_cast< uint32_t >( ignoreAgentCollision ? CrowdAgentLayer::IgnoreAgents : CrowdAgentLayer::Default ),
-              static_cast< uint32_t >( ignoreAgentCollision ? CrowdAgentLayer::None : CrowdAgentLayer::Default ) };
-    m_pCrowd->getEditableAgent( id )->params.userData = &layer;
+    m_pCrowd->removeAgent( id );
+    // Try the closest visible polygon in a small box around the authored
+    // position. Never substitute a point near the target or chase through terrain.
+    const float extents[]{ 3.f, 2.f, 3.f };
+    dtPolyRef polys[ 64 ];
+    int count = 0;
+    const auto* filter = m_pCrowd->getFilter( params.queryFilterType );
+    if( dtStatusFailed( m_naviMeshQuery->queryPolygons( position, extents, filter, polys, &count, 64 ) ) )
+      return -1;
+
+    float best[ 3 ]{};
+    float bestSq = std::numeric_limits< float >::max();
+    for( int i = 0; i < count; ++i )
+    {
+      float candidate[ 3 ];
+      if( dtStatusFailed( m_naviMeshQuery->closestPointOnPoly( polys[ i ], position, candidate, nullptr ) ) )
+        continue;
+      const float distanceSq = dtVdistSqr( candidate, position );
+      if( distanceSq < bestSq && safe( candidate ) )
+      {
+        dtVcopy( best, candidate );
+        bestSq = distanceSq;
+      }
+    }
+    if( bestSq == std::numeric_limits< float >::max() )
+      return -1;
+    id = m_pCrowd->addAgent( best, &params );
+    if( !isAgentNavigable( id ) || !safe( m_pCrowd->getAgent( id )->npos ) )
+    {
+      removeAgent( id );
+      return -1;
+    }
   }
+
+  auto& layer = m_layers[ id ];
+  layer = { static_cast< uint32_t >( ignoreAgentCollision ? CrowdAgentLayer::IgnoreAgents : CrowdAgentLayer::Default ),
+            static_cast< uint32_t >( ignoreAgentCollision ? CrowdAgentLayer::None : CrowdAgentLayer::Default ) };
+  m_pCrowd->getEditableAgent( id )->params.userData = &layer;
   return id;
 }
 
@@ -992,6 +1040,14 @@ bool Sapphire::Common::Navi::NaviProvider::isAgentActive( int32_t naviAgentId ) 
   const dtCrowdAgent* ag = m_pCrowd->getAgent( naviAgentId );
   return ag && ag->active;
 
+}
+
+bool Sapphire::Common::Navi::NaviProvider::isAgentNavigable( int32_t naviAgentId ) const
+{
+  if( !isAgentActive( naviAgentId ) )
+    return false;
+  const dtCrowdAgent* ag = m_pCrowd->getAgent( naviAgentId );
+  return ag && ag->state != DT_CROWDAGENT_STATE_INVALID;
 }
 
 bool Sapphire::Common::Navi::NaviProvider::hasTargetState( int32_t naviAgentId ) const

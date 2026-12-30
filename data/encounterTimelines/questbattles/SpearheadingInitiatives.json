@@ -1,0 +1,540 @@
+{
+  "version": 31,
+  "key": "SpearheadingInitiatives",
+  "name": "Spearheading Initiatives",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "LUNA",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5881587,
+      "hp": 4919,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 2,
+      "name": "SEBASTIAN",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5881588,
+      "hp": 7767,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 3,
+      "name": "AVAN",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5881589,
+      "hp": 4919,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 4,
+      "name": "KNIGHT_GLA_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5877179,
+      "hp": 4142,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "KNIGHT_LEADER",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5881577,
+      "hp": 7767,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 6,
+      "name": "KNIGHT_LAN_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5881580,
+      "hp": 3624,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 7,
+      "name": "KNIGHT_LAN_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5881581,
+      "hp": 3624,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 8,
+      "name": "KNIGHT_LAN_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5881582,
+      "hp": 3624,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 9,
+      "name": "KNIGHT_LAN_04",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5881583,
+      "hp": 3624,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 10,
+      "name": "KNIGHT_GLA_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5881584,
+      "hp": 4142,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 11,
+      "name": "KNIGHT_GLA_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5881585,
+      "hp": 4142,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 12,
+      "name": "KNIGHT_GLA_04",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5881586,
+      "hp": 4142,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 13,
+      "name": "KNIGHT_CNJ_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5881640,
+      "hp": 906,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 14,
+      "name": "KNIGHT_BOSS_CNJ_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5883762,
+      "hp": 906,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 15,
+      "name": "OGRE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5881763,
+      "hp": 983,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 16,
+      "name": "OGRE_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5881764,
+      "hp": 983,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 17,
+      "name": "ABIS_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5883269,
+      "hp": 1294,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 18,
+      "name": "ABIS_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5883270,
+      "hp": 1294,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 19,
+      "name": "OGRE_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5883276,
+      "hp": 983,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 20,
+      "name": "OGRE_04",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5883279,
+      "hp": 983,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 21,
+      "name": "BOSS",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5883726,
+      "hp": 3236,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 22,
+      "name": "KNIGHT_BOSS_LAN_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5883752,
+      "hp": 1165,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 23,
+      "name": "KNIGHT_BOSS_LAN_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5883754,
+      "hp": 1165,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 24,
+      "name": "KNIGHT_BOSS_LAN_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5883756,
+      "hp": 1165,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 25,
+      "name": "KNIGHT_BOSS_GLA_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5883758,
+      "hp": 1294,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 26,
+      "name": "KNIGHT_BOSS_GLA_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5883760,
+      "hp": 1294,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 27,
+      "name": "KNIGHT_BOSS_LEADER",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5885849,
+      "hp": 2589,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {"duty": "QuestBattleObjectives"},
+  "instanceOwned": true,
+  "ambientActions": [
+    {"nameId": 3860, "baseId": 4597, "actionId": 3598, "initialDelayMs": 1500, "cooldownMs": 9000, "range": 25, "fallbackPotency": 95},
+    {"nameId": 3860, "baseId": 4597, "actionId": 3596, "initialDelayMs": 2600, "cooldownMs": 9000, "range": 25, "fallbackPotency": 95},
+    {"nameId": 3861, "baseId": 4598, "actionId": 23, "initialDelayMs": 1500, "cooldownMs": 57299, "range": 5, "fallbackPotency": 65, "targetSelf": true},
+    {"nameId": 3861, "baseId": 4598, "actionId": 1098, "initialDelayMs": 1500, "cooldownMs": 51399, "range": 3, "fallbackPotency": 95},
+    {"nameId": 3861, "baseId": 4598, "actionId": 9, "initialDelayMs": 4600, "cooldownMs": 34800, "range": 4, "fallbackPotency": 65},
+    {"nameId": 3861, "baseId": 4598, "actionId": 11, "initialDelayMs": 7200, "cooldownMs": 24700, "range": 4, "fallbackPotency": 65},
+    {"nameId": 3861, "baseId": 4598, "actionId": 21, "initialDelayMs": 9800, "cooldownMs": 13000, "range": 4, "fallbackPotency": 65},
+    {"nameId": 3870, "baseId": 4599, "actionId": 3596, "initialDelayMs": 1500, "cooldownMs": 9000, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4251, "baseId": 4602, "actionId": 9, "initialDelayMs": 6200, "cooldownMs": 9600, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4251, "baseId": 4602, "actionId": 1098, "initialDelayMs": 8100, "cooldownMs": 10600, "range": 3, "fallbackPotency": 95},
+    {"nameId": 4251, "baseId": 4602, "actionId": 11, "initialDelayMs": 11400, "cooldownMs": 13900, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4250, "baseId": 4601, "actionId": 91, "initialDelayMs": 5900, "cooldownMs": 9000, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4250, "baseId": 4601, "actionId": 866, "initialDelayMs": 4800, "cooldownMs": 5500, "range": 3, "fallbackPotency": 95},
+    {"nameId": 794, "baseId": 4603, "actionId": 618, "initialDelayMs": 1500, "cooldownMs": 10749, "range": 6, "fallbackPotency": 95},
+    {"nameId": 1849, "baseId": 4604, "actionId": 737, "initialDelayMs": 1500, "cooldownMs": 6950, "range": 3, "fallbackPotency": 65},
+    {"nameId": 1849, "baseId": 4604, "actionId": 738, "initialDelayMs": 6900, "cooldownMs": 9400, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4491, "baseId": 4606, "actionId": 147, "initialDelayMs": 1500, "cooldownMs": 9050, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4491, "baseId": 4606, "actionId": 146, "initialDelayMs": 14100, "cooldownMs": 16600, "range": 5, "fallbackPotency": 95, "targetSelf": true},
+    {"nameId": 4250, "baseId": 4607, "actionId": 866, "initialDelayMs": 1500, "cooldownMs": 12200, "range": 3, "fallbackPotency": 95},
+    {"nameId": 4251, "baseId": 4608, "actionId": 9, "initialDelayMs": 15400, "cooldownMs": 17900, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4251, "baseId": 4634, "actionId": 9, "initialDelayMs": 1800, "cooldownMs": 9000, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4251, "baseId": 4634, "actionId": 1098, "initialDelayMs": 1900, "cooldownMs": 9000, "range": 3, "fallbackPotency": 95},
+    {"nameId": 4251, "baseId": 4634, "actionId": 11, "initialDelayMs": 6400, "cooldownMs": 9000, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4249, "baseId": 4600, "actionId": 3669, "initialDelayMs": 18000, "cooldownMs": 40000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4250, "baseId": 4601, "actionId": 83, "initialDelayMs": 9000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4250, "baseId": 4601, "actionId": 477, "initialDelayMs": 18000, "cooldownMs": 22500, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4251, "baseId": 4602, "actionId": 12, "initialDelayMs": 18000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4251, "baseId": 4602, "actionId": 14, "initialDelayMs": 9000, "cooldownMs": 12500, "range": 5, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4251, "baseId": 4602, "actionId": 17, "initialDelayMs": 10000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4250, "baseId": 4607, "actionId": 83, "initialDelayMs": 9000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4250, "baseId": 4607, "actionId": 477, "initialDelayMs": 18000, "cooldownMs": 22500, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4251, "baseId": 4608, "actionId": 12, "initialDelayMs": 18000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4251, "baseId": 4608, "actionId": 14, "initialDelayMs": 6000, "cooldownMs": 12500, "range": 5, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4251, "baseId": 4608, "actionId": 17, "initialDelayMs": 8000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4251, "baseId": 4611, "actionId": 14, "initialDelayMs": 6000, "cooldownMs": 12500, "range": 5, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4251, "baseId": 4611, "actionId": 17, "initialDelayMs": 8000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4251, "baseId": 4634, "actionId": 14, "initialDelayMs": 8000, "cooldownMs": 12500, "range": 5, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4251, "baseId": 4634, "actionId": 17, "initialDelayMs": 9000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 3860, "baseId": 4597, "actionId": 3599, "initialDelayMs": 4000, "cooldownMs": 19000, "range": 25, "npcSkill": true},
+    {"nameId": 3861, "baseId": 4598, "actionId": 14, "initialDelayMs": 6000, "cooldownMs": 12500, "range": 5, "npcSkill": true, "targetSelf": true},
+    {"nameId": 3861, "baseId": 4598, "actionId": 17, "initialDelayMs": 11000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 3870, "baseId": 4599, "actionId": 3599, "initialDelayMs": 3000, "cooldownMs": 19000, "range": 25, "npcSkill": true}
+  ],
+  "director": {
+    "name": "Duty",
+    "phases": [
+      {
+        "id": 1,
+        "name": "Spearheading Initiatives",
+        "onEnter": [
+          {
+            "type": "mechanic",
+            "startTime": 0,
+            "data": {
+              "instance": "duty",
+              "function": "formation",
+              "args": {
+                "event": "Wave1",
+                "enemies": [
+                  "KNIGHT_GLA_01",
+                  "KNIGHT_LEADER",
+                  "KNIGHT_LAN_01",
+                  "KNIGHT_LAN_02",
+                  "KNIGHT_LAN_03",
+                  "KNIGHT_LAN_04",
+                  "KNIGHT_GLA_02",
+                  "KNIGHT_GLA_03",
+                  "KNIGHT_GLA_04",
+                  "KNIGHT_CNJ_01",
+                  "KNIGHT_BOSS_CNJ_01"
+                ],
+                "allies": ["LUNA", "SEBASTIAN", "AVAN"],
+                "protect": ["SEBASTIAN"]
+              }
+            }
+          }
+        ],
+        "onExit": [],
+        "schedules": [],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["SEBASTIAN"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"failed": true}}}
+            }
+          },
+          {
+            "id": 2,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {
+              "actors": [
+                "KNIGHT_GLA_01",
+                "KNIGHT_LEADER",
+                "KNIGHT_LAN_01",
+                "KNIGHT_LAN_02",
+                "KNIGHT_LAN_03",
+                "KNIGHT_LAN_04",
+                "KNIGHT_GLA_02",
+                "KNIGHT_GLA_03",
+                "KNIGHT_GLA_04",
+                "KNIGHT_CNJ_01",
+                "KNIGHT_BOSS_CNJ_01"
+              ]
+            },
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave2",
+                    "enemies": ["OGRE_01", "OGRE_02", "ABIS_01", "ABIS_02", "OGRE_03", "OGRE_04"],
+                    "allies": ["LUNA", "SEBASTIAN", "AVAN"],
+                    "protect": ["SEBASTIAN"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 3,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["OGRE_01", "OGRE_02", "ABIS_01", "ABIS_02", "OGRE_03", "OGRE_04"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave3",
+                    "enemies": [
+                      "BOSS",
+                      "KNIGHT_BOSS_LAN_01",
+                      "KNIGHT_BOSS_LAN_02",
+                      "KNIGHT_BOSS_LAN_03",
+                      "KNIGHT_BOSS_GLA_01",
+                      "KNIGHT_BOSS_GLA_02",
+                      "KNIGHT_BOSS_LEADER"
+                    ],
+                    "allies": ["LUNA", "SEBASTIAN", "AVAN"],
+                    "protect": ["SEBASTIAN"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 4,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {
+              "actors": [
+                "BOSS",
+                "KNIGHT_BOSS_LAN_01",
+                "KNIGHT_BOSS_LAN_02",
+                "KNIGHT_BOSS_LAN_03",
+                "KNIGHT_BOSS_GLA_01",
+                "KNIGHT_BOSS_GLA_02",
+                "KNIGHT_BOSS_LEADER"
+              ]
+            },
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "revealObjective", "args": {"index": 1}}}
+            }
+          },
+          {
+            "id": 5,
+            "enabled": true,
+            "condition": "directorSeqEquals",
+            "paramData": {"seq": 3},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {"instance": "duty", "function": "finish", "args": {"scene": 0, "protect": ["SEBASTIAN"]}}
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

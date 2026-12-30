@@ -37,9 +37,10 @@
         "activation": "initial"
       },
       "layoutId": 4498540,
-      "hp": 15000,
+      "hp": 61116,
       "flags": [
-        "NoRoam"
+        "NoRoam",
+        "AutoAttackDisabled"
       ],
       "completionRole": "required",
       "triggers": [],
@@ -48,45 +49,147 @@
     },
     {
       "id": 2,
-      "name": "ManorJester2",
+      "name": "ManorButler1",
       "type": "bnpc",
       "binding": {
         "source": "definition",
         "activation": "initial"
       },
       "layoutId": 4498541,
-      "hp": 2100,
+      "hp": 688,
       "flags": [
         "NoRoam"
       ],
-      "completionRole": "required",
+      "completionRole": "supporting",
+      "priorityTarget": true,
       "triggers": [],
       "phases": [],
       "subactors": []
     },
     {
       "id": 3,
-      "name": "ManorJester3",
+      "name": "ManorButler2",
       "type": "bnpc",
       "binding": {
         "source": "definition",
-        "activation": "initial",
-        "position": [
-          7.9,
-          17.0,
-          0.55
-        ]
+        "activation": "initial"
       },
-      "layoutId": 4498566,
-      "hp": 2100,
+      "layoutId": 4498544,
+      "hp": 688,
       "flags": [
         "NoRoam"
       ],
-      "completionRole": "required",
+      "completionRole": "supporting",
+      "priorityTarget": true,
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "ManorButler3",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4498548,
+      "hp": 688,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "priorityTarget": true,
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "ManorButler4",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4498551,
+      "hp": 688,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "priorityTarget": true,
       "triggers": [],
       "phases": [],
       "subactors": []
     }
   ],
-  "actions": []
+  "actions": [
+    {
+      "nameId": 426,
+      "initialDelayMs": 11500,
+      "cooldownMs": 31000,
+      "range": 25,
+      "actionId": 1696,
+      "fallbackPotency": 280
+    },
+    {
+      "nameId": 426,
+      "initialDelayMs": 23000,
+      "cooldownMs": 17000,
+      "range": 25,
+      "actionId": 1697,
+      "fallbackPotency": 160,
+      "target": "randomPlayer"
+    },
+    {
+      "nameId": 426,
+      "initialDelayMs": 42000,
+      "cooldownMs": 40000,
+      "range": 25,
+      "actionId": 1698,
+      "fallbackPotency": 100,
+      "target": "randomPlayer"
+    },
+    {
+      "nameId": 426,
+      "initialDelayMs": 1200,
+      "cooldownMs": 3200,
+      "range": 25,
+      "actionId": 967,
+      "fallbackPotency": 80
+    },
+    {
+      "nameId": 2340,
+      "initialDelayMs": 5000,
+      "cooldownMs": 8000,
+      "range": 3,
+      "actionId": 341,
+      "fallbackPotency": 90
+    }
+  ],
+  "waves": [
+    {
+      "source": 4498540,
+      "hpMax": 50,
+      "actors": [
+        4498548,
+        4498551
+      ]
+    }
+  ],
+  "combatProfiles": [
+    {
+      "nameId": 426,
+      "baseId": 2412,
+      "autoAttackId": null,
+      "intervalMs": 3000
+    },
+    {
+      "nameId": 2340,
+      "baseId": 2413,
+      "autoAttackId": 870,
+      "intervalMs": 3000
+    }
+  ]
 }

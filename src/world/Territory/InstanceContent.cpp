@@ -128,7 +128,7 @@ namespace Sapphire::World::Palace
       auto info = makeZonePacket< FloorInfo >( player.getId() );
       auto& data = info->data();
       data = {};
-      data.floor = static_cast< uint8_t >( number );
+      data.floor = nativeFloor( static_cast< uint32_t >( number ) );
       data.arm = static_cast< uint8_t >( arm );
       data.armor = static_cast< uint8_t >( armor );
       // The solo duty has no resurrection cairn.
@@ -262,7 +262,13 @@ void Sapphire::InstanceContent::onPlayerZoneIn( Entity::Player& player )
   // The 3.3 Duty Finder keeps both flags set inside party duties, including solo entry.
   const bool palace = Common::isOfflineSession() && m_instanceContentId == 60001 && isPlayerBound( player.getId() );
   if( palace )
+  {
+    namespace P = World::Palace;
+    const auto first = getCustomVar( P::SetStart );
+    if( first && first <= P::LastFloor )
+      setDirectorContent( P::setContentId( static_cast< uint32_t >( first ) ) );
     player.setConditions( { PlayerCondition::BoundByDuty, PlayerCondition::BoundByDuty48, PlayerCondition::DeepDungeon } );
+  }
   else
     player.setConditions( { PlayerCondition::BoundByDuty, PlayerCondition::BoundByDuty48 } );
   // The offline course uses server scoring. A native Frontline director waits
@@ -734,7 +740,6 @@ void Sapphire::InstanceContent::onUpdate( uint64_t tickCount )
   if( m_state == InstanceContentState::DutyFinished && !m_completionSent )
     updateState( tickCount );
 
-  m_lastUpdate = tickCount;
 }
 
 void Sapphire::InstanceContent::onEventHandlerOrder( Entity::Player& player, uint32_t arg0, uint32_t arg1,

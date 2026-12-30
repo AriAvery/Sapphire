@@ -29,12 +29,10 @@ namespace Sapphire::World::AdventurerLife
 
     auto readWinning = [ & ]( uint32_t& out ) -> bool
     {
-      auto stmt = db.getPreparedStatement( Db::JUMBO_RESULT );
-      stmt->setUInt( 1, testDraw );
-      auto res = db.query( stmt );
-      if( !res || !res->next() )
+      auto row = db.queryOne( Db::JUMBO_RESULT, testDraw );
+      if( !row )
         return false;
-      out = res->getUInt( 1 );
+      out = row->get< uint32_t >( Mysql::Column( 1 ) );
       return true;
     };
 

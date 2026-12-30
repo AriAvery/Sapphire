@@ -81,6 +81,24 @@ namespace
   {
     using namespace Sapphire::World::Tests;
 
+    if( std::getenv( "XIV_FATE_TEST_ONLY" ) )
+    {
+      auto shroud = Common::Service< Manager::TerritoryMgr >::ref().getTerritoryByTypeId( 148 );
+      return shroud && Manager::FateSmokeTest::run( *shroud );
+    }
+
+    if( std::getenv( "XIV_HW_MSQ_TEST_ONLY" ) )
+      return testEncounterInstances() && testQuestBattles() && testJobUnlocks();
+
+    if( std::getenv( "XIV_QUEST_BATTLE_TEST_ONLY" ) )
+      return testQuestBattles() && testJobUnlocks();
+
+    if( std::getenv( "XIV_QUEST_SIMULATION_TEST_ONLY" ) )
+      return simulateQuestBattles() && auditQuests();
+
+    if( std::getenv( "XIV_POST_ARR_ONLY" ) )
+      return testPostArr();
+
     if( std::getenv( "XIV_FC_TEST_ONLY" ) || std::getenv( "XIV_ACTION_TEST_ONLY" ) )
     {
       Logger::info( "Running focused party checks" );
@@ -96,6 +114,12 @@ namespace
     if( !testEncounterDefinitions() || !testEncounterInstances() )
       return false;
 
+    if( std::getenv( "XIV_SERVER_PATH_TEST_ONLY" ) )
+    {
+      auto shroud = Common::Service< Manager::TerritoryMgr >::ref().getTerritoryByTypeId( 148 );
+      return shroud && Manager::FateSmokeTest::run( *shroud );
+    }
+
     Logger::info( "Testing quest battles and resets" );
     if( !testQuestBattles() )
       return false;
@@ -103,6 +127,11 @@ namespace
     Logger::info( "Testing Central Shroud FATEs and Gridania quests" );
     auto pZone = Common::Service< Manager::TerritoryMgr >::ref().getTerritoryByTypeId( 148 );
     if( !pZone || !Manager::FateSmokeTest::run( *pZone ) || !testGridaniaQuests( *pZone ) || !testGilShops( *pZone ) )
+      return false;
+
+    // The restart test in testGridaniaQuests needs a cold Lotus Stand.
+    // The post-ARR story visits it and creates the private territory.
+    if( !testPostArr() )
       return false;
 
     Logger::info( "Testing inventory destinations" );

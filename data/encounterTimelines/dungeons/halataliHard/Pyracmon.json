@@ -37,7 +37,7 @@
         "activation": "initial"
       },
       "layoutId": 4600222,
-      "hp": 15000,
+      "hp": 66672,
       "flags": [
         "NoRoam"
       ],
@@ -45,7 +45,44 @@
       "triggers": [],
       "phases": [],
       "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "MammetAdmirer",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial"
+      },
+      "layoutId": 4620352,
+      "hp": 4000,
+      "flags": [
+        "NoRoam",
+        "PassiveObject",
+        "Invincible",
+        "Immobile",
+        "Untargetable",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
     }
   ],
-  "actions": []
+  "actions": [
+    {"nameId": 2597, "baseId": 2757, "actionId": 2079, "once": true, "initialDelayMs": 9500, "cooldownMs": 49000, "range": 60, "fallbackPotency": 150},
+    {"nameId": 2597, "baseId": 2757, "actionId": 2076, "initialDelayMs": 14100, "cooldownMs": 49000, "range": 60, "targetSelf": true},
+    {"nameId": 2597, "baseId": 2757, "actionId": 2080, "initialDelayMs": 16100, "cooldownMs": 49000, "range": 60, "fallbackPotency": 250, "targetSelf": true},
+    {"nameId": 2597, "baseId": 2757, "actionId": 2081, "initialDelayMs": 23100, "cooldownMs": 49000, "range": 60, "fallbackPotency": 175, "target": "randomPlayer"},
+    {"nameId": 2597, "baseId": 2757, "actionId": 2075, "initialDelayMs": 26600, "cooldownMs": 49000, "range": 60, "fallbackPotency": 470, "targetSelf": true},
+    {"nameId": 2597, "baseId": 2757, "actionId": 2077, "initialDelayMs": 45200, "cooldownMs": 49000, "range": 60, "fallbackPotency": 175, "target": "randomPlayer"},
+    {"nameId": 2597, "baseId": 2757, "actionId": 2077, "initialDelayMs": 49700, "cooldownMs": 49000, "range": 60, "fallbackPotency": 175, "target": "randomPlayer"},
+    {"nameId": 2597, "baseId": 2757, "actionId": 2077, "initialDelayMs": 54200, "cooldownMs": 49000, "range": 60, "fallbackPotency": 175, "target": "randomPlayer"},
+    {"nameId": 2597, "baseId": 2757, "actionId": 2077, "initialDelayMs": 58700, "cooldownMs": 49000, "range": 60, "fallbackPotency": 175, "target": "randomPlayer"}
+  ],
+  "combatProfiles": [
+    {"nameId": 2597, "baseId": 2757, "autoAttackId": 870, "intervalMs": 3000, "range": 3},
+    {"nameId": 2590, "baseId": 2760, "autoAttackId": null, "intervalMs": 3000, "range": 3}
+  ]
 }

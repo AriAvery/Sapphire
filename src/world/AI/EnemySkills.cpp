@@ -35,7 +35,7 @@ namespace Sapphire::World::AI
     };
     using Catalogue = std::map< Key, std::vector< Profile > >;
     Catalogue catalogue;
-    std::map< uint32_t, Action::ActionEntry > skillEffects;
+    std::map< uint32_t, Action::ActionEntry > skillEffects, questEffects;
     std::map< Key, DungeonHazard > hazards;
 
     uint32_t number( const nlohmann::json& j, uint32_t low, uint32_t high )
@@ -69,6 +69,18 @@ namespace Sapphire::World::AI
       return nullptr;
     }
 
+    uint32_t effectKey( const std::string& key )
+    {
+      // Effect keys are plain positive action IDs, so signs, padding and other junk are rejected.
+      if( key.empty() || key.front() == '0' || key.size() > 5 ||
+          !std::all_of( key.begin(), key.end(), []( unsigned char c ) { return c >= '0' && c <= '9'; } ) )
+        throw std::invalid_argument( "Invalid enemy skill effect key " + key );
+      const auto id = std::stoul( key );
+      if( id < 1 || id > UINT16_MAX )
+        throw std::invalid_argument( "Enemy skill effect key out of range " + key );
+      return static_cast< uint32_t >( id );
+    }
+
     Action::ActionEntry effects( const nlohmann::json& data )
     {
       Action::ActionEntry e{};
@@ -90,7 +102,9 @@ namespace Sapphire::World::AI
         Action::from_json( status, entry );
         entry.statusRefreshPolicy = 0x11;
         using Flag = Common::StatusEffectFlag;
-        const bool buff = status.value( "caster", false );
+        // Recipient and category are independent for NPCs protecting an ally.
+        const bool caster = status.value( "caster", false );
+        const bool buff = caster || status.value( "ally", false );
         entry.flag = static_cast< uint32_t >( buff ? Flag::BuffCategory : Flag::DebuffCategory ) |
                      static_cast< uint32_t >( Flag::RemoveOnDeath );
         if( status.value( "dispel", false ) )
@@ -98,7 +112,7 @@ namespace Sapphire::World::AI
         if( status.value( "lock", false ) )
           entry.flag |= static_cast< uint32_t >( Flag::LockActions ) | static_cast< uint32_t >( Flag::LockControl ) |
                         static_cast< uint32_t >( Flag::LockMovement );
-        ( buff ? e.statuses.caster : e.statuses.target ).push_back( entry );
+        ( caster ? e.statuses.caster : e.statuses.target ).push_back( entry );
       }
       if( !e.isValid() || ( e.drain && !e.potency ) )
         throw std::invalid_argument( "Missing enemy skill effect" );
@@ -156,6 +170,7 @@ namespace Sapphire::World::AI
         }
       }
     }
+    const bool followup = armed;
     if( !ready( now, nearby ) )
       return;
     auto& actions = Common::Service< Manager::ActionMgr >::ref();
@@ -164,6 +179,12 @@ namespace Sapphire::World::AI
       deadline = now + 1000;
       armed = singleUse();
       return;
+    }
+    // Pharos crystals detonate twice at the same spot, then give the party time to pass.
+    if( actionId == 1669 && actor.getTerritoryTypeId() == 160 && !followup )
+    {
+      armed = true;
+      deadline = now + 1100;
     }
     if( singleUse() )
       actor.takeDamage( actor.getHp(), false );
@@ -174,7 +195,23 @@ namespace Sapphire::World::AI
     std::ifstream input( "data/enemySkills.json" );
     const auto json = nlohmann::json::parse( input );
     Catalogue checked;
-    decltype( skillEffects ) checkedEffects;
+    decltype( skillEffects ) checkedEffects, checkedQuest;
+    // Solo and field variants can share an ID but have different damage scales.
+    auto loadEffects = []( const nlohmann::json& entries, auto& dest ) {
+      for( const auto& [ key, data ] : entries.items() )
+      {
+        const auto id = effectKey( key );
+        auto [ it, inserted ] = dest.try_emplace( id );
+        if( !inserted )
+          throw std::invalid_argument( "Duplicate enemy skill effect " + std::to_string( id ) );
+        if( !Common::Service< Data::ExdData >::ref().getRow< Excel::Action >( id ) )
+          throw std::invalid_argument( "Unknown enemy skill effect action " + std::to_string( id ) );
+        it->second = effects( data );
+      }
+    };
+    loadEffects( json.at( "effects" ), checkedEffects );
+    if( json.contains( "questEffects" ) )
+      loadEffects( json.at( "questEffects" ), checkedQuest );
     for( const auto& row : json.at( "profiles" ) )
     {
       const auto territory = number( row.at( "territory" ), 1, UINT16_MAX );
@@ -202,10 +239,7 @@ namespace Sapphire::World::AI
         s.maxHp = static_cast< uint8_t >( number( rule.value( "hpMax", 100 ), s.minHp, 100 ) );
         s.range = static_cast< float >( number( rule.at( "range" ), 1, 50 ) );
         s.minRange = static_cast< float >( number( rule.value( "minRange", 0 ), 0, static_cast< uint32_t >( s.range ) - 1 ) );
-        auto [ effect, inserted ] = checkedEffects.try_emplace( s.id );
-        if( inserted )
-          effect->second = effects( json.at( "effects" ).at( std::to_string( s.id ) ) );
-        s.effects = effect->second;
+        s.effects = checkedEffects.at( s.id );
         s.once = rule.value( "once", false );
         s.self = action.SelectMyself && !action.SelectEnemy && !action.SelectGround;
         if( ( !s.self && !action.SelectEnemy && !action.SelectGround ) ||
@@ -254,11 +288,15 @@ namespace Sapphire::World::AI
     hazards.swap( checkedHazards );
     catalogue.swap( checked );
     skillEffects.swap( checkedEffects );
+    questEffects.swap( checkedQuest );
     Logger::info( "Loaded {} ordinary enemy skill profiles", catalogue.size() );
   }
 
-  const Action::ActionEntry* EnemySkills::catalogueEffect( uint32_t actionId )
+  const Action::ActionEntry* EnemySkills::catalogueEffect( uint32_t actionId, bool quest )
   {
+    if( quest )
+      if( const auto it = questEffects.find( actionId ); it != questEffects.end() )
+        return &it->second;
     auto it = skillEffects.find( actionId );
     return it != skillEffects.end() ? &it->second : nullptr;
   }

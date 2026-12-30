@@ -3,6 +3,7 @@
 
 #include <string>
 #include <map>
+#include <optional>
 
 #include "client_http.hpp"
 #include "ForwardsLobby.h"
@@ -30,7 +31,8 @@ namespace Sapphire::Lobby
 
     LobbySessionPtr getSession( char* sId );
 
-    int32_t createCharacter( char* sId, std::string name, std::string infoJson );
+    struct CharacterIds { uint32_t entity; uint64_t content; };
+    std::optional< CharacterIds > createCharacter( char* sId, const std::string& name, const std::string& infoJson );
 
     std::vector< std::tuple< std::string, uint32_t, uint64_t, std::string>> getCharList( char* sId );
 

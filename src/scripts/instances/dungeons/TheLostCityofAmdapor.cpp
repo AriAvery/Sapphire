@@ -2,6 +2,7 @@
 #include <Territory/InstanceContent.h>
 #include <Territory/Dungeon.h>
 #include <Actor/EventObject.h>
+#include <Encounter/Encounter.h>
 
 using namespace Sapphire;
 
@@ -105,13 +106,20 @@ public:
 
     pEObj = instance.addEObj( "Exit", 2000139, 0, 4579302, 4, { -6.668615f, -279.989990f, -16.121090f }, 1.000000f, 0.000000f, 0 ); 
 
-    pEObj = instance.addEObj( "Diabolicalgate", 2003262, 0, 4617274, 4, { -11.735310f, -279.600006f, 1.146639f }, 1.000000f, -0.357945f, 0 ); 
-
-    pEObj = instance.addEObj( "Diabolicalgate_1", 2003263, 0, 4617275, 4, { -5.801897f, -279.600006f, -2.180922f }, 1.000000f, -0.579334f, 0 ); 
-
-    pEObj = instance.addEObj( "Diabolicalgate_2", 2003264, 0, 4617276, 4, { -9.593593f, -279.600006f, 5.704061f }, 1.000000f, -0.499409f, 0 ); 
-
-    pEObj = instance.addEObj( "Diabolicalgate_3", 2003265, 0, 4617277, 4, { -3.149769f, -279.600006f, 2.478353f }, 1.000000f, -0.520267f, 0 ); 
+    // Four gate models, two interactable objects per pair. Anchor the objects
+    // on the eight gate layouts around the ring, clockwise from north.
+    const Common::Vector3 gates[] = {
+      { -0.2f, -279.98f, -21.f }, { 14.8f, -279.98f, -14.8f }, { 21.f, -279.98f, 0.f },
+      { 14.8f, -279.98f, 14.8f }, { 0.f, -279.98f, 21.f }, { -14.8f, -279.98f, 14.8f },
+      { -21.f, -279.98f, 0.f }, { -14.8f, -279.98f, -14.8f }
+    };
+    for( unsigned i = 0; i < 8; ++i )
+    {
+      const auto pair = ( i / 4 ) * 2 + i % 2;
+      pEObj = instance.addEObj( "Diabolicalgate_" + std::to_string( i ), 2003262 + pair, 0,
+                               i < 4 ? 4617274 + i : 70002210 + i, 4, gates[ i ], 1.f, i * -0.785398f, 0 );
+      pEObj->setHidden( true );
+    }
 
     pEObj = instance.addEObj( "Dubiouscoffer", 2003266, 0, 4617288, 4, { 8.612234f, -279.989990f, -20.760429f }, 1.000000f, 0.406471f, 0 ); 
 
@@ -130,12 +138,15 @@ public:
     pEObj = instance.addEObj( "Treasurecoffer_1", 2003801, 0, 4630877, 4, { -39.169922f, 18.680960f, -1.968445f }, 0.991760f, -0.789868f, 0 ); 
 
 
+    instance.registerEncounterDefinition( World::Encounter::EncounterDefinition::load( "dungeons/theLostCityofAmdapor/LostCityPacks" ),
+                                          instance.getAsInstanceContent() )->init();
     instance.getDungeon().load( "theLostCityofAmdapor" );
   }
 
   void onUpdate( InstanceContent& instance, uint64_t tickCount ) override
   {
-
+    if( instance.getState() == InstanceContentState::DutyInProgress )
+      instance.getEncounter( "LostCityPacks" )->update( tickCount );
   }
 
   void onTalk( InstanceContent& instance, Entity::Player& player, Entity::EventObject& eobj, uint32_t eventId ) override

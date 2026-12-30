@@ -1,0 +1,447 @@
+{
+  "version": 31,
+  "key": "HeroicReprise",
+  "name": "Heroic Reprise",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "FRAY",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5891995,
+      "hp": 4803,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 2,
+      "name": "P1_LNC_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5892007,
+      "hp": 592,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 3,
+      "name": "P1_LNC_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5892008,
+      "hp": 592,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "P1_THM_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5892010,
+      "hp": 512,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "P1_LNC_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5892011,
+      "hp": 592,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 6,
+      "name": "P1_LNC_04",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5892012,
+      "hp": 592,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 7,
+      "name": "P1_LNC_05",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5892013,
+      "hp": 592,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 8,
+      "name": "P1_LNC_06",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5892014,
+      "hp": 592,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 9,
+      "name": "P1_THM_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5892015,
+      "hp": 512,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 10,
+      "name": "RESCUE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5891996,
+      "hp": 5603,
+      "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 11,
+      "name": "RESCUE_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5891997,
+      "hp": 5603,
+      "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 12,
+      "name": "RESCUE_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5891999,
+      "hp": 5603,
+      "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 13,
+      "name": "P2_LNC_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5892058,
+      "hp": 592,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 14,
+      "name": "P2_LNC_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5892059,
+      "hp": 592,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 15,
+      "name": "P2_DRAKE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5892060,
+      "hp": 480,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 16,
+      "name": "P2_LNC_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5892062,
+      "hp": 592,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 17,
+      "name": "P2_THM_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5892063,
+      "hp": 512,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 18,
+      "name": "P2_DRAKE_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5892064,
+      "hp": 480,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 19,
+      "name": "P2_LNC_04",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5892065,
+      "hp": 592,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 20,
+      "name": "P2_THM_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5892066,
+      "hp": 512,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 21,
+      "name": "P2_DRAKE_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave3"},
+      "layoutId": 5892067,
+      "hp": 480,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 22,
+      "name": "P3_DRAKE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 5892079,
+      "hp": 480,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 23,
+      "name": "P3_DRAKE_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 5892080,
+      "hp": 480,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 24,
+      "name": "P3_PGL_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave4"},
+      "layoutId": 5892085,
+      "hp": 2401,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {"duty": "QuestBattleObjectives"},
+  "instanceOwned": true,
+  "ambientActions": [
+    {"nameId": 4259, "baseId": 4723, "actionId": 127, "initialDelayMs": 1500, "cooldownMs": 17850, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4259, "baseId": 4723, "actionId": 121, "initialDelayMs": 5600, "cooldownMs": 9000, "range": 25, "fallbackPotency": 65},
+    {"nameId": 4259, "baseId": 4723, "actionId": 119, "initialDelayMs": 7200, "cooldownMs": 38350, "range": 25, "fallbackPotency": 95},
+    {"nameId": 1724, "baseId": 4718, "actionId": 722, "initialDelayMs": 13700, "cooldownMs": 27099, "range": 3, "fallbackPotency": 65},
+    {"nameId": 4262, "baseId": 4721, "actionId": 517, "initialDelayMs": 1500, "cooldownMs": 64599, "range": 6, "fallbackPotency": 95},
+    {"nameId": 1724, "baseId": 4718, "actionId": 426, "initialDelayMs": 7000, "cooldownMs": 23000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4261, "baseId": 4720, "actionId": 426, "initialDelayMs": 7000, "cooldownMs": 23000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4261, "baseId": 4720, "actionId": 490, "initialDelayMs": 5000, "cooldownMs": 9500, "range": 3, "npcSkill": true, "targetSelf": true},
+    {"nameId": 4262, "baseId": 4721, "actionId": 632, "initialDelayMs": 2500, "cooldownMs": 36500, "range": 30, "npcSkill": true, "targetSelf": true}
+  ],
+  "director": {
+    "name": "Duty",
+    "phases": [
+      {
+        "id": 1,
+        "name": "Heroic Reprise",
+        "onEnter": [
+          {
+            "type": "mechanic",
+            "startTime": 0,
+            "data": {
+              "instance": "duty",
+              "function": "formation",
+              "args": {
+                "event": "Wave1",
+                "enemies": ["P1_LNC_01", "P1_LNC_02", "P1_THM_01", "P1_LNC_03", "P1_LNC_04", "P1_LNC_05", "P1_LNC_06", "P1_THM_02"],
+                "allies": ["FRAY"]
+              }
+            }
+          }
+        ],
+        "onExit": [],
+        "schedules": [],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["P1_LNC_01", "P1_LNC_02", "P1_THM_01", "P1_LNC_03", "P1_LNC_04", "P1_LNC_05", "P1_LNC_06", "P1_THM_02"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "revealObjective", "args": {"index": 1}}}
+            }
+          },
+          {
+            "id": 2,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["RESCUE_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"failed": true}}}
+            }
+          },
+          {
+            "id": 3,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["RESCUE_02"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"failed": true}}}
+            }
+          },
+          {
+            "id": 4,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["RESCUE_03"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"failed": true}}}
+            }
+          },
+          {
+            "id": 5,
+            "enabled": true,
+            "condition": "directorSeqEquals",
+            "paramData": {"seq": 3},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave3",
+                    "enemies": ["P2_LNC_01", "P2_LNC_02", "P2_DRAKE_01", "P2_LNC_03", "P2_THM_01", "P2_DRAKE_02", "P2_LNC_04", "P2_THM_02", "P2_DRAKE_03"],
+                    "allies": ["FRAY", "RESCUE_01", "RESCUE_02", "RESCUE_03"],
+                    "protect": ["RESCUE_01", "RESCUE_02", "RESCUE_03"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 6,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["P2_LNC_01", "P2_LNC_02", "P2_DRAKE_01", "P2_LNC_03", "P2_THM_01", "P2_DRAKE_02", "P2_LNC_04", "P2_THM_02", "P2_DRAKE_03"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave4",
+                    "enemies": ["P3_DRAKE_01", "P3_DRAKE_02", "P3_PGL_01"],
+                    "allies": ["FRAY", "RESCUE_01", "RESCUE_02", "RESCUE_03"],
+                    "protect": ["RESCUE_01", "RESCUE_02", "RESCUE_03"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 7,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["P3_DRAKE_01", "P3_DRAKE_02", "P3_PGL_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {"instance": "duty", "function": "finish", "args": {"scene": 0, "protect": ["RESCUE_01", "RESCUE_02", "RESCUE_03"]}}
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

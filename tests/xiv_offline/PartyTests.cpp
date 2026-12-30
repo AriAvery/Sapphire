@@ -34,6 +34,7 @@
 #include <Network/GameConnection.h>
 #include <Network/Hive.h>
 #include <Network/PacketContainer.h>
+#include <Network/GamePacketParser.h>
 #include <Network/PacketDef/Zone/ServerZoneDef.h>
 #include "OfflineRoster.h"
 #include "OfflineGear.h"
@@ -49,6 +50,7 @@
 #include "Actor/BNpc.h"
 #include "Actor/Player.h"
 #include "CompanionCombat.h"
+#include "CompanionTactics.h"
 #include "CompanionGear.h"
 #include <Manager/LootTableMgr.h>
 #include <StatusEffect/StatusEffect.h>
@@ -159,8 +161,9 @@ static bool testCompanionMovement()
   pMember->setRot( 0.f );
   auto pWalk = moveCompanion( *pMember, { 0.f, 0.f, 0.24f }, 2.4f );
   auto pRun = moveCompanion( *pMember, { 0.f, 0.f, 0.91f }, 6.7f );
-  if( pMember->warped || pMember->getPos().z != 0.91f || pWalk->data().flag != Common::MoveType::Walking ||
-      pWalk->data().speed != 24 || pRun->data().flag != Common::MoveType::Running || pRun->data().speed != 67 ||
+  if( pMember->warped || pMember->getPos().z != 0.91f || pWalk->data().animationType != Common::MoveType::Walking ||
+      pWalk->data().animationSpeed != 24 || pRun->data().animationType != Common::MoveType::Running ||
+      pRun->data().animationSpeed != 67 ||
       pRun->getSourceActor() != pMember->getId() || pRun->getTargetActor() != pMember->getId() ||
       pRun->data().pos[ 2 ] != Common::Util::floatToUInt16( 0.91f ) )
     return false;
@@ -288,15 +291,18 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
     if( !object || !dungeon.isCurrentObjective( name ) )
       return false;
     owner->setPos( object->getPos(), false );
-    for( int i = 0; i < 41; ++i )
+    for( int i = 0; i < 101; ++i )
     {
-      clock.advance( 100 );
+      if( i > 0 )
+        clock.advance( 100 );
       auto now = Common::Util::getTimeMs();
       tasks.update( now );
       scripts.onInstanceUpdate( area, now );
       dungeon.update( now );
+      if( i < 100 && !dungeon.isCurrentObjective( name ) )
+        return false;
     }
-    return true;
+    return !dungeon.isCurrentObjective( name );
   };
   // Trash packs are cleared directly; the actual party fights the three bosses.
   auto clearPack = [&]( const char* name, const std::vector< uint32_t >& layouts ) {
@@ -319,6 +325,38 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
       dungeon.update( now );
     }
     return pack->getStatus() == Encounter::EncounterStatus::SUCCESS;
+  };
+  // Move only the leader across the threshold, inside the 30-yalm regroup distance.
+  auto crossDoor = [&]( Common::Vector3 center, bool alongX = false ) {
+    // The test skips travel between rooms. Assemble the party on the approach side first.
+    const auto approach = center + ( alongX ? Common::Vector3{ 4, 0, 0 } : Common::Vector3{ 0, 0, 4 } );
+    owner->setPos( approach, false );
+    rideLift( *owner, approach );
+    for( float side : { 4.f, -4.f, 4.f, -4.f } )
+    {
+      owner->setPos( center + ( alongX ? Common::Vector3{ side, 0, 0 } : Common::Vector3{ 0, 0, side } ), false );
+      for( int i = 0; i < 10; ++i )
+      {
+        clock.advance( 100 );
+        OfflineParty::update( *owner, Common::Util::getTimeMs() );
+      }
+      for( unsigned slot = 0; slot < 3; ++slot )
+      {
+        auto member = OfflineParty::find( FIRST_COMPANION_ID + slot );
+        if( !member )
+          return false;
+        auto offset = member->getPos() - center;
+        if( ( alongX ? offset.x : offset.z ) * side <= 0.f ||
+            Common::Util::distance( member->getPos(), owner->getPos() ) > 8.f )
+        {
+          Logger::error( "Darkhold door {},{} side {} companion {} offset {},{},{}", center.x, center.z,
+                         side, slot, offset.x, offset.y, offset.z );
+          return false;
+        }
+      }
+    }
+    Logger::info( "Darkhold party crossed door at {},{} in both directions", center.x, center.z );
+    return true;
   };
   struct Pull { const char* key; uint32_t layout; };
   const auto content = area.getInstanceContentId();
@@ -359,11 +397,56 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
   else if( content == 13 )
   {
     if( !clearPack( "DeepCells", { 4000416, 4000417, 4000420, 4000422, 4000446, 4000475 } ) ||
-        !terminal( "MagitekterminalI" ) || dungeon.isCurrentObjective( "MagitekterminalI" ) ||
-        !clearPack( "GrandHall", { 4000470, 4000472, 4000635, 4000636, 4333771, 4333773 } ) ||
+        !terminal( "MagitekterminalI" ) || dungeon.isCurrentObjective( "MagitekterminalI" ) )
+      return false;
+
+    // Approach the optional door and the Gullet after terminal I.
+    if( !crossDoor( { 80.f, 0.6f, 160.f } ) || !crossDoor( { 144.f, -7.45f, 160.f } ) )
+      return false;
+    // The corridor Eye pulses without acquiring a target or binding an encounter.
+    auto patrol = area.getActiveBNpcByLayoutId( 4000401 );
+    auto insideMember = OfflineParty::find( FIRST_COMPANION_ID + 1 );
+    auto outsideMember = OfflineParty::find( FIRST_COMPANION_ID + 2 );
+    if( !patrol || !patrol->hasStatusEffect( 325 ) || !insideMember || !outsideMember || patrol->hateListGetHighest() )
+      return false;
+    const auto saved = patrol->getPos();
+    const auto origin = owner->getPos();
+    patrol->setPos( origin, false );
+    const bool addRange = !owner->isInRangeSet( patrol );
+    if( addRange )
+    {
+      owner->addInRangeActor( patrol );
+      patrol->addInRangeActor( owner );
+    }
+    tank->Chara::setPos( origin + Common::Vector3{ 2.f, 0.f, 0.f }, false );
+    insideMember->Chara::setPos( origin + Common::Vector3{ -3.f, 0.f, 0.f }, false );
+    outsideMember->Chara::setPos( origin + Common::Vector3{ 38.f, 0.f, 0.f }, false );
+    for( const auto& member : { owner, tank, insideMember, outsideMember } )
+      member->resetHp();
+    if( !actions.handleTargetedAction( *patrol, 1114, patrol->getId(), 0, 1001 ) )
+      return false;
+    tasks.update( Common::Util::getTimeMs() );
+    clock.advance( 2000 );
+    tasks.update( Common::Util::getTimeMs() );
+    auto lost = []( const auto& member ) { return member->getMaxHp() - member->getHp(); };
+    Logger::info( "Corridor Eye HP losses leader {}, tank {}, nearby {}, outside {}", lost( owner ), lost( tank ), lost( insideMember ), lost( outsideMember ) );
+    if( lost( owner ) != 1001 || lost( tank ) != 1001 || lost( insideMember ) != 1001 || lost( outsideMember ) ||
+        !patrol->hasStatusEffect( 325 ) || patrol->hateListGetHighest() )
+      return false;
+    if( addRange )
+    {
+      patrol->removeInRangeActor( *owner );
+      owner->removeInRangeActor( *patrol );
+    }
+    patrol->setPos( saved, false );
+    for( const auto& member : { owner, tank, insideMember, outsideMember } )
+      member->resetHp();
+    rideLift( *owner, origin );
+    if( !clearPack( "GrandHall", { 4000470, 4000472, 4000635, 4000636, 4333771, 4333773 } ) ||
         !terminal( "MagitekterminalIII" ) || !terminal( "MagitekterminalIV" ) ||
         dungeon.isCurrentObjective( "MagitekterminalIII" ) || dungeon.isCurrentObjective( "MagitekterminalIV" ) ||
-        !dungeon.getCheckpoint() || Common::Util::distance( *dungeon.getCheckpoint(), { 83.f, -10.f, 106.f } ) > 0.1f )
+        !dungeon.getCheckpoint() || Common::Util::distance( *dungeon.getCheckpoint(), { 83.f, -10.f, 106.f } ) > 0.1f ||
+        !crossDoor( { 96.f, -7.5f, 112.75f }, true ) )
       return false;
     pulls = { { "AllSeeingEye", 70001301 }, { "Taulurd", 70001302 }, { "Batraal", 70001303 } };
   }
@@ -389,6 +472,78 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
     pulls = { { "Colossus", 4304853 }, { "Nero", 4305469 }, { "Gaius", 4305650 },
               { "Ultima", 4305689 }, { "UltimaReborn", 4305719 }, { "Lahabrea", 4305720 } };
   }
+  else if( content == 10 )
+  {
+    if( !shift( "Shortcut", { 125.f, -12.f, 110.f } ) )
+      return false;
+    pulls = { { "KeeperOfHalidom", 4084017 }, { "GiantBavarois", 4084019 }, { "TonberryKing", 4084028 } };
+  }
+  else if( content == 14 )
+  {
+    if( !shift( "Shortcut", { -39.f, 0.f, 0.f } ) )
+      return false;
+    pulls = { { "Psycheflayer", 3995259 }, { "DemonWall", 3995506 }, { "Anantaboga", 3995394 } };
+  }
+  else if( content == 17 )
+  {
+    if( !shift( "Shortcut", { 42.f, 30.f, -55.f } ) )
+      return false;
+    pulls = { { "SymondTheUnsinkable", 4378133 }, { "Zu", 4378134 }, { "Tyrant", 4390603 }, { "Siren", 4378135 } };
+  }
+  else if( content == 27 )
+  {
+    pulls = { { "Snowdrift", 70002701 }, { "FrozenPass", 70002704 }, { "Wandil", 70002712 },
+              { "Icecutters", 70002713 }, { "Frostbound", 70002716 }, { "Yeti", 70002727 },
+              { "Icebound", 70002728 }, { "Oblivion", 70002731 }, { "Fenrir", 70002743 } };
+  }
+  else if( content == 25 )
+  {
+    if( !shift( "Shortcut", { -48.f, -4.f, 32.f } ) )
+      return false;
+    pulls = { { "Gorynich", 9250003 }, { "CucaFera", 9250002 }, { "Giruveganaus", 9250001 } };
+  }
+  else if( content == 24 )
+  {
+    if( !shift( "Shortcut", { 47.f, 16.4f, 108.f } ) )
+      return false;
+    pulls = { { "Liavinne", 4746722 }, { "SpareBody", 4752990 }, { "EddaPureheart", 4753366 } };
+  }
+  else if( content == 23 )
+  {
+    if( !shift( "Shortcut", { 208.f, 65.f, -26.f } ) )
+      return false;
+    pulls = { { "Sasquatch", 4685196 }, { "Sjoorm", 4685199 }, { "KrakenSArm", 4724958 } };
+  }
+  else if( content == 22 )
+  {
+    if( !shift( "Shortcut", { 88.f, 42.8f, -46.f } ) )
+      return false;
+    pulls = { { "DecayingGourmand", 4577658 }, { "Arioch", 4619009 }, { "Diabolos", 4579347 } };
+  }
+  else if( content == 21 )
+  {
+    if( !shift( "Shortcut", { -83.f, -10.f, -95.f } ) )
+      return false;
+    pulls = { { "Pyracmon", 4600222 }, { "Catoblepas", 4600223 }, { "MumuepoTheBeholden", 4620363 } };
+  }
+  else if( content == 20 )
+  {
+    if( !shift( "Shortcut", { 111.f, -2.5f, -30.f } ) )
+      return false;
+    pulls = { { "IlluminatiCommander", 4598120 }, { "MagitekVangobGIii", 4598126 }, { "GobmachineGVi", 4599073 } };
+  }
+  else if( content == 19 )
+  {
+    if( !shift( "Shortcut", { 22.f, 17.f, 0.f } ) )
+      return false;
+    pulls = { { "ManorJester", 4498540 }, { "Ash", 4505862 }, { "Halicarnassus", 4509150 } };
+  }
+  else if( content == 18 )
+  {
+    if( !shift( "Shortcut", { 77.f, -12.f, -81.f } ) )
+      return false;
+    pulls = { { "HecatoncheirMastermind", 4497410 }, { "Gogmagolem", 4498668 }, { "Ouranos", 4507086 } };
+  }
   else
     pulls = { { "FirstCoeurl", 3642541 }, { "SecondCoeurl", 3642543 }, { "Graffias", 3446839 } };
   for( const auto& pull : pulls )
@@ -400,7 +555,8 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
     if( !boss )
       return false;
     // Approach Aiatar from the entrance side, leaving space for the party to land.
-    owner->setPos( boss->getPos() + Common::Vector3{ pull.layout == 3977791 ? -11.f : -3.f, 0, 0 }, false );
+    const auto offset = pull.layout == 3977791 ? -11.f : pull.layout == 4753366 ? -9.f : -3.f;
+    owner->setPos( boss->getPos() + Common::Vector3{ offset, 0, 0 }, false );
     // Corridors are skipped. Move the entire group before proximity aggro runs.
     rideLift( *owner, owner->getPos() );
     fight->onEnterRange( owner );
@@ -441,6 +597,73 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
         return true;
       return mob->getMaxHp() == expected && ( !mob->isAlive() || mob->getHp() == expected );
     };
+    std::map< uint32_t, unsigned > halataliCasts;
+    bool manawall = false, gloam = false, rescued = false;
+    unsigned boundAt = 0;
+    bool devoured = false, freed = false, flakes = false, transit = false;
+    bool wrongPair = false, exposed = false;
+    bool fed = false, hunger = false, sheltered = false, breachSeen = false, crossing = false, storm = false;
+    std::map< uint32_t, unsigned > islandCasts, cryptCasts, keepCasts, snowCasts;
+    bool covered = false, snowball = false, launched = false;
+    Action::ActionPtr northerlies;
+    if( content == 27 )
+    {
+      const auto hp = pull.layout == 70002712 ? 105564 : pull.layout == 70002727 ? 208350 :
+                      pull.layout == 70002743 ? 147234 : 0;
+      if( hp && !checkSpawnHp( boss, hp ) )
+        return false;
+    }
+    bool shield = false, twinJoined = false, shot = false;
+    if( content == 25 && !checkSpawnHp( boss, pull.layout == 9250003 ? 72283 : pull.layout == 9250002 ? 175847 : 80673 ) )
+      return false;
+    bool pursued = false, arrowClear = false, intercepted = false, veil = false, groom = false;
+    if( content == 24 && !checkSpawnHp( boss, pull.layout == 4746722 ? 66727 : pull.layout == 4752990 ? 71727 : 126676 ) )
+      return false;
+    if( content == 23 && !checkSpawnHp( boss, pull.layout == 4685196 ? 61088 : pull.layout == 4685199 ? 66171 : 6889 ) )
+      return false;
+    std::map< uint32_t, unsigned > cityCasts;
+    if( content == 22 )
+    {
+      if( !checkSpawnHp( boss, pull.layout == 4577658 ? 73450 : pull.layout == 4619009 ? 2889 : 106980 ) )
+        return false;
+      if( pull.layout == 4619009 && fight->getBNpc( 4578116 ) )
+        return false;
+    }
+    if( content == 21 )
+    {
+      if( !checkSpawnHp( boss, pull.layout == 4600222 ? 66672 : pull.layout == 4600223 ? 55560 : 7778 ) )
+        return false;
+      if( pull.layout == 4620363 && ( fight->getBNpc( 4600224 ) || fight->getBNpc( 4620368 ) ) )
+        return false;
+    }
+    unsigned copperStart = 0, waymakerHits = 0;
+    auto previousHp = boss->getHp();
+    std::map< uint32_t, unsigned > copperOpener;
+    if( content == 20 && !checkSpawnHp( boss, pull.layout == 4598120 ? 56976 : pull.layout == 4598126 ? 58893 : 52948 ) )
+      return false;
+    if( content == 19 && !checkSpawnHp( boss, pull.layout == 4498540 ? 61116 : pull.layout == 4505862 ? 66672 : 88896 ) )
+      return false;
+    if( content == 18 && !checkSpawnHp( boss, pull.layout == 4497410 ? 50059 : pull.layout == 4498668 ? 209989 : 107175 ) )
+      return false;
+    unsigned pharosStart = 0;
+    std::map< uint32_t, unsigned > pharosOpener;
+    std::vector< unsigned > stormStarts;
+    Action::ActionPtr previousStorm;
+    bool sirenUntargetable = false, sirenCadenza = false, sirenLunge = false;
+    bool broodRage = false, hatchling = false;
+    if( content == 17 && !checkSpawnHp( boss, pull.layout == 4378133 ? 58032 : pull.layout == 4378134 ? 53559 :
+                                               pull.layout == 4390603 ? 25502 : 76533 ) )
+      return false;
+    std::map< uint32_t, unsigned > keepOpener, laneStarts;
+    bool wallAdvanced = false, rearCone = false;
+    if( content == 14 && !checkSpawnHp( boss, pull.layout == 3995259 ? 55004 : pull.layout == 3995506 ? 52004 : 81395 ) )
+      return false;
+    std::map< uint32_t, unsigned > palaceOpener;
+    bool sharpened = false, knifeSpent = false, grudgeCharged = false, rancorSpent = false;
+    unsigned firstFire = 0;
+    bool repeatedFire = false;
+    if( content == 10 && !checkSpawnHp( boss, pull.layout == 4084017 ? 55004 : pull.layout == 4084019 ? 48892 : 65644 ) )
+      return false;
     if( content == 6 )
     {
       const auto hp = pull.layout == 3633770 ? 17904 : pull.layout == 3633631 ? 7385 :
@@ -477,12 +700,20 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
     std::map< uint32_t, Entity::BNpcPtr > adds;
     const auto firstBird = fight->getBNpc( 4102269 );
     bool whistled = false, bangToss = false;
+    Action::ActionPtr previousVoice;
+    unsigned lastVoice = 0, voices = 0;
+    std::map< uint32_t, unsigned > manorHardOpener;
+    unsigned crosses = 0, firstCannon = 0, firstToss = 0, carpets = 0;
+    bool surge = false, immune = false;
+    std::set< uint32_t > bombs, detonating;
+    unsigned lanceCount = 0, blades = 0, rains = 0;
+    Action::ActionPtr previousRain;
     unsigned elapsed = 0;
     // Soulstone recovery and Aiatar's healing can extend these minimum-level pulls.
     const bool qarnBoss = pull.layout == 4002742 || pull.layout == 4002814 || pull.layout == 4003478;
     const bool cutterBoss = pull.layout == 4272307 || pull.layout == 4090078 || pull.layout == 4090098;
     const unsigned limit = ( content == 15 || content == 16 ) ? 1200000 :
-                           ( content == 13 || content == 5 || content == 20007 ) ? 720000 :
+                           ( content == 10 || content == 14 || content == 17 || content == 18 || content == 19 || content == 20 || content == 21 || content == 22 || content == 23 || content == 24 || content == 25 || content == 27 || content == 13 || content == 5 || content == 20007 ) ? 720000 :
                            ( content == 20002 || content == 20003 || content == 11 || pull.layout == 3977791 || qarnBoss || cutterBoss ) ? 480000 : 240000;
     unsigned firstPair = 0, soloVerges = 0;
     bool secondPair = false, clap = false, grit = false, rockslide = false, pulse = false, vergeLine = false;
@@ -582,7 +813,7 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
         // Long-duty bosses and respawning wave adds can move or cast beyond
         // the simulated player's 40-yalm update radius. Keep ticking them.
         if( mob->isAlive() && ( Common::Util::distance( mob->getPos(), owner->getPos() ) < 40.f ||
-            ( ( content == 11 || content == 13 || content == 20007 ) && fight->getBNpc( mob->getLayoutId() ) == mob ) ||
+            ( ( content == 11 || content == 13 || content == 18 || content == 19 || content == 20 || content == 21 || content == 22 || content == 23 || content == 24 || content == 25 || content == 27 || content == 20007 ) && fight->getBNpc( mob->getLayoutId() ) == mob ) ||
             ( ( content == 15 || content == 16 ) &&
               ( fight->getBNpc( mob->getLayoutId() ) == mob || fight->isSpawnedParticipant( *mob ) ) ) ) )
           mobs.push_back( mob );
@@ -610,9 +841,72 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
             return false;
           adds[ mob->getId() ] = mob;
         }
-        if( ( content == 15 || content == 16 ) && mob != boss &&
+        if( ( content == 10 || content == 14 || content == 15 || content == 16 || content == 17 || content == 18 || content == 19 || content == 20 || content == 21 || content == 22 || content == 23 || content == 24 || content == 25 || content == 27 ) && mob != boss &&
             ( fight->isSpawnedParticipant( *mob ) || fight->getBNpc( mob->getLayoutId() ) == mob ) )
+        {
+          if( content == 20 )
+          {
+            const auto layout = mob->getLayoutId();
+            const auto hp = pull.layout == 4598120 ? 4528u : layout == 4621514 ? 1u :
+                            pull.layout == 4598126 ? 2166u : layout == 4621581 ? 1805u : layout == 4621582 ? 5556u : 7195u;
+            if( !checkSpawnHp( mob, hp ) )
+              return false;
+          }
+          if( content == 25 )
+          {
+            const auto base = mob->getBNpcBaseId();
+            const auto hp = base == 2999 ? 1527u : base == 2996 ? 1389000u : base == 3008 ? 47670u :
+                            base == 3001 || base == 3002 ? 5556u : 40892u;
+            // The guns can hit Sordes on the same tick as its arrival.
+            if( mob->getMaxHp() != hp || ( base != 3001 && base != 3002 && !checkSpawnHp( mob, hp ) ) )
+              return false;
+          }
+          if( content == 24 )
+          {
+            const auto base = mob->getBNpcBaseId();
+            const auto hp = base == 3048 ? 777u : base == 3049 ? 444u : base == 3054 ? 5556u :
+                            base == 3056 ? 1166u : base == 3060 ? 4000u : 2778u;
+            if( !checkSpawnHp( mob, hp ) )
+              return false;
+          }
+          if( content == 23 )
+          {
+            const auto base = mob->getBNpcBaseId();
+            const auto hp = base == 2969 ? 1611u : base == 2972 ? 6889u : base == 2971 ? 18307u :
+                            base == 2970 ? 277800u : 2778u;
+            if( !checkSpawnHp( mob, hp ) )
+              return false;
+          }
+          if( content == 22 )
+          {
+            const auto layout = mob->getLayoutId();
+            const auto expected = layout == 70002201 ? 3111u : layout == 4578116 ? 64838u :
+                                  layout == 4635164 ? 2889u : layout == 4618278 ? 1u : 277800u;
+            if( !checkSpawnHp( mob, expected ) || ( layout == 4578116 && boss->isAlive() ) )
+              return false;
+          }
+          if( content == 21 )
+          {
+            const auto layout = mob->getLayoutId();
+            const auto hp = layout == 4620352 ? 4000u : layout == 70002101 ? 6945u : layout == 4620364 ? 6111u :
+                            layout == 4600224 ? 29169u : layout == 4620368 ? 34030u : 5556u;
+            if( !checkSpawnHp( mob, hp ) )
+              return false;
+            if( layout == 4600224 || layout == 4620368 )
+              for( unsigned rival = 4620363; rival <= 4620366; ++rival )
+                if( auto npc = fight->getBNpc( rival ); npc && npc->isAlive() )
+                  return false;
+          }
+          if( content == 19 )
+          {
+            const auto layout = mob->getLayoutId();
+            const auto hp = pull.layout == 4498540 ? 688u : layout == 4505866 ? 4305u :
+                            ( layout == 4505872 || layout == 4509154 ) ? 8611u : layout == 4509151 ? 22388u : 10332u;
+            if( !checkSpawnHp( mob, hp ) )
+              return false;
+          }
           adds[ mob->getLayoutId() ] = mob;
+        }
         if( !owner->isInRangeSet( mob ) )
         {
           owner->addInRangeActor( mob );
@@ -620,8 +914,18 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
         }
         mob->update( now );
       }
+      const auto breach = dungeon.earthbreak();
       scripts.onInstanceUpdate( area, now );
       dungeon.update( now );
+      if( pull.layout == 4090078 && breach && !dungeon.earthbreak() && boss->isAlive() )
+      {
+        const auto offset = owner->getPos() - *breach;
+        if( std::hypot( offset.x, offset.z ) <= 14.5f )
+        {
+          Logger::error( "Earthbreak dodge failed at {} ms", elapsed );
+          return false;
+        }
+      }
       if( content == 13 && pull.layout == 70001301 )
         eyeLight |= owner->hasStatusEffect( 322 );
       if( content == 11 && pull.layout == 4240164 && owner->isAlive() )
@@ -685,19 +989,26 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
       }
       if( elapsed == 2000 )
       {
-        boss->aggro( owner );
-        owner->setTargetId( boss->getId() );
+        auto opener = pull.layout == 3995259 ? fight->getBNpc( 4270171 ) : boss;
+        if( !opener )
+          return false;
+        opener->aggro( owner );
+        owner->setTargetId( opener->getId() );
         owner->setStance( Common::Active );
         owner->setAutoattack( true );
       }
       const auto here = owner->getPos();
       auto target = boss;
       if( content == 20002 || content == 20003 || content == 9 || content == 12 || content == 13 || content == 5 ||
-          content == 15 || content == 16 )
+          content == 10 || content == 14 || content == 15 || content == 16 || content == 17 || content == 18 || content == 19 || content == 20 || content == 21 || content == 22 || content == 23 || content == 24 || content == 25 || content == 27 )
       {
         for( const auto& [ layout, enemy ] : adds )
-          if( ( ( content != 13 && content != 5 && content != 15 && content != 16 ) || ( enemy->isAlive() && !enemy->hasFlag( Entity::Untargetable ) ) ) &&
+          if( ( ( content != 10 && content != 13 && content != 5 && content != 14 && content != 15 && content != 16 &&
+                content != 17 && content != 18 && content != 19 && content != 20 && content != 21 && content != 22 && content != 23 && content != 24 && content != 25 && content != 27 ) ||
+                ( enemy->isAlive() && !enemy->hasFlag( Entity::Untargetable ) ) ) &&
               ( fight->isPriorityTarget( *enemy ) ||
+                // Break the first egg pair deliberately and let later clutches hatch.
+                ( content == 17 && ( layout == 4391499 || layout == 4391501 ) ) ||
                 ( !target->isAlive() && enemy->isAlive() ) ) )
           {
             // Intercept the closest plume instead of chasing the last spawn across the arena.
@@ -705,12 +1016,31 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
                 Common::Util::distance( here, enemy->getPos() ) < Common::Util::distance( here, target->getPos() ) )
               target = enemy;
           }
+        if( content == 24 && pull.layout == 4753366 )
+        {
+          for( const auto& [ id, add ] : adds )
+            if( add->getBNpcBaseId() == 3056 && fight->isPriorityTarget( *add ) &&
+                ( target == boss || Common::Util::distance( fight->getPos(), add->getPos() ) <
+                                   Common::Util::distance( fight->getPos(), target->getPos() ) ) )
+              target = add;
+        }
+        if( content == 23 && pull.layout == 4724958 )
+        {
+          // Attack the nearest limb and use the actual waterspout between platforms.
+          for( auto& [ id, arm ] : adds )
+            if( arm->isAlive() && !arm->hasFlag( Entity::Untargetable ) && ( arm->getBNpcBaseId() == 2971 || arm->getBNpcBaseId() == 2972 ) &&
+                ( !target->isAlive() || Common::Util::distance( here, arm->getPos() ) < Common::Util::distance( here, target->getPos() ) ) )
+              target = arm;
+        }
         if( !fight->isCaptive( *owner ) )
           owner->setTargetId( target->getId() );
       }
       const float distance = Common::Util::distance( here, target->getPos() );
       const auto reach = target->getRadius() + 2.5f;
-      const bool captive = fight->isCaptive( *owner );
+      const bool captive = fight->isCaptive( *owner ) || ( content == 23 &&
+                           ( owner->hasStatusEffect( 486 ) || owner->hasStatusEffect( 504 ) ) ) || ( content == 22 &&
+                           ( owner->hasStatusEffect( 468 ) || owner->hasStatusEffect( 423 ) ) ) || ( content == 21 &&
+                           ( owner->hasStatusEffect( 434 ) || owner->hasStatusEffect( 435 ) ) );
       if( content == 20002 )
       {
         std::set< Entity::GameObjectPtr > party{ owner };
@@ -803,6 +1133,335 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
       // Simulate the client's steps out of Landslide. Standing still in a
       // server-only test would let the leader ignore client-side knockback.
       auto line = boss->getCurrentAction();
+      if( content == 27 )
+      {
+        for( const auto& enemy : mobs )
+        {
+          if( auto cast = enemy->getCurrentAction() )
+          {
+            snowCasts.emplace( cast->getId(), elapsed );
+            if( cast->getId() == 3089 )
+              northerlies = cast;
+          }
+          // A tank can pick up a different member of the linked trash group first.
+          tanked |= elapsed >= 8000 && enemy->hateListGetHighest() == tank && pull.layout != 70002712 &&
+                    pull.layout != 70002727 && pull.layout != 70002743;
+          if( enemy->getBNpcBaseId() == 3341 && enemy->getMaxHp() == 5556 )
+            snowball = true;
+        }
+        launched |= northerlies && northerlies->isInterrupted();
+        if( auto cast = boss->getCurrentAction(); cast && cast->getId() == 3103 )
+          covered |= fight->behindIcicle( owner->getPos() );
+      }
+      if( content == 25 )
+      {
+        for( const auto& enemy : mobs )
+          if( auto cast = enemy->getCurrentAction() )
+            keepCasts.emplace( cast->getId(), elapsed );
+        shield |= boss->hasStatusEffect( 529 );
+        twinJoined |= !!fight->getBNpc( 9250004 ) && boss->isAlive();
+      }
+      if( content == 24 )
+      {
+        for( const auto& enemy : mobs )
+          if( auto cast = enemy->getCurrentAction() )
+            cryptCasts.emplace( cast->getId(), elapsed );
+        pursued |= !!fight->getBNpc( 4752747 );
+        arrowClear |= pursued && elapsed < 35000 && !fight->getBNpc( 4752747 );
+        intercepted |= fight->tamTaraDestination( owner->getId() ).has_value() && pull.layout == 4752990;
+        if( auto edda = fight->getBNpc( 4753365 ) )
+          veil |= edda->hasFlag( Entity::Untargetable ) && edda->getInvincibilityType() == Common::InvincibilityIgnoreDamage;
+        groom |= target->getBNpcBaseId() == 3056;
+      }
+      if( content == 23 )
+      {
+        for( const auto& enemy : mobs )
+          if( auto cast = enemy->getCurrentAction() )
+            islandCasts.emplace( cast->getId(), elapsed );
+        hunger |= owner->hasStatusEffect( 202 );
+        fed |= boss->hasStatusEffect( 443 );
+        breachSeen |= boss->hasFlag( Entity::Untargetable );
+        sheltered |= owner->hasStatusEffect( 486 ) && boss->hasFlag( Entity::Untargetable );
+        crossing |= owner->hasStatusEffect( 375 );
+        storm |= fight->waterspoutHazard().has_value();
+      }
+      if( content == 22 )
+      {
+        for( const auto& enemy : mobs )
+          if( auto cast = enemy->getCurrentAction() )
+            cityCasts.emplace( cast->getId(), elapsed );
+        std::set< Entity::GameObjectPtr > party{ owner };
+        OfflineParty::addActionTargets( *owner, party, false, false );
+        bool trapped = false;
+        for( const auto& actor : party )
+          if( auto player = actor->getAsPlayer() )
+          {
+            if( fight->isCaptive( *player ) )
+            {
+              auto maw = fight->getBNpc( 70002201 );
+              if( !maw || !player->hasStatusEffect( 421 ) || !fight->isPriorityTarget( *maw ) )
+                return false;
+              trapped = true;
+            }
+            if( auto arioch = fight->getBNpc( 4578116 ); arioch && player->hasStatusEffect( 429 ) )
+              flakes |= arioch->hateListGetHighest() == player;
+          }
+        freed |= devoured && !trapped && killed.count( 70002201 );
+        devoured |= trapped;
+        if( pull.layout == 4579347 && !wrongPair && elapsed >= 5000 )
+        {
+          // A mismatch must return both gates, including the first one, for reuse.
+          auto north = area.getEObjByName( "Diabolicalgate_0" );
+          auto northeast = area.getEObjByName( "Diabolicalgate_1" );
+          if( !north || !northeast || north->getPermissionInvisibility() || northeast->getPermissionInvisibility() )
+            return false;
+          owner->setPos( north->getPos(), false );
+          dungeon.interact( *owner, *north );
+          if( !north->getPermissionInvisibility() )
+            return false;
+          owner->setPos( northeast->getPos(), false );
+          dungeon.interact( *owner, *northeast );
+          owner->setPos( here, false );
+          if( north->getPermissionInvisibility() || northeast->getPermissionInvisibility() || owner->hasStatusEffect( 468 ) )
+            return false;
+          wrongPair = true;
+        }
+        if( line && line->getId() == 1893 )
+        {
+          std::vector< Entity::CharaPtr > affected;
+          line->snapshotAffectedActors( affected );
+          if( line->getCastTimeRest() > 14000 && !owner->hasStatusEffect( 468 ) )
+            exposed |= std::find( affected.begin(), affected.end(), owner ) != affected.end() &&
+                       std::find( affected.begin(), affected.end(), tank ) != affected.end();
+          if( line->getCastTimeRest() < 500 && owner->hasStatusEffect( 468 ) )
+            transit |= tank->hasStatusEffect( 468 ) && affected.empty();
+        }
+      }
+      if( content == 21 )
+      {
+        for( const auto& enemy : mobs )
+          if( auto cast = enemy->getCurrentAction() )
+            halataliCasts.emplace( cast->getId(), elapsed );
+        manawall |= owner->hasStatusEffect( 169 );
+        gloam |= owner->hasStatusEffect( 476 );
+        if( pull.layout == 4620363 )
+        {
+          unsigned bound = owner->hasStatusEffect( 434 ) ? 1u : 0u;
+          for( const auto& member : rosters.at( 127 ).companions )
+            if( member.pActor && member.pActor->hasStatusEffect( 434 ) )
+              ++bound;
+          if( auto device = fight->getAvailableDevice(); device && device->getName().find( "Thalsscepter" ) == 0 )
+          {
+            if( !boundAt && bound == 2 )
+              boundAt = elapsed;
+          }
+          else if( boundAt )
+          {
+            // A rescue must release both players before expiry, while Mumuepo is still alive.
+            if( auto mage = fight->getBNpc( 4600224 ); mage && mage->isAlive() )
+              rescued |= !bound && elapsed - boundAt < 16000;
+            boundAt = 0;
+          }
+        }
+      }
+      if( content == 12 && pull.layout == 4090098 && line &&
+          ( line->getId() == 1104 || line->getId() == 1442 ) && line != previousVoice )
+      {
+        // Consecutive voices can share an action ID. Count distinct casts.
+        if( elapsed - lastVoice < ( voices ? 20000u : 23000u ) || elapsed - lastVoice > 26000 )
+          return false;
+        previousVoice = line;
+        lastVoice = elapsed;
+        ++voices;
+      }
+      if( content == 20 )
+      {
+        if( line && line->getId() == 2182 && !firstToss )
+          firstToss = elapsed;
+        if( line && line->getId() == 1940 && !firstCannon )
+          firstCannon = elapsed;
+        surge |= line && line->getId() == 2177;
+        unsigned active = 0;
+        for( const auto& emitter : boss->getSubActors() )
+          if( emitter.pAction && emitter.pAction->getId() == 1923 )
+            ++active;
+        crosses = std::max( crosses, active );
+        if( pull.layout == 4599073 )
+        {
+          if( !immune && boss->hasStatusEffect( 481 ) )
+            ++carpets;
+          immune = boss->hasStatusEffect( 481 );
+          for( const auto& mob : mobs )
+            if( mob->getLayoutId() == 4621582 )
+            {
+              if( mob->getMaxHp() != 5556 )
+                return false;
+              bombs.insert( mob->getId() );
+              if( auto cast = mob->getCurrentAction(); cast && cast->getId() == 1935 )
+                detonating.insert( mob->getId() );
+            }
+        }
+      }
+      if( content == 19 )
+      {
+        if( line )
+        {
+          manorHardOpener.emplace( line->getId(), elapsed );
+          if( line != previousRain && line->getId() >= 1720 && line->getId() <= 1722 )
+          {
+            ++rains;
+            previousRain = line;
+          }
+        }
+        if( pull.layout == 4505862 )
+        {
+          unsigned active = 0, cutting = 0;
+          for( const auto& emitter : boss->getSubActors() )
+          {
+            if( emitter.pAction && emitter.pAction->getId() == 1706 )
+              ++active;
+            if( emitter.pAction && emitter.pAction->getId() == 1708 )
+              ++cutting;
+          }
+          lanceCount = std::max( lanceCount, active );
+          blades = std::max( blades, cutting );
+        }
+      }
+      if( content == 18 )
+      {
+        // A 30,000 HP drop in a single simulation step distinguishes Burst from normal party damage.
+        if( pull.layout == 4498668 && previousHp >= boss->getHp() + 30000 )
+          ++waymakerHits;
+        previousHp = boss->getHp();
+        if( !copperStart && boss->getState() == Entity::BNpcState::Combat && boss->hateListGetHighest() )
+          copperStart = elapsed + 1;
+        if( line && copperStart )
+          copperOpener.emplace( line->getId(), elapsed + 1 - copperStart );
+        for( const auto& [ layout, add ] : adds )
+        {
+          if( layout == 4507199 && ( boss->isAlive() || add->getMaxHp() != 6194 ) )
+            return false;
+          if( layout == 4498690 && add->getMaxHp() != 2778 )
+            return false;
+          if( layout == 4577644 && add->getMaxHp() != 3139 )
+            return false;
+        }
+      }
+      if( content == 17 )
+      {
+        // Start the clock at engagement. A passive boss can wait for the first player hit.
+        if( !pharosStart && boss->getState() == Entity::BNpcState::Combat && boss->hateListGetHighest() )
+          pharosStart = elapsed + 1;
+        for( const auto& member : mobs )
+        {
+          if( fight->getBNpc( member->getLayoutId() ) != member )
+            continue;
+          if( auto cast = member->getCurrentAction() )
+            pharosOpener.emplace( cast->getId(), elapsed + 1 - pharosStart );
+          switch( member->getBNpcBaseId() )
+          {
+            case 2300: if( member->getMaxHp() != 1916 ) return false; break;
+            case 2295:
+            case 2296: if( member->getMaxHp() != 138 ) return false; break;
+            case 2293:
+              if( member->getMaxHp() != 3500 || member->getChannelingTarget() == Common::INVALID_GAME_OBJECT_ID )
+                return false;
+              hatchling = true;
+              break;
+            case 2294:
+              if( member->getMaxHp() != 2778 )
+                return false;
+              hatchling = true;
+              break;
+            case 2330: if( member->getMaxHp() != 2222 ) return false; break;
+            case 2288: if( member->getMaxHp() != 1722 ) return false; break;
+            case 2289: if( member->getMaxHp() != 1444 ) return false; break;
+          }
+        }
+        if( auto rage = boss->getStatusEffectById( 372 ) )
+        {
+          if( rage->getParam() > 16 )
+            return false;
+          broodRage |= rage->getParam() == 8;
+        }
+        if( line && line->getId() == 1494 && line != previousStorm )
+        {
+          if( !boss->hasStatusEffect( 412 ) )
+            return false;
+          stormStarts.push_back( elapsed );
+          previousStorm = line;
+        }
+        if( pull.layout == 4378135 )
+        {
+          sirenUntargetable |= boss->hasFlag( Entity::Untargetable );
+          if( line && line->getId() == 1487 && !sirenCadenza )
+          {
+            if( !sirenUntargetable || Common::Util::distance( boss->getPos(), fight->getPos() ) > 0.6f )
+              return false;
+            sirenCadenza = true;
+          }
+          if( line && line->getId() == 1484 && !sirenLunge )
+          {
+            const float offset = Common::Util::distance( boss->getPos(), fight->getPos() );
+            if( offset < 11.f || offset > 18.f )
+              return false;
+            sirenLunge = true;
+          }
+        }
+      }
+      if( content == 14 )
+      {
+        for( const auto& member : mobs )
+        {
+          if( fight->getBNpc( member->getLayoutId() ) != member )
+            continue;
+          if( member->getLayoutId() == 4270132 && boss->getHpPercent() > 33 )
+            return false;
+          if( auto cast = member->getCurrentAction() )
+          {
+            keepOpener.emplace( cast->getId(), elapsed );
+            if( cast->getId() == 1045 || cast->getId() == 1046 )
+            {
+              if( std::cos( cast->getRot() ) < 0.99f || ( cast->getId() == 1045 ) != ( member->getLayoutId() == 4265066 ) )
+                return false;
+              laneStarts.emplace( member->getLayoutId(), elapsed );
+            }
+            if( cast->getId() == 1073 && std::cos( cast->getRot() - boss->getRot() ) < -0.99f )
+              rearCone = true;
+          }
+        }
+        if( pull.layout == 3995506 && boss->getPos().z > -150.f )
+          wallAdvanced = true;
+      }
+      if( content == 10 )
+      {
+        for( const auto& member : mobs )
+        {
+          if( fight->getBNpc( member->getLayoutId() ) != member )
+            continue;
+          if( member != boss && member->getMaxHp() != ( pull.layout == 4084019 ? 1833u : 611u ) )
+            return false;
+          if( auto cast = member->getCurrentAction() )
+          {
+            palaceOpener.emplace( cast->getId(), elapsed );
+            if( cast->getId() == 949 && member->getHp() != 1 )
+              return false;
+            if( cast->getId() == 1394 )
+            {
+              if( !firstFire )
+                firstFire = elapsed;
+              repeatedFire |= elapsed >= firstFire + 10900 && elapsed <= firstFire + 11700;
+            }
+          }
+        }
+        if( pull.layout == 4084028 )
+        {
+          sharpened |= elapsed >= 18800 && elapsed <= 22000 && boss->hasStatusEffect( 211 );
+          knifeSpent |= sharpened && elapsed >= 25900 && elapsed <= 27500 && !boss->hasStatusEffect( 211 );
+          grudgeCharged |= line && line->getId() == 947 && boss->hasStatusEffect( 351 );
+          rancorSpent |= grudgeCharged && !line && !boss->hasStatusEffect( 351 );
+        }
+      }
       if( content == 15 || content == 16 )
       {
         magitekField |= boss->hasStatusEffect( 350 );
@@ -958,11 +1617,30 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
       else if( content == 12 && pull.layout == 4090078 && dungeon.earthbreak() )
       {
         const auto hazard = *dungeon.earthbreak();
-        const float length = Common::Util::distance( here, hazard );
-        if( length < 12.f )
+        const auto delta = here - hazard;
+        const float horizontal = std::hypot( delta.x, delta.z );
+        if( horizontal < 15.5f )
         {
-          const auto away = length > 0.01f ? ( here - hazard ) * ( 1.f / length ) : Common::Vector3{ 1.f, 0.f, 0.f };
-          owner->setPos( hazard + away * 12.f, false );
+          // Run at six yalms per second on the arena floor. Normalizing a
+          // 3D offset directly under the marker could launch the player.
+          auto away = horizontal > 0.01f ? Common::Vector3{ delta.x / horizontal, 0.f, delta.z / horizontal } :
+                                          Common::Vector3{ 1.f, 0.f, 0.f };
+          if( !fight->isPositionInside( hazard + away * 16.f ) )
+          {
+            // At the rim run tangentially to the arena instead.
+            const auto radial = hazard - fight->getPos();
+            away = Common::Vector3{ -radial.z, 0.f, radial.x }.normalize();
+            if( away.x * delta.x + away.z * delta.z < 0.f )
+              away = away * -1.f;
+          }
+          const auto step = here + away * 0.6f;
+          const auto nav = area.getNaviProvider();
+          if( !nav || !nav->hasNaviMesh() )
+            return false;
+          const auto floor = nav->findNearestPosition( step.x, step.y, step.z );
+          if( !fight->isPositionInside( floor ) || Common::Util::distance( floor, step ) > 1.f )
+            return false;
+          owner->setPos( floor, false );
         }
       }
       else if( content == 12 && pull.layout == 4090098 && line &&
@@ -1013,9 +1691,107 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
         if( length > 0.6f )
           owner->setPos( here + delta * ( 0.6f / length ), false );
       }
-      else if( content == 11 )
+      else if( ( content == 21 || content == 22 || content == 23 ) && captive )
+      {
+        // Wait for the rescue instead of moving a bound player.
+      }
+      else if( content == 27 )
+      {
+        auto goal = fight->snowcloakGoal( owner->getId() );
+        auto destination = goal.value_or( target->getPos() );
+        auto length = Common::Util::distance( here, destination );
+        if( length > ( goal ? 0.6f : reach ) && !owner->hasStatusEffectByFlag( Common::StatusEffectFlag::LockMovement ) )
+          owner->setPos( here + ( destination - here ) * ( 0.6f / length ), false );
+      }
+      else if( content == 25 )
+      {
+        auto gun = fight->getBNpc( 9250030 );
+        auto destination = gun && elapsed > 3000 ? gun->getPos() : target->getPos();
+        auto length = Common::Util::distance( here, destination );
+        if( length > ( gun ? 1.f : reach ) )
+          owner->setPos( here + ( destination - here ) * ( 0.6f / length ), false );
+        if( gun && elapsed > 3000 && !boss->hasStatusEffect( 529 ) )
+          shot |= fight->fireBertha( 0, *owner );
+      }
+      else if( content == 24 )
+      {
+        auto intercept = fight->tamTaraDestination( owner->getId() );
+        auto destination = intercept.value_or( target->getPos() );
+        auto length = Common::Util::distance( here, destination );
+        if( !owner->hasStatusEffectByFlag( Common::StatusEffectFlag::LockMovement ) &&
+            length > ( intercept ? 0.6f : reach ) )
+          owner->setPos( here + ( destination - here ) * ( 0.6f / length ), false );
+      }
+      else if( content == 23 )
+      {
+        auto destination = target->getPos();
+        auto tree = fight->getAvailableDevice();
+        auto shelter = fight->hullbreakerShelter( 0 );
+        auto jet = fight->krakenCrossing( here, destination );
+        if( auto hazard = fight->waterspoutHazard() )
+        {
+          // Leave the marked island and wait out the blast before returning.
+          if( Common::Util::distance( here, *hazard ) > 23.f )
+          {
+            jet.reset();
+            destination = here;
+          }
+          else
+          {
+            const Common::Vector3 east{ -326, 2, 38 }, west{ -377, 2, 25 };
+            jet = fight->krakenCrossing( here, here.x > -352.f ? west : east );
+          }
+        }
+        if( tree )
+          destination = tree->getPos();
+        else if( shelter )
+          destination = *shelter;
+        else if( jet )
+          destination = *jet;
+        const auto length = Common::Util::distance( destination, here );
+        if( tree && length <= 3.f )
+          dungeon.interact( *owner, *tree );
+        else if( length > 0.6f && ( tree || shelter || jet || ( !target->hasFlag( Entity::Untargetable ) && length > reach ) ) )
+          owner->setPos( here + ( destination - here ) * ( 0.6f / length ), false );
+      }
+      else if( content == 22 && fight->getAvailableDevice() )
+      {
+        auto gate = fight->getAvailableDevice();
+        const auto length = Common::Util::distance( here, gate->getPos() );
+        if( length > 3.f )
+          owner->setPos( here + ( gate->getPos() - here ) * ( 0.6f / length ), false );
+        else
+          dungeon.interact( *owner, *gate );
+      }
+      else if( content == 21 && ( fight->getAvailableDevice() ||
+               ( line && ( line->getId() == 2075 || ( line->getId() == 2099 && !owner->hasStatusEffect( 476 ) ) ) ) ) )
+      {
+        auto device = fight->getAvailableDevice();
+        if( !device && line->getId() == 2099 )
+          device = area.getEObjByName( "Shadowyorb" );
+        auto dest = device ? device->getPos() : fight->getBNpc( 4620352 )->getPos();
+        auto length = Common::Util::distance( here, dest );
+        if( length > 2.5f )
+          owner->setPos( here + ( dest - here ) * ( 0.6f / length ), false );
+        else if( device )
+          dungeon.interact( *owner, *device );
+      }
+      else if( content == 11 || content == 21 || content == 22 )
       {
         auto unsafe = [&]( const Common::Vector3& point ) {
+          if( content == 21 || content == 22 )
+          {
+            for( const auto& enemy : mobs )
+            {
+              auto cast = enemy->getCurrentAction();
+              if( cast && cast->isAreaAttack() && cast->coversPosition( point ) )
+                return true;
+              for( const auto& helper : enemy->getSubActors() )
+                if( helper.pAction && helper.pAction->coversPosition( point ) )
+                  return true;
+            }
+            return false;
+          }
           if( pull.layout == 4001014 )
           {
             for( const auto& pool : dungeon.icePools() )
@@ -1077,11 +1853,15 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
         owner->setPos( here + ( target->getPos() - here ) * ( 0.6f / distance ), false );
       owner->Chara::update( now );
       players.onUpdate( *owner, now );
-      if( !captive && !vigilHidden && elapsed % 2500 == 2000 && distance <= reach && boss->isAlive() && owner->isAlive() )
+      if( !captive && !vigilHidden && elapsed % 2500 == 2000 && distance <= reach && ( content == 21 || content == 22 || content == 23 || content == 24 || content == 25 || content == 27 ? target : boss )->isAlive() && owner->isAlive() )
       {
         owner->face( target->getPos() );
         actions.handleTargetedAction( *owner, 75, target->getId(), 0 );
       }
+      if( content == 23 && pull.layout == 4724958 )
+        tanked |= target->hateListGetHighest() == tank;
+      if( content == 22 && pull.layout == 4619009 )
+        tanked |= flakes; // Arioch follows Scale Flakes instead of the ordinary tank.
       tanked |= elapsed >= 8000 && ( boss->hateListGetHighest() == tank ||
                 ( ( content == 20007 || content == 15 || content == 16 ) && boss->hateListGetHighest() &&
                   boss->hateListGetHighest() == find( FIRST_COMPANION_ID + 3 ) ) );
@@ -1100,6 +1880,12 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
         break;
     }
     const bool clear = fight->getStatus() == Encounter::EncounterStatus::SUCCESS;
+    if( content == 17 && pull.layout == 4378135 && clear && ( !sirenCadenza || !sirenLunge ) )
+    {
+      Logger::error( "Siren regression failed: clear={} cadenza={} lunge={} untargetable={}", clear, sirenCadenza,
+                     sirenLunge, sirenUntargetable );
+      return false;
+    }
     if( !clear )
     {
       Logger::error( "Boss position {} {} {}, player {} {} {}", boss->getPos().x, boss->getPos().y, boss->getPos().z,
@@ -1118,10 +1904,11 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
     Logger::info( "{} party {} {}ms clear={} tanked={} sealed={} poison={} web={} adds={}/{} boss HP={} owner={} tank={}",
                   ( content == 20007 || content == 15 || content == 16 ) ? "Full" : "Light", pull.key, elapsed, clear,
                   tanked, sealed, poison, web, killed.size(), adds.size(), boss->getHp(), owner->getHp(), tank->getHp() );
-    const bool lockout = pull.layout != 3633689 && content != 20002 && content != 20003 && content != 20007 &&
+    const bool lockout = pull.layout != 3633689 && content != 10 && content != 14 && content != 17 && content != 18 && content != 19 && content != 20 && content != 21 && content != 22 && content != 23 && content != 24 && content != 25 && content != 27 && content != 20002 && content != 20003 && content != 20007 &&
                          content != 15 && content != 16 &&
                          ( content != 9 || pull.layout == 4002742 || pull.layout == 4002814 || pull.layout == 4003478 );
-    if( !clear || ( ( lockout || content != 9 ) && elapsed > 9000 && !tanked ) ||
+    if( !clear || ( ( lockout || content != 9 ) && elapsed > 9000 && !tanked &&
+        pull.layout != 9250002 && pull.layout != 9250001 ) ||
         ( lockout && elapsed > 18000 && !sealed ) )
       return false;
     owner->setAutoattack( false );
@@ -1178,6 +1965,227 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
           ( pull.layout == 4305720 && !imperialOpener.count( 1377 ) ) )
         return false;
     }
+    else if( content == 10 )
+    {
+      const auto opened = [ & ]( uint32_t id, unsigned expected ) {
+        const auto it = palaceOpener.find( id );
+        return it != palaceOpener.end() && it->second >= expected - 400 && it->second <= expected + 500;
+      };
+      if( pull.layout == 4084017 && ( !opened( 950, 11400 ) || !opened( 942, 14500 ) || !opened( 941, 31100 ) || !poison ) )
+        return false;
+      if( pull.layout == 4084019 && ( !opened( 1394, 8800 ) || !repeatedFire || killed.size() != 3 ) )
+        return false;
+      if( pull.layout == 4084028 && ( !opened( 947, 29900 ) || !palaceOpener.count( 949 ) || killed.size() != 6 ||
+          !sharpened || !knifeSpent || !grudgeCharged || !rancorSpent ) )
+      {
+        Logger::error( "Tonberry King sharpened={} knife spent={} charged={} Rancor spent={}",
+                       sharpened, knifeSpent, grudgeCharged, rancorSpent );
+        return false;
+      }
+      const auto sequence = &pull == &pulls.back() ? 255 : &pull - pulls.data() + 1;
+      const auto checkpoint = dungeon.getCheckpoint();
+      if( area.getDirectorVar( 0 ) != sequence ||
+          ( pull.layout == 4084017 && ( !checkpoint || Common::Util::distance( *checkpoint, { 43.f, 0.f, -231.f } ) > 0.1f ) ) ||
+          ( pull.layout == 4084019 && ( !checkpoint || Common::Util::distance( *checkpoint, { 73.f, 6.f, -436.f } ) > 0.1f ) ) )
+        return false;
+    }
+    else if( content == 14 )
+    {
+      auto opened = [ & ]( uint32_t id, unsigned expected ) {
+        auto it = keepOpener.find( id );
+        return it != keepOpener.end() && it->second >= expected - 500 && it->second <= expected + 600;
+      };
+      if( pull.layout == 3995259 && ( !keepOpener.count( 1082 ) || !keepOpener.count( 1085 ) ||
+          !keepOpener.count( 1078 ) || !keepOpener.count( 1079 ) || !keepOpener.count( 1087 ) ||
+          !adds.count( 4270134 ) || adds.at( 4270134 )->getMaxHp() != 1389000 ||
+          !adds.count( 4270132 ) || adds.at( 4270132 )->getMaxHp() != 5167 || !killed.count( 4270171 ) ) )
+        return false;
+      if( pull.layout == 3995506 && ( !opened( 1045, 6400 ) || !opened( 1046, 10400 ) || !opened( 1047, 31300 ) ||
+          laneStarts.size() != 3 || laneStarts[ 4306240 ] != laneStarts[ 4306242 ] || !wallAdvanced ) )
+        return false;
+      if( pull.layout == 3995394 && ( !opened( 1073, 3200 ) || !rearCone || !keepOpener.count( 584 ) ||
+          !opened( 1074, 40200 ) || !adds.count( 4248828 ) || adds.at( 4248828 )->getMaxHp() != 4132 ) )
+        return false;
+      const auto sequence = &pull == &pulls.back() ? 255 : &pull - pulls.data() + 1;
+      const auto checkpoint = dungeon.getCheckpoint();
+      if( area.getDirectorVar( 0 ) != sequence ||
+          ( pull.layout == 3995259 && ( !checkpoint || Common::Util::distance( *checkpoint, { 200.f, 22.f, -140.f } ) > 0.1f ) ) ||
+          ( pull.layout == 3995506 && ( !checkpoint || Common::Util::distance( *checkpoint, { 0.f, 48.f, 11.f } ) > 0.1f ) ) )
+        return false;
+    }
+    else if( content == 27 )
+    {
+      auto castAt = [&]( unsigned id, unsigned ms ) {
+        auto it = snowCasts.find( id );
+        return it != snowCasts.end() && it->second >= ms && it->second <= ms + 3500;
+      };
+      if( pull.layout == 70002712 && ( !castAt( 3080, 8400 ) || !castAt( 3111, 19600 ) ||
+          !snowCasts.count( 3082 ) || !adds.count( 70002707 ) ) )
+        return false;
+      if( pull.layout == 70002727 && ( !castAt( 3087, 9200 ) || !castAt( 3088, 15400 ) ||
+          !castAt( 3089, 64000 ) || !snowball || !launched || !adds.count( 70002722 ) ) )
+        return false;
+      if( pull.layout == 70002743 && ( !castAt( 3099, 13800 ) || !castAt( 3095, 26300 ) ||
+          !castAt( 3096, 31400 ) || !castAt( 3097, 43400 ) || !castAt( 3103, 59000 ) || !covered ) )
+        return false;
+    }
+    else if( content == 25 )
+    {
+      auto castAt = [&]( unsigned id, unsigned ms ) {
+        auto it = keepCasts.find( id );
+        return it != keepCasts.end() && it->second >= ms && it->second <= ms + 3500;
+      };
+      if( pull.layout == 9250003 && ( !castAt( 2295, 8600 ) || !castAt( 2293, 18900 ) ||
+          !keepCasts.count( 2294 ) || !adds.count( 9250010 ) || !adds.count( 9250011 ) ) )
+        return false;
+      if( pull.layout == 9250002 && ( !shot || !shield || !castAt( 2300, 30300 ) || !adds.count( 9250020 ) ) )
+        return false;
+      if( pull.layout == 9250001 && ( !twinJoined || !adds.count( 9250004 ) || adds.at( 9250004 )->getHp() != 0 ||
+          !keepCasts.count( 2310 ) || !keepCasts.count( 2314 ) ) )
+        return false;
+    }
+    else if( content == 24 )
+    {
+      Logger::info( "Deepcroft Hard {} pursuit={} arrow={} intercepted={} Edda protected={} groom={}",
+                    pull.key, pursued, arrowClear, intercepted, veil, groom );
+      auto castAt = [&]( unsigned id, unsigned ms ) {
+        auto it = cryptCasts.find( id );
+        return it != cryptCasts.end() && it->second >= ms && it->second <= ms + 3500;
+      };
+      if( pull.layout == 4746722 && ( !pursued || !arrowClear || !castAt( 2393, 35200 ) ) )
+        return false;
+      if( pull.layout == 4752990 && ( !intercepted || !castAt( 2397, 18600 ) || !adds.count( 4752989 ) ||
+          !adds.at( 4752989 )->isAlive() || !adds.count( 4753178 ) || cryptCasts.count( 2398 ) ) )
+        return false;
+      if( pull.layout == 4753366 && ( !veil || !groom || !castAt( 2406, 5100 ) || !cryptCasts.count( 2407 ) ||
+          !killed.count( 4753801 ) ) )
+        return false;
+    }
+    else if( content == 23 )
+    {
+      Logger::info( "Hullbreaker {} fed={} hunger={} submerged={} sheltered={} crossed={} storm={}",
+                    pull.key, fed, hunger, breachSeen, sheltered, crossing, storm );
+      if( pull.layout == 4685196 && ( !hunger || !fed || !killed.count( 4719793 ) || !killed.count( 70002301 ) ||
+          !islandCasts.count( 2206 ) || islandCasts.at( 2206 ) < 39000 || islandCasts.at( 2206 ) > 45000 ) )
+        return false;
+      if( pull.layout == 4685199 && ( !breachSeen || !sheltered || !islandCasts.count( 2228 ) ||
+          islandCasts.at( 2228 ) < 63700 || islandCasts.at( 2228 ) > 68500 ) )
+        return false;
+      if( pull.layout == 4724958 )
+      {
+        if( !crossing || !storm || !islandCasts.count( 2210 ) )
+          return false;
+        for( unsigned id = 4738419; id <= 4738427; ++id )
+          if( !adds.count( id ) || adds.at( id )->isAlive() )
+            return false;
+      }
+    }
+    else if( content == 22 )
+    {
+      Logger::info( "Lost City {} freed={} flakes={} exposed={} transit={}", pull.key, freed, flakes, exposed, transit );
+      auto castAt = [&]( unsigned id, unsigned ms ) {
+        auto it = cityCasts.find( id );
+        return it != cityCasts.end() && it->second >= ms && it->second <= ms + 3500;
+      };
+      if( pull.layout == 4577658 && ( !castAt( 941, 14000 ) || !adds.count( 4618278 ) || !freed ) )
+        return false;
+      if( pull.layout == 4619009 && ( !flakes || !cityCasts.count( 1902 ) || !cityCasts.count( 1903 ) ||
+          !adds.count( 4635164 ) ) )
+        return false;
+      if( pull.layout == 4579347 && ( !castAt( 1890, 15600 ) || !castAt( 1893, 34000 ) ||
+          !cityCasts.count( 1884 ) || !wrongPair || !exposed || !transit || !adds.count( 4617314 ) ) )
+        return false;
+    }
+    else if( content == 21 )
+    {
+      auto castAt = [&]( unsigned id, unsigned ms ) {
+        auto it = halataliCasts.find( id );
+        return it != halataliCasts.end() && it->second >= ms && it->second <= ms + 3500;
+      };
+      Logger::info( "Halatali {} Manawall {}, Gloam {}, rescued {}", pull.key, manawall, gloam, rescued );
+      if( pull.layout == 4600222 && ( !castAt( 2079, 9500 ) || !castAt( 2080, 16100 ) ||
+          !castAt( 2075, 26600 ) || !halataliCasts.count( 2077 ) || !manawall ) )
+        return false;
+      if( pull.layout == 4600223 && ( !castAt( 2102, 10200 ) || !castAt( 2099, 22700 ) ||
+          !halataliCasts.count( 2103 ) || !adds.count( 70002101 ) || !gloam ) )
+        return false;
+      if( pull.layout == 4620363 && ( !adds.count( 4600224 ) || !adds.count( 4620368 ) ||
+          !halataliCasts.count( 2128 ) || !halataliCasts.count( 2130 ) || !rescued ) )
+        return false;
+    }
+    else if( content == 20 )
+    {
+      if( pull.layout == 4598120 && ( crosses != 4 || firstToss < 18000 || firstToss > 21000 || !adds.count( 4598123 ) ) )
+        return false;
+      if( pull.layout == 4598126 && ( firstCannon < 12000 || firstCannon > 15000 || !surge ||
+                                    !adds.count( 4621512 ) || !adds.count( 4621514 ) ) )
+        return false;
+      if( pull.layout == 4599073 )
+      {
+        Logger::info( "Gobmachine immunity phases {}, bombs {}, bursts {}", carpets, bombs.size(), detonating.size() );
+        if( carpets != 3 || bombs.size() != 54 || detonating.empty() || !adds.count( 4621581 ) || !adds.count( 4621583 ) )
+          return false;
+      }
+    }
+    else if( content == 19 )
+    {
+      auto opened = [ & ]( uint32_t id, unsigned earliest, unsigned latest ) {
+        auto cast = manorHardOpener.find( id );
+        return cast != manorHardOpener.end() && cast->second >= earliest && cast->second <= latest;
+      };
+      if( pull.layout == 4498540 && ( !opened( 967, 1200, 1600 ) || !opened( 1696, 11500, 13500 ) ||
+                                    !opened( 1697, 23000, 25000 ) || adds.size() != 4 ) )
+        return false;
+      if( pull.layout == 4505862 && ( !opened( 1705, 11000, 12000 ) || !opened( 1704, 17000, 19000 ) ||
+                                    !opened( 1703, 44000, 46000 ) || blades != 4 || lanceCount != 7 || !adds.count( 4505866 ) || !adds.count( 4505872 ) ) )
+        return false;
+      if( pull.layout == 4509150 && ( !manorHardOpener.count( 1762 ) || !opened( 1714, 8000, 9000 ) || rains != 4 ||
+                                    fight->getBNpc( 4509154 ) || fight->getBNpc( 4509152 ) ||
+                                    fight->getBNpc( 4509519 ) || fight->getBNpc( 4509151 ) ||
+                                    !adds.count( 4509154 ) || !adds.count( 4509152 ) || !adds.count( 4509519 ) ||
+                                    !adds.count( 4509151 ) ) )
+        return false;
+    }
+    else if( content == 18 )
+    {
+      const auto opened = [ & ]( uint32_t id, unsigned ms ) {
+        auto it = copperOpener.find( id );
+        return it != copperOpener.end() && it->second >= ms - 1200 && it->second <= ms + 1800;
+      };
+      if( pull.layout == 4497410 && ( !opened( 1679, 6500 ) || !copperOpener.count( 967 ) ||
+                                     !adds.count( 4497412 ) || !adds.count( 4497437 ) ) )
+        return false;
+      if( pull.layout == 4498668 && ( waymakerHits < 2 || !opened( 1682, 42100 ) || !copperOpener.count( 1683 ) ||
+                                     !adds.count( 4498690 ) || !adds.count( 4507199 ) || adds.at( 4507199 )->isAlive() ) )
+        return false;
+      if( pull.layout == 4507086 && ( !opened( 1686, 19500 ) || !copperOpener.count( 1687 ) ||
+                                     !copperOpener.count( 1688 ) || !adds.count( 4577644 ) || !adds.count( 4508145 ) ) )
+        return false;
+    }
+    else if( content == 17 )
+    {
+      auto opened = [&]( uint32_t id, unsigned expected ) {
+        auto it = pharosOpener.find( id );
+        return it != pharosOpener.end() && it->second >= expected - 500 && it->second <= expected + 600;
+      };
+      if( pull.layout == 4378133 && ( !opened( 1542, 19900 ) || !opened( 1498, 13800 ) || !opened( 1501, 19900 ) || !pharosOpener.count( 1502 ) ) )
+        return false;
+      if( pull.layout == 4378134 && ( !broodRage || !hatchling || !opened( 1491, 9000 ) || !pharosOpener.count( 1545 ) || stormStarts.size() < 3 ||
+          stormStarts[ 1 ] - stormStarts[ 0 ] != 2400 || stormStarts[ 2 ] - stormStarts[ 1 ] != 2400 ) )
+        return false;
+      if( pull.layout == 4390603 && !opened( 1672, 11000 ) )
+        return false;
+      if( pull.layout == 4378135 && ( !opened( 1483, 18900 ) || !opened( 1486, 32000 ) ||
+          !pharosOpener.count( 1485 ) || !pharosOpener.count( 1487 ) ) )
+        return false;
+      const auto sequence = &pull == &pulls.back() ? 255 : &pull - pulls.data() + 1;
+      const auto checkpoint = dungeon.getCheckpoint();
+      if( area.getDirectorVar( 0 ) != sequence ||
+          ( pull.layout == 4378133 && ( !checkpoint || Common::Util::distance( *checkpoint, { -5.f, 90.f, 0.f } ) > 0.1f ) ) ||
+          ( pull.layout == 4378134 && ( !checkpoint || Common::Util::distance( *checkpoint, { 0.f, 140.f, 1.f } ) > 0.1f ) ) ||
+          ( pull.layout == 4390603 && ( !checkpoint || Common::Util::distance( *checkpoint, { -5.f, 194.f, 0.f } ) > 0.1f ) ) )
+        return false;
+    }
     else if( content == 20007 )
     {
       Logger::info( "Westwind Optios Rampart={} Fight or Flight={}", optioRampart, optioFightOrFlight );
@@ -1201,6 +2209,8 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
     }
     else if( content == 12 )
     {
+      if( pull.layout == 4090098 && voices < 2 )
+        return false;
       if( pull.layout == 4272307 )
       {
         if( !killed.count( 4272313 ) ||
@@ -1271,7 +2281,8 @@ bool OfflinePartyTest::testDungeonParty( InstanceContent& area, const Entity::Pl
       {
         if( !eyeLight || !cursedGaze || !dreadGaze || eyeAdds.size() != 8 ||
             !shift( "Magitektransporter", { -216.f, -17.f, 16.f } ) ||
-            !clearPack( "Deepvoid", { 4002230, 4333798, 4333800, 4333801, 4321740, 4321741 } ) )
+            !clearPack( "Deepvoid", { 4002230, 4333798, 4333800, 4333801, 4321740, 4321741 } ) ||
+            !crossDoor( { -111.f, -23.4f, 0.f } ) )
           return false;
       }
       else if( pull.layout == 70001302 )
@@ -1534,6 +2545,17 @@ static bool testLandslide( InstanceContent& area, const Entity::PlayerPtr& owner
   return !fight->outsidePlatform( archer->getPos() );
 }
 
+static InstanceContentPtr createPartyInstance( uint32_t content )
+{
+  for( const auto& [ id, row ] : Common::Service< Data::ExdData >::ref().getRows< Excel::ContentFinderCondition >() )
+    if( row->data().InstanceContentId == content )
+    {
+      auto zone = Common::Service< Manager::TerritoryMgr >::ref().createInstanceContent( id );
+      return zone ? zone->getAsInstanceContent() : nullptr;
+    }
+  return nullptr;
+}
+
 bool OfflinePartyTest::testLightParty( uint32_t content, bool testFall, bool testBreaks )
 {
   SimulationClock::Scope clock( Common::Util::getTimeMs() );
@@ -1542,14 +2564,7 @@ bool OfflinePartyTest::testLightParty( uint32_t content, bool testFall, bool tes
   auto& tasks = Common::Service< Manager::TaskMgr >::ref();
   auto& scripts = Common::Service< Scripting::ScriptMgr >::ref();
   auto& actions = Common::Service< Manager::ActionMgr >::ref();
-  InstanceContentPtr trial;
-  for( const auto& [ id, row ] : Common::Service< Data::ExdData >::ref().getRows< Excel::ContentFinderCondition >() )
-    if( row->data().InstanceContentId == content )
-    {
-      if( auto zone = mgr.createInstanceContent( id ) )
-        trial = zone->getAsInstanceContent();
-      break;
-    }
+  auto trial = createPartyInstance( content );
   if( !trial )
     return false;
   auto fight = trial->getControllerEncounter();
@@ -1563,7 +2578,7 @@ bool OfflinePartyTest::testLightParty( uint32_t content, bool testFall, bool tes
   owner->setLookAt( Common::CharaLook::Tribe, 1 );
   owner->setClassJob( Common::ClassJob::Lancer );
   const bool full = content == 20007 || content == 15 || content == 16;
-  owner->setLevel( content == 15 || content == 16 ? 50 : full ? 49 : content == 1 ? 24 : content == 6 ? 28 : content == 8 ? 32 :
+  owner->setLevel( content == 10 || content == 14 || content == 17 || content == 18 || content == 19 || content == 20 || content == 21 || content == 22 || content == 23 || content == 24 || content == 25 || content == 27 || content == 15 || content == 16 ? 50 : full ? 49 : content == 1 ? 24 : content == 6 ? 28 : content == 8 ? 32 :
                    content == 20002 ? 34 : content == 20003 ? 44 : content == 20005 ? 50 : content == 9 ? 35 :
                    content == 12 ? 38 : content == 11 ? 41 : content == 13 ? 44 : content == 5 ? 47 : 20 );
   owner->setTp( 1000 );
@@ -2137,8 +3152,74 @@ static bool testEnemySkills( const Entity::BNpcPtr& pHostile, const Entity::Play
   return true;
 }
 
+static bool testGameFrameStream()
+{
+  using namespace Sapphire::Network::Packets;
+  auto frame = []( uint8_t tag ) {
+    FFXIVARR_PACKET_HEADER header{};
+    FFXIVARR_PACKET_SEGMENT_HEADER part{};
+    part.size = sizeof( part ) + 1;
+    header.size = sizeof( header ) + part.size;
+    header.count = 1;
+    std::vector< uint8_t > bytes( header.size );
+    std::memcpy( bytes.data(), &header, sizeof( header ) );
+    std::memcpy( bytes.data() + sizeof( header ), &part, sizeof( part ) );
+    bytes.back() = tag;
+    return bytes;
+  };
+  auto first = frame( 1 ), second = frame( 2 ), third = frame( 3 );
+  std::vector< uint8_t > stream, seen;
+  auto receive = [ & ]( const auto&, const auto& packets ) {
+    for( const auto& packet : packets )
+      seen.push_back( packet.data.at( 0 ) );
+  };
+  for( size_t split = 0; split < third.size(); ++split )
+  {
+    seen.clear();
+    stream = first;
+    stream.insert( stream.end(), second.begin(), second.end() );
+    stream.insert( stream.end(), third.begin(), third.begin() + split );
+    if( consumeFrames( stream, receive ) != ( split ? Incomplete : Success ) ||
+        seen != std::vector< uint8_t >{ 1, 2 } || stream.size() != split )
+      return false;
+    stream.insert( stream.end(), third.begin() + split, third.end() );
+    if( consumeFrames( stream, receive ) != Success || !stream.empty() || seen != std::vector< uint8_t >{ 1, 2, 3 } )
+      return false;
+  }
+  seen.clear();
+  for( unsigned i = 0; i < 128; ++i )
+  {
+    auto bytes = frame( static_cast< uint8_t >( i ) );
+    stream.insert( stream.end(), bytes.begin(), bytes.end() );
+  }
+  if( consumeFrames( stream, receive ) != Success || seen.size() != 128 || !stream.empty() )
+    return false;
+  for( size_t i = 0; i < seen.size(); ++i )
+    if( seen[ i ] != i )
+      return false;
+  stream.resize( sizeof( FFXIVARR_PACKET_HEADER ) );
+  if( consumeFrames( stream, receive ) != Malformed || seen.size() != 128 )
+    return false;
+  // A segment cannot borrow its last byte from the next frame.
+  stream = first;
+  stream.pop_back();
+  FFXIVARR_PACKET_HEADER shortFrame{};
+  shortFrame.size = static_cast< uint32_t >( stream.size() );
+  shortFrame.count = 1;
+  std::memcpy( stream.data(), &shortFrame, sizeof( shortFrame ) );
+  if( consumeFrames( stream, receive ) != Malformed || seen.size() != 128 )
+    return false;
+  stream.insert( stream.end(), second.begin(), second.end() );
+  if( consumeFrames( stream, receive ) != Malformed || seen.size() != 128 )
+    return false;
+  Logger::info( "World receive drained 128 frames in order and preserved all partial frame splits" );
+  return true;
+}
+
 bool OfflinePartyTest::run( const Common::Vector3& start )
 {
+  if( !testGameFrameStream() )
+    return false;
   auto& exd = Common::Service< Data::ExdData >::ref();
   auto& partyMgr = Common::Service< Manager::PartyMgr >::ref();
   if( !testCompanionMovement() )
@@ -2240,6 +3321,30 @@ bool OfflinePartyTest::run( const Common::Vector3& start )
     if( !testLightParty( 15 ) || !testLightParty( 16 ) )
     {
       Logger::error( "Castrum Meridianum or Praetorium party run failed" );
+      return false;
+    }
+    Common::Service< Common::Random::RNGMgr >::ref().getRNGEngine()->seed( 16901 );
+    if( !testLightParty( 10 ) )
+    {
+      Logger::error( "Wanderer's Palace party run failed" );
+      return false;
+    }
+    Common::Service< Common::Random::RNGMgr >::ref().getRNGEngine()->seed( 16901 );
+    if( !testLightParty( 14 ) )
+    {
+      Logger::error( "Amdapor Keep party run failed" );
+      return false;
+    }
+    Common::Service< Common::Random::RNGMgr >::ref().getRNGEngine()->seed( 16901 );
+    if( !testLightParty( 17 ) )
+    {
+      Logger::error( "Pharos Sirius party run failed" );
+      return false;
+    }
+    Common::Service< Common::Random::RNGMgr >::ref().getRNGEngine()->seed( 18001 );
+    if( !testLightParty( 18 ) || !testLightParty( 19 ) || !testLightParty( 20 ) || !testLightParty( 21 ) || !testLightParty( 22 ) || !testLightParty( 23 ) || !testLightParty( 24 ) || !testLightParty( 25 ) || !testLightParty( 27 ) )
+    {
+      Logger::error( "Copperbell Mines (Hard) party run failed" );
       return false;
     }
   }
@@ -4093,6 +5198,21 @@ bool OfflinePartyTest::run( const Common::Vector3& start )
   pDefender->setLevel( 20 );
   if( pack[ 0 ]->getHp() >= 10000 || pack[ 1 ]->getHp() >= 10000 || pack[ 2 ]->getHp() != 10000 )
     return false;
+  // The neutral enemy was spared by Circle of Scorn. It can still be a
+  // scripted hostile emitter when bound to the same encounter.
+  auto emitter = pack[ 2 ];
+  emitter->setBoundEncounterId( 712 );
+  pOwner->setBoundEncounterId( 712 );
+  if( !emitter->getActionTargets( true, false ).count( pMedic ) || !emitter->canResolveAction( *pMedic ) )
+    return false;
+  pOwner->setBoundEncounterId( 0 );
+  emitter->setBoundEncounterId( 0 );
+  if( pMedic->getBoundEncounterId() || emitter->canResolveAction( *pMedic ) )
+    return false;
+  emitter->hateListAdd( pDefender, 1 );
+  if( !emitter->getActionTargets( true, false ).count( pMedic ) || !emitter->canResolveAction( *pMedic ) )
+    return false;
+  Logger::info( "Encounter helper and companion-only enemy hate passed" );
   for( const auto& pAdd : pack )
   {
     pAdd->hateListClear();
@@ -4129,6 +5249,76 @@ bool OfflinePartyTest::run( const Common::Vector3& start )
   // Regroup after the knockback so the Medica fixture is within its actual radius.
   displace( *pDefender, tankPosition );
   displace( *pMedic, medicPosition );
+  // An enemy can hit immediately after lockout, before the next party tick.
+  // The healer is outside Wheel of Suffering's eight-yalm radius.
+  {
+    const auto ownerHp = pOwner->getHp();
+    const auto defenderHp = pDefender->getHp();
+    const auto healerHp = pMedic->getHp();
+    const auto origin = pHostile->getPos();
+    pDefender->setPos( origin + Common::Vector3{ 2.f, 0.f, 0.f }, false );
+    pMedic->setPos( origin + Common::Vector3{ 14.f, 0.f, 0.f }, false );
+    pHostile->setBoundEncounterId( 711 );
+    pOwner->setBoundEncounterId( 711 );
+    if( !actionMgr.handleTargetedAction( *pHostile, 1154, enemyId, 0, 60 ) )
+      return false;
+    resolveHits();
+    if( pOwner->getHp() >= ownerHp || pDefender->getHp() >= defenderHp || pMedic->getHp() != healerHp )
+    {
+      Logger::error( "Immediate enemy circle damage owner {}, tank {}, distant healer {}", ownerHp - pOwner->getHp(),
+                     defenderHp - pDefender->getHp(), healerHp - pMedic->getHp() );
+      return false;
+    }
+    // Give the same circle a cast bar. Swap two companions during the
+    // animation gap, once with a victim and once with everyone outside.
+    {
+      SimulationClock::Scope clock( Common::Util::getTimeMs() );
+      const auto original = pHostile->getPos();
+      const auto center = original + Common::Vector3{ 24.f, 0.f, 0.f };
+      pHostile->setPos( center, false );
+      for( const bool inside : { true, false } )
+      {
+        pDefender->Chara::setPos( inside ? center : original, false );
+        pMedic->Chara::setPos( original, false );
+        auto cast = Action::make_Action( pHostile, 1154, 0 );
+        cast->setTargetId( enemyId );
+        cast->setPos( center );
+        if( !cast->init( 60 ) )
+          return false;
+        cast->setCastTime( 2000 );
+        pHostile->setCurrentAction( cast );
+        cast->start();
+        clock.advance( cast->getDisplayedCastTime() );
+        pHostile->processActions();
+        if( !pHostile->hasAction() || !cast->getHitCharas().empty() )
+          return false;
+        pDefender->Chara::setPos( original, false );
+        pMedic->Chara::setPos( center, false );
+        clock.advance( 301 );
+        pHostile->processActions();
+        resolveHits();
+        const auto& hits = cast->getHitCharas();
+        if( cast->isInterrupted() || pHostile->hasAction() || hits.size() != ( inside ? 1u : 0u ) ||
+            ( inside && hits.front() != pDefender ) || pMedic->getHp() != healerHp )
+        {
+          Logger::error( "Telegraph expected {} targets, got {}", inside ? 1 : 0, hits.size() );
+          return false;
+        }
+      }
+      pHostile->setPos( original, false );
+      Logger::info( "Telegraph end fixed companion hits, late entries and empty circles passed" );
+    }
+    pHostile->setBoundEncounterId( 712 );
+    if( pHostile->getActionTargets( true, false ).count( pDefender ) || pHostile->canResolveAction( *pDefender ) )
+      return false;
+    pHostile->setBoundEncounterId( 0 );
+    pOwner->setBoundEncounterId( 0 );
+    pDefender->setPos( tankPosition, false );
+    pMedic->setPos( medicPosition, false );
+    pOwner->setHp( ownerHp );
+    pDefender->setHp( defenderHp );
+    Logger::info( "Immediate enemy circle, outside radius and unrelated encounter passed" );
+  }
   if( !testFieldProfiles( *pZone ) || !testEnemySkills( pHostile, pOwner, pDefender ) )
     return false;
   pOwner->resetHp();
@@ -4222,6 +5412,9 @@ bool OfflinePartyTest::run( const Common::Vector3& start )
 
   pOwner->setLevel( 28 );
   pOwner->resetHp();
+  // Exercise the long cast and evasion path with Swiftcast on cooldown.
+  const auto swiftGroup = exd.getRow< Excel::Action >( 150 )->data().RecastGroup;
+  rosters.at( 125 ).companions[ 1 ].recasts[ swiftGroup ] = 80000;
   update( *pOwner, 20000 );
   auto pRaise = pMedic->getCurrentAction();
   const auto raiseMs = Math::CalcStats::actionTimeMs( *pMedic, Common::ActionCategory::Spell, 8000 );
@@ -4471,7 +5664,8 @@ bool OfflinePartyTest::run( const Common::Vector3& start )
   pOwner->setClassJob( Common::ClassJob::Gladiator );
   pOwner->setLevel( 25 );
   pOwner->resetHp();
-  combat[ 2 ] = { 1, 1, true, "Second Tank" };
+  // Recover the second add with a borrowed Provoke alongside a native one.
+  combat[ 2 ] = { 21, 1, true, "Second Tank" };
   OfflineRoster::applyDefaults( combat[ 2 ] );
   persist( partyFolder + "126.party", OfflineRoster::write( combat ) );
   if( !loginAndCall( *pOwner, 30000 ) )
@@ -4480,7 +5674,7 @@ bool OfflinePartyTest::run( const Common::Vector3& start )
   auto mainTank = defenders[ 0 ].pActor;
   auto healer = defenders[ 1 ].pActor;
   auto offTank = defenders[ 2 ].pActor;
-  if( !mainTank || !healer || !offTank )
+  if( !mainTank || !healer || !offTank || !CompanionCombat::borrowedReady( *offTank, 18, {}, 0 ) )
     return false;
   pHostile->resetHp();
   pHostile->onActionHostile( pOwner, 500 );
@@ -4560,7 +5754,7 @@ bool OfflinePartyTest::run( const Common::Vector3& start )
   if( mainTank->getTargetId() != left->getId() || offTank->getTargetId() != right->getId() ||
       left->hateListGetHighest() != healer || left->hateListGetValue( mainTank ) <= 501 )
     return false;
-  Logger::info( "Tank split, player tank ownership, Provoke transfer and recast fallback passed" );
+  Logger::info( "Tank split, player tank ownership, native and borrowed Provoke and recast fallback passed" );
   for( const auto& enemy : { left, right, pHostile } )
     enemy->setBoundEncounterId( 0 );
   for( auto actor : { pOwner, mainTank, offTank, healer } )
@@ -4950,6 +6144,350 @@ bool OfflinePartyTest::run( const Common::Vector3& start )
     pOwner->setTerritoryId( pZone->getGuId() );
     pOwner->setTerritoryTypeId( pZone->getTerritoryTypeId() );
     Logger::info( "Virtual party pets passed independent casts, healing, attacks, level sync and cleanup" );
+  }
+  {
+    Tests::SimulationClock::Scope rescueClock( Common::Util::getTimeMs() );
+    const auto fail = []( int line ) {
+      Logger::error( "Virtual party KO recovery failed at line {}", line );
+      return false;
+    };
+    pOwner->m_characterId = 131;
+    pOwner->clearInRangeSet();
+    pOwner->setLevel( 50 );
+    refreshStats( *pOwner, ownerGear );
+    pOwner->resetHp();
+    pOwner->removeCondition( Common::PlayerCondition::InCombat );
+    OfflineRoster::Lineup team{};
+    team[ 0 ] = { 31, 1, true, "Fallen" };
+    team[ 1 ] = { 27, 1, true, "Rescuer" };
+    team[ 2 ] = { 26, 1, true, "Backup" };
+    for( auto& slot : team )
+      if( slot.job ) OfflineRoster::applyDefaults( slot );
+    persist( partyFolder + "131.party", OfflineRoster::write( team ) );
+    if( !loginAndCall( *pOwner, Common::Util::getTimeMs() ) ) return fail( __LINE__ );
+    auto fallen = find( FIRST_COMPANION_ID );
+    auto rescuer = find( FIRST_COMPANION_ID + 1 );
+    auto backup = find( FIRST_COMPANION_ID + 2 );
+    if( !fallen || !rescuer || !backup ) return fail( __LINE__ );
+    const auto advance = [&]( int steps ) {
+      for( int step = 0; step < steps; ++step )
+      {
+        rescueClock.advance( 200 );
+        const auto now = Common::Util::getTimeMs();
+        update( *pOwner, now );
+        Common::Service< Manager::TaskMgr >::ref().update( now );
+      }
+    };
+    pOwner->setCondition( Common::PlayerCondition::InCombat );
+    fallen->die();
+    advance( 1 );
+    auto& rescuers = rosters.at( 131 ).companions;
+    if( rescuers[ 1 ].recasts[ swiftGroup ] <= Common::Util::getTimeMs() ||
+        rescuers[ 2 ].recasts[ swiftGroup ] || backup->hasAction() || rescuer->hasAction() )
+      return fail( __LINE__ );
+    advance( 7 );
+    if( !fallen->isAlive() || !fallen->hasStatusEffect( Action::Resurrection::Weakness ) ||
+        rescuer->hasStatusEffect( 167 ) || rescuers[ 2 ].recasts[ swiftGroup ] || backup->hasAction() ||
+        rescuers[ 1 ].recasts[ 58 ] <= Common::Util::getTimeMs() )
+      return fail( __LINE__ );
+    Logger::info( "Borrowed Swiftcast and instant Resurrection consumed one cooldown and reserved one target" );
+    fallen->removeSingleStatusEffectById( Action::Resurrection::Weakness );
+    advance( 12 );
+    fallen->die();
+    advance( 2 );
+    auto cast = rescuer->getCurrentAction();
+    if( !cast || cast->getId() != Action::Resurrection::Resurrect || cast->getTargetId() != fallen->getId() ||
+        ( backup->hasAction() && Action::Resurrection::isSpell( backup->getCurrentAction()->getId() ) ) )
+      return fail( __LINE__ );
+    // Combat ends mid-cast. The KO slot runs first, including on the impact tick.
+    pOwner->removeCondition( Common::PlayerCondition::InCombat );
+    advance( 6 );
+    if( fallen->isAlive() || cast->isInterrupted() ) return fail( __LINE__ );
+    advance( 42 );
+    if( !fallen->isAlive() || !fallen->hasStatusEffect( Action::Resurrection::Weakness ) ||
+        fallen->getHp() == fallen->getMaxHp() ) return fail( __LINE__ );
+
+    // Without a living caster, wait through combat and a rapid re-pull.
+    pOwner->setCondition( Common::PlayerCondition::InCombat );
+    rescuer->die();
+    backup->die();
+    advance( 8 );
+    pOwner->removeCondition( Common::PlayerCondition::InCombat );
+    advance( 1 );
+    pOwner->setCondition( Common::PlayerCondition::InCombat );
+    advance( 8 );
+    if( rescuer->isAlive() || backup->isAlive() ) return fail( __LINE__ );
+    pOwner->removeCondition( Common::PlayerCondition::InCombat );
+    advance( 4 );
+    for( const auto& member : { rescuer, backup } )
+      if( !member->isAlive() || member->getStatus() != Common::ActorStatus::Idle ||
+          member->getHp() != member->getMaxHp() || member->getMp() != member->getMaxMp() ||
+          member->hasStatusEffect( Action::Resurrection::Weakness ) ||
+          !pOwner->hasSpawnedActor( member->getId() ) || Common::Util::distance( member->getPos(), pOwner->getPos() ) > 10.f )
+        return fail( __LINE__ );
+    Logger::info( "Virtual party damage caster rescue, single Raise, deferred impact and post-combat Return passed" );
+
+    // In Toto-Rak the Return landing and the follow destination are different.
+    auto duty = createPartyInstance( 1 );
+    if( !duty || !beginDuty( *pOwner, 7 ) ) return fail( __LINE__ );
+    const auto previous = pOwner->getPos();
+    const auto entrance = duty->getEntrancePosition().first;
+    auto room = duty->getEncounter( "FirstCoeurl" );
+    auto boss = room ? room->getBNpc( 3642541 ) : nullptr;
+    if( !boss ) return fail( __LINE__ );
+    const auto leader = boss->getPos() + Common::Vector3{ -3, 0, 0 };
+    pOwner->setTerritoryId( duty->getGuId() );
+    pOwner->setTerritoryTypeId( duty->getTerritoryTypeId() );
+    pOwner->setPos( leader, false );
+    duty->setState( InstanceContentState::DutyInProgress );
+    advance( 2 );
+    if( !pOwner->hasSpawnedActor( rescuer->getId() ) ) return fail( __LINE__ );
+    rescuer->die();
+    advance( 4 );
+    if( !rescuer->isAlive() || Common::Util::distance( rescuer->getPos(), entrance ) > 10.f ||
+        Common::Util::distance( pOwner->getPos(), leader ) > 0.1f ) return fail( __LINE__ );
+    advance( 2 );
+    if( Common::Util::distance( rescuer->getPos(), leader ) > 10.f ) return fail( __LINE__ );
+    logout( *pOwner );
+    pOwner->setTerritoryId( pZone->getGuId() );
+    pOwner->setTerritoryTypeId( pZone->getTerritoryTypeId() );
+    pOwner->setPos( previous, false );
+    territoryMgr.removeTerritoryInstance( duty->getGuId() );
+    Logger::info( "Virtual party duty entrance Return and regroup passed" );
+  }
+  // Verify that the normal party loop actually delivers the selected stances
+  // through ActionMgr and deferred effects, then removes them on sync.
+  {
+    Tests::SimulationClock::Scope partyClock( Common::Util::getTimeMs() );
+    const auto previous = pOwner->getClass();
+    pOwner->m_characterId = 130;
+    pOwner->setClassJob( Common::ClassJob::Archer );
+    pOwner->setLevel( 60 );
+    refreshStats( *pOwner, ownerGear );
+    pOwner->resetHp();
+    pOwner->removeCondition( Common::PlayerCondition::InCombat );
+    pOwner->setTargetId( Common::INVALID_GAME_OBJECT_ID64 );
+    OfflineRoster::Lineup team{};
+    team[ 0 ] = { 19, 1, true, "Oath" };
+    team[ 1 ] = { 21, 1, true, "Defiance" };
+    team[ 2 ] = { 32, 1, true, "Grit" };
+    team[ 3 ] = { 20, 1, true, "Fists" };
+    team[ 4 ] = { 30, 1, true, "Kiss" };
+    for( auto& slot : team )
+      if( slot.job ) OfflineRoster::applyDefaults( slot );
+    persist( partyFolder + "130.party", OfflineRoster::write( team ) );
+    if( !loginAndCall( *pOwner, Common::Util::getTimeMs() ) ) return false;
+    for( int step = 0; step < 6; ++step )
+    {
+      partyClock.advance( 350 );
+      update( *pOwner, Common::Util::getTimeMs() );
+      resolveHits();
+    }
+    const auto& group = rosters.at( 130 ).companions;
+    constexpr uint16_t statuses[] = { 79, 91, 743, 103, 490 };
+    for( size_t i = 0; i < std::size( statuses ); ++i )
+    {
+      const auto& member = group[ i ].pActor;
+      if( !member || !member->hasStatusEffect( statuses[ i ] ) )
+      {
+        Logger::error( "Party member {} missing stance {} after preparation", i, statuses[ i ] );
+        return false;
+      }
+    }
+    const auto tanksCanProvoke = [&] {
+      return CompanionCombat::borrowedReady( *group[ 1 ].pActor, 18, {}, 0 ) &&
+             CompanionCombat::borrowedReady( *group[ 2 ].pActor, 18, {}, 0 );
+    };
+    if( !tanksCanProvoke() ) return false;
+    pOwner->setLevelSync( 15 );
+    syncLevels( *pOwner );
+    for( size_t i = 0; i < std::size( statuses ); ++i )
+      if( group[ i ].pActor->hasStatusEffect( statuses[ i ] ) ) return false;
+    for( size_t i : { 1, 2 } )
+      if( group[ i ].pActor->getBorrowAction()[ 0 ] != 12 || group[ i ].pActor->getBorrowAction()[ 1 ] ||
+          Action::AdditionalActions::canUse( *group[ i ].pActor, 18 ) ) return false;
+    pOwner->setLevelSync( 0 );
+    syncLevels( *pOwner );
+    if( !tanksCanProvoke() ) return false;
+    logout( *pOwner );
+    pOwner->setClassJob( previous );
+    Logger::info( "Virtual party stance activation and sync-down cleanup passed" );
+  }
+  {
+    using namespace CompanionCombat;
+    using Job = Common::ClassJob;
+    Tests::SimulationClock::Scope tacticsClock( Common::Util::getTimeMs() );
+    const auto fail = []( int line ) {
+      Logger::error( "Virtual party job tactics failed at line {}", line );
+      return false;
+    };
+    Logger::info( "Checking virtual party job choices and level sync" );
+    auto make = [&]( Job job ) {
+      auto actor = Entity::make_Player();
+      actor->setId( 0x10001000 + static_cast< uint32_t >( job ) );
+      actor->m_customize[ Common::CharaLook::Race ] = 1;
+      actor->m_customize[ Common::CharaLook::Tribe ] = 1;
+      actor->initInventory();
+      actor->setClassJob( job );
+      actor->setLevel( 60 );
+      CompanionGear gear;
+      refreshStats( *actor, gear );
+      actor->resetHp();
+      actor->resetMp();
+      actor->setTp( 1000 );
+      return actor;
+    };
+    auto grant = []( const Entity::PlayerPtr& actor, uint16_t status, uint16_t stacks = 0 ) {
+      auto effect = StatusEffect::make_StatusEffect( status, actor, actor, 30000, 3000 );
+      effect->setParam( stacks );
+      actor->addStatusEffect( effect );
+    };
+    const Recasts weaving{ { 58, 2400 } };
+    pHostile->resetHp();
+    for( auto job : { Job::Gladiator, Job::Pugilist, Job::Marauder, Job::Lancer, Job::Archer, Job::Conjurer,
+                      Job::Thaumaturge, Job::Arcanist, Job::Rogue, Job::Paladin, Job::Monk, Job::Warrior,
+                      Job::Dragoon, Job::Bard, Job::Whitemage, Job::Blackmage, Job::Summoner, Job::Scholar,
+                      Job::Ninja, Job::Machinist, Job::Darkknight, Job::Astrologian } )
+    {
+      auto actor = make( job );
+      const auto role = exd.getRow< Excel::ClassJob >( static_cast< uint8_t >( job ) );
+      for( uint8_t level : { 60, 15, 1, 26, 34, 50 } )
+      {
+        actor->setLevel( level );
+        equipCrossClass( *actor );
+        const auto count = exd.getRow< Excel::ParamGrow >( level )->data().ApplyAction / ( role->data().JobIndex ? 2 : 1 );
+        const auto& slots = actor->getBorrowAction();
+        std::set< uint32_t > unique;
+        for( size_t i = 0; i < slots.size(); ++i )
+        {
+          if( !slots[ i ] ) continue;
+          if( i >= count || i != unique.size() || !unique.insert( slots[ i ] ).second ||
+              !Action::AdditionalActions::canUse( *actor, slots[ i ] ) ||
+              exd.getRow< Excel::Action >( slots[ i ] )->data().Level > level ) return fail( __LINE__ );
+        }
+        if( level == 60 && unique.size() != count )
+        {
+          Logger::error( "Cross-class slots for job {} expected {}, got {}", static_cast< int >( job ), count, unique.size() );
+          return fail( __LINE__ );
+        }
+        if( ( job == Job::Warrior || job == Job::Darkknight ) &&
+            borrowedReady( *actor, 18, {}, 0 ) != ( level >= 22 ) ) return fail( __LINE__ );
+      }
+    }
+    auto ranged = make( Job::Bard );
+    equipCrossClass( *ranged );
+    ranged->setTp( 200 );
+    if( borrowedSupport( *ranged, *pHostile, weaving, 0, false ) != 80 ) return fail( __LINE__ );
+    ranged->setTp( 1000 );
+    if( borrowedSupport( *ranged, *pHostile, weaving, 0, false ) != 59 ) return fail( __LINE__ );
+    ranged->setHp( 1 );
+    if( borrowedSupport( *ranged, *pHostile, weaving, 0, false ) != 57 ) return fail( __LINE__ );
+    auto caster = make( Job::Blackmage );
+    equipCrossClass( *caster );
+    if( borrowedSupport( *caster, *pHostile, {}, 0, false ) != 101 ) return fail( __LINE__ );
+    if( !Action::AdditionalActions::update( *caster, 0, 0, 0 ) ||
+        borrowedSupport( *caster, *pHostile, {}, 0, false ) == 101 ) return fail( __LINE__ );
+    Logger::info( "Cross-class slot, donor, sync and tactical checks passed for 22 classes and jobs" );
+    struct Toggle { Job job; uint16_t action, status; };
+    for( const auto& row : { Toggle{ Job::Paladin, 28, 79 }, Toggle{ Job::Warrior, 48, 91 },
+                            Toggle{ Job::Darkknight, 3629, 743 }, Toggle{ Job::Monk, 63, 103 },
+                            Toggle{ Job::Ninja, 2252, 490 }, Toggle{ Job::Bard, 3559, 865 },
+                            Toggle{ Job::Machinist, 2880, 858 }, Toggle{ Job::Astrologian, 3604, 839 } } )
+    {
+      auto actor = make( row.job );
+      auto data = exd.getRow< Excel::Action >( row.action );
+      if( !data || stance( *actor, {}, 0, true, false, true ) != row.action ||
+          stance( *actor, { { data->data().RecastGroup, 500 } }, 0, true, false, true ) == row.action )
+      {
+        Logger::error( "Expected stance {}, got {} at level {} with {} MP", row.action,
+                       stance( *actor, {}, 0, true, false, true ), actor->getEffectiveLevel(), actor->getMp() );
+        return fail( __LINE__ );
+      }
+      actor->setLevelSync( 15 );
+      if( stance( *actor, {}, 0, true, false, true ) == row.action ) return fail( __LINE__ );
+      actor->setLevelSync( 0 );
+      grant( actor, row.status );
+      if( stance( *actor, {}, 0, true, false, true ) == row.action ) return fail( __LINE__ );
+      actor->setLevelSync( 15 );
+      syncStances( *actor );
+      if( actor->hasStatusEffect( row.status ) ) return fail( __LINE__ );
+    }
+    auto paladin = make( Job::Paladin );
+    auto warrior = make( Job::Warrior );
+    auto dark = make( Job::Darkknight );
+    if( stance( *paladin, {}, 0, false, false, true ) != 26 ||
+        stance( *warrior, {}, 0, false, false, true ) != 3548 ) return fail( __LINE__ );
+    grant( dark, 743 );
+    if( stance( *dark, {}, 0, true, false, true ) != 3628 ) return fail( __LINE__ );
+    for( const auto& actor : { paladin, warrior, dark } )
+    {
+      const auto opener = actor == paladin ? 9 : actor == warrior ? 31 : 3617;
+      actor->setLastComboActionId( opener );
+      if( tankAttack( *actor, *pHostile, {}, 0, false ) != ( actor == paladin ? 11 : actor == warrior ? 35 : 3619 ) ||
+          tankAttack( *actor, *pHostile, {}, 0, true ) != ( actor == paladin ? 15 : actor == warrior ? 37 : 3623 ) )
+        return fail( __LINE__ );
+    }
+    paladin->setLastComboActionId( 15 );
+    if( tankAttack( *paladin, *pHostile, {}, 0, true ) != 3538 ) return fail( __LINE__ );
+    grant( warrior, 729 );
+    grant( warrior, 734 );
+    if( tankAttack( *warrior, *pHostile, {}, 0, true ) != 3549 ) return fail( __LINE__ );
+
+    auto white = make( Job::Whitemage );
+    auto scholar = make( Job::Scholar );
+    auto astro = make( Job::Astrologian );
+    if( singleHeal( *white, *paladin, 10, true, weaving, 0, 120 ) != 140 ||
+        singleHeal( *white, *paladin, 40, true, weaving, 0, 120 ) != 3570 ||
+        singleHeal( *white, *paladin, 60, true, {}, 0, 120 ) != 137 ||
+        singleHeal( *astro, *paladin, 25, true, weaving, 0, 3594 ) != 3614 ||
+        stance( *astro, {}, 0, false, true, false ) != 3605 ) return fail( __LINE__ );
+    grant( astro, 839 );
+    if( stance( *astro, {}, 0, false, true, true ) ||
+        singleHeal( *astro, *paladin, 60, true, {}, 0, 3594 ) != 3595 ||
+        singleHeal( *scholar, *paladin, 20, true, {}, 0, 190 ) != 185 ) return fail( __LINE__ );
+    grant( scholar, 304, 1 );
+    if( singleHeal( *scholar, *paladin, 20, true, weaving, 0, 190 ) != 189 ) return fail( __LINE__ );
+    white->setMp( 0 );
+    if( recoverMana( *white, {}, 0 ) != 130 ) return fail( __LINE__ );
+
+    auto mage = make( Job::Blackmage );
+    if( supportAction( *mage, *pHostile, {}, 0, false ) != 3575 ) return fail( __LINE__ );
+    grant( mage, 175 );
+    grant( mage, 868 );
+    if( selectAttack( *mage, *pHostile, {}, 0 ) != 3577 ) return fail( __LINE__ );
+    grant( mage, 165 );
+    if( selectAttack( *mage, *pHostile, {}, 0 ) != 152 ) return fail( __LINE__ );
+    mage->setMp( 0 );
+    if( selectAttack( *mage, *pHostile, {}, 0 ) != 149 ) return fail( __LINE__ );
+    auto summoner = make( Job::Summoner );
+    if( selectAttack( *summoner, *pHostile, {}, 0 ) != 3580 ) return fail( __LINE__ );
+    auto machinist = make( Job::Machinist );
+    grant( machinist, 858 );
+    if( selectAttack( *machinist, *pHostile, weaving, 0 ) != 2874 ) return fail( __LINE__ );
+    auto bard = make( Job::Bard );
+    grant( bard, 865 );
+    for( auto dot : { 124, 129 } )
+      pHostile->addStatusEffect( StatusEffect::make_StatusEffect( dot, bard, pHostile, 2000, 3000 ) );
+    grant( bard, 130 );
+    if( selectAttack( *bard, *pHostile, {}, 0 ) != 3560 ) return fail( __LINE__ );
+    pHostile->removeStatusEffectById( { 124, 129 } );
+
+    auto monk = make( Job::Monk );
+    grant( monk, 107 );
+    if( selectAttack( *monk, *pHostile, {}, 0 ) != 74 ||
+        preferredFacing( *monk, *pHostile, weaving, 0 ) != Action::Facing::Flank ) return fail( __LINE__ );
+    auto dragoon = make( Job::Dragoon );
+    grant( dragoon, 736 );
+    grant( dragoon, 802 );
+    if( selectAttack( *dragoon, *pHostile, {}, 0 ) != 3554 ||
+        preferredFacing( *dragoon, *pHostile, weaving, 0 ) != Action::Facing::Flank ) return fail( __LINE__ );
+    auto ninja = make( Job::Ninja );
+    if( ninjutsu( *ninja, weaving, 0 ) != 2263 ) return fail( __LINE__ );
+    grant( ninja, 496, Action::Ninja::append( 3, 2 ) );
+    if( ninjutsu( *ninja, {}, 0 ) != 2259 ) return fail( __LINE__ );
+    ninja->getStatusEffectById( 496 )->setParam( Action::Ninja::append( Action::Ninja::append( 3, 2 ), 1 ) );
+    if( ninjutsu( *ninja, {}, 0 ) != 2269 ) return fail( __LINE__ );
+    Logger::info( "Virtual party tactics passed for 13 ARR and Heavensward jobs" );
   }
   if( std::getenv( "XIV_ACTION_TEST_ONLY" ) )
     return true;

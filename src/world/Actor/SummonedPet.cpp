@@ -253,6 +253,11 @@ void SummonedPet::execute( Player& owner, uint32_t spell, const CharaPtr& target
   {
     auto zone = zoneOf( owner );
     leave( owner, *zone );
+    if( !m_kind )
+    {
+      m_motion = Heel;
+      m_response = Guard;
+    }
     m_kind = next;
     m_spell = static_cast< uint16_t >( spell );
     hotbar( owner );

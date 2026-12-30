@@ -3,9 +3,10 @@
   "key": "FromPointA432",
   "name": "From Point A",
   "arena": {"type": "cylinder", "center": [-104.155, -10.8135, 706.366], "radius": 50.0, "height": 20.0},
-  "completion": {"type": "defeatCount", "count": 4, "escortDestination": [-126.092, -10.814, 702.106]},
+  "completion": {"type": "defeatCount", "count": 4, "escortPathId": 4172489},
   "fate": {
-    "start": "proximity",
+    "start": "interaction",
+    "introDialogue": 54,
     "id": 432,
     "level": 32,
     "syncLevel": 37,
@@ -89,5 +90,11 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 290, "baseId": 357, "actionId": 528, "initialDelayMs": 5000, "cooldownMs": 10900, "range": 6, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 290, "baseId": 357, "autoAttackId": 870, "range": 3, "intervalMs": 3000}
+  ]
 }

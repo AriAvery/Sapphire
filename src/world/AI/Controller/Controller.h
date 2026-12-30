@@ -45,6 +45,9 @@ namespace Sapphire::World::AI::Controller
 
     struct Path
     {
+      // sentinel for "no previous point yet" (e.g. before the first point has been reached)
+      static constexpr uint32_t InvalidPointIndex = std::numeric_limits< uint32_t >::max();
+
       PathType m_type{ PathType::None };
       PathType m_defaultType{ PathType::None };
       PathFlags m_flags{ 0 };
@@ -53,7 +56,7 @@ namespace Sapphire::World::AI::Controller
       uint32_t m_targetId{ 0xE0000000 };
       Common::Vector3 m_targetPos;
       uint32_t m_currPointIndex{ 0 };
-      uint32_t m_prevPointIndex{ 0 };
+      uint32_t m_prevPointIndex{ InvalidPointIndex };
       uint32_t m_serverPathId{ 0 };
       uint32_t m_defaultServerPathId{ 0 };
       std::vector< Common::Vector3 > m_points;
@@ -62,11 +65,53 @@ namespace Sapphire::World::AI::Controller
       uint32_t m_loopCount{ 0 };
       bool m_isReversePath{ false };
       float m_targetReachedDist;
-      bool m_restoreDefaultPathOnExit{ true };
+      bool m_restoreDefaultPathOnExit{ false };
 
       Path()
       {
         reset();
+      }
+
+      uint32_t nearestPoint( const Common::Vector3& pos ) const
+      {
+        float closest = std::numeric_limits< float >::max();
+        uint32_t nearest = 0;
+        for( uint32_t i = 0; i < m_points.size(); ++i )
+        {
+          const float distance = ( m_points[ i ] - pos ).length();
+          if( distance < closest )
+          {
+            closest = distance;
+            nearest = i;
+          }
+        }
+        return nearest;
+      }
+
+      // Scripted passive actors and the navigation FSM share exactly the
+      // same endpoint rules. Never visit a turnaround point twice.
+      bool advancePoint()
+      {
+        if( m_currPointIndex >= m_points.size() )
+          return false;
+        m_prevPointIndex = m_currPointIndex;
+        if( m_isReversePath && m_currPointIndex )
+          --m_currPointIndex;
+        else if( !m_isReversePath && m_currPointIndex + 1 < m_points.size() )
+          ++m_currPointIndex;
+        else if( ( m_flags & CanReversePath ) && m_points.size() > 1 )
+        {
+          m_isReversePath = !m_isReversePath;
+          m_currPointIndex = m_isReversePath ? static_cast< uint32_t >( m_points.size() - 2 ) : 1;
+        }
+        else
+        {
+          m_currPointIndex = static_cast< uint32_t >( m_points.size() );
+          m_active = false;
+          return false;
+        }
+        m_targetPos = m_points[ m_currPointIndex ];
+        return true;
       }
 
       void reset()
@@ -74,9 +119,11 @@ namespace Sapphire::World::AI::Controller
         m_type = PathType::None;
         m_flags = PathFlags::None;
         m_active = false;
+        m_restoreDefaultPathOnExit = false;
         m_targetId = 0xE0000000;
         m_currPointIndex = 0;
-        m_prevPointIndex = 0;
+        m_prevPointIndex = InvalidPointIndex;
+        m_serverPathId = 0;
         m_points.clear();
         m_maxLoops = 0;
         m_loopCount = 0;

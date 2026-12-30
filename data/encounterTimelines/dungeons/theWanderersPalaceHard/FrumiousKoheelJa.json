@@ -1,0 +1,170 @@
+{
+  "version": 31,
+  "key": "FrumiousKoheelJa",
+  "name": "FrumiousKoheelJa",
+  "arena": {
+    "type": "cylinder",
+    "center": [
+      125,
+      -12,
+      107
+    ],
+    "radius": 30,
+    "height": 14
+  },
+  "completion": {
+    "type": "allRequiredDefeated"
+  },
+  "linkParticipants": true,
+  "lockout": {
+    "enabled": false,
+    "delayMs": 15000,
+    "entrances": [],
+    "exits": []
+  },
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "FrumiousKoheelJa1",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "initial"
+      },
+      "layoutId": 70003009,
+      "hp": 42000,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "FrumiousKoheelJa2",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70003010,
+      "hp": 2100,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 3,
+      "name": "FrumiousKoheelJa3",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70003011,
+      "hp": 2100,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 4,
+      "name": "FrumiousKoheelJa4",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 70003012,
+      "hp": 2100,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    }
+  ],
+  "actions": [
+    {
+      "nameId": 3091,
+      "actionId": 3211,
+      "cooldownMs": 10000,
+      "range": 40,
+      "fallbackPotency": 165,
+      "initialDelayMs": 3000
+    },
+    {
+      "nameId": 3091,
+      "actionId": 3212,
+      "cooldownMs": 14000,
+      "range": 40,
+      "fallbackPotency": 135,
+      "initialDelayMs": 7000,
+      "target": "randomPlayer",
+      "party": {
+        "response": "spread",
+        "radius": 6
+      }
+    },
+    {
+      "nameId": 3091,
+      "actionId": 3215,
+      "cooldownMs": 18000,
+      "range": 40,
+      "fallbackPotency": 165,
+      "initialDelayMs": 12000
+    },
+    {
+      "nameId": 3092,
+      "actionId": 3214,
+      "cooldownMs": 4000,
+      "range": 40,
+      "fallbackPotency": 95,
+      "initialDelayMs": 2000,
+      "targetSelf": true
+    }
+  ],
+  "waves": [
+    {
+      "hpMax": 75,
+      "actors": [
+        70003010
+      ],
+      "source": 70003009
+    },
+    {
+      "hpMax": 45,
+      "actors": [
+        70003011,
+        70003012
+      ],
+      "source": 70003009
+    }
+  ]
+}

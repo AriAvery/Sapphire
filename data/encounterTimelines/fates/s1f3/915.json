@@ -5,7 +5,9 @@
   "arena": {"type": "cylinder", "center": [528.19, 9.03402, 311.052], "radius": 35.0, "height": 20.0},
   "completion": {"type": "defeatCount", "count": 9},
   "fate": {
-    "start": "immediate",
+    "start": "interaction",
+    "introDialogue": 265,
+    "startLayout": 4323554,
     "id": 915,
     "level": 30,
     "syncLevel": 35,
@@ -20,6 +22,22 @@
   "bgm": {},
   "lifecycle": {},
   "actors": [
+    {
+      "id": 2,
+      "name": "Chaperone",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial", "position": [522.19, 9.03402, 311.052]},
+      "layoutId": 4323554,
+      "level": 30,
+      "baseId": 1192,
+      "nameId": 4497,
+      "hp": 720,
+      "flags": ["NoRoam", "Immobile", "AutoAttackDisabled", "Invincible"],
+      "completionRole": "supporting",
+      "friendly": true,
+      "phases": [],
+      "subactors": []
+    },
     {
       "id": 1,
       "name": "GroundedPirate",
@@ -74,5 +92,11 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 421, "baseId": 348, "actionId": 717, "initialDelayMs": 3500, "cooldownMs": 9500, "range": 3},
+    {"nameId": 421, "baseId": 348, "actionId": 718, "initialDelayMs": 8000, "cooldownMs": 16000, "range": 3},
+    {"nameId": 421, "baseId": 348, "actionId": 10, "initialDelayMs": 11500, "cooldownMs": 90000, "range": 25, "targetSelf": true, "hpMax": 65},
+    {"nameId": 421, "baseId": 348, "actionId": 20, "initialDelayMs": 15000, "cooldownMs": 90000, "range": 25, "targetSelf": true}
+  ]
 }

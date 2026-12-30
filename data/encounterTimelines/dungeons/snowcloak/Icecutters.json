@@ -1,13 +1,13 @@
 {
   "version": 31,
   "key": "Icecutters",
-  "name": "spriggan tumbler",
+  "name": "Snowcloak Goobbue",
   "arena": {
     "type": "cylinder",
     "center": [
-      28,
-      2,
-      -49
+      4,
+      -10.1,
+      -140
     ],
     "radius": 36,
     "height": 20
@@ -28,79 +28,20 @@
   "selectors": [],
   "mechanics": {},
   "actors": [
-    {
-      "id": 1,
-      "name": "Icecutters1",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 70002713,
-      "hp": 4062,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    },
-    {
-      "id": 2,
-      "name": "Icecutters2",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 70002714,
-      "hp": 3250,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    },
-    {
-      "id": 3,
-      "name": "Icecutters3",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 70002715,
-      "hp": 3250,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    }
+    {"id": 1, "name": "Icecutters1", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002713, "hp": 12055, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 2, "name": "Icecutters2", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002714, "hp": 10419, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []},
+    {"id": 3, "name": "Icecutters3", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 70002715, "hp": 9901, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": []}
   ],
   "actions": [
-    {
-      "nameId": 3037,
-      "actionId": 3093,
-      "cooldownMs": 13000,
-      "range": 25,
-      "fallbackPotency": 115,
-      "initialDelayMs": 5000,
-      "target": "randomPlayer"
-    },
-    {
-      "nameId": 3029,
-      "actionId": 3085,
-      "cooldownMs": 13000,
-      "range": 80,
-      "fallbackPotency": 115,
-      "initialDelayMs": 6000,
-      "targetSelf": true
-    }
+    {"nameId": 3030, "baseId": 3355, "actionId": 580, "initialDelayMs": 6000, "cooldownMs": 12000, "range": 8, "fallbackPotency": 110, "targetSelf": true},
+    {"nameId": 3030, "baseId": 3355, "actionId": 575, "initialDelayMs": 11000, "cooldownMs": 16000, "range": 4, "fallbackPotency": 100},
+    {"nameId": 114, "baseId": 3358, "actionId": 967, "initialDelayMs": 900, "cooldownMs": 3100, "range": 25, "fallbackPotency": 70},
+    {"nameId": 3220, "baseId": 3377, "actionId": 331, "initialDelayMs": 12500, "cooldownMs": 15000, "range": 7, "fallbackPotency": 115, "targetSelf": true},
+    {"nameId": 3220, "baseId": 3377, "actionId": 965, "initialDelayMs": 6500, "cooldownMs": 11000, "range": 4, "fallbackPotency": 95}
+  ],
+  "combatProfiles": [
+    {"nameId": 3030, "baseId": 3355, "autoAttackId": 872, "intervalMs": 3000, "range": 3},
+    {"nameId": 114, "baseId": 3358, "autoAttackId": null, "intervalMs": 3000, "range": 20},
+    {"nameId": 3220, "baseId": 3377, "autoAttackId": 870, "intervalMs": 3000, "range": 3}
   ]
 }

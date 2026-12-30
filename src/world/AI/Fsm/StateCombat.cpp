@@ -88,6 +88,26 @@ void AI::Fsm::StateCombat::onUpdate( Entity::GameObjectPtr& pEntity, uint64_t ti
     float stopDistance = targetRadius + bnpc.getNaviTargetReachedDistance() + bnpc.getCombatRange();
     float startDistance = stopDistance + 0.5f;
 
+    // A tile rebuild or a spawn outside the mesh may leave no usable
+    // corridor. Retry locally without suspending skills or melee attacks.
+    if( pNaviProvider && !rooted && !bnpc.hasFlag( Entity::Immobile ) &&
+        !pNaviProvider->isAgentNavigable( bnpc.getAgentId() ) && dtMove >= 1000 )
+    {
+      const auto id = pNaviProvider->updateAgentPosition( bnpc.getAgentId(), bnpc.getPos(), bnpc.getRadius(),
+                                                         bnpc.getRunSpeed(), false, ignoreObstacles );
+      bnpc.setAgentId( id );
+      bnpc.setPathingActive( id != -1 );
+      bnpc.setNaviIsPathing( false );
+      m_lastMoveTime = tickCount;
+    }
+    const bool canNavigate = pNaviProvider && pNaviProvider->isAgentNavigable( bnpc.getAgentId() );
+    // Without safe ground, fight in place like a stationary enemy. Keep
+    // normal sight, range and leash rules instead of resetting every six seconds.
+    if( !canNavigate && distance > 40.f && !bnpc.hasFlag( Entity::NoDeaggro ) && !pZone->getAsInstanceContent() )
+    {
+      bnpc.deaggro( pHatedActor );
+      return;
+    }
     const bool inReach = distance <= startDistance &&
       ( !pNaviProvider || pNaviProvider->visible( bnpc.getPos(), pHatedActor->getPos(), pHatedActor->getId() ) );
     // A tile rebuild, ledge or temporarily blocked approach must not reset a fight.
@@ -96,7 +116,7 @@ void AI::Fsm::StateCombat::onUpdate( Entity::GameObjectPtr& pEntity, uint64_t ti
       m_routeTarget = pHatedActor->getId();
       m_unreachableSince = m_nextRouteCheck = 0;
     }
-    if( !rooted && !inReach && pNaviProvider && !bnpc.hasFlag( Entity::Immobile ) &&
+    if( !rooted && !inReach && canNavigate && !bnpc.hasFlag( Entity::Immobile ) &&
         !bnpc.hasFlag( Entity::NoDeaggro ) && !bnpc.getBoundEncounterId() &&
         ( tickCount >= m_nextRouteCheck || m_routeRevision != pNaviProvider->revision() ) )
     {
@@ -121,15 +141,14 @@ void AI::Fsm::StateCombat::onUpdate( Entity::GameObjectPtr& pEntity, uint64_t ti
     bool isPathing = bnpc.getNaviIsPathing();
 
     // movement
-    if( !rooted && !bnpc.hasFlag( Entity::Immobile ) )
+    if( canNavigate && !rooted && !bnpc.hasFlag( Entity::Immobile ) )
     {
       if( !inReach )
       {
         // Start chasing immediately. Only replan a live route when the target moves.
         if( !isPathing || ( dtMove >= 250 && Common::Util::distance( bnpc.getNaviMoveTarget(), pHatedActor->getPos() ) > 0.25f ) )
         {
-          if( pNaviProvider )
-            pNaviProvider->setMoveTarget( bnpc.getAgentId(), pHatedActor->getPos() );
+          pNaviProvider->setMoveTarget( bnpc.getAgentId(), pHatedActor->getPos() );
 
           bnpc.moveTo( *pHatedActor );
           m_lastMoveTime = tickCount;
@@ -137,14 +156,13 @@ void AI::Fsm::StateCombat::onUpdate( Entity::GameObjectPtr& pEntity, uint64_t ti
       }
       else if( isPathing && distance <= stopDistance )
       {
-        if( pNaviProvider )
-          pNaviProvider->resetMoveTarget( bnpc.getAgentId() );
+        pNaviProvider->resetMoveTarget( bnpc.getAgentId() );
         bnpc.setNaviIsPathing( false );
       }
     }
 
     // ensure navi pos == bnpc pos
-    if( pNaviProvider && bnpc.getAgentId() != -1 )
+    if( pNaviProvider && pNaviProvider->isAgentNavigable( bnpc.getAgentId() ) )
     {
       auto pos = pNaviProvider->getAgentPos( bnpc.getAgentId() );
       auto myPos = bnpc.getPos();
@@ -162,7 +180,7 @@ void AI::Fsm::StateCombat::onUpdate( Entity::GameObjectPtr& pEntity, uint64_t ti
         Common::Vector3 lookAtPos = pHatedActor->getPos();
 
         // If moving and outside combat range, face the movement direction (Navi Agent)
-        if( isPathing && distance > stopDistance && bnpc.getAgentId() != -1 )
+        if( isPathing && distance > stopDistance && pNaviProvider && pNaviProvider->isAgentNavigable( bnpc.getAgentId() ) )
         {
           auto naviPos = pNaviProvider->getAgentPos( bnpc.getAgentId() );
           float dx = naviPos.x - bnpc.getPos().x;

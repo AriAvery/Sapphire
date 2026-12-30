@@ -1,0 +1,60 @@
+{
+  "version": 31,
+  "key": "Lances",
+  "name": "Ser Vellguine",
+  "arena": {"type": "cylinder", "center": [0, 0, -6], "radius": 24, "height": 20},
+  "completion": {"type": "allRequiredDefeated"},
+  "linkParticipants": true,
+  "lockout": {"enabled": false, "delayMs": 15000, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "Lances1",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 78203505,
+      "hp": 16000,
+      "flags": ["NoRoam"],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "Lances2",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 78203506,
+      "hp": 16000,
+      "flags": ["NoRoam"],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 3,
+      "name": "Lances3",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "initial"},
+      "layoutId": 78203507,
+      "hp": 16000,
+      "flags": ["NoRoam"],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "actions": [
+    {"nameId": 3636, "actionId": 4222, "cooldownMs": 14000, "range": 52, "fallbackPotency": 100, "initialDelayMs": 4500, "targetSelf": true},
+    {"nameId": 3637, "actionId": 4223, "cooldownMs": 14000, "range": 100, "fallbackPotency": 100, "initialDelayMs": 6100, "target": "randomPlayer"},
+    {"nameId": 3638, "actionId": 4222, "cooldownMs": 14000, "range": 52, "fallbackPotency": 100, "initialDelayMs": 7700, "targetSelf": true}
+  ]
+}

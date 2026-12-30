@@ -30,14 +30,14 @@
   "actors": [
     {
       "id": 1,
-      "name": "Gogmagolem1",
+      "name": "Gogmagolem4498668",
       "type": "bnpc",
       "binding": {
         "source": "definition",
         "activation": "initial"
       },
       "layoutId": 4498668,
-      "hp": 17500,
+      "hp": 209989,
       "flags": [
         "NoRoam"
       ],
@@ -45,7 +45,131 @@
       "triggers": [],
       "phases": [],
       "subactors": []
+    },
+    {
+      "id": 2,
+      "name": "Biggy4507199",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4507199,
+      "hp": 6194,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "required",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 3,
+      "name": "BlastingCap4498669",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4498669,
+      "hp": 50004,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled",
+        "Untargetable"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 4,
+      "name": "ShatteringCap4498670",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4498670,
+      "hp": 50004,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled",
+        "Untargetable"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 5,
+      "name": "KindlingSprite4498671",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4498671,
+      "hp": 1111,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 6,
+      "name": "WaymakerBomb4498690",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4498690,
+      "hp": 2778,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled",
+        "Untargetable",
+        "PassiveObject"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": []
     }
   ],
-  "actions": []
+  "actions": [
+    {"nameId": 2285, "baseId": 2381, "actionId": 1682, "initialDelayMs": 42100, "cooldownMs": 24400, "range": 6, "fallbackPotency": 125, "targetSelf": true, "hpMin": 36},
+    {"nameId": 2285, "baseId": 2381, "actionId": 1681, "initialDelayMs": 29200, "cooldownMs": 17400, "range": 45, "fallbackPotency": 145, "targetSelf": true, "hpMin": 36},
+    {"nameId": 2285, "baseId": 2381, "actionId": 443, "initialDelayMs": 46900, "cooldownMs": 19600, "range": 3, "fallbackPotency": 95, "hpMin": 36},
+    {"nameId": 2285, "baseId": 2381, "actionId": 1683, "initialDelayMs": 0, "cooldownMs": 15100, "range": 25, "fallbackPotency": 120, "target": "randomPlayer", "hpMax": 35},
+    {"nameId": 2286, "baseId": 2382, "actionId": 399, "initialDelayMs": 2800, "cooldownMs": 10600, "range": 6, "fallbackPotency": 100, "targetSelf": true},
+    {"nameId": 2286, "baseId": 2382, "actionId": 401, "initialDelayMs": 7300, "cooldownMs": 12500, "range": 3, "fallbackPotency": 110},
+    {"nameId": 1303, "baseId": 2383, "actionId": 1693, "initialDelayMs": 1000, "cooldownMs": 6000, "range": 50, "fallbackPotency": 105, "targetSelf": true, "once": true, "selfDestruct": true},
+    {"nameId": 2287, "baseId": 2384, "actionId": 1684, "initialDelayMs": 600, "cooldownMs": 6000, "range": 50, "fallbackPotency": 130, "targetSelf": true, "once": true, "selfDestruct": true},
+    {"nameId": 2288, "baseId": 2385, "actionId": 1685, "initialDelayMs": 7800, "cooldownMs": 12700, "range": 25, "target": "randomPlayer"},
+    {"nameId": 2288, "baseId": 2385, "actionId": 966, "initialDelayMs": 0, "cooldownMs": 3200, "range": 25}
+  ],
+  "combatProfiles": [
+    {"nameId": 2285, "baseId": 2381, "autoAttackId": 872, "intervalMs": 3000, "range": 3},
+    {"nameId": 2286, "baseId": 2382, "autoAttackId": 872, "intervalMs": 3000, "range": 3},
+    {"nameId": 1303, "baseId": 2383, "autoAttackId": null, "intervalMs": 3000, "range": 3},
+    {"nameId": 2287, "baseId": 2384, "autoAttackId": null, "intervalMs": 3000, "range": 3},
+    {"nameId": 2288, "baseId": 2385, "autoAttackId": null, "intervalMs": 3000, "range": 20},
+    {"nameId": 2295, "baseId": 2683, "autoAttackId": null, "intervalMs": 3000, "range": 3}
+  ],
+  "waves": [
+    {"actors": [4507199]}
+  ]
 }

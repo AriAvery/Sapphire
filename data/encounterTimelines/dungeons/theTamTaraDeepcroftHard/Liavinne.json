@@ -9,13 +9,13 @@
       16.28,
       98.56
     ],
-    "radius": 37,
+    "radius": 30,
     "height": 23
   },
   "completion": {
     "type": "allRequiredDefeated"
   },
-  "linkParticipants": true,
+  "linkParticipants": false,
   "lockout": {
     "enabled": false,
     "delayMs": 15000,
@@ -28,60 +28,30 @@
   "selectors": [],
   "mechanics": {},
   "actors": [
-    {
-      "id": 1,
-      "name": "Liavinne1",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 4746722,
-      "hp": 15000,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    },
-    {
-      "id": 2,
-      "name": "Liavinne2",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 4752747,
-      "hp": 2100,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    },
-    {
-      "id": 3,
-      "name": "Liavinne3",
-      "type": "bnpc",
-      "binding": {
-        "source": "definition",
-        "activation": "initial"
-      },
-      "layoutId": 4752754,
-      "hp": 2100,
-      "flags": [
-        "NoRoam"
-      ],
-      "completionRole": "required",
-      "triggers": [],
-      "phases": [],
-      "subactors": []
-    }
+    {"id": 1, "name": "Liavinne", "type": "bnpc", "binding": {"source": "definition", "activation": "initial"}, "layoutId": 4746722, "hp": 66727, "flags": ["NoRoam"], "completionRole": "required", "triggers": [], "phases": [], "subactors": [], "priorityTarget": true},
+    {"id": 2, "name": "BestMan1", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4752747, "hp": 777, "flags": ["NoRoam", "NoDeaggro", "Immobile"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 3, "name": "BestMan2", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4752748, "hp": 777, "flags": ["NoRoam", "NoDeaggro", "Immobile"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 4, "name": "BestMan3", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4752749, "hp": 777, "flags": ["NoRoam", "NoDeaggro", "Immobile"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 5, "name": "BestMan4", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4752750, "hp": 777, "flags": ["NoRoam", "NoDeaggro", "Immobile"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 6, "name": "BestMan5", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4752751, "hp": 777, "flags": ["NoRoam", "NoDeaggro", "Immobile"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 7, "name": "BestMan6", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4752752, "hp": 777, "flags": ["NoRoam", "NoDeaggro", "Immobile"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 8, "name": "BestMan7", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4752753, "hp": 777, "flags": ["NoRoam", "NoDeaggro", "Immobile"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 9, "name": "BestMan8", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4752754, "hp": 777, "flags": ["NoRoam", "NoDeaggro", "Immobile"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 10, "name": "BestMan9", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4752755, "hp": 777, "flags": ["NoRoam", "NoDeaggro", "Immobile"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 11, "name": "BestMan10", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4752756, "hp": 777, "flags": ["NoRoam", "NoDeaggro", "Immobile"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 12, "name": "BestMan11", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4752757, "hp": 777, "flags": ["NoRoam", "NoDeaggro", "Immobile"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 13, "name": "BestMan12", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4752758, "hp": 777, "flags": ["NoRoam", "NoDeaggro", "Immobile"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 14, "name": "BestMan13", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4752759, "hp": 777, "flags": ["NoRoam", "NoDeaggro", "Immobile"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 15, "name": "BestMan14", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4752760, "hp": 777, "flags": ["NoRoam", "NoDeaggro", "Immobile"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 16, "name": "Bridesmaid1", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4752761, "hp": 444, "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []},
+    {"id": 17, "name": "Bridesmaid2", "type": "bnpc", "binding": {"source": "definition", "activation": "timeline"}, "layoutId": 4752762, "hp": 444, "flags": ["NoRoam", "NoDeaggro", "Immobile", "AutoAttackDisabled"], "completionRole": "supporting", "triggers": [], "phases": [], "subactors": []}
   ],
-  "actions": []
+  "actions": [
+    {"nameId": 2852, "baseId": 3050, "actionId": 2389, "initialDelayMs": 4100, "cooldownMs": 39600, "range": 9, "fallbackPotency": 110},
+    {"nameId": 2852, "baseId": 3050, "actionId": 2393, "initialDelayMs": 35200, "cooldownMs": 39600, "range": 60, "fallbackPotency": 130, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 2852, "baseId": 3050, "autoAttackId": 873, "intervalMs": 3000, "range": 12},
+    {"nameId": 2851, "baseId": 3048, "autoAttackId": 872, "intervalMs": 3000, "range": 3}
+  ]
 }

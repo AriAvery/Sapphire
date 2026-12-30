@@ -142,6 +142,7 @@ namespace Sapphire::Common::Navi
       return isAgentActive( id ) && m_layers[ id ].wasFalling && !isFalling( id );
     }
     bool isAgentActive( int32_t naviAgentId ) const;
+    bool isAgentNavigable( int32_t naviAgentId ) const;
     bool hasTargetState( int32_t naviAgentId ) const;
 
     int32_t updateAgentPosition( int32_t naviAgentId, const Common::Vector3& pos, float radius, float speed, bool ignoreAgentCollision = false, bool passThroughObstacles = false );

@@ -81,9 +81,9 @@
   "actions": [
     {
       "nameId": 1590,
-      "initialDelayMs": 25000,
+      "initialDelayMs": 23000,
       "cooldownMs": 20000,
-      "range": 30,
+      "range": 45,
       "rotation": [
         1104,
         1442
@@ -94,7 +94,7 @@
     {
       "nameId": 1590,
       "initialDelayMs": 0,
-      "cooldownMs": 32500,
+      "cooldownMs": 30500,
       "range": 45,
       "actionId": 1107,
       "target": "randomPlayer",
@@ -126,11 +126,8 @@
       "cooldownMs": 20000,
       "range": 7,
       "rotation": [
-        1102,
-        1103,
         1101,
         1102,
-        1101,
         1103
       ],
       "fallbackPotency": 150,

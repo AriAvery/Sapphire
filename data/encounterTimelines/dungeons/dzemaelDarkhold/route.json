@@ -1,22 +1,11 @@
 {
+  "scriptedDirector": true,
   "steps": [
     {
-      "encounter": "DeepCells",
-      "sequence": 1
-    },
-    {
-      "objects": [
-        "MagitekterminalI"
+      "optional": [
+        "DeepCells",
+        "GrandHall"
       ],
-      "open": [
-        "CellGate"
-      ]
-    },
-    {
-      "encounter": "GrandHall",
-      "sequence": 3
-    },
-    {
       "objects": [
         "MagitekterminalIII",
         "MagitekterminalIV"
@@ -24,6 +13,7 @@
       "open": [
         "Grandhallgate"
       ],
+      "objectiveMask": 1,
       "checkpoint": [
         83,
         -10,
@@ -31,8 +21,7 @@
       ]
     },
     {
-      "encounter": "AllSeeingEye",
-      "sequence": 5
+      "encounter": "AllSeeingEye"
     },
     {
       "objects": [
@@ -50,12 +39,11 @@
       ]
     },
     {
-      "encounter": "Deepvoid",
-      "sequence": 7
-    },
-    {
+      "optional": [
+        "Deepvoid"
+      ],
       "encounter": "Taulurd",
-      "sequence": 8
+      "objectiveMask": 3
     },
     {
       "objects": [
@@ -73,10 +61,9 @@
       ]
     },
     {
-      "encounter": "LastHold",
-      "sequence": 10
-    },
-    {
+      "optional": [
+        "LastHold"
+      ],
       "objects": [
         "MagitekterminalVIII",
         "MagitekterminalIX"
@@ -84,6 +71,7 @@
       "open": [
         "HoldGate"
       ],
+      "objectiveMask": 7,
       "checkpoint": [
         17,
         -16,
@@ -92,7 +80,7 @@
     },
     {
       "encounter": "Batraal",
-      "sequence": 12
+      "objectiveMask": 15
     }
   ],
   "treasure": [

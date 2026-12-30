@@ -16,22 +16,25 @@ void AI::Fsm::StateResumePath::onUpdate( Entity::GameObjectPtr& pEntity, uint64_
 {
   auto& teriMgr = Common::Service< World::Manager::TerritoryMgr >::ref();
   auto pZone = teriMgr.getTerritoryByGuId( pEntity->getTerritoryId() );
-  auto pNaviProvider = pZone->getNaviProvider();
+  auto pNaviProvider = pZone ? pZone->getNaviProvider() : nullptr;
 
   if( auto pBNpc = pEntity->getAsBNpc() )
   {
     auto& bnpc = *pBNpc;
 
-    if( bnpc.hasFlag( Entity::NoRoam ) || bnpc.hasFlag( Entity::Immobile ) || !bnpc.pathingActive() )
+    if( bnpc.hasFlag( Entity::NoRoam ) || bnpc.hasFlag( Entity::Immobile ) )
     {
       bnpc.setRoamTargetReached( true );
       return;
     }
 
-    if( pNaviProvider )
-      pNaviProvider->setMoveTarget( bnpc.getAgentId(), bnpc.getRoamTargetPos() );
+    const auto agentId = bnpc.getAgentId();
+    if( pNaviProvider && agentId != -1 &&
+        !pNaviProvider->hasTargetState( agentId ) )
+      pNaviProvider->setMoveTarget( agentId, bnpc.getRoamTargetPos() );
 
-    if( bnpc.moveTo( bnpc.getRoamTargetPos() ) )
+    if( bnpc.moveTo( bnpc.getRoamTargetPos() ) ||
+        m_returnProgress.recover( bnpc, pNaviProvider.get(), bnpc.getRoamTargetPos(), tickCount ) )
     {
       bnpc.setRoamTargetReached( true );
       bnpc.setLastRoamTargetReachedTime( Common::Util::getTimeSeconds() );
@@ -43,93 +46,27 @@ void AI::Fsm::StateResumePath::onEnter( Entity::GameObjectPtr& pEntity )
 {
   auto& teriMgr = Common::Service< World::Manager::TerritoryMgr >::ref();
   auto pZone = teriMgr.getTerritoryByGuId( pEntity->getTerritoryId() );
-  auto pNaviProvider = pZone->getNaviProvider();
+  auto pNaviProvider = pZone ? pZone->getNaviProvider() : nullptr;
 
   if( auto pBNpc = pEntity->getAsBNpc() )
   {
     auto& bnpc = *pBNpc;
 
-
-    bnpc.setInvincibilityType( Common::InvincibilityType::InvincibilityIgnoreDamage );
+    m_returnProgress.begin( bnpc );
     bnpc.setRoamTargetReached( false );
 
     auto pController = pBNpc->getController();
     auto& path = pController->getPath();
 
-    auto currentPos = pBNpc->getPos();
-
-    uint8_t closestPointIndex = path.m_currPointIndex;
-    float closestDistance = std::numeric_limits< float >::max();
-
-    for( auto i = closestPointIndex; i < path.m_points.size(); ++i )
-    {
-      const auto& pointPos = path.m_points[ i ];
-      float distance = std::sqrt(
-              std::pow( currentPos.x - pointPos.x, 2 ) +
-              std::pow( currentPos.y - pointPos.y, 2 ) +
-              std::pow( currentPos.z - pointPos.z, 2 ) );
-
-      if( distance < closestDistance )
-      {
-        closestDistance = distance;
-        closestPointIndex = i;
-      }
-    }
-
-    path.m_currPointIndex = closestPointIndex;
-
+    // Rejoin the interrupted leg even if the chase ended near a later point.
     if( path.m_points.size() > path.m_currPointIndex )
       bnpc.setRoamTargetPos( path.m_points[ path.m_currPointIndex ] );
+    else
+      bnpc.setRoamTargetPos( bnpc.getSpawnPos() );
 
-    /*
-    // Get the active server path
-    auto path = bnpc.getActiveServerPath();
-    if( !path || path->points.empty() )
-    {
-      Logger::error( "No active server path found for resuming path" );
-      // Fallback to spawn position if no path is available
-      if( pNaviProvider )
-        pNaviProvider->setMoveTarget( bnpc.getAgentId(), bnpc.getSpawnPos() );
-      return;
-    }
-
-    uint8_t currentIndex = bnpc.getActiveServerPathPointIndex();
-    auto currentPos = bnpc.getPos();
-
-    // Find the closest point with index >= currentIndex
-    uint8_t closestPointIndex = currentIndex;
-    float closestDistance = std::numeric_limits< float >::max();
-
-    for( uint8_t i = currentIndex; i < path->points.size(); ++i )
-    {
-      auto pointPos = Common::Vector3{
-              path->position.x + path->points[ i ].Translation.x,
-              path->position.y + path->points[ i ].Translation.y,
-              path->position.z + path->points[ i ].Translation.z };
-
-      float distance = std::sqrt(
-              std::pow( currentPos.x - pointPos.x, 2 ) +
-              std::pow( currentPos.y - pointPos.y, 2 ) +
-              std::pow( currentPos.z - pointPos.z, 2 ) );
-
-      if( distance < closestDistance )
-      {
-        closestDistance = distance;
-        closestPointIndex = i;
-      }
-    }
-
-    // Set the closest point as the target
-    bnpc.setActiveServerPathPointIndex( closestPointIndex );
-    bnpc.setRoamTargetPos( { path->position.x + path->points[ closestPointIndex ].Translation.x,
-                             path->position.y + path->points[ closestPointIndex ].Translation.y,
-                             path->position.z + path->points[ closestPointIndex ].Translation.z } );
-
-    Logger::debug( "Resuming path at point index {}", closestPointIndex );
-
-    */
-    if( pNaviProvider )
-      pNaviProvider->setMoveTarget( bnpc.getAgentId(), bnpc.getRoamTargetPos() );
+    const auto agentId = bnpc.getAgentId();
+    if( pNaviProvider && agentId != -1 )
+      pNaviProvider->setMoveTarget( agentId, bnpc.getRoamTargetPos() );
   }
 }
 
@@ -141,6 +78,6 @@ void AI::Fsm::StateResumePath::onExit( Entity::GameObjectPtr& pEntity )
 
     bnpc.setOwner( nullptr );
     bnpc.setRoamTargetReached( false );
-    bnpc.setInvincibilityType( Common::InvincibilityType::InvincibilityNone );
+    m_returnProgress.finish( bnpc );
   }
 }

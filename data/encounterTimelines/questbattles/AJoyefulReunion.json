@@ -1,0 +1,252 @@
+{
+  "version": 31,
+  "key": "AJoyefulReunion",
+  "name": "A Joye-ful Reunion",
+  "arena": {"type": "territory"},
+  "completion": {"type": "ambient"},
+  "lockout": {"enabled": false, "delayMs": 0, "entrances": [], "exits": []},
+  "bgm": {},
+  "lifecycle": {},
+  "actors": [
+    {
+      "id": 1,
+      "name": "HAILLENARTE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5873786,
+      "hp": 26888,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 2,
+      "name": "HAILLENARTE_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5873787,
+      "hp": 26888,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 3,
+      "name": "HAILLENARTE_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5873788,
+      "hp": 26888,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 4,
+      "name": "HAILLENARTE_04",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5873789,
+      "hp": 26888,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": [],
+      "friendly": true
+    },
+    {
+      "id": 5,
+      "name": "P1_ABIS_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5873790,
+      "hp": 7176,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 6,
+      "name": "P1_ABIS_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5873791,
+      "hp": 7176,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 7,
+      "name": "P1_ABIS_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5873792,
+      "hp": 7176,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 8,
+      "name": "P1_ABIS_04",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5873793,
+      "hp": 7176,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 9,
+      "name": "P1_DRAKE_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5873794,
+      "hp": 6449,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 10,
+      "name": "P1_ABIS_05",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5873795,
+      "hp": 7176,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 11,
+      "name": "P1_DRAKE_02",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5873798,
+      "hp": 6449,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 12,
+      "name": "P1_DRAKE_03",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave1"},
+      "layoutId": 5873799,
+      "hp": 6449,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    },
+    {
+      "id": 13,
+      "name": "P1_RINGDRAGON_01",
+      "type": "bnpc",
+      "binding": {"source": "definition", "activation": "timeline", "spawnEvent": "Wave2"},
+      "layoutId": 5873802,
+      "hp": 22710,
+      "flags": ["NoRoam", "NoDeaggro"],
+      "completionRole": "supporting",
+      "phases": [],
+      "subactors": []
+    }
+  ],
+  "eobjs": [],
+  "selectors": [],
+  "mechanics": {"duty": "QuestBattleObjectives"},
+  "instanceOwned": true,
+  "ambientActions": [
+    {"nameId": 3888, "baseId": 4749, "actionId": 9, "initialDelayMs": 11600, "cooldownMs": 8600, "range": 4, "fallbackPotency": 65},
+    {"nameId": 3888, "baseId": 4749, "actionId": 11, "initialDelayMs": 16200, "cooldownMs": 9200, "range": 4, "fallbackPotency": 65},
+    {"nameId": 3888, "baseId": 4749, "actionId": 1098, "initialDelayMs": 16200, "cooldownMs": 11799, "range": 3, "fallbackPotency": 95},
+    {"nameId": 3888, "baseId": 4749, "actionId": 21, "initialDelayMs": 24800, "cooldownMs": 10050, "range": 4, "fallbackPotency": 65},
+    {"nameId": 4220, "baseId": 4357, "actionId": 737, "initialDelayMs": 7600, "cooldownMs": 6149, "range": 3, "fallbackPotency": 65},
+    {"nameId": 4220, "baseId": 4357, "actionId": 738, "initialDelayMs": 7600, "cooldownMs": 9700, "range": 25, "fallbackPotency": 95},
+    {"nameId": 4221, "baseId": 4358, "actionId": 519, "initialDelayMs": 7600, "cooldownMs": 16650, "range": 3, "fallbackPotency": 65},
+    {"nameId": 4221, "baseId": 4358, "actionId": 518, "initialDelayMs": 8000, "cooldownMs": 8800, "range": 6, "fallbackPotency": 95},
+    {"nameId": 4222, "baseId": 4359, "actionId": 4367, "initialDelayMs": 1500, "cooldownMs": 35199, "range": 40, "fallbackPotency": 95},
+    {"nameId": 4222, "baseId": 4359, "actionId": 676, "initialDelayMs": 7700, "cooldownMs": 11249, "range": 6, "fallbackPotency": 95},
+    {"nameId": 3888, "baseId": 4749, "actionId": 12, "initialDelayMs": 18000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true},
+    {"nameId": 3888, "baseId": 4749, "actionId": 14, "initialDelayMs": 6000, "cooldownMs": 12500, "range": 5, "npcSkill": true, "targetSelf": true},
+    {"nameId": 3888, "baseId": 4749, "actionId": 17, "initialDelayMs": 8000, "cooldownMs": 90000, "range": 30, "npcSkill": true, "targetSelf": true}
+  ],
+  "dutySupport": {"damage": {"statusId": 1041, "damageTaken": -25, "missingHpRegen": 8}},
+  "director": {
+    "name": "Duty",
+    "phases": [
+      {
+        "id": 1,
+        "name": "A Joye-ful Reunion",
+        "onEnter": [
+          {
+            "type": "mechanic",
+            "startTime": 0,
+            "data": {
+              "instance": "duty",
+              "function": "formation",
+              "args": {
+                "event": "Wave1",
+                "enemies": ["P1_ABIS_01", "P1_ABIS_02", "P1_ABIS_03", "P1_ABIS_04", "P1_DRAKE_01", "P1_ABIS_05", "P1_DRAKE_02", "P1_DRAKE_03"],
+                "allies": ["HAILLENARTE_01", "HAILLENARTE_02", "HAILLENARTE_03", "HAILLENARTE_04"]
+              }
+            }
+          }
+        ],
+        "onExit": [],
+        "schedules": [],
+        "triggers": [
+          {
+            "id": 1,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["P1_ABIS_01", "P1_ABIS_02", "P1_ABIS_03", "P1_ABIS_04", "P1_DRAKE_01", "P1_ABIS_05", "P1_DRAKE_02", "P1_DRAKE_03"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {
+                "type": "mechanic",
+                "startTime": 0,
+                "data": {
+                  "instance": "duty",
+                  "function": "formation",
+                  "args": {
+                    "event": "Wave2",
+                    "enemies": ["P1_RINGDRAGON_01"],
+                    "allies": ["HAILLENARTE_01", "HAILLENARTE_02", "HAILLENARTE_03", "HAILLENARTE_04"]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": 2,
+            "enabled": true,
+            "condition": "allDefeated",
+            "paramData": {"actors": ["P1_RINGDRAGON_01"]},
+            "action": {
+              "type": "fireTimepoint",
+              "timepoint": {"type": "mechanic", "startTime": 0, "data": {"instance": "duty", "function": "finish", "args": {"scene": 0, "protect": []}}}
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -2,6 +2,7 @@
 #include "ForwardsZone.h"
 #include "Actor/BNpc.h"
 #include "State.h"
+#include "ReturnProgress.h"
 
 #pragma once
 
@@ -16,5 +17,7 @@ namespace Sapphire::World::AI::Fsm
     void onEnter( Entity::GameObjectPtr& pEntity ) override;
     void onExit( Entity::GameObjectPtr& pEntity ) override;
 
+  private:
+    ReturnProgress m_returnProgress;
   };
 }

@@ -10,7 +10,7 @@
     "level": 50,
     "syncLevel": 53,
     "rangeId": 4297321,
-    "duration": 900,
+    "duration": 1800,
     "cooldown": 480,
     "exp": 7080,
     "gil": 100,
@@ -27,11 +27,11 @@
       "binding": {"source": "definition", "activation": "timeline"},
       "layoutId": 4297322,
       "onDefeat": [{"type": "advanceFate", "data": {"amount": 1}}],
-      "hp": 31500,
-      "flags": ["NoRoam"],
+      "hp": 63000,
+      "flags": ["NoRoam", "StayAlive"],
       "completionRole": "supporting",
       "phases": [],
-      "subactors": []
+      "subactors": [{"name": "Charybdis0"}]
     }
   ],
   "director": {
@@ -58,5 +58,12 @@
   },
   "eobjs": [],
   "selectors": [],
-  "mechanics": {}
+  "mechanics": {},
+  "ambientActions": [
+    {"nameId": 655, "baseId": 733, "actionId": 770, "initialDelayMs": 7800, "cooldownMs": 23500, "range": 6},
+    {"nameId": 655, "baseId": 733, "actionId": 772, "initialDelayMs": 23100, "cooldownMs": 37000, "range": 60, "fallbackPotency": 120}
+  ],
+  "combatProfiles": [
+    {"nameId": 655, "baseId": 733, "autoAttackId": 1325, "range": 5, "intervalMs": 3100}
+  ]
 }

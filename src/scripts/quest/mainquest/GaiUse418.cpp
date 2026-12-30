@@ -12,7 +12,7 @@ public:
     step( 1, Trigger::Talk, 1010045, { dialogue( 2 ) } );
     step( 2, Trigger::Talk, 1010533, { dialogue( 5 ) } );
     step( 3, Trigger::Talk, 1010046, { prompt( 6 ) } ).challenge( 101 );
-    step( SeqFinish, Trigger::Talk, 1010063, { rewards( 11 ) } );
+    step( SeqFinish, Trigger::Talk, 1010063, { rewards( 11 ), dialogue( 12, HIDE_HOTBAR | CONDITION_CUTSCENE ) } );
   }
 };
 

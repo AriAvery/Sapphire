@@ -1,6 +1,9 @@
 #include <ScriptObject.h>
 #include <Territory/InstanceContent.h>
+#include <Territory/Dungeon.h>
 #include <Actor/EventObject.h>
+#include <Actor/Player.h>
+#include <Manager/WarpMgr.h>
 
 using namespace Sapphire;
 
@@ -105,17 +108,23 @@ public:
 
     pEObj = instance.addEObj( "sgbg_f1d7_a4_scy01", 2005153, 5619221, 5619223, 4, { 198.706802f, -20.000010f, 229.113907f }, 1.000000f, 0.000000f, 0 ); 
 
-
+    instance.getDungeon().load( "amdaporKeepHard" );
   }
 
-  void onUpdate( InstanceContent& instance, uint64_t tickCount ) override
+  void onEnterEventRange( InstanceContent& instance, Entity::Player& player,
+                          const InstanceObjectCache::GimmickRect& range ) override
   {
-
+    // The upper garden is on another floor. Let each player loot Anchag
+    // and walk out of the arena before taking the passage.
+    if( range.header.InstanceID == 5031997 && instance.getState() == InstanceContentState::DutyInProgress &&
+        ( instance.getDirectorVar( 0 ) & 1 ) && instance.isPlayerBound( player.getId() ) &&
+        player.getTerritoryId() == instance.getGuId() && player.isAlive() )
+      warpMgr().requestWarp( player, Common::WARP_TYPE_NORMAL_POS, { 0.f, 48.f, 0.f }, player.getRot() );
   }
 
   void onTalk( InstanceContent& instance, Entity::Player& player, Entity::EventObject& eobj, uint32_t eventId ) override
   {
-
+    instance.getDungeon().interact( player, eobj );
   }
 
   void onTalk( InstanceContent& instance, Entity::Player& player, uint32_t eventId, uint64_t actorId ) override

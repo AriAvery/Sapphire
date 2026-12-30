@@ -60,25 +60,29 @@ namespace Sapphire::Network::Util::Packet
 
   static void sendFateNpc( Entity::Player& player, const Sapphire::World::Fate& fate )
   {
+    const auto& config = fate.config();
     const bool waiting = fate.status == Common::FateStatus::Preparing;
-    if( !fate.config().startLayout || ( !waiting && !fate.config().collection ) )
+    const bool collection = config.collection.has_value();
+    const bool dialogue = !collection && config.introDialogue != 0;
+    const bool activeActor = collection || config.activeDialogue != 0;
+    if( !config.startLayout || ( !waiting && !activeActor ) )
     {
       return;
     }
 
-    if( auto pNpc = fate.pEncounter->getBNpc( fate.config().startLayout ) )
+    if( auto pNpc = fate.pEncounter->getBNpc( config.startLayout ) )
     {
-      if( fate.config().collection )
+      if( waiting ? ( collection || dialogue ) : activeActor )
       {
         sendFateActor( player, fate, pNpc->getId() );
       }
       if( waiting )
       {
-        sendActorControl( player, player.getId(), SetFateMotivationNpc, fate.config().id, pNpc->getId() );
+        sendActorControl( player, player.getId(), SetFateMotivationNpc, config.id, pNpc->getId() );
       }
-      else
+      else if( activeActor )
       {
-        sendActorControl( player, player.getId(), SetFateObjectiveNpc, fate.config().id, pNpc->getId() );
+        sendActorControl( player, player.getId(), SetFateObjectiveNpc, config.id, pNpc->getId() );
       }
     }
   }

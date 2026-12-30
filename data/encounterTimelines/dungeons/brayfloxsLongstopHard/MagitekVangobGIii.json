@@ -37,38 +37,178 @@
         "activation": "initial"
       },
       "layoutId": 4598126,
-      "hp": 17500,
+      "hp": 58893,
       "flags": [
         "NoRoam"
       ],
       "completionRole": "required",
       "triggers": [],
       "phases": [],
-      "subactors": []
+      "subactors": [
+        {
+          "name": "Pool0"
+        },
+        {
+          "name": "Pool1"
+        },
+        {
+          "name": "Pool2"
+        },
+        {
+          "name": "Pool3"
+        },
+        {
+          "name": "Pool4"
+        },
+        {
+          "name": "Pool5"
+        }
+      ]
     },
     {
       "id": 2,
-      "name": "MagitekVangobGIii2",
+      "name": "Glider1",
       "type": "bnpc",
       "binding": {
         "source": "definition",
-        "activation": "initial",
-        "position": [
-          -19.57,
-          25.52,
-          -174.3
-        ]
+        "activation": "timeline"
       },
-      "layoutId": 4621514,
-      "hp": 2100,
+      "layoutId": 4621512,
+      "hp": 2166,
       "flags": [
         "NoRoam"
       ],
-      "completionRole": "required",
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 3,
+      "name": "Glider2",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4621513,
+      "hp": 2166,
+      "flags": [
+        "NoRoam"
+      ],
+      "completionRole": "supporting",
+      "triggers": [],
+      "phases": [],
+      "subactors": [],
+      "priorityTarget": true
+    },
+    {
+      "id": 4,
+      "name": "BarrelThrower",
+      "type": "bnpc",
+      "binding": {
+        "source": "definition",
+        "activation": "timeline"
+      },
+      "layoutId": 4621514,
+      "hp": 1,
+      "flags": [
+        "NoRoam",
+        "Immobile",
+        "AutoAttackDisabled",
+        "Untargetable",
+        "Invincible"
+      ],
+      "completionRole": "supporting",
       "triggers": [],
       "phases": [],
       "subactors": []
     }
   ],
-  "actions": []
+  "actions": [
+    {
+      "nameId": 2549,
+      "initialDelayMs": 12000,
+      "cooldownMs": 35000,
+      "range": 30,
+      "actionId": 1940,
+      "fallbackPotency": 185,
+      "target": "randomPlayer"
+    },
+    {
+      "nameId": 2549,
+      "initialDelayMs": 18500,
+      "cooldownMs": 35000,
+      "range": 50,
+      "actionId": 1924,
+      "fallbackPotency": 95,
+      "targetSelf": true
+    },
+    {
+      "nameId": 2549,
+      "initialDelayMs": 29500,
+      "cooldownMs": 35000,
+      "range": 100,
+      "actionId": 1918,
+      "fallbackPotency": 100,
+      "target": "randomPlayer"
+    },
+    {
+      "nameId": 2549,
+      "initialDelayMs": 34000,
+      "cooldownMs": 35000,
+      "range": 50,
+      "actionId": 2177,
+      "fallbackPotency": 125,
+      "targetSelf": true
+    },
+    {
+      "nameId": 2549,
+      "initialDelayMs": 43000,
+      "cooldownMs": 35000,
+      "range": 7,
+      "actionId": 1939,
+      "fallbackPotency": 180,
+      "targetSelf": true
+    },
+    {
+      "nameId": 2656,
+      "initialDelayMs": 500,
+      "cooldownMs": 8500,
+      "range": 4,
+      "actionId": 1929,
+      "fallbackPotency": 85,
+      "targetSelf": true
+    },
+    {
+      "nameId": 2656,
+      "initialDelayMs": 6500,
+      "cooldownMs": 12000,
+      "range": 25,
+      "actionId": 1921,
+      "fallbackPotency": 130,
+      "target": "randomPlayer"
+    }
+  ],
+  "combatProfiles": [
+    {
+      "nameId": 2549,
+      "baseId": 2793,
+      "autoAttackId": 872,
+      "intervalMs": 3000
+    },
+    {
+      "nameId": 2656,
+      "baseId": 2794,
+      "autoAttackId": 870,
+      "intervalMs": 3000
+    },
+    {
+      "nameId": 2660,
+      "baseId": 2795,
+      "autoAttackId": null,
+      "intervalMs": 3000
+    }
+  ]
 }
