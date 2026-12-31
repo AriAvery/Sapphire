@@ -178,10 +178,16 @@ void BattleBuddy::onKill( Player& player, const BNpc& enemy, uint32_t baseExp, u
   // The bird uses its own Buddy FC action, never the owner's Battle bonus.
   const uint32_t buddyBonus = chainBonus + World::FcBonuses::value( player, World::FcBonuses::Buddy );
   const auto gained = World::withMonsterBonus( baseExp, buddyBonus );
+  const auto previousRank = m_progress.rank;
   if( !m_progress.gain( gained ) )
     return;
   Network::Util::Packet::sendActorControlSelf( player, player.getId(), LogExperienceGain,
                                                m_actorId, gained, buddyBonus, enemy.getId() );
+  if( m_progress.rank > previousRank )
+  {
+    Network::Util::Packet::sendActorControl( bird->getInRangePlayerIds(), m_actorId, LogCompanionRankUp,
+                                             m_progress.rank, previousRank );
+  }
   sendStatus( player, false );
 }
 
