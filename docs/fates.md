@@ -54,7 +54,7 @@ Two more encounters use local combat adaptations because their original battle a
 
 ## FATE enemy combat
 
-The [actor and skill audit](capture-audit/fate-skills.csv) covers all 426 timelines. The review now includes 779 hostile skill assignments and the Storm Sergeant?s Overpower across 353 FATEs and 224 basic attack profiles across 217 FATEs. The two sets overlap. There are 359 events with explicit combat rules. Of the 67 without them, 30 have seasonal progression, four have static targets and 33 lack sufficient evidence for new mechanics. Each row represents a distinct hostile NPC name and base in a territory and FATE. The server applies the same profile to the initial spawn and its replacements. A profile changes the ordinary swing. Scheduled skills use a separate timer and an explicit base ID so they cannot leak to a different variant. The original unscoped rules for three events remain in place.
+The [actor and skill audit](capture-audit/fate-skills.csv) covers all 426 timelines. The review now includes 772 hostile skill assignments across 351 FATEs and 230 basic attack profiles across 223 FATEs. The Storm Sergeant also uses Overpower. The two sets overlap. There are 359 events with explicit combat rules. Of the 67 without them, 30 have seasonal progression, four have static targets and 33 lack sufficient evidence for new mechanics. Each row represents a distinct hostile NPC name and base in a territory and FATE. The server applies the same profile to the initial spawn and its replacements. A profile changes the ordinary swing. Scheduled skills use a separate timer and an explicit base ID so they cannot leak to a different variant. The original unscoped rules for three events remain in place.
 
 ### Sources and confidence
 
@@ -140,7 +140,13 @@ Ordinary draws prefer eligible events that have been absent longest, including a
 
 Set `hpScaling` on a FATE enemy to select its curve. By default, `hp` is its maximum at four contributors. To preserve an existing encounter's HP thresholds, supply a separate four-player value, as in Behemoth's `"hpScaling": {"curve": "boss", "baseHp": 211128}`. Each phase starts at the same fraction of maximum HP as its original `initialHp` and `hp` specify. Omit `hpScaling` for fixed HP, including friendly actors. The defeat action and `completion.trackHpLayout` do not affect the curve.
 
-Where observations leave several possible base values, the timelines use estimates from comparable enemies and levels. Some targets retain fixed HP based on repeated encounters, including the gates in [Breaching the Hive](../data/encounterTimelines/fates/f1f3/159.json).
+The [enemy HP table](capture-audit/fate-hp.csv) identifies each target by FATE and layout ID. A row marked `unique` has at least two distinct maximum HP values from separate fights. Exactly one integer base HP and curve among the three models below can reproduce all of them. The `observed_max_hp` column lists those values in ascending order. The observations cannot tell us which players earned credit.
+
+All five [Bad Camp supply crates](../data/encounterTimelines/fates/w1f3/398.json) appeared with 488 and 1,773 HP. With 788 base HP, the `bossAdd` curve gives 488 HP at 62% and 1,773 HP at 225%. Glassjaw had 3,971 and 22,978 HP in those fights.
+
+Rows marked `estimated` leave `observed_max_hp` blank. They include targets with only one measured HP value, several possible solutions or uncertain enemy identities. The timelines use comparable enemies and levels to estimate missing values. All twelve Steel Reign entries remain estimates because enemy level also affects HP.
+
+A unique HP result does not determine appearance, attack timing or the mix of enemies. In Sparking Up the Wrong Beach, the table covers the larger group of Cocksure Corsairs with 708 base HP. A smaller group with 633 base HP appeared alongside them. Its spawn locations are unknown, so the timeline still uses one group. The three beach encounters reuse existing models and attack timers for the named enemies. Some targets retain fixed HP based on repeated encounters, including the gates in [Breaching the Hive](../data/encounterTimelines/fates/f1f3/159.json).
 
 When a FATE succeeds, the server counts players who still have positive credit in the territory. Each player counts once. Every wave of the next run of that FATE uses the same count. Behemoth keeps the opening tier when he retreats, so the second phase starts at half of the same maximum HP. The server uses the solo tier on the first run, after a failure or after a clear with no credited players.
 
