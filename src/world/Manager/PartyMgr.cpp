@@ -602,7 +602,8 @@ uint32_t PartyMgr::sendPartyUpdate( Party& party, const Entity::Player* buddyOwn
       entry.Tp = bird->getTp();
       ++data.PartyCount;
     }
-    if( partyMembers.size() < 2 ||
+    // The last matched player can move to slot zero when the leader leaves.
+    if( ( !party.DutyInstance && partyMembers.size() < 2 ) ||
         !Common::Service< TerritoryMgr >::ref().isInstanceContentTerritory( pMember->getTerritoryTypeId() ) )
     {
       server.queueForPlayer( pMember->getCharacterId(), updatePartyPacket );
