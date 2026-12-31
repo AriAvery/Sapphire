@@ -107,7 +107,7 @@
     },
     {
       "id": 1,
-      "name": "GroundedPirate",
+      "name": "WindbornBuccaneer",
       "type": "bnpc",
       "binding": {"source": "definition", "activation": "timeline"},
       "layoutId": 3967232,
@@ -120,7 +120,7 @@
       "subactors": [],
       "level": 32,
       "baseId": 348,
-      "nameId": 421
+      "nameId": 1719
     }
   ],
   "director": {
@@ -145,7 +145,7 @@
                 "type": "bNpcSpawner",
                 "startTime": 0,
                 "data": {
-                  "spawnActor": "GroundedPirate",
+                  "spawnActor": "WindbornBuccaneer",
                   "count": 3,
                   "maxCount": 3,
                   "positions": [[29.333, 53.572, 106.355], [20.333, 53.572, 111.355], [20.333, 53.572, 101.355]]
@@ -162,9 +162,12 @@
   "selectors": [],
   "mechanics": {},
   "ambientActions": [
-    {"nameId": 421, "baseId": 348, "actionId": 717, "initialDelayMs": 3500, "cooldownMs": 9500, "range": 3},
-    {"nameId": 421, "baseId": 348, "actionId": 718, "initialDelayMs": 8000, "cooldownMs": 16000, "range": 3},
-    {"nameId": 421, "baseId": 348, "actionId": 10, "initialDelayMs": 11500, "cooldownMs": 90000, "range": 25, "targetSelf": true, "hpMax": 65},
-    {"nameId": 421, "baseId": 348, "actionId": 20, "initialDelayMs": 15000, "cooldownMs": 90000, "range": 25, "targetSelf": true}
+    {"nameId": 1719, "baseId": 348, "actionId": 717, "initialDelayMs": 3500, "cooldownMs": 9500, "range": 3},
+    {"nameId": 1719, "baseId": 348, "actionId": 718, "initialDelayMs": 8000, "cooldownMs": 16000, "range": 3},
+    {"nameId": 1719, "baseId": 348, "actionId": 10, "initialDelayMs": 11500, "cooldownMs": 90000, "range": 25, "targetSelf": true, "hpMax": 65},
+    {"nameId": 1719, "baseId": 348, "actionId": 20, "initialDelayMs": 15000, "cooldownMs": 90000, "range": 25, "targetSelf": true}
+  ],
+  "combatProfiles": [
+    {"nameId": 1719, "baseId": 348, "autoAttackId": 870, "range": 3, "intervalMs": 3000}
   ]
 }

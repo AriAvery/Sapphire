@@ -105,7 +105,7 @@ fate,title,zone,territory,name_id,base_id,npc,auto_attack,new_skills,existing_sk
 262,Don't Drink the Water,s1f2,135,393,339,wild dodo,871,570 571 572,,2020-03-04,VJvK26rDLfTYCbWF#fight=124,2020-07-29,Na1mhRxJdFHGwp4A#fight=71,570 571 @ 2026-12-28 c7FhqRkt9XGCmgAj#fight=76 | 871 @ 2026-12-27 CAtcMmbqZhxPpk23#fight=55,570 572,570 571,,572,2017-01-09,rqmd4z1ajQxFLKkZ#fight=30,570 571,,,
 264,Enter Beastman,s1f2,135,368,752,kobold dustman,,429 554 720,,,7GwzvAQnWk2yMm4B#fight=5,,,,554,429 720,,429 554 720,,,,,,
 265,One Pickman Enters,s1f2,135,856,1229,426th Order Pickman Bu Ga,,429 720,,,7GwzvAQnWk2yMm4B#fight=5,,,,,429 720,,429 720,,,,,,
-267,Finding Wine,s1f3,137,421,348,grounded pirate,,10 20 717 718,,,,,,,10 20 717 718,,,10 20 717 718,,,,,,
+267,Finding Wine,s1f3,137,1719,348,Windborn buccaneer,870,10 20 717 718,,,,,,,,,,,,,,,,
 268,The Thirst,s1f3,137,421,348,grounded pirate,,10 20 717 718,,,,,,,10 20 717 718,,,10 20 717 718,,,,,,
 271,Thrill of the Hunt,s1f3,137,411,2,grass raptor,870,317 318,,2019-11-19,gfKV1Ga9x2ApHJdr#fight=157,2020-05-22,yH2vL7dhX8ZjkBzf#fight=134,317 @ 2026-12-16 xkrPaqT4HN9fgdLX#fight=324 | 870 @ 2026-12-21 vHfnMpBtRNVWbLX4#fight=21,317 318,317,,318,,,,,,
 272,The Pelican Briefing,s1f3,137,366,178,giant pelican,,504 505,,2019-12-08,jrvNMLcfRXY31bGx#fight=452,,,,504 505,504 505,,504 505,,,,,,
