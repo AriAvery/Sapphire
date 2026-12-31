@@ -290,7 +290,7 @@ bool Lobby::GameConnection::login( FFXIVARR_PACKET_RAW& packet, uint32_t tmpId )
   else
   {
     Logger::info( "Could not retrieve session: {0}", loginPacket.data().sessionId );
-    sendError( 1, 0, 5006, 13001, tmpId );
+    sendError( loginPacket.data().requestNumber, loginPacket.data().clientTimeValue, 5006, 13001, tmpId );
 
     return true;
   }

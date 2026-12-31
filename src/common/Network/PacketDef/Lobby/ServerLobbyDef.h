@@ -213,7 +213,7 @@ struct FFXIVIpcDebugLoginRepl : FFXIVIpcBasePacket< DebugLoginRepl >
   char worldSetName[32];
 };
 
-struct FFXIVIpcNackReply : FFXIVIpcBasePacket< NackReply >
+struct alignas( 8 ) FFXIVIpcNackReply : FFXIVIpcBasePacket< NackReply >
 {
   uint32_t requestNumber;
   uint32_t clientTimeValue;
